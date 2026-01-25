@@ -701,13 +701,13 @@ export default function EnterprisePortfolioDashboard() {
                     <ResponsiveContainer width="100%" height={250}>
                       <PieChart>
                         <Pie
-                          data={sectorAllocation}
+                          data={sectorAllocation as any}
                           dataKey="value"
                           nameKey="sector"
                           cx="50%"
                           cy="50%"
                           outerRadius={80}
-                          label={(entry) => `${entry.sector} ${entry.percent.toFixed(0)}%`}
+                          label={(entry: any) => `${entry.sector} ${entry.percent.toFixed(0)}%`}
                           labelLine={false}
                         >
                           {sectorAllocation.map((_, index) => (
