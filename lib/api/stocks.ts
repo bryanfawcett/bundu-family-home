@@ -1,9 +1,19 @@
-// Stock API Integration
-// Primary: Polygon.io (professional-grade data)
-// Fallback: Yahoo Finance (free, no API key required)
+/**
+ * Stock API Integration
+ *
+ * Data Source: Yahoo Finance (free, no API key required)
+ *
+ * Note: Polygon.io integration is disabled. Yahoo Finance provides real-time quotes
+ * with ~1 minute delay, which is sufficient for portfolio tracking purposes.
+ *
+ * To enable Polygon.io (optional):
+ * 1. Set USE_POLYGON = !!POLYGON_API_KEY
+ * 2. Add NEXT_PUBLIC_POLYGON_API_KEY to .env.local
+ * 3. Benefits: VWAP data, better accuracy, technical indicators
+ */
 
 const POLYGON_API_KEY = process.env.NEXT_PUBLIC_POLYGON_API_KEY || '';
-const USE_POLYGON = !!POLYGON_API_KEY;
+const USE_POLYGON = false; // Disabled - using Yahoo Finance for all data
 
 export interface StockQuote {
   symbol: string;

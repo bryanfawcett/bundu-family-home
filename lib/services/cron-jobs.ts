@@ -16,13 +16,15 @@ export function startCronJobs() {
 
   // Job 1: Fetch prices every 5 minutes during market hours (9:30 AM - 4:00 PM ET, Mon-Fri)
   cron.schedule('*/5 9-16 * * 1-5', async () => {
+    // Get current time in ET timezone
     const now = new Date();
-    const hour = now.getUTCHours() - 5; // Convert to ET (rough approximation)
-    const minutes = now.getMinutes();
+    const etTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    const hour = etTime.getHours();
+    const minutes = etTime.getMinutes();
 
     // Only run between 9:30 AM and 4:00 PM ET
     if ((hour === 9 && minutes >= 30) || (hour >= 10 && hour < 16) || (hour === 16 && minutes === 0)) {
-      console.log(`\n⏰ [${new Date().toLocaleString()}] Running price fetch (market hours)...`);
+      console.log(`\n⏰ [${new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })}] Running price fetch (market hours)...`);
       await fetchAllStockPrices();
     }
   }, {

@@ -2,6 +2,7 @@ import connectDB from '../db/mongodb';
 import StockPrice from '../db/models/StockPrice';
 import Stock from '../db/models/Stock';
 import { getHistoricalPrices, getStockQuote } from '../api/stocks';
+import { PRICE_FETCH_CONFIG } from '../config/constants';
 
 /**
  * Fetch and store historical prices for a stock
@@ -48,18 +49,20 @@ export async function fetchAndStoreHistoricalPrices(
           }
         );
         savedCount++;
-      } catch (error: any) {
+      } catch (error: unknown) {
         // Skip duplicate key errors (E11000)
-        if (error.code !== 11000) {
-          console.error(`Error saving price for ${ticker} on ${priceData.date}:`, error.message);
+        const mongoError = error as { code?: number; message?: string };
+        if (mongoError.code !== 11000) {
+          console.error(`Error saving price for ${ticker} on ${priceData.date}:`, mongoError.message || 'Unknown error');
         }
       }
     }
 
     console.log(`✅ Saved ${savedCount} price records for ${ticker}`);
     return savedCount;
-  } catch (error: any) {
-    console.error(`❌ Error fetching prices for ${ticker}:`, error.message);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`❌ Error fetching prices for ${ticker}:`, errorMessage);
     return 0;
   }
 }
@@ -105,8 +108,9 @@ export async function fetchAndStoreCurrentPrice(ticker: string): Promise<boolean
 
     console.log(`✅ Updated current price for ${ticker}: $${quote.price}`);
     return true;
-  } catch (error: any) {
-    console.error(`❌ Error fetching current price for ${ticker}:`, error.message);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`❌ Error fetching current price for ${ticker}:`, errorMessage);
     return false;
   }
 }
@@ -132,8 +136,8 @@ export async function fetchAllStockPrices(): Promise<{ success: number; failed: 
       failed++;
     }
 
-    // Rate limiting: wait 200ms between requests
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Rate limiting: wait between requests to avoid hitting API limits
+    await new Promise((resolve) => setTimeout(resolve, PRICE_FETCH_CONFIG.RATE_LIMIT_DELAY_MS));
   }
 
   console.log(`\n📊 Price fetch complete: ${success} succeeded, ${failed} failed\n`);
@@ -164,8 +168,9 @@ export async function initializeStocksFromPortfolio(tickers: string[]): Promise<
         initialized++;
         console.log(`✅ Initialized stock: ${ticker}`);
       }
-    } catch (error: any) {
-      console.error(`Error initializing ${ticker}:`, error.message);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error(`Error initializing ${ticker}:`, errorMessage);
     }
   }
 
@@ -187,8 +192,8 @@ export async function backfillHistoricalData(
   for (const stock of stocks) {
     await fetchAndStoreHistoricalPrices(stock.ticker, period);
 
-    // Rate limiting: wait 1 second between stocks
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // Rate limiting: wait between stocks to avoid hitting API limits
+    await new Promise((resolve) => setTimeout(resolve, PRICE_FETCH_CONFIG.BACKFILL_RATE_LIMIT_DELAY_MS));
   }
 
   console.log(`\n✅ Backfill complete!\n`);

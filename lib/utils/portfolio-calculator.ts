@@ -1,4 +1,5 @@
 import { Transaction, Holding, PortfolioSnapshot } from '../stores/portfolio-store';
+import { DIVERSIFICATION_CONFIG, MIN_POSITION_QUANTITY } from '../config/constants';
 
 export interface PortfolioMetrics {
   totalValue: number;
@@ -52,7 +53,10 @@ export function calculateHoldings(
         break;
 
       case 'SPLIT':
+        // Stock splits increase quantity without changing cost basis
+        // Example: 10:1 split of 1 share at $100 cost = 10 shares at $100 total cost = $10 avg cost/share
         holding.qty += txn.quantity;
+        // Note: cost basis intentionally unchanged - split doesn't affect total investment
         break;
 
       case 'DIV':
@@ -63,7 +67,7 @@ export function calculateHoldings(
 
   // Convert to holdings array
   return Object.entries(holdingsMap)
-    .filter(([_, data]) => data.qty > 0.001) // Filter out zero/negligible positions
+    .filter(([_, data]) => data.qty > MIN_POSITION_QUANTITY) // Filter out zero/negligible positions
     .map(([ticker, data]) => {
       const avgCost = data.cost / data.qty;
       const currentPrice = currentPrices[ticker] || avgCost;
@@ -152,38 +156,105 @@ export function calculatePerformanceHistory(
   return snapshots;
 }
 
-// Sector classifications (simplified)
+/**
+ * Sector classifications for all tickers in the portfolio
+ *
+ * Categories:
+ * - Technology: Software, hardware, semiconductors, IT services
+ * - Financials: Banks, asset management, payment processors
+ * - Healthcare: Pharmaceuticals, medical devices, distribution
+ * - Consumer Staples: Food, beverages, household products
+ * - Industrials: Manufacturing, aerospace, waste management
+ * - Energy: Oil, gas, renewable energy
+ * - Telecommunications: Telecom services, infrastructure
+ * - ETFs: Categorized by focus area
+ * - Commodities: Gold, silver, etc.
+ */
 const SECTOR_MAP: Record<string, string> = {
-  // Tech
-  AAPL: 'Technology', MSFT: 'Technology', GOOGL: 'Technology', AMZN: 'Technology',
-  META: 'Technology', NVDA: 'Technology', TSLA: 'Technology', CRM: 'Technology',
-  SHOP: 'Technology', NET: 'Technology', ARM: 'Technology', SAP: 'Technology',
+  // Technology
+  AAPL: 'Technology',
+  MSFT: 'Technology',
+  GOOGL: 'Technology',
+  AMZN: 'Technology',
+  META: 'Technology',
+  NVDA: 'Technology',
+  TSLA: 'Technology',
+  CRM: 'Technology',
+  SHOP: 'Technology',
+  NET: 'Technology',
+  ARM: 'Technology',
+  SAP: 'Technology',
+  SMCI: 'Technology',
+  TSM: 'Technology',
 
-  // Finance
-  JPM: 'Financials', BAC: 'Financials', WFC: 'Financials', GS: 'Financials',
-  BLK: 'Financials', V: 'Financials', MA: 'Financials',
+  // Financials
+  JPM: 'Financials',
+  BAC: 'Financials',
+  WFC: 'Financials',
+  GS: 'Financials',
+  BLK: 'Financials',
+  V: 'Financials',
+  MA: 'Financials',
 
   // Healthcare
-  JNJ: 'Healthcare', PFE: 'Healthcare', UNH: 'Healthcare', ABBV: 'Healthcare',
+  JNJ: 'Healthcare',
+  PFE: 'Healthcare',
+  UNH: 'Healthcare',
+  ABBV: 'Healthcare',
   MCK: 'Healthcare',
 
-  // Consumer
-  KO: 'Consumer Staples', PEP: 'Consumer Staples', WMT: 'Consumer Staples',
-  PG: 'Consumer Staples', COST: 'Consumer Staples',
+  // Consumer Staples
+  KO: 'Consumer Staples',
+  PEP: 'Consumer Staples',
+  WMT: 'Consumer Staples',
+  PG: 'Consumer Staples',
+  COST: 'Consumer Staples',
 
-  // Industrial
-  CAT: 'Industrials', BA: 'Industrials', GE: 'Industrials', LMT: 'Industrials',
+  // Industrials & Defense
+  CAT: 'Industrials',
+  BA: 'Industrials',
+  GE: 'Industrials',
+  LMT: 'Industrials',
   GFL: 'Industrials',
 
   // Energy
-  XOM: 'Energy', CVX: 'Energy', COP: 'Energy',
+  XOM: 'Energy',
+  CVX: 'Energy',
+  COP: 'Energy',
 
-  // ETFs
-  SPY: 'Broad Market ETF', VOO: 'Broad Market ETF', VTI: 'Broad Market ETF',
-  QQQ: 'Tech ETF', VTV: 'Value ETF', VUG: 'Growth ETF', VT: 'Global ETF',
-  VWO: 'Emerging Markets', AAXJ: 'Asia Pacific', IXG: 'Global Financials',
-  BOTZ: 'Robotics & AI', ARKQ: 'Autonomous Tech', ICLN: 'Clean Energy',
-  DRIV: 'Electric Vehicles', GLD: 'Gold', BNDX: 'International Bonds',
+  // Telecommunications
+  LUMN: 'Telecommunications',
+
+  // Commodities
+  GLD: 'Commodities',
+
+  // Broad Market ETFs
+  SPY: 'Broad Market ETF',
+  VOO: 'Broad Market ETF',
+  VTI: 'Broad Market ETF',
+  VT: 'Global ETF',
+
+  // Sector/Style ETFs
+  QQQ: 'Tech ETF',
+  VTV: 'Value ETF',
+  VUG: 'Growth ETF',
+
+  // Regional/Emerging Markets ETFs
+  VWO: 'Emerging Markets ETF',
+  AAXJ: 'Asia Pacific ETF',
+
+  // Sector-Specific ETFs
+  IXG: 'Financial Services ETF',
+  BOTZ: 'Robotics & AI ETF',
+  ARKQ: 'Autonomous Tech ETF',
+  ICLN: 'Clean Energy ETF',
+  DRIV: 'Electric Vehicles ETF',
+  IHAK: 'Cybersecurity ETF',
+  XT: 'Exponential Tech ETF',
+  ESGD: 'ESG Developed Markets ETF',
+
+  // Bond ETFs
+  BNDX: 'International Bonds ETF',
 };
 
 export function calculateSectorAllocation(holdings: Holding[]): SectorAllocation[] {
@@ -232,41 +303,41 @@ export function calculateDiversificationScore(holdings: Holding[]): {
   let score = 100;
   const suggestions: string[] = [];
 
-  // Check concentration
+  // Check position concentration
   const topHolding = holdings[0];
   if (topHolding && totalValue > 0) {
     const topHoldingPercent = (topHolding.marketValue / totalValue) * 100;
 
-    if (topHoldingPercent > 30) {
-      score -= 20;
-      suggestions.push(`${topHolding.ticker} represents ${topHoldingPercent.toFixed(1)}% of your portfolio. Consider reducing to under 30%.`);
-    } else if (topHoldingPercent > 20) {
-      score -= 10;
+    if (topHoldingPercent > DIVERSIFICATION_CONFIG.MAX_SINGLE_POSITION_PERCENT) {
+      score -= DIVERSIFICATION_CONFIG.HIGH_CONCENTRATION_PENALTY;
+      suggestions.push(`${topHolding.ticker} represents ${topHoldingPercent.toFixed(1)}% of your portfolio. Consider reducing to under ${DIVERSIFICATION_CONFIG.MAX_SINGLE_POSITION_PERCENT}%.`);
+    } else if (topHoldingPercent > DIVERSIFICATION_CONFIG.WARNING_SINGLE_POSITION_PERCENT) {
+      score -= DIVERSIFICATION_CONFIG.MEDIUM_CONCENTRATION_PENALTY;
       suggestions.push(`${topHolding.ticker} is ${topHoldingPercent.toFixed(1)}% of portfolio. Watch concentration risk.`);
     }
   }
 
   // Check sector concentration
   const topSector = sectorAllocation[0];
-  if (topSector && topSector.percent > 40) {
-    score -= 15;
+  if (topSector && topSector.percent > DIVERSIFICATION_CONFIG.MAX_SECTOR_PERCENT) {
+    score -= DIVERSIFICATION_CONFIG.HIGH_SECTOR_CONCENTRATION_PENALTY;
     suggestions.push(`${topSector.sector} is ${topSector.percent.toFixed(1)}% of portfolio. Diversify across sectors.`);
   }
 
   // Check number of holdings
-  if (holdings.length < 5) {
-    score -= 15;
+  if (holdings.length < DIVERSIFICATION_CONFIG.MIN_RECOMMENDED_POSITIONS) {
+    score -= DIVERSIFICATION_CONFIG.LOW_POSITION_COUNT_PENALTY;
     suggestions.push(`Only ${holdings.length} positions. Consider adding more for better diversification.`);
-  } else if (holdings.length > 30) {
-    score -= 10;
+  } else if (holdings.length > DIVERSIFICATION_CONFIG.MAX_RECOMMENDED_POSITIONS) {
+    score -= DIVERSIFICATION_CONFIG.HIGH_POSITION_COUNT_PENALTY;
     suggestions.push(`${holdings.length} positions may be too many. Consider consolidating.`);
   }
 
   // Message based on score
   let message = '';
-  if (score >= 90) message = 'Excellent diversification';
-  else if (score >= 75) message = 'Good diversification';
-  else if (score >= 60) message = 'Moderate diversification';
+  if (score >= DIVERSIFICATION_CONFIG.EXCELLENT_SCORE) message = 'Excellent diversification';
+  else if (score >= DIVERSIFICATION_CONFIG.GOOD_SCORE) message = 'Good diversification';
+  else if (score >= DIVERSIFICATION_CONFIG.MODERATE_SCORE) message = 'Moderate diversification';
   else message = 'Poor diversification - high risk';
 
   return { score, message, suggestions };

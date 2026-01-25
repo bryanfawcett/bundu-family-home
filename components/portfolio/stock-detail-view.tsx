@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { getHistoricalPrices, calculateTechnicalIndicators } from '@/lib/api/stocks';
 import { Transaction, Holding } from '@/lib/stores/portfolio-store';
+import { QUERY_CONFIG } from '@/lib/config/constants';
 
 interface StockDetailViewProps {
   holding: Holding;
@@ -41,7 +42,7 @@ export function StockDetailView({ holding, transactions, onClose }: StockDetailV
   const { data: historicalData = [], isLoading } = useQuery({
     queryKey: ['historical-prices', holding.ticker],
     queryFn: () => getHistoricalPrices(holding.ticker, '1y'),
-    staleTime: 3600000, // 1 hour
+    staleTime: QUERY_CONFIG.HISTORICAL_STALE_TIME_MS,
   });
 
   // Combine historical prices with transactions
