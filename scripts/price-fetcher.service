@@ -1,0 +1,18 @@
+[Unit]
+Description=Bundu Portfolio Price Fetcher Service
+After=network.target
+
+[Service]
+Type=simple
+User=%USER%
+WorkingDirectory=%WORKING_DIR%
+Environment="NODE_ENV=production"
+Environment="MONGODB_URI=mongodb://localhost:27017/bundu-portfolio"
+ExecStart=/usr/local/bin/node --loader tsx %WORKING_DIR%/scripts/start-price-fetcher.ts
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/bundu-price-fetcher.log
+StandardError=append:/var/log/bundu-price-fetcher-error.log
+
+[Install]
+WantedBy=multi-user.target
