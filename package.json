@@ -14,7 +14,7 @@
     "service:install": "bash scripts/install-service.sh",
     "service:logs": "tail -f $HOME/Library/Logs/bundu-price-fetcher.log",
     "service:errors": "tail -f $HOME/Library/Logs/bundu-price-fetcher-error.log",
-    "db:seed": "tsx scripts/seed-database.ts",
+    "db:seed": "tsx scripts/seed-transactions.ts",
     "db:backup": "mongodump --db bundu-portfolio --out ./backups/$(date +%Y%m%d)",
     "db:restore": "mongorestore --db bundu-portfolio"
   },
