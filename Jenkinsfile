@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'Node 20'  // Must match the NodeJS installation name in Jenkins
+    }
+
     environment {
         APP_DIR = '/opt/bundu-family'
         NODE_ENV = 'production'
