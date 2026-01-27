@@ -1,17 +1,27 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { TrendingUp, Target, AlertCircle, Lightbulb, ArrowUpRight, DollarSign, PieChart as PieChartIcon } from 'lucide-react';
+import React, { useMemo, useState, useCallback } from 'react';
+import { TrendingUp, Target, AlertCircle, Lightbulb, ArrowUpRight, DollarSign, PieChart as PieChartIcon, Sparkles, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Holding } from '@/lib/stores/portfolio-store';
-import { SectorAllocation } from '@/lib/utils/portfolio-calculator';
+import { SectorAllocation, PortfolioMetrics } from '@/lib/utils/portfolio-calculator';
 
 interface GrowthRecommendationsProps {
   holdings: Holding[];
   sectorAllocation: SectorAllocation[];
+  metrics: PortfolioMetrics;
   totalValue: number;
   totalGainPercent: number;
+}
+
+interface AiRecommendation {
+  title: string;
+  description: string;
+  action: string;
+  priority: 'high' | 'medium' | 'low';
+  type: 'opportunity' | 'risk' | 'rebalance' | 'action';
 }
 
 interface Recommendation {
@@ -26,9 +36,44 @@ interface Recommendation {
 export function GrowthRecommendations({
   holdings,
   sectorAllocation,
+  metrics,
   totalValue,
   totalGainPercent
 }: GrowthRecommendationsProps) {
+  const [aiRecs, setAiRecs] = useState<AiRecommendation[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiCachedAt, setAiCachedAt] = useState<number | null>(null);
+
+  const fetchAiAnalysis = useCallback(async () => {
+    // Use cache if less than 5 minutes old
+    if (aiCachedAt && Date.now() - aiCachedAt < 5 * 60 * 1000 && aiRecs.length > 0) return;
+
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const response = await fetch('/api/ai/recommendations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          context: { holdings, metrics, sectorAllocation },
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || 'Failed to get AI analysis');
+      }
+
+      const data = await response.json();
+      setAiRecs(data.recommendations || []);
+      setAiCachedAt(Date.now());
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Failed to get AI analysis');
+    } finally {
+      setAiLoading(false);
+    }
+  }, [holdings, metrics, sectorAllocation, aiCachedAt, aiRecs.length]);
 
   const recommendations = useMemo(() => {
     const recs: Recommendation[] = [];
@@ -251,6 +296,73 @@ export function GrowthRecommendations({
             ))}
           </div>
         )}
+
+        {/* AI-Powered Analysis */}
+        <div className="mt-6 border-t border-white/10 pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-blue-400" />
+              <h4 className="font-semibold text-white">Claude AI Analysis</h4>
+            </div>
+            <Button
+              onClick={fetchAiAnalysis}
+              disabled={aiLoading}
+              variant="outline"
+              size="sm"
+              className="gap-2"
+            >
+              {aiLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4" />
+              )}
+              {aiRecs.length > 0 ? 'Refresh Analysis' : 'Get AI Analysis'}
+            </Button>
+          </div>
+
+          {aiError && (
+            <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300">
+              {aiError}
+            </div>
+          )}
+
+          {aiRecs.length > 0 && (
+            <div className="space-y-4">
+              {aiRecs.map((rec, idx) => (
+                <div
+                  key={idx}
+                  className="border border-blue-500/20 bg-blue-500/5 rounded-lg p-4"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className={`mt-1 ${getColor(rec.priority)}`}>
+                      {getIcon(rec.type)}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h4 className="font-semibold text-white">{rec.title}</h4>
+                        <Badge variant={getBadgeVariant(rec.type)} className="text-xs">
+                          {rec.priority.toUpperCase()}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-slate-300 mb-2">{rec.description}</p>
+                      <div className="bg-blue-500/10 border border-blue-500/20 rounded-md p-3">
+                        <div className="flex items-start gap-2">
+                          <ArrowUpRight className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                          <p className="text-sm text-blue-300">{rec.action}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {aiCachedAt && (
+                <p className="text-xs text-slate-500 text-right">
+                  Analyzed {new Date(aiCachedAt).toLocaleTimeString()}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

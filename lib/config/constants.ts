@@ -63,6 +63,23 @@ export const API_LIMITS = {
   MAX_TRANSACTIONS_DISPLAY: 50,
 } as const;
 
+// Signage Dashboard Configuration
+export const SIGNAGE_CONFIG = {
+  PHOTO_INTERVAL_MS: 20000,
+  PHOTO_TRANSITION_MS: 2000,
+  WEATHER_REFETCH_MS: 30 * 60 * 1000,
+  STOCKS_REFETCH_MS: 60 * 1000,
+  CALENDAR_REFETCH_MS: 5 * 60 * 1000,
+  TASKS_REFETCH_MS: 5 * 60 * 1000,
+  PHOTOS_LIST_REFETCH_MS: 10 * 60 * 1000,
+  CURSOR_HIDE_MS: 3000,
+  PHOTO_RESOLUTION: 'w1920-h1080-no',
+  MAX_CALENDAR_EVENTS: 5,
+  MAX_TASKS: 5,
+  MAX_PHOTOS_FETCH: 50,
+  DEFAULT_STOCK_SYMBOLS: ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
+} as const;
+
 // Minimum holdings threshold (to filter out dust positions)
 export const MIN_POSITION_QUANTITY = 0.001;
 

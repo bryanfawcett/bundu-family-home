@@ -18,6 +18,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { StockDetailView } from '@/components/portfolio/stock-detail-view';
+import { GrowthRecommendations } from '@/components/portfolio/growth-recommendations';
+import { AiAdvisor } from '@/components/portfolio/ai-advisor';
 import { usePortfolioStore } from '@/lib/stores/portfolio-store';
 import {
   calculateHoldings,
@@ -515,6 +517,15 @@ export default function EnterprisePortfolioDashboard() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Growth Recommendations */}
+              <GrowthRecommendations
+                holdings={holdings}
+                sectorAllocation={sectorAllocation}
+                metrics={metrics}
+                totalValue={metrics.totalValue}
+                totalGainPercent={metrics.totalGainPercent}
+              />
             </div>
           )}
 
@@ -737,6 +748,13 @@ export default function EnterprisePortfolioDashboard() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* AI Advisor Chat */}
+      <AiAdvisor
+        holdings={holdings}
+        metrics={metrics}
+        sectorAllocation={sectorAllocation}
+      />
     </div>
   );
 }

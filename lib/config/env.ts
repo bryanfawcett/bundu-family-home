@@ -17,6 +17,20 @@ export interface EnvConfig {
       isPlaceholder: boolean;
     };
   };
+  google: {
+    clientId: string | null;
+    clientSecret: string | null;
+    redirectUri: string;
+    isConfigured: boolean;
+  };
+  openWeatherMap: {
+    key: string | null;
+    isConfigured: boolean;
+  };
+  signage: {
+    stockSymbols: string[];
+    photosAlbumId: string | null;
+  };
 }
 
 /**
@@ -34,6 +48,22 @@ export function validateEnv(): EnvConfig {
         isConfigured: !!process.env.NEXT_PUBLIC_POLYGON_API_KEY,
         isPlaceholder: process.env.NEXT_PUBLIC_POLYGON_API_KEY === 'your_polygon_api_key_here',
       },
+    },
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID || null,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || null,
+      redirectUri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3123/api/auth/google/callback',
+      isConfigured: !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
+    },
+    openWeatherMap: {
+      key: process.env.NEXT_PUBLIC_OPENWEATHERMAP_API_KEY || null,
+      isConfigured: !!process.env.NEXT_PUBLIC_OPENWEATHERMAP_API_KEY,
+    },
+    signage: {
+      stockSymbols: process.env.SIGNAGE_STOCK_SYMBOLS
+        ? process.env.SIGNAGE_STOCK_SYMBOLS.split(',').map(s => s.trim())
+        : ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
+      photosAlbumId: process.env.SIGNAGE_GOOGLE_PHOTOS_ALBUM_ID || null,
     },
   };
 

@@ -1,0 +1,44 @@
+'use client';
+
+import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { useExchangeRates } from '@/lib/hooks/use-signage-data';
+
+export function ExchangeRatesWidget() {
+  const { data } = useExchangeRates();
+  const rates = data?.rates || [];
+
+  if (rates.length === 0) return null;
+
+  return (
+    <div className="flex items-center gap-5 text-white/80">
+      {rates.map((rate) => {
+        const isCommodity = rate.pair.startsWith('XA');
+        const hasChange = rate.change !== undefined && rate.change !== null;
+        const isPositive = hasChange && (rate.change ?? 0) >= 0;
+        const changeColor = !hasChange
+          ? 'text-white/50'
+          : isPositive
+            ? 'text-emerald-400'
+            : 'text-red-400';
+        const Arrow = isPositive ? ArrowUpRight : ArrowDownRight;
+
+        return (
+          <div key={rate.pair} className="flex items-center gap-1.5">
+            <span className="text-sm font-bold">{rate.label}</span>
+            <span className="text-sm font-semibold">
+              {isCommodity
+                ? `$${rate.rate.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
+                : rate.rate.toFixed(4)}
+            </span>
+            {hasChange && (
+              <span className={`flex items-center text-xs font-bold ${changeColor}`}>
+                <Arrow className="h-3.5 w-3.5" />
+                {Math.abs(rate.changePercent ?? 0).toFixed(1)}%
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
