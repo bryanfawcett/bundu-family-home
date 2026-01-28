@@ -17,15 +17,11 @@ pipeline {
                     git fetch origin main
                     git reset --hard origin/main
 
-                    # Ensure pnpm is available
-                    corepack enable
-                    corepack prepare pnpm@latest --activate
-
-                    # Install dependencies
-                    pnpm install --frozen-lockfile
+                    # Install dependencies using npx pnpm (no root permissions needed)
+                    npx pnpm@latest install --frozen-lockfile
 
                     # Build application
-                    pnpm run build
+                    npx pnpm@latest run build
 
                     # Restart PM2
                     pm2 restart ${PM2_APP_NAME} || pm2 start deployment/ecosystem.config.js
