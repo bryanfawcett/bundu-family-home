@@ -17,6 +17,10 @@ pipeline {
                     git fetch origin main
                     git reset --hard origin/main
 
+                    # Ensure pnpm is available
+                    corepack enable
+                    corepack prepare pnpm@latest --activate
+
                     # Install dependencies
                     pnpm install --frozen-lockfile
 
