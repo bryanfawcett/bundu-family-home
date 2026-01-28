@@ -18,10 +18,10 @@ pipeline {
                     git reset --hard origin/main
 
                     # Install dependencies
-                    npm ci --production=false
+                    pnpm install --frozen-lockfile
 
                     # Build application
-                    npm run build
+                    pnpm run build
 
                     # Restart PM2
                     pm2 restart ${PM2_APP_NAME} || pm2 start deployment/ecosystem.config.js
