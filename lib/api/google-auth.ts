@@ -1,5 +1,6 @@
 import connectDB from '@/lib/db/mongodb';
 import GoogleToken from '@/lib/db/models/GoogleToken';
+import { Types } from 'mongoose';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -27,7 +28,10 @@ function getRedirectUri(): string {
   return process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3123/api/auth/google/callback';
 }
 
-export function getAuthUrl(): string {
+/**
+ * Get Google OAuth URL with optional user state for multi-tenant auth
+ */
+export function getAuthUrl(userId?: string): string {
   const params = new URLSearchParams({
     client_id: getClientId(),
     redirect_uri: getRedirectUri(),
@@ -37,10 +41,20 @@ export function getAuthUrl(): string {
     prompt: 'consent',
   });
 
+  // Include userId in state for callback to associate token with user
+  if (userId) {
+    params.set('state', userId);
+  }
+
   return `${GOOGLE_AUTH_URL}?${params.toString()}`;
 }
 
-export async function exchangeCode(code: string): Promise<void> {
+/**
+ * Exchange OAuth code for tokens and store for user
+ * @param code OAuth authorization code
+ * @param userId MongoDB user ID to associate token with
+ */
+export async function exchangeCode(code: string, userId?: string): Promise<void> {
   const response = await fetch(GOOGLE_TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -79,9 +93,14 @@ export async function exchangeCode(code: string): Promise<void> {
   }
 
   await connectDB();
+
+  // Build query - if userId provided, scope to user; otherwise global (legacy)
+  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
+
   await GoogleToken.findOneAndUpdate(
-    {},
+    query,
     {
+      ...(userId && { userId: new Types.ObjectId(userId) }),
       accessToken: data.access_token,
       refreshToken: data.refresh_token,
       expiresAt: new Date(Date.now() + data.expires_in * 1000),
@@ -94,7 +113,7 @@ export async function exchangeCode(code: string): Promise<void> {
   );
 }
 
-async function refreshAccessToken(refreshToken: string): Promise<string> {
+async function refreshAccessToken(refreshToken: string, userId?: string): Promise<string> {
   const response = await fetch(GOOGLE_TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -113,8 +132,9 @@ async function refreshAccessToken(refreshToken: string): Promise<string> {
 
   const data = await response.json();
 
+  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
   await GoogleToken.findOneAndUpdate(
-    {},
+    query,
     {
       accessToken: data.access_token,
       expiresAt: new Date(Date.now() + data.expires_in * 1000),
@@ -124,9 +144,15 @@ async function refreshAccessToken(refreshToken: string): Promise<string> {
   return data.access_token;
 }
 
-export async function getValidToken(): Promise<string> {
+/**
+ * Get a valid access token, refreshing if needed
+ * @param userId Optional user ID for multi-tenant; if not provided, uses global token (legacy)
+ */
+export async function getValidToken(userId?: string): Promise<string> {
   await connectDB();
-  const token = await GoogleToken.findOne();
+
+  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
+  const token = await GoogleToken.findOne(query);
 
   if (!token) {
     throw new Error('Not authenticated with Google');
@@ -135,13 +161,17 @@ export async function getValidToken(): Promise<string> {
   // Refresh if expiring within 5 minutes
   const bufferMs = 5 * 60 * 1000;
   if (token.expiresAt.getTime() - Date.now() < bufferMs) {
-    return refreshAccessToken(token.refreshToken);
+    return refreshAccessToken(token.refreshToken, userId);
   }
 
   return token.accessToken;
 }
 
-export async function isAuthenticated(): Promise<{
+/**
+ * Check if Google is authenticated
+ * @param userId Optional user ID for multi-tenant; if not provided, uses global token (legacy)
+ */
+export async function isAuthenticated(userId?: string): Promise<{
   authenticated: boolean;
   scopes: string[];
   userName?: string;
@@ -151,7 +181,9 @@ export async function isAuthenticated(): Promise<{
 }> {
   try {
     await connectDB();
-    const token = await GoogleToken.findOne();
+
+    const query = userId ? { userId: new Types.ObjectId(userId) } : {};
+    const token = await GoogleToken.findOne(query);
     if (!token) return { authenticated: false, scopes: [] };
 
     // Backfill profile data if missing (token created before profile fetch was added)
@@ -180,16 +212,22 @@ export async function isAuthenticated(): Promise<{
       userName: token.userName,
       userEmail: token.userEmail,
       userPhoto: token.userPhoto,
-      authenticatedAt: (token as any).updatedAt?.toISOString(),
+      authenticatedAt: (token as unknown as { updatedAt?: Date }).updatedAt?.toISOString(),
     };
   } catch {
     return { authenticated: false, scopes: [] };
   }
 }
 
-export async function revokeToken(): Promise<void> {
+/**
+ * Revoke Google token
+ * @param userId Optional user ID for multi-tenant; if not provided, revokes global token (legacy)
+ */
+export async function revokeToken(userId?: string): Promise<void> {
   await connectDB();
-  const token = await GoogleToken.findOne();
+
+  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
+  const token = await GoogleToken.findOne(query);
 
   if (token) {
     try {
@@ -200,6 +238,11 @@ export async function revokeToken(): Promise<void> {
     } catch {
       // Revocation is best-effort
     }
-    await GoogleToken.deleteMany({});
+
+    if (userId) {
+      await GoogleToken.deleteOne({ userId: new Types.ObjectId(userId) });
+    } else {
+      await GoogleToken.deleteMany({});
+    }
   }
 }

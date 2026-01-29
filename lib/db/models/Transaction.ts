@@ -1,6 +1,7 @@
-import mongoose, { Schema, Document, Model } from 'mongoose';
+import mongoose, { Schema, Document, Model, Types } from 'mongoose';
 
 export interface ITransaction extends Document {
+  userId: Types.ObjectId;
   ticker: string;
   date: Date;
   type: 'BUY' | 'SELL' | 'DIV' | 'SPLIT';
@@ -14,6 +15,12 @@ export interface ITransaction extends Document {
 }
 
 const TransactionSchema = new Schema<ITransaction>({
+  userId: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  },
   ticker: {
     type: String,
     required: true,
@@ -53,9 +60,10 @@ const TransactionSchema = new Schema<ITransaction>({
   timestamps: true,
 });
 
-// Index for efficient queries
-TransactionSchema.index({ ticker: 1, date: -1 });
-TransactionSchema.index({ type: 1, date: -1 });
+// Index for efficient queries (user-scoped)
+TransactionSchema.index({ userId: 1, ticker: 1, date: -1 });
+TransactionSchema.index({ userId: 1, type: 1, date: -1 });
+TransactionSchema.index({ userId: 1, date: -1 });
 
 const Transaction: Model<ITransaction> =
   mongoose.models.Transaction || mongoose.model<ITransaction>('Transaction', TransactionSchema);

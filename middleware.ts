@@ -5,6 +5,9 @@ import type { NextRequest } from 'next/server';
 const SIGNAGE_HOSTS = ['home.bundu.family', 'localhost:3123'];
 const PORTFOLIO_HOSTS = ['portfolio.bundu.family'];
 
+// Public routes that don't require authentication
+const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth'];
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host') || '';
@@ -23,13 +26,22 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Allow public auth routes
+  if (PUBLIC_ROUTES.some((route) => pathname.startsWith(route))) {
+    return NextResponse.next();
+  }
+
+  // Check for Stytch session cookie
+  const stytchSession = request.cookies.get('stytch_session')?.value;
+  const isAuthenticated = !!stytchSession;
+
   // Signage subdomain (home.bundu.family)
   if (SIGNAGE_HOSTS.some((h) => host.includes(h.split(':')[0]))) {
     // Redirect root to /signage on the signage subdomain
     if (pathname === '/') {
       return NextResponse.rewrite(new URL('/signage', request.url));
     }
-    // Allow /signage routes
+    // Allow /signage routes (signage works without auth, widgets may be limited)
     if (pathname.startsWith('/signage')) {
       return NextResponse.next();
     }
@@ -44,30 +56,27 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL('https://home.bundu.family/'));
     }
 
-    // Check authentication for portfolio
-    try {
-      const authUrl = new URL('/api/auth/google/token', request.url);
-      const authResponse = await fetch(authUrl, {
-        headers: {
-          cookie: request.headers.get('cookie') || '',
-        },
-      });
-
-      if (authResponse.ok) {
-        const data = await authResponse.json();
-        if (data.authenticated) {
-          return NextResponse.next();
-        }
-      }
-    } catch {
-      // Auth check failed
+    // Check Stytch authentication for portfolio
+    if (!isAuthenticated) {
+      // Not authenticated - redirect to login
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
     }
 
-    // Not authenticated - redirect to signage subdomain for login
-    return NextResponse.redirect(new URL('https://home.bundu.family/'));
+    return NextResponse.next();
   }
 
-  // Default: allow access (for development/other hosts)
+  // Default: check auth for protected routes
+  // Root and portfolio pages require auth
+  if (pathname === '/' || pathname.startsWith('/portfolio')) {
+    if (!isAuthenticated) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   return NextResponse.next();
 }
 

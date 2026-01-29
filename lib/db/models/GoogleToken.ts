@@ -1,6 +1,7 @@
-import mongoose, { Schema, Document, Model } from 'mongoose';
+import mongoose, { Schema, Document, Model, Types } from 'mongoose';
 
 export interface IGoogleToken extends Document {
+  userId: Types.ObjectId;
   accessToken: string;
   refreshToken: string;
   expiresAt: Date;
@@ -11,6 +12,12 @@ export interface IGoogleToken extends Document {
 }
 
 const GoogleTokenSchema = new Schema<IGoogleToken>({
+  userId: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  },
   accessToken: {
     type: String,
     required: true,
@@ -33,6 +40,9 @@ const GoogleTokenSchema = new Schema<IGoogleToken>({
 }, {
   timestamps: true,
 });
+
+// Ensure one Google token per user
+GoogleTokenSchema.index({ userId: 1 }, { unique: true });
 
 const GoogleToken: Model<IGoogleToken> =
   mongoose.models.GoogleToken || mongoose.model<IGoogleToken>('GoogleToken', GoogleTokenSchema);

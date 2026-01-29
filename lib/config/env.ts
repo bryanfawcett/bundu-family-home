@@ -31,6 +31,12 @@ export interface EnvConfig {
     stockSymbols: string[];
     photosAlbumId: string | null;
   };
+  stytch: {
+    publicToken: string | null;
+    secret: string | null;
+    projectId: string | null;
+    isConfigured: boolean;
+  };
 }
 
 /**
@@ -64,6 +70,15 @@ export function validateEnv(): EnvConfig {
         ? process.env.SIGNAGE_STOCK_SYMBOLS.split(',').map(s => s.trim())
         : ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
       photosAlbumId: process.env.SIGNAGE_GOOGLE_PHOTOS_ALBUM_ID || null,
+    },
+    stytch: {
+      publicToken: process.env.NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN || null,
+      secret: process.env.STYTCH_SECRET || null,
+      projectId: process.env.STYTCH_PROJECT_ID || null,
+      isConfigured:
+        !!process.env.NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN &&
+        !!process.env.STYTCH_SECRET &&
+        !!process.env.STYTCH_PROJECT_ID,
     },
   };
 

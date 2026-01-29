@@ -1,19 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db/mongodb';
 import Transaction from '@/lib/db/models/Transaction';
+import { getCurrentUser } from '@/lib/auth/get-user';
 
 /**
  * GET /api/transactions?ticker=AAPL
- * Fetch all transactions
+ * Fetch all transactions for the current user
  */
 export async function GET(request: NextRequest) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     await connectDB();
 
     const { searchParams } = new URL(request.url);
     const ticker = searchParams.get('ticker');
 
-    const query = ticker ? { ticker: ticker.toUpperCase() } : {};
+    const query: Record<string, unknown> = { userId: user._id };
+    if (ticker) {
+      query.ticker = ticker.toUpperCase();
+    }
 
     const transactions = await Transaction.find(query)
       .sort({ date: -1 })
@@ -23,10 +35,11 @@ export async function GET(request: NextRequest) {
       count: transactions.length,
       transactions,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
     console.error('Error fetching transactions:', error);
     return NextResponse.json(
-      { error: error.message },
+      { error: message },
       { status: 500 }
     );
   }
@@ -34,10 +47,18 @@ export async function GET(request: NextRequest) {
 
 /**
  * POST /api/transactions
- * Create a new transaction
+ * Create a new transaction for the current user
  */
 export async function POST(request: NextRequest) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     await connectDB();
 
     const body = await request.json();
@@ -51,6 +72,7 @@ export async function POST(request: NextRequest) {
     }
 
     const transaction = await Transaction.create({
+      userId: user._id,
       ticker: ticker.toUpperCase(),
       date: new Date(date),
       type,
@@ -65,10 +87,11 @@ export async function POST(request: NextRequest) {
       message: 'Transaction created successfully',
       transaction,
     }, { status: 201 });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
     console.error('Error creating transaction:', error);
     return NextResponse.json(
-      { error: error.message },
+      { error: message },
       { status: 500 }
     );
   }
@@ -76,10 +99,18 @@ export async function POST(request: NextRequest) {
 
 /**
  * DELETE /api/transactions?id=xxx
- * Delete a transaction
+ * Delete a transaction (only if owned by current user)
  */
 export async function DELETE(request: NextRequest) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     await connectDB();
 
     const { searchParams } = new URL(request.url);
@@ -92,7 +123,11 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const result = await Transaction.findByIdAndDelete(id);
+    // Only delete if transaction belongs to current user
+    const result = await Transaction.findOneAndDelete({
+      _id: id,
+      userId: user._id,
+    });
 
     if (!result) {
       return NextResponse.json(
@@ -104,10 +139,11 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({
       message: 'Transaction deleted successfully',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
     console.error('Error deleting transaction:', error);
     return NextResponse.json(
-      { error: error.message },
+      { error: message },
       { status: 500 }
     );
   }
