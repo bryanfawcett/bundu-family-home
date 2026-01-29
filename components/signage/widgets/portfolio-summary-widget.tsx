@@ -63,22 +63,22 @@ export function PortfolioSummaryWidget() {
   return (
     <div className="flex items-center gap-5 text-white/80">
       <div className="flex items-center gap-1.5">
-        <span className="text-sm font-bold">Portfolio</span>
-        <span className="text-sm font-semibold">{formatCompact(metrics.totalValue * fx, currency)}</span>
+        <span className="text-base font-bold">Portfolio</span>
+        <span className="text-base font-semibold">{formatCompact(metrics.totalValue * fx, currency)}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <span className="text-sm font-semibold">Return</span>
-        <span className={`flex items-center text-sm font-bold ${color}`}>
-          <Arrow className="mr-0.5 h-3.5 w-3.5" />
+        <span className="text-base font-semibold">Return</span>
+        <span className={`flex items-center text-base font-bold ${color}`}>
+          <Arrow className="mr-0.5 h-4 w-4" />
           {formatCompact(Math.abs(metrics.totalReturn) * fx, currency)}
         </span>
-        <span className={`text-xs font-bold ${color}`}>
+        <span className={`text-sm font-bold ${color}`}>
           {isPositive ? '+' : ''}{metrics.totalReturnPercent.toFixed(1)}%
         </span>
       </div>
       <div className="flex items-center gap-1.5">
-        <span className="text-sm font-semibold">Divs</span>
-        <span className="text-sm font-bold text-purple-400">{formatCompact(metrics.totalDividends * fx, currency)}</span>
+        <span className="text-base font-semibold">Divs</span>
+        <span className="text-base font-bold text-purple-400">{formatCompact(metrics.totalDividends * fx, currency)}</span>
       </div>
     </div>
   );

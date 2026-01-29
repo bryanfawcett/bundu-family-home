@@ -57,8 +57,8 @@ export function NewsWidget() {
   return (
     <div className="flex h-full w-full flex-col rounded-2xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-bold text-white/50">
-          <Newspaper className="h-4 w-4" />
+        <div className="flex items-center gap-2 text-lg font-bold text-white/50">
+          <Newspaper className="h-5 w-5" />
           News
         </div>
         {/* Region indicator (auto-rotates, view-only) */}
@@ -66,7 +66,7 @@ export function NewsWidget() {
           {regions.map((r) => (
             <span
               key={r}
-              className={`text-sm transition-opacity ${
+              className={`text-xl transition-opacity ${
                 activeRegion === r
                   ? 'text-white/80'
                   : 'text-white/20'
@@ -75,7 +75,7 @@ export function NewsWidget() {
               {REGION_FLAGS[r]}
             </span>
           ))}
-          <span className="text-xs font-semibold text-white/50">{REGION_LABELS[activeRegion]}</span>
+          <span className="text-sm font-semibold text-white/50">{REGION_LABELS[activeRegion]}</span>
         </div>
       </div>
       <div className="flex-1 space-y-2 overflow-hidden">
@@ -84,16 +84,16 @@ export function NewsWidget() {
             key={`${headline.region}-${i}`}
             className="rounded-lg bg-white/5 px-3 py-2.5"
           >
-            <div className="line-clamp-2 text-[15px] font-semibold leading-tight text-white/90">
+            <div className="line-clamp-2 text-xl font-semibold leading-tight text-white/90">
               {headline.title}
             </div>
-            <div className="mt-1 flex items-center gap-2 text-xs font-medium text-white/40">
+            <div className="mt-1 flex items-center gap-2 text-sm font-medium text-white/40">
               {headline.source && <span>{headline.source}</span>}
               {headline.publishedAt && (() => {
                 const timeStr = formatPublishedTime(headline.publishedAt);
                 return timeStr ? (
                   <span className="flex items-center gap-1">
-                    <Clock className="h-2.5 w-2.5" />
+                    <Clock className="h-3 w-3" />
                     {timeStr}
                   </span>
                 ) : null;

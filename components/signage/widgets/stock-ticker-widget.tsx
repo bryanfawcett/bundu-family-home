@@ -34,10 +34,10 @@ export function StockTickerWidget() {
         const currency = usdToSgd ? 'S$' : '$';
         return (
           <div key={stock.symbol} className="flex items-center gap-1.5">
-            <span className="text-sm font-bold">{stock.symbol}</span>
-            <span className="text-sm font-semibold">{currency}{price.toFixed(2)}</span>
-            <span className={`flex items-center text-xs font-bold ${changeColor}`}>
-              <Arrow className="h-3.5 w-3.5" />
+            <span className="text-base font-bold">{stock.symbol}</span>
+            <span className="text-base font-semibold">{currency}{price.toFixed(2)}</span>
+            <span className={`flex items-center text-sm font-bold ${changeColor}`}>
+              <Arrow className="h-4 w-4" />
               {Math.abs(stock.changePercent).toFixed(1)}%
             </span>
           </div>

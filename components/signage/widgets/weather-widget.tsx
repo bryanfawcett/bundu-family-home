@@ -69,12 +69,12 @@ export function WeatherWidget() {
     <div className="rounded-xl bg-black/50 p-4 backdrop-blur-md drop-shadow-lg">
       {/* Current conditions */}
       <div className="flex items-center gap-4">
-        {getWeatherIcon(current.icon)}
+        {getWeatherIcon(current.icon, 'h-16 w-16')}
         <div>
-          <div className="text-4xl font-medium text-white">{current.temp}°</div>
-          <div className="text-sm font-medium capitalize text-white/60">{current.description || current.condition}</div>
+          <div className="text-6xl font-medium text-white">{current.temp}°</div>
+          <div className="text-lg font-medium capitalize text-white/60">{current.description || current.condition}</div>
         </div>
-        <div className="ml-auto text-right text-sm font-semibold text-white/40">
+        <div className="ml-auto text-right text-base font-semibold text-white/40">
           <div>H: {current.tempMax}°</div>
           <div>L: {current.tempMin}°</div>
         </div>
@@ -82,8 +82,8 @@ export function WeatherWidget() {
 
       {/* Rain alert */}
       {rainAlert && (
-        <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-blue-500/20 px-3 py-1.5 text-sm font-semibold text-blue-300">
-          <Umbrella className="h-3.5 w-3.5 shrink-0" />
+        <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-blue-500/20 px-3 py-1.5 text-base font-semibold text-blue-300">
+          <Umbrella className="h-5 w-5 shrink-0" />
           {rainAlert}
         </div>
       )}
@@ -96,16 +96,16 @@ export function WeatherWidget() {
               key={period.label}
               className="flex flex-1 flex-col items-center rounded-lg bg-white/5 py-2"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-white/50">
+              <span className="text-sm font-bold uppercase tracking-wider text-white/50">
                 {period.label}
               </span>
               <div className="my-1">
-                {getWeatherIcon(period.icon, 'h-5 w-5')}
+                {getWeatherIcon(period.icon, 'h-8 w-8')}
               </div>
-              <span className="text-sm font-bold text-white/80">{period.temp}°</span>
+              <span className="text-lg font-bold text-white/80">{period.temp}°</span>
               {period.pop > 0 && (
-                <span className="flex items-center gap-0.5 text-xs font-semibold text-blue-300">
-                  <Droplets className="h-2.5 w-2.5" />
+                <span className="flex items-center gap-0.5 text-sm font-semibold text-blue-300">
+                  <Droplets className="h-3 w-3" />
                   {period.pop}%
                 </span>
               )}
@@ -115,7 +115,7 @@ export function WeatherWidget() {
       )}
 
       {/* Location, humidity, wind, air quality */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-white/50">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base font-semibold text-white/50">
         <span className="flex items-center gap-1">
           <MapPin className="h-3.5 w-3.5" />
           {current.location}

@@ -24,15 +24,15 @@ export function ExchangeRatesWidget() {
 
         return (
           <div key={rate.pair} className="flex items-center gap-1.5">
-            <span className="text-sm font-bold">{rate.label}</span>
-            <span className="text-sm font-semibold">
+            <span className="text-base font-bold">{rate.label}</span>
+            <span className="text-base font-semibold">
               {isCommodity
                 ? `$${rate.rate.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
                 : rate.rate.toFixed(4)}
             </span>
             {hasChange && (
-              <span className={`flex items-center text-xs font-bold ${changeColor}`}>
-                <Arrow className="h-3.5 w-3.5" />
+              <span className={`flex items-center text-sm font-bold ${changeColor}`}>
+                <Arrow className="h-4 w-4" />
                 {Math.abs(rate.changePercent ?? 0).toFixed(1)}%
               </span>
             )}
