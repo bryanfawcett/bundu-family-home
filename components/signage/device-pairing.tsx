@@ -205,7 +205,7 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
 
         {/* QR Code */}
         {deviceCode && (
-          <div className="rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="mx-auto inline-block rounded-2xl bg-white p-6 shadow-2xl">
             <QRCodeSVG
               value={getSetupUrl()}
               size={200}
@@ -235,7 +235,7 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
           )}
 
           <p className="text-sm text-gray-500">
-            Visit bundu.family/setup to enter the code manually
+            Visit home.bundu.family/setup to enter the code manually
           </p>
         </div>
       </div>
