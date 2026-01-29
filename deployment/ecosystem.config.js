@@ -14,8 +14,8 @@ module.exports = {
     {
       // Main Next.js application
       name: 'bundu-portfolio',
-      script: 'npm',
-      args: 'start',
+      script: 'npx',
+      args: 'pnpm start',
       cwd: '/opt/bundu-family',
       instances: 1,
       exec_mode: 'fork',
@@ -34,8 +34,8 @@ module.exports = {
     {
       // Price fetcher service (background cron jobs)
       name: 'bundu-price-fetcher',
-      script: 'npm',
-      args: 'run price-fetcher',
+      script: 'npx',
+      args: 'pnpm run price-fetcher',
       cwd: '/opt/bundu-family',
       instances: 1,
       exec_mode: 'fork',
