@@ -140,6 +140,32 @@ export function SignageDashboard() {
     };
   }, [isPaired]);
 
+  // Auto-detect location from IP if not already set
+  useEffect(() => {
+    if (isPaired !== true) return;
+
+    // Check if location is already set
+    const weatherLocation = useSignageStore.getState().weatherLocation;
+    if (weatherLocation) return;
+
+    // Auto-detect location from IP
+    const detectLocation = async () => {
+      try {
+        const response = await fetch('/api/signage/location');
+        if (response.ok) {
+          const location = await response.json();
+          if (location?.lat && location?.lon && location?.name) {
+            setWeatherLocation(location);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to auto-detect location:', error);
+      }
+    };
+
+    detectLocation();
+  }, [isPaired, setWeatherLocation]);
+
   // Auto-refresh the page every 30 minutes to keep data fresh
   useEffect(() => {
     if (!isPaired) return;
