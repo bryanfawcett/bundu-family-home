@@ -1,19 +1,13 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-// Routes that require authentication
-const PROTECTED_ROUTES = ['/'];
-
-// Routes that are always public
-const PUBLIC_ROUTES = ['/signage', '/api/auth', '/api/signage'];
+// Subdomain configuration
+const SIGNAGE_HOSTS = ['home.bundu.family', 'localhost:3123'];
+const PORTFOLIO_HOSTS = ['portfolio.bundu.family'];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
-  // Allow public routes
-  if (PUBLIC_ROUTES.some((route) => pathname.startsWith(route))) {
-    return NextResponse.next();
-  }
+  const host = request.headers.get('host') || '';
 
   // Allow static files and Next.js internals
   if (
@@ -24,47 +18,61 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Check if route is protected
-  const isProtected = PROTECTED_ROUTES.some(
-    (route) => pathname === route || (route !== '/' && pathname.startsWith(route))
-  );
-
-  if (!isProtected) {
+  // Allow all API routes
+  if (pathname.startsWith('/api')) {
     return NextResponse.next();
   }
 
-  // Check authentication by calling our auth API
-  try {
-    const authUrl = new URL('/api/auth/google/token', request.url);
-    const authResponse = await fetch(authUrl, {
-      headers: {
-        cookie: request.headers.get('cookie') || '',
-      },
-    });
-
-    if (authResponse.ok) {
-      const data = await authResponse.json();
-      if (data.authenticated) {
-        return NextResponse.next();
-      }
+  // Signage subdomain (home.bundu.family)
+  if (SIGNAGE_HOSTS.some((h) => host.includes(h.split(':')[0]))) {
+    // Redirect root to /signage on the signage subdomain
+    if (pathname === '/') {
+      return NextResponse.rewrite(new URL('/signage', request.url));
     }
-  } catch {
-    // Auth check failed, redirect to sign in
+    // Allow /signage routes
+    if (pathname.startsWith('/signage')) {
+      return NextResponse.next();
+    }
+    // Block portfolio access on signage subdomain
+    return NextResponse.rewrite(new URL('/signage', request.url));
   }
 
-  // Not authenticated - redirect to signage page (which has QR code login)
-  const signageUrl = new URL('/signage', request.url);
-  return NextResponse.redirect(signageUrl);
+  // Portfolio subdomain (portfolio.bundu.family)
+  if (PORTFOLIO_HOSTS.some((h) => host.includes(h))) {
+    // Block /signage on portfolio subdomain - redirect to home subdomain
+    if (pathname.startsWith('/signage')) {
+      return NextResponse.redirect(new URL('https://home.bundu.family/'));
+    }
+
+    // Check authentication for portfolio
+    try {
+      const authUrl = new URL('/api/auth/google/token', request.url);
+      const authResponse = await fetch(authUrl, {
+        headers: {
+          cookie: request.headers.get('cookie') || '',
+        },
+      });
+
+      if (authResponse.ok) {
+        const data = await authResponse.json();
+        if (data.authenticated) {
+          return NextResponse.next();
+        }
+      }
+    } catch {
+      // Auth check failed
+    }
+
+    // Not authenticated - redirect to signage subdomain for login
+    return NextResponse.redirect(new URL('https://home.bundu.family/'));
+  }
+
+  // Default: allow access (for development/other hosts)
+  return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
     '/((?!_next/static|_next/image|favicon.ico).*)',
   ],
 };
