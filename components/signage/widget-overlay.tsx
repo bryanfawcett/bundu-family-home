@@ -35,7 +35,7 @@ export function WidgetOverlay({ currentPhoto, isAuthenticated, authStatus }: Wid
       {/* Three-column layout */}
       <div className="flex min-h-0 flex-1 gap-6">
         {/* Left column: Clock/Date + News */}
-        <div className="flex w-96 shrink-0 flex-col gap-4 overflow-hidden">
+        <div className="flex w-full sm:w-96 md:w-[28%] shrink-0 flex-col gap-4 overflow-hidden">
           <div className="shrink-0">
             {visibility.clock && <ClockWidget />}
           </div>
@@ -52,7 +52,7 @@ export function WidgetOverlay({ currentPhoto, isAuthenticated, authStatus }: Wid
         </div>
 
         {/* Right column: Weather + Tasks */}
-        <div className="flex w-80 shrink-0 flex-col gap-4 overflow-hidden">
+        <div className="flex w-full sm:w-80 md:w-[24%] shrink-0 flex-col gap-4 overflow-hidden">
           {visibility.weather && (
             <div className="shrink-0">
               <WeatherWidget />
@@ -67,14 +67,14 @@ export function WidgetOverlay({ currentPhoto, isAuthenticated, authStatus }: Wid
         {/* Portfolio/stocks/rates spanning left + center */}
         <div className="min-w-0 flex-1">
           {(visibility.portfolio || visibility.stocks || visibility.rates) && (
-            <div className="flex h-full flex-wrap items-center gap-5 rounded-xl bg-black/50 px-5 py-3 backdrop-blur-md">
+            <div className="flex h-full flex-wrap items-center gap-5 rounded-xl bg-black/50 px-6 py-4 backdrop-blur-md">
               {visibility.portfolio && <PortfolioSummaryWidget />}
               {(visibility.portfolio && visibility.stocks) && (
-                <div className="h-5 w-px bg-white/20" />
+                <div className="h-6 w-px bg-white/20" />
               )}
               {visibility.stocks && <StockTickerWidget />}
               {((visibility.portfolio || visibility.stocks) && visibility.rates) && (
-                <div className="h-5 w-px bg-white/20" />
+                <div className="h-6 w-px bg-white/20" />
               )}
               {visibility.rates && <ExchangeRatesWidget />}
             </div>
@@ -82,7 +82,7 @@ export function WidgetOverlay({ currentPhoto, isAuthenticated, authStatus }: Wid
         </div>
 
         {/* QR code / identity card (aligned with right column) */}
-        <div className="w-80 shrink-0">
+        <div className="w-full sm:w-80 md:w-[24%] shrink-0">
           <div className="flex justify-end">
             <div className="rounded-xl bg-black/50 px-5 py-3 backdrop-blur-md">
               {isAuthenticated ? (

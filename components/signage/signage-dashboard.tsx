@@ -140,6 +140,17 @@ export function SignageDashboard() {
     };
   }, [isPaired]);
 
+  // Auto-refresh the page every 30 minutes to keep data fresh
+  useEffect(() => {
+    if (!isPaired) return;
+
+    const refreshInterval = setInterval(() => {
+      window.location.reload();
+    }, 30 * 60 * 1000); // 30 minutes
+
+    return () => clearInterval(refreshInterval);
+  }, [isPaired]);
+
   // Keyboard shortcuts
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
