@@ -1,6 +1,10 @@
 import { Suspense } from 'react';
 import { SignageDashboard } from '@/components/signage/signage-dashboard';
 
+// Ensure signage page is not cached by Cloudflare
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default function SignagePage() {
   return (
     <Suspense

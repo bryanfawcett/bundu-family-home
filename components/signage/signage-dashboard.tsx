@@ -166,12 +166,29 @@ export function SignageDashboard() {
     detectLocation();
   }, [isPaired, setWeatherLocation]);
 
-  // Auto-refresh the page every 30 minutes to keep data fresh
+  // Auto-refresh the page every 30 minutes to keep data fresh and clear Cloudflare cache
   useEffect(() => {
     if (!isPaired) return;
 
-    const refreshInterval = setInterval(() => {
-      window.location.reload();
+    const refreshInterval = setInterval(async () => {
+      try {
+        // Call cache-bust endpoint to clear Cloudflare cache
+        await fetch('/api/signage/cache-bust', {
+          method: 'POST',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+          },
+        });
+      } catch (error) {
+        console.error('Cache bust failed:', error);
+      }
+
+      // Add cache-busting query parameter to force fresh page load
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set('_refresh', Date.now().toString());
+
+      // Reload with cache bypass
+      window.location.href = currentUrl.href;
     }, 30 * 60 * 1000); // 30 minutes
 
     return () => clearInterval(refreshInterval);
