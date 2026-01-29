@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { useSignageStore } from '@/lib/stores/signage-store';
 import { useAuthStatus } from '@/lib/hooks/use-signage-data';
 import { useWakeLock } from '@/lib/hooks/use-wake-lock';
 import { useFullscreen } from '@/lib/hooks/use-fullscreen';
@@ -8,20 +9,30 @@ import { SIGNAGE_CONFIG } from '@/lib/config/constants';
 import { PhotoSlideshow } from './photo-slideshow';
 import { WidgetOverlay } from './widget-overlay';
 import { SettingsOverlay } from './settings-overlay';
+import { OnboardingWizard } from './onboarding-wizard';
 import type { SignagePhoto } from '@/lib/types/signage';
 
 // Base resolution the UI is designed for
 const BASE_WIDTH = 1920;
 
 export function SignageDashboard() {
-  const { data: authStatus, isLoading: authLoading } = useAuthStatus();
+  const { data: authStatus } = useAuthStatus();
   const { toggle: toggleFullscreen } = useFullscreen();
+  const onboardingCompleted = useSignageStore((s) => s.onboardingCompleted);
   useWakeLock();
 
   const [showSettings, setShowSettings] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [cursorHidden, setCursorHidden] = useState(false);
   const [currentPhoto, setCurrentPhoto] = useState<SignagePhoto | null>(null);
   const [scale, setScale] = useState(1);
+
+  // Show onboarding if not completed
+  useEffect(() => {
+    if (!onboardingCompleted) {
+      setShowOnboarding(true);
+    }
+  }, [onboardingCompleted]);
 
   // Calculate scale based on screen width
   useEffect(() => {
@@ -63,6 +74,8 @@ export function SignageDashboard() {
   // Keyboard shortcuts
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (showOnboarding) return; // Disable shortcuts during onboarding
+
       if (e.key === 'f' || e.key === 'F') {
         toggleFullscreen();
       } else if (e.key === 's' || e.key === 'S') {
@@ -71,7 +84,7 @@ export function SignageDashboard() {
         setShowSettings(false);
       }
     },
-    [toggleFullscreen]
+    [toggleFullscreen, showOnboarding]
   );
 
   useEffect(() => {
@@ -102,7 +115,14 @@ export function SignageDashboard() {
       >
         <WidgetOverlay currentPhoto={currentPhoto} isAuthenticated={isAuthenticated} authStatus={authStatus} />
       </div>
-      {showSettings && (
+
+      {/* Onboarding wizard (first-time setup) */}
+      {showOnboarding && (
+        <OnboardingWizard onComplete={() => setShowOnboarding(false)} />
+      )}
+
+      {/* Settings overlay */}
+      {showSettings && !showOnboarding && (
         <SettingsOverlay onClose={() => setShowSettings(false)} isAuthenticated={isAuthenticated} />
       )}
     </div>

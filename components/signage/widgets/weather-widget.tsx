@@ -15,7 +15,6 @@ import {
   Leaf,
   Flower2,
 } from 'lucide-react';
-import { useGeolocation } from '@/lib/hooks/use-geolocation';
 import { useForecast } from '@/lib/hooks/use-signage-data';
 import { useSignageStore } from '@/lib/stores/signage-store';
 
@@ -39,11 +38,26 @@ function getWeatherIcon(icon: string, size: string = 'h-10 w-10') {
 
 export function WeatherWidget() {
   const weatherLocation = useSignageStore((s) => s.weatherLocation);
-  const { lat: geoLat, lon: geoLon } = useGeolocation();
-  // Prefer GPS when available, fall back to store default (Singapore)
-  const lat = geoLat ?? weatherLocation?.lat ?? null;
-  const lon = geoLon ?? weatherLocation?.lon ?? null;
+
+  // Use stored location only (no browser geolocation popup)
+  const lat = weatherLocation?.lat ?? null;
+  const lon = weatherLocation?.lon ?? null;
   const { data: forecast } = useForecast(lat, lon);
+
+  // If no location set, show setup message
+  if (!weatherLocation) {
+    return (
+      <div className="rounded-xl bg-black/50 p-4 backdrop-blur-md drop-shadow-lg">
+        <div className="flex items-center gap-3 text-white/60">
+          <MapPin className="h-6 w-6" />
+          <div>
+            <div className="font-medium text-white/80">Location not set</div>
+            <div className="text-sm">Press S to open settings</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!forecast) {
     return null;
