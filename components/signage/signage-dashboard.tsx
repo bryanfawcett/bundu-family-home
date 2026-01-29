@@ -9,38 +9,105 @@ import { SIGNAGE_CONFIG } from '@/lib/config/constants';
 import { PhotoSlideshow } from './photo-slideshow';
 import { WidgetOverlay } from './widget-overlay';
 import { SettingsOverlay } from './settings-overlay';
-import { OnboardingWizard } from './onboarding-wizard';
+import { DevicePairing } from './device-pairing';
 import type { SignagePhoto } from '@/lib/types/signage';
 
 // Base resolution the UI is designed for
 const BASE_WIDTH = 1920;
 
+interface DeviceSettings {
+  userName?: string;
+  weatherLocation?: { lat: number; lon: number; name: string } | null;
+  newsPreferences?: { sources: string[]; categories: string[] };
+  stockSymbols?: string[];
+  widgetVisibility?: Record<string, boolean>;
+  photoIntervalMs?: number;
+  temperatureUnit?: 'metric' | 'imperial';
+  clockFormat?: '12h' | '24h';
+  selectedCalendarId?: string | null;
+  onboardingCompleted?: boolean;
+}
+
 export function SignageDashboard() {
   const { data: authStatus } = useAuthStatus();
   const { toggle: toggleFullscreen } = useFullscreen();
-  const onboardingCompleted = useSignageStore((s) => s.onboardingCompleted);
+  const {
+    onboardingCompleted,
+    setUserName,
+    setWeatherLocation,
+    setNewsPreferences,
+    setStockSymbols,
+    setPhotoInterval,
+    setTemperatureUnit,
+    setClockFormat,
+    setSelectedCalendarId,
+    completeOnboarding,
+  } = useSignageStore();
   useWakeLock();
 
   const [showSettings, setShowSettings] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isPaired, setIsPaired] = useState<boolean | null>(null);
   const [cursorHidden, setCursorHidden] = useState(false);
   const [currentPhoto, setCurrentPhoto] = useState<SignagePhoto | null>(null);
   const [scale, setScale] = useState(1);
 
-  // Show onboarding if not completed
+  // Check if device is already paired
   useEffect(() => {
-    if (!onboardingCompleted) {
-      setShowOnboarding(true);
+    const deviceId = localStorage.getItem('bundu-device-id');
+
+    if (onboardingCompleted) {
+      // Already completed onboarding via local store
+      setIsPaired(true);
+    } else if (deviceId) {
+      // Has device ID - check with server
+      checkDeviceStatus(deviceId);
+    } else {
+      // No device ID - needs pairing
+      setIsPaired(false);
     }
   }, [onboardingCompleted]);
+
+  const checkDeviceStatus = async (deviceId: string) => {
+    try {
+      const response = await fetch(`/api/signage/device/status?deviceId=${deviceId}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.isPaired && data.settings?.onboardingCompleted) {
+          handleDevicePaired(data.settings);
+        } else if (data.isPaired) {
+          // Paired but no settings - still show as paired
+          setIsPaired(true);
+        } else {
+          setIsPaired(false);
+        }
+      } else {
+        setIsPaired(false);
+      }
+    } catch {
+      // If server check fails, use local state
+      setIsPaired(onboardingCompleted);
+    }
+  };
+
+  const handleDevicePaired = (settings: DeviceSettings) => {
+    // Sync settings from server to local store
+    if (settings.userName) setUserName(settings.userName);
+    if (settings.weatherLocation) setWeatherLocation(settings.weatherLocation);
+    if (settings.newsPreferences) setNewsPreferences(settings.newsPreferences);
+    if (settings.stockSymbols) setStockSymbols(settings.stockSymbols);
+    if (settings.photoIntervalMs) setPhotoInterval(settings.photoIntervalMs);
+    if (settings.temperatureUnit) setTemperatureUnit(settings.temperatureUnit);
+    if (settings.clockFormat) setClockFormat(settings.clockFormat);
+    if (settings.selectedCalendarId !== undefined) setSelectedCalendarId(settings.selectedCalendarId);
+
+    completeOnboarding();
+    setIsPaired(true);
+  };
 
   // Calculate scale based on screen width
   useEffect(() => {
     const updateScale = () => {
       const width = window.innerWidth;
-      // Scale up for resolutions above 1080p
-      // 2K (2560): scale = 1.33
-      // 4K (3840): scale = 2.0
       const newScale = Math.max(1, width / BASE_WIDTH);
       setScale(newScale);
     };
@@ -50,8 +117,10 @@ export function SignageDashboard() {
     return () => window.removeEventListener('resize', updateScale);
   }, []);
 
-  // Hide cursor after inactivity
+  // Hide cursor after inactivity (only when paired)
   useEffect(() => {
+    if (!isPaired) return;
+
     let timer: NodeJS.Timeout;
 
     const resetCursor = () => {
@@ -69,12 +138,12 @@ export function SignageDashboard() {
       window.removeEventListener('mousemove', resetCursor);
       window.removeEventListener('mousedown', resetCursor);
     };
-  }, []);
+  }, [isPaired]);
 
   // Keyboard shortcuts
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (showOnboarding) return; // Disable shortcuts during onboarding
+      if (!isPaired) return;
 
       if (e.key === 'f' || e.key === 'F') {
         toggleFullscreen();
@@ -84,7 +153,7 @@ export function SignageDashboard() {
         setShowSettings(false);
       }
     },
-    [toggleFullscreen, showOnboarding]
+    [toggleFullscreen, isPaired]
   );
 
   useEffect(() => {
@@ -94,16 +163,31 @@ export function SignageDashboard() {
 
   const isAuthenticated = authStatus?.authenticated ?? false;
 
+  // Still loading
+  if (isPaired === null) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-black">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-500 border-t-transparent" />
+      </div>
+    );
+  }
+
+  // Show device pairing screen if not paired
+  if (!isPaired) {
+    return <DevicePairing onPaired={handleDevicePaired} />;
+  }
+
+  // Main signage display
   return (
     <div
       className={`relative h-full w-full ${cursorHidden ? 'cursor-none' : ''}`}
       style={{
-        // Apply scaling via CSS custom property for use in child components
         // @ts-expect-error CSS custom property
         '--signage-scale': scale,
       }}
     >
       <PhotoSlideshow onPhotoChange={setCurrentPhoto} isAuthenticated={isAuthenticated} />
+
       {/* Scale the widget overlay for high-res displays */}
       <div
         className="absolute inset-0 origin-top-left"
@@ -116,13 +200,8 @@ export function SignageDashboard() {
         <WidgetOverlay currentPhoto={currentPhoto} isAuthenticated={isAuthenticated} authStatus={authStatus} />
       </div>
 
-      {/* Onboarding wizard (first-time setup) */}
-      {showOnboarding && (
-        <OnboardingWizard onComplete={() => setShowOnboarding(false)} />
-      )}
-
       {/* Settings overlay */}
-      {showSettings && !showOnboarding && (
+      {showSettings && (
         <SettingsOverlay onClose={() => setShowSettings(false)} isAuthenticated={isAuthenticated} />
       )}
     </div>

@@ -171,11 +171,37 @@ export function usePortfolioTransactions() {
   return useQuery<{ transactions: Transaction[] }>({
     queryKey: ['signage', 'portfolio-transactions'],
     queryFn: async () => {
-      const res = await fetch('/api/signage/transactions');
+      // Include deviceId to scope transactions to the device owner
+      const deviceId = typeof window !== 'undefined'
+        ? localStorage.getItem('bundu-device-id')
+        : null;
+      const params = deviceId ? `?deviceId=${deviceId}` : '';
+      const res = await fetch(`/api/signage/transactions${params}`);
       if (!res.ok) throw new Error('Failed to fetch portfolio transactions');
       return res.json();
     },
     refetchInterval: 10 * 60 * 1000, // 10 minutes
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export interface UserDevice {
+  id: string;
+  name: string;
+  type: 'tv' | 'tablet' | 'other';
+  lastSeenAt: string;
+  createdAt: string;
+  isOnline: boolean;
+}
+
+export function useUserDevices() {
+  return useQuery<{ devices: UserDevice[] }>({
+    queryKey: ['user', 'devices'],
+    queryFn: async () => {
+      const res = await fetch('/api/user/devices');
+      if (!res.ok) throw new Error('Failed to fetch devices');
+      return res.json();
+    },
+    staleTime: 30 * 1000,
   });
 }

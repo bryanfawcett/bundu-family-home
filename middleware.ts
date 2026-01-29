@@ -6,7 +6,7 @@ const SIGNAGE_HOSTS = ['home.bundu.family', 'localhost:3123'];
 const PORTFOLIO_HOSTS = ['portfolio.bundu.family'];
 
 // Public routes that don't require authentication
-const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth'];
+const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth', '/setup'];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
