@@ -13,9 +13,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="h-screen w-screen overflow-hidden">
       <body
-        className="antialiased"
+        className="antialiased h-screen w-screen overflow-hidden"
         suppressHydrationWarning
       >
         <Providers>{children}</Providers>
