@@ -15,7 +15,8 @@ This guide covers deploying the **entire application** (not just the database) t
 5. [Deployment Methods](#deployment-methods)
 6. [Post-Deployment](#post-deployment)
 7. [Monitoring & Maintenance](#monitoring--maintenance)
-8. [Troubleshooting](#troubleshooting)
+8. [Cloudflare Tunnel Configuration](#cloudflare-tunnel-configuration)
+9. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -807,6 +808,107 @@ Before going live:
 - [ ] Application accessible from browser
 - [ ] All features tested and working
 - [ ] Price fetcher running and updating data
+
+---
+
+## Cloudflare Tunnel Configuration
+
+### Subdomain Routing Setup
+
+The application uses Cloudflare Tunnel for public access with subdomain-based routing:
+
+**Subdomain Configuration:**
+- `portfolio.bundu.family` → Main portfolio app (requires authentication)
+- `home.bundu.family` → Digital signage dashboard (public access)
+
+### Cloudflared Configuration
+
+Create or update `/etc/cloudflared/config.yml` on the server:
+
+```yaml
+tunnel: YOUR_TUNNEL_ID
+credentials-file: /root/.cloudflared/YOUR_TUNNEL_ID.json
+
+ingress:
+  - hostname: home.bundu.family
+    service: http://localhost:3000
+    originRequest:
+      httpHostHeader: home.bundu.family
+      noTLSVerify: true
+  - hostname: portfolio.bundu.family
+    service: http://localhost:3000
+    originRequest:
+      httpHostHeader: portfolio.bundu.family
+      noTLSVerify: true
+  - service: http_status:404
+```
+
+**Key Configuration:**
+- `httpHostHeader`: Passes the correct hostname to the Next.js middleware for subdomain routing
+- `noTLSVerify`: Allows connection to local HTTP backend (optional if using HTTPS locally)
+- Both domains point to the same port (3000) - routing logic is handled by `middleware.ts`
+
+### Install and Start Cloudflared
+
+```bash
+# Install cloudflared (if not already installed)
+curl -L --output cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+dpkg -i cloudflared.deb
+
+# Authenticate and create tunnel (first time only)
+cloudflared tunnel login
+cloudflared tunnel create bundu-family
+
+# Copy the credentials file shown and update config.yml
+
+# Install as system service
+cloudflared service install
+
+# Start the tunnel
+systemctl start cloudflared
+systemctl enable cloudflared
+
+# Check status
+systemctl status cloudflared
+```
+
+### DNS Configuration
+
+In Cloudflare dashboard, add CNAME records:
+- `portfolio.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
+- `home.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
+
+### Middleware Routing
+
+The application's `middleware.ts` handles subdomain routing:
+- Checks the `host` header to determine which subdomain is being accessed
+- `home.bundu.family` → rewrites to `/signage` route
+- `portfolio.bundu.family` → requires Stytch authentication
+
+**After any middleware changes, restart the application:**
+```bash
+pm2 restart bundu-portfolio
+# Or with systemd
+systemctl restart bundu-portfolio
+```
+
+### Troubleshooting Cloudflare Tunnel
+
+```bash
+# Check tunnel status
+systemctl status cloudflared
+cloudflared tunnel info
+
+# View tunnel logs
+journalctl -u cloudflared -f
+
+# Test local connectivity
+curl -H "Host: portfolio.bundu.family" http://localhost:3000/
+curl -H "Host: home.bundu.family" http://localhost:3000/
+
+# Restart tunnel
+systemctl restart cloudflared
+```
 
 ---
 
