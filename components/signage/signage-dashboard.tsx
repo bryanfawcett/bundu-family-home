@@ -10,6 +10,9 @@ import { WidgetOverlay } from './widget-overlay';
 import { SettingsOverlay } from './settings-overlay';
 import type { SignagePhoto } from '@/lib/types/signage';
 
+// Base resolution the UI is designed for
+const BASE_WIDTH = 1920;
+
 export function SignageDashboard() {
   const { data: authStatus, isLoading: authLoading } = useAuthStatus();
   const { toggle: toggleFullscreen } = useFullscreen();
@@ -18,6 +21,23 @@ export function SignageDashboard() {
   const [showSettings, setShowSettings] = useState(false);
   const [cursorHidden, setCursorHidden] = useState(false);
   const [currentPhoto, setCurrentPhoto] = useState<SignagePhoto | null>(null);
+  const [scale, setScale] = useState(1);
+
+  // Calculate scale based on screen width
+  useEffect(() => {
+    const updateScale = () => {
+      const width = window.innerWidth;
+      // Scale up for resolutions above 1080p
+      // 2K (2560): scale = 1.33
+      // 4K (3840): scale = 2.0
+      const newScale = Math.max(1, width / BASE_WIDTH);
+      setScale(newScale);
+    };
+
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
 
   // Hide cursor after inactivity
   useEffect(() => {
@@ -62,9 +82,26 @@ export function SignageDashboard() {
   const isAuthenticated = authStatus?.authenticated ?? false;
 
   return (
-    <div className={`relative h-full w-full ${cursorHidden ? 'cursor-none' : ''}`}>
+    <div
+      className={`relative h-full w-full ${cursorHidden ? 'cursor-none' : ''}`}
+      style={{
+        // Apply scaling via CSS custom property for use in child components
+        // @ts-expect-error CSS custom property
+        '--signage-scale': scale,
+      }}
+    >
       <PhotoSlideshow onPhotoChange={setCurrentPhoto} isAuthenticated={isAuthenticated} />
-      <WidgetOverlay currentPhoto={currentPhoto} isAuthenticated={isAuthenticated} authStatus={authStatus} />
+      {/* Scale the widget overlay for high-res displays */}
+      <div
+        className="absolute inset-0 origin-top-left"
+        style={{
+          transform: `scale(${scale})`,
+          width: `${100 / scale}%`,
+          height: `${100 / scale}%`,
+        }}
+      >
+        <WidgetOverlay currentPhoto={currentPhoto} isAuthenticated={isAuthenticated} authStatus={authStatus} />
+      </div>
       {showSettings && (
         <SettingsOverlay onClose={() => setShowSettings(false)} isAuthenticated={isAuthenticated} />
       )}
