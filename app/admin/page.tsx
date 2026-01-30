@@ -98,7 +98,7 @@ export default function AdminDashboard() {
       <header className="sticky top-0 z-50 w-full border-b bg-white">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-4">
-            <img src="/logo.png" alt="Bundu Family" className="h-8 w-8 rounded-lg" />
+            <img src="/logo.png" alt="Bundu Family" className="h-7 w-7 rounded-lg" />
             <h1 className="text-2xl font-bold">Bundu Family Admin</h1>
           </div>
           <div className="flex items-center gap-4">
