@@ -2,12 +2,13 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // Subdomain configuration
-const SIGNAGE_HOSTS = ['home.bundu.family', 'localhost:3073'];
+const APP_LANDING_HOSTS = ['app.bundu.family', 'localhost:3073'];
+const SIGNAGE_HOSTS = ['home.bundu.family'];
 const PORTFOLIO_HOSTS = ['portfolio.bundu.family'];
 const ADMIN_HOSTS = ['admin.bundu.family'];
 
 // Public routes that don't require authentication
-const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth', '/setup'];
+const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth', '/setup', '/link'];
 
 // Shared routes that require authentication but are accessible from all subdomains
 const SHARED_AUTH_ROUTES = ['/settings'];
@@ -46,6 +47,25 @@ export async function middleware(request: NextRequest) {
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
     }
+    return NextResponse.next();
+  }
+
+  // App landing subdomain (app.bundu.family)
+  if (APP_LANDING_HOSTS.some((h) => host.includes(h.split(':')[0]))) {
+    // Allow public landing page at root
+    if (pathname === '/') {
+      return NextResponse.next();
+    }
+    // /dashboard requires authentication
+    if (pathname.startsWith('/dashboard')) {
+      if (!isAuthenticated) {
+        const loginUrl = new URL('/login', request.url);
+        loginUrl.searchParams.set('redirect', pathname);
+        return NextResponse.redirect(loginUrl);
+      }
+      return NextResponse.next();
+    }
+    // Other routes follow normal auth rules
     return NextResponse.next();
   }
 
