@@ -8,7 +8,7 @@ const PORTFOLIO_HOSTS = ['portfolio.bundu.family'];
 const ADMIN_HOSTS = ['admin.bundu.family'];
 
 // Public routes that don't require authentication
-const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth', '/setup', '/link'];
+const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth', '/setup', '/link', '/help', '/support'];
 
 // Shared routes that require authentication but are accessible from all subdomains
 const SHARED_AUTH_ROUTES = ['/settings'];
