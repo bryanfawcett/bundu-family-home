@@ -66,7 +66,7 @@ npm run service:install
 npm run dev
 ```
 
-Open [http://localhost:3123](http://localhost:3123)
+Open [http://localhost:3073](http://localhost:3073)
 
 **That's it!** The price fetcher will automatically:
 - Initialize your portfolio stocks

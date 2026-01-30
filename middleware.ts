@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // Subdomain configuration
-const SIGNAGE_HOSTS = ['home.bundu.family', 'localhost:3123'];
+const SIGNAGE_HOSTS = ['home.bundu.family', 'localhost:3073'];
 const PORTFOLIO_HOSTS = ['portfolio.bundu.family'];
 
 // Public routes that don't require authentication
