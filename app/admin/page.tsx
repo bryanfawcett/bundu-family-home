@@ -185,20 +185,21 @@ export default function AdminDashboard() {
               <CardHeader>
                 <CardTitle>CI/CD Pipeline</CardTitle>
                 <CardDescription>
-                  Access Jenkins for build and deployment management
+                  Access Jenkins on local network for build and deployment management
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <a
-                  href="http://192.168.3.206:8080"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button variant="default">
-                    Open Jenkins
-                    <span className="ml-2">→</span>
-                  </Button>
-                </a>
+                <div className="text-sm text-gray-600">
+                  <p className="mb-2">Jenkins is accessible on your local network:</p>
+                  <a
+                    href="http://192.168.3.206:8080"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-purple-600 hover:underline font-mono"
+                  >
+                    http://192.168.3.206:8080
+                  </a>
+                </div>
               </CardContent>
             </Card>
           </div>
