@@ -87,7 +87,7 @@ export default function LandingPage() {
               Share Your Life
             </span>
           </h2>
-          <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-800 mb-10 max-w-2xl mx-auto">
             A beautiful platform for tracking investments and sharing what matters most.
             Portfolio analytics for the smart investor, digital signage for the modern family.
           </p>
@@ -105,7 +105,7 @@ export default function LandingPage() {
               </Button>
             </Link>
           </div>
-          <p className="text-sm text-gray-500 mt-6">
+          <p className="text-sm text-gray-700 mt-6">
             No credit card required • Free 30-day trial • Cancel anytime
           </p>
         </div>
@@ -115,7 +115,7 @@ export default function LandingPage() {
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 bg-white/50 backdrop-blur-sm">
         <div className="text-center mb-16">
           <h3 className="text-4xl font-bold text-gray-900 mb-4">Everything You Need</h3>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-800 max-w-2xl mx-auto">
             Powerful features for investors and families, all in one beautiful platform.
           </p>
         </div>
@@ -148,7 +148,7 @@ export default function LandingPage() {
             <h3 className="text-4xl font-bold text-gray-900 mb-6">
               Built For Modern Families & Investors
             </h3>
-            <p className="text-lg text-gray-600 mb-8">
+            <p className="text-lg text-gray-800 mb-8">
               Whether you're tracking your investment portfolio or creating a beautiful
               family dashboard, Bundu Family has everything you need in one place.
             </p>
@@ -173,7 +173,7 @@ export default function LandingPage() {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-500">Portfolio Value</p>
+                    <p className="text-sm text-gray-700">Portfolio Value</p>
                     <p className="text-3xl font-bold text-gray-900">$124,567.89</p>
                   </div>
                   <div className="px-4 py-2 bg-green-100 rounded-lg">
@@ -191,15 +191,15 @@ export default function LandingPage() {
                 </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div className="text-center p-3 bg-gray-50 rounded-lg">
-                    <p className="text-xs text-gray-500 mb-1">Holdings</p>
+                    <p className="text-xs text-gray-700 mb-1">Holdings</p>
                     <p className="text-lg font-bold text-gray-900">24</p>
                   </div>
                   <div className="text-center p-3 bg-gray-50 rounded-lg">
-                    <p className="text-xs text-gray-500 mb-1">Return</p>
+                    <p className="text-xs text-gray-700 mb-1">Return</p>
                     <p className="text-lg font-bold text-green-600">+15.2%</p>
                   </div>
                   <div className="text-center p-3 bg-gray-50 rounded-lg">
-                    <p className="text-xs text-gray-500 mb-1">Devices</p>
+                    <p className="text-xs text-gray-700 mb-1">Devices</p>
                     <p className="text-lg font-bold text-gray-900">3</p>
                   </div>
                 </div>
@@ -213,7 +213,7 @@ export default function LandingPage() {
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 bg-gradient-to-br from-gray-50 to-gray-100">
         <div className="text-center mb-16">
           <h3 className="text-4xl font-bold text-gray-900 mb-4">Perfect For Everyone</h3>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-800 max-w-2xl mx-auto">
             From individual investors to wealth managers to busy families.
           </p>
         </div>
@@ -248,7 +248,7 @@ export default function LandingPage() {
               <CardTitle className="text-4xl font-bold text-gray-900 mb-4">
                 Ready to Get Started?
               </CardTitle>
-              <CardDescription className="text-xl text-gray-600">
+              <CardDescription className="text-xl text-gray-900">
                 Join families and investors who trust Bundu Family to manage their portfolios
                 and share what matters most.
               </CardDescription>
@@ -268,7 +268,7 @@ export default function LandingPage() {
                   </Button>
                 </Link>
               </div>
-              <p className="text-sm text-gray-500 mt-6">
+              <p className="text-sm text-gray-700 mt-6">
                 Start your 30-day free trial. No credit card required.
               </p>
             </CardContent>
