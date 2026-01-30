@@ -3,8 +3,8 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "Bundu Family Portfolio Manager",
-  description: "Professional portfolio management by Nyuchi Africa",
+  title: "Bundu Family App",
+  description: "Portfolio tracking and digital signage platform by Nyuchi Africa",
 };
 
 export default function RootLayout({
@@ -13,9 +13,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-screen w-screen overflow-hidden">
+    <html lang="en">
       <body
-        className="antialiased h-screen w-screen overflow-hidden"
+        className="antialiased"
         suppressHydrationWarning
       >
         <Providers>{children}</Providers>
