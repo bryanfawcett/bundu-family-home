@@ -840,13 +840,18 @@ ingress:
     originRequest:
       httpHostHeader: portfolio.bundu.family
       noTLSVerify: true
+  - hostname: admin.bundu.family
+    service: http://localhost:3000
+    originRequest:
+      httpHostHeader: admin.bundu.family
+      noTLSVerify: true
   - service: http_status:404
 ```
 
 **Key Configuration:**
 - `httpHostHeader`: Passes the correct hostname to the Next.js middleware for subdomain routing
 - `noTLSVerify`: Allows connection to local HTTP backend (optional if using HTTPS locally)
-- Both domains point to the same port (3000) - routing logic is handled by `middleware.ts`
+- All three domains point to the same port (3000) - routing logic is handled by `middleware.ts`
 
 ### Install and Start Cloudflared
 
@@ -877,13 +882,15 @@ systemctl status cloudflared
 In Cloudflare dashboard, add CNAME records:
 - `portfolio.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
 - `home.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
+- `admin.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
 
 ### Middleware Routing
 
 The application's `middleware.ts` handles subdomain routing:
 - Checks the `host` header to determine which subdomain is being accessed
-- `home.bundu.family` → rewrites to `/signage` route
-- `portfolio.bundu.family` → requires Stytch authentication
+- `home.bundu.family` → rewrites to `/signage` route (public access)
+- `portfolio.bundu.family` → requires Stytch authentication (stytch_member role)
+- `admin.bundu.family` → requires Stytch authentication (stytch_admin role for full access)
 
 **After any middleware changes, restart the application:**
 ```bash

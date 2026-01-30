@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 // Subdomain configuration
 const SIGNAGE_HOSTS = ['home.bundu.family', 'localhost:3073'];
 const PORTFOLIO_HOSTS = ['portfolio.bundu.family'];
+const ADMIN_HOSTS = ['admin.bundu.family'];
 
 // Public routes that don't require authentication
 const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth', '/setup'];
@@ -51,9 +52,12 @@ export async function middleware(request: NextRequest) {
 
   // Portfolio subdomain (portfolio.bundu.family)
   if (PORTFOLIO_HOSTS.some((h) => host.includes(h))) {
-    // Block /signage on portfolio subdomain - redirect to home subdomain
+    // Block /signage and /admin on portfolio subdomain
     if (pathname.startsWith('/signage')) {
       return NextResponse.redirect(new URL('https://home.bundu.family/'));
+    }
+    if (pathname.startsWith('/admin')) {
+      return NextResponse.redirect(new URL('https://admin.bundu.family/'));
     }
 
     // Check Stytch authentication for portfolio
@@ -62,6 +66,37 @@ export async function middleware(request: NextRequest) {
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
+    }
+
+    return NextResponse.next();
+  }
+
+  // Admin subdomain (admin.bundu.family)
+  if (ADMIN_HOSTS.some((h) => host.includes(h))) {
+    // Block /signage and /portfolio on admin subdomain
+    if (pathname.startsWith('/signage')) {
+      return NextResponse.redirect(new URL('https://home.bundu.family/'));
+    }
+    if (pathname.startsWith('/portfolio')) {
+      return NextResponse.redirect(new URL('https://portfolio.bundu.family/'));
+    }
+
+    // Redirect root to /admin
+    if (pathname === '/') {
+      return NextResponse.rewrite(new URL('/admin', request.url));
+    }
+
+    // Check Stytch authentication for admin
+    if (!isAuthenticated) {
+      // Not authenticated - redirect to login
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // Admin routes require authentication (RBAC check happens in the page component)
+    if (pathname.startsWith('/admin')) {
+      return NextResponse.next();
     }
 
     return NextResponse.next();
