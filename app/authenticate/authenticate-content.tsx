@@ -27,20 +27,10 @@ function AuthenticateInner() {
 
     try {
       if (tokenType === 'discovery') {
-        // B2B discovery flow
-        const discoveryResponse = await stytch.magicLinks.discovery.authenticate({
+        // B2B discovery flow - authentication handles organization selection automatically
+        await stytch.magicLinks.discovery.authenticate({
           discovery_magic_links_token: token,
         });
-
-        // If there's a discovered organization, exchange for a session
-        if (discoveryResponse.discovered_organizations?.length > 0) {
-          const org = discoveryResponse.discovered_organizations[0];
-          await stytch.discovery.intermediateSessions.exchange({
-            intermediate_session_token: discoveryResponse.intermediate_session_token,
-            organization_id: org.organization.organization_id,
-            session_duration_minutes: 60 * 24 * 7, // 7 days
-          });
-        }
       } else if (tokenType === 'oauth') {
         // B2B OAuth discovery flow
         await stytch.oauth.discovery.authenticate({

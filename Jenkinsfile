@@ -17,13 +17,20 @@ pipeline {
                     git fetch origin main
                     git reset --hard origin/main
 
-                    # Install dependencies using npx pnpm (no root permissions needed)
-                    npx pnpm@latest install --frozen-lockfile
+                    # Clean old builds and dependencies
+                    echo "🧹 Cleaning old builds..."
+                    rm -rf .next node_modules .turbo
 
-                    # Build application
+                    # Install dependencies using npx pnpm (clean install)
+                    echo "📦 Installing dependencies..."
+                    npx pnpm@latest install
+
+                    # Build application (clean build)
+                    echo "🔨 Building application..."
                     npx pnpm@latest run build
 
                     # Restart PM2
+                    echo "🔄 Restarting PM2..."
                     pm2 restart ${PM2_APP_NAME} || pm2 start deployment/ecosystem.config.js
                     pm2 save
 
