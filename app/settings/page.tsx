@@ -114,13 +114,10 @@ export default function SettingsPage() {
     );
   }
 
-  const userEmail = stytchUser.emails?.[0]?.email || 'No email';
-  const userName = dbUser?.name ||
-    (typeof stytchUser.name === 'string' ? stytchUser.name :
-     typeof stytchUser.name === 'object' && stytchUser.name ?
-       `${stytchUser.name.first_name || ''} ${stytchUser.name.last_name || ''}`.trim() :
-       undefined);
-  const userId = stytchUser.user_id;
+  // B2B Member fields
+  const userEmail = stytchUser.email_address || 'No email';
+  const userName = dbUser?.name || stytchUser.name || userEmail.split('@')[0];
+  const userId = stytchUser.member_id;
 
   return (
     <div className="min-h-screen bg-gray-50">
