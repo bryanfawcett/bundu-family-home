@@ -75,9 +75,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-blue-600">
-                <Sparkles className="h-6 w-6 text-white" />
-              </div>
+              <img src="/logo.png" alt="Bundu Family" className="h-10 w-10 rounded-xl" />
               <div>
                 <h1 className="text-xl font-bold text-gray-900">Bundu Family</h1>
                 <p className="text-xs text-gray-500">Portfolio & Signage Platform</p>
@@ -314,9 +312,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-purple-600 to-blue-600">
-                  <Sparkles className="h-5 w-5 text-white" />
-                </div>
+                <img src="/logo.png" alt="Bundu Family" className="h-8 w-8 rounded-lg" />
                 <h3 className="font-bold text-gray-900">Bundu Family</h3>
               </div>
               <p className="text-sm text-gray-600">
