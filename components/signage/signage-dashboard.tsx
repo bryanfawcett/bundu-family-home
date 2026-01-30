@@ -13,7 +13,8 @@ import { DevicePairing } from './device-pairing';
 import type { SignagePhoto } from '@/lib/types/signage';
 
 // Base resolution the UI is designed for
-const BASE_WIDTH = 1920;
+// Using a higher base to make text larger on all screens
+const BASE_WIDTH = 1280;
 
 interface DeviceSettings {
   userName?: string;

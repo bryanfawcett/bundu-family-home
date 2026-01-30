@@ -75,7 +75,7 @@ function MiniWeekStrip({ events }: { events: CalendarEvent[] }) {
   });
 
   return (
-    <div className="mb-4 flex gap-2">
+    <div className="mb-6 flex gap-3">
       {days.map((day) => {
         const dayKey = format(day, 'yyyy-MM-dd');
         const hasEvents = eventDates.has(dayKey);
@@ -83,22 +83,22 @@ function MiniWeekStrip({ events }: { events: CalendarEvent[] }) {
         return (
           <div
             key={dayKey}
-            className={`flex flex-1 flex-col items-center rounded-xl py-2 ${
+            className={`flex flex-1 flex-col items-center rounded-xl py-3 ${
               isCurrentDay ? 'bg-white/15' : 'bg-white/5'
             }`}
           >
-            <span className="text-xs font-bold uppercase tracking-wider text-white/50">
+            <span className="text-base font-bold uppercase tracking-wider text-white/50">
               {format(day, 'EEE')}
             </span>
             <span
-              className={`mt-0.5 text-2xl font-bold ${
+              className={`mt-1 text-3xl font-bold ${
                 isCurrentDay ? 'text-white' : 'text-white/70'
               }`}
             >
               {format(day, 'd')}
             </span>
             {hasEvents && (
-              <div className="mt-1 h-1.5 w-1.5 rounded-full bg-purple-400" />
+              <div className="mt-2 h-2 w-2 rounded-full bg-purple-400" />
             )}
           </div>
         );
@@ -116,12 +116,12 @@ export function CalendarWidget() {
 
   if (events.length === 0) {
     return (
-      <div className="flex w-full flex-col rounded-2xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
-        <div className="mb-3 flex items-center gap-2 text-base font-bold text-white/50">
-          <Calendar className="h-5 w-5" />
+      <div className="flex w-full flex-col rounded-2xl bg-black/50 p-8 backdrop-blur-md drop-shadow-lg">
+        <div className="mb-4 flex items-center gap-3 text-2xl font-bold text-white/50">
+          <Calendar className="h-7 w-7" />
           Upcoming Events
         </div>
-        <div className="flex items-center justify-center py-8 text-lg font-semibold text-white/30">
+        <div className="flex items-center justify-center py-12 text-2xl font-semibold text-white/30">
           No upcoming events
         </div>
       </div>
@@ -144,47 +144,47 @@ export function CalendarWidget() {
   }).filter((g) => g.events.length > 0);
 
   return (
-    <div className="flex w-full flex-col rounded-2xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
-      <div className="mb-3 flex items-center gap-2 text-base font-bold text-white/50">
-        <Calendar className="h-5 w-5" />
+    <div className="flex w-full flex-col rounded-2xl bg-black/50 p-8 backdrop-blur-md drop-shadow-lg">
+      <div className="mb-4 flex items-center gap-3 text-2xl font-bold text-white/50">
+        <Calendar className="h-7 w-7" />
         Upcoming Events
       </div>
 
       <MiniWeekStrip events={events} />
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {dayGroups.map((group) => (
           <div key={group.label}>
-            <div className="mb-1.5 text-sm font-bold uppercase tracking-wider text-white/50">
+            <div className="mb-2 text-xl font-bold uppercase tracking-wider text-white/50">
               {group.label}
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-3">
               {group.events.map((event) => (
                 <div
                   key={event.id}
-                  className="flex gap-3 rounded-xl bg-white/5 px-3 py-2"
+                  className="flex gap-4 rounded-xl bg-white/5 px-5 py-4"
                 >
                   <div
-                    className="mt-1 h-full w-1 shrink-0 rounded-full"
+                    className="mt-1 h-full w-1.5 shrink-0 rounded-full"
                     style={{ backgroundColor: event.calendarColor || '#a78bfa' }}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="text-base font-semibold leading-snug text-white/90">
+                    <div className="text-2xl font-semibold leading-snug text-white/90">
                       {event.summary}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-3 text-sm font-medium text-white/50">
+                    <div className="mt-1 flex items-center gap-4 text-lg font-medium text-white/50">
                       <span>{formatEventTime(event.start, event.end, event.allDay)}</span>
                       {event.calendarName && (
                         <span
-                          className="text-xs font-semibold"
+                          className="text-base font-semibold"
                           style={{ color: event.calendarColor || '#a78bfa' }}
                         >
                           {event.calendarName}
                         </span>
                       )}
                       {event.location && (
-                        <span className="flex items-center gap-1 text-white/40">
-                          <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="flex items-center gap-1.5 text-white/40">
+                          <MapPin className="h-4 w-4 shrink-0" />
                           <span className="truncate">{event.location}</span>
                         </span>
                       )}
@@ -193,7 +193,7 @@ export function CalendarWidget() {
                 </div>
               ))}
               {group.overflow > 0 && (
-                <div className="pl-7 text-xs font-semibold text-white/30">
+                <div className="pl-10 text-lg font-semibold text-white/30">
                   +{group.overflow} more
                 </div>
               )}

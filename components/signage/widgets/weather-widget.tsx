@@ -47,12 +47,12 @@ export function WeatherWidget() {
   // If no location set, show setup message
   if (!weatherLocation) {
     return (
-      <div className="rounded-xl bg-black/50 p-4 backdrop-blur-md drop-shadow-lg">
-        <div className="flex items-center gap-3 text-white/60">
-          <MapPin className="h-6 w-6" />
+      <div className="rounded-xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
+        <div className="flex items-center gap-4 text-white/60">
+          <MapPin className="h-8 w-8" />
           <div>
-            <div className="font-medium text-white/80">Location not set</div>
-            <div className="text-sm">Press S to open settings</div>
+            <div className="text-2xl font-medium text-white/80">Location not set</div>
+            <div className="text-xl">Press S to open settings</div>
           </div>
         </div>
       </div>
@@ -66,15 +66,15 @@ export function WeatherWidget() {
   const { current, periods, rainAlert, airQuality, pollen } = forecast;
 
   return (
-    <div className="rounded-xl bg-black/50 p-4 backdrop-blur-md drop-shadow-lg">
+    <div className="rounded-xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
       {/* Current conditions */}
-      <div className="flex items-center gap-4">
-        {getWeatherIcon(current.icon, 'h-16 w-16')}
+      <div className="flex items-center gap-6">
+        {getWeatherIcon(current.icon, 'h-24 w-24')}
         <div>
-          <div className="text-6xl font-medium text-white">{current.temp}°</div>
-          <div className="text-lg font-medium capitalize text-white/60">{current.description || current.condition}</div>
+          <div className="text-8xl font-medium leading-none text-white">{current.temp}°</div>
+          <div className="mt-2 text-2xl font-medium capitalize text-white/60">{current.description || current.condition}</div>
         </div>
-        <div className="ml-auto text-right text-base font-semibold text-white/40">
+        <div className="ml-auto text-right text-2xl font-semibold text-white/40">
           <div>H: {current.tempMax}°</div>
           <div>L: {current.tempMin}°</div>
         </div>
@@ -82,30 +82,30 @@ export function WeatherWidget() {
 
       {/* Rain alert */}
       {rainAlert && (
-        <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-blue-500/20 px-3 py-1.5 text-base font-semibold text-blue-300">
-          <Umbrella className="h-5 w-5 shrink-0" />
+        <div className="mt-4 flex items-center gap-3 rounded-lg bg-blue-500/20 px-4 py-3 text-xl font-semibold text-blue-300">
+          <Umbrella className="h-6 w-6 shrink-0" />
           {rainAlert}
         </div>
       )}
 
       {/* Morning / Afternoon / Night */}
       {periods.length > 0 && (
-        <div className="mt-3 flex gap-3">
+        <div className="mt-4 flex gap-4">
           {periods.map((period) => (
             <div
               key={period.label}
-              className="flex flex-1 flex-col items-center rounded-lg bg-white/5 py-2"
+              className="flex flex-1 flex-col items-center rounded-lg bg-white/5 py-3"
             >
-              <span className="text-sm font-bold uppercase tracking-wider text-white/50">
+              <span className="text-lg font-bold uppercase tracking-wider text-white/50">
                 {period.label}
               </span>
-              <div className="my-1">
-                {getWeatherIcon(period.icon, 'h-8 w-8')}
+              <div className="my-2">
+                {getWeatherIcon(period.icon, 'h-12 w-12')}
               </div>
-              <span className="text-lg font-bold text-white/80">{period.temp}°</span>
+              <span className="text-2xl font-bold text-white/80">{period.temp}°</span>
               {period.pop > 0 && (
-                <span className="flex items-center gap-0.5 text-sm font-semibold text-blue-300">
-                  <Droplets className="h-3 w-3" />
+                <span className="flex items-center gap-1 text-lg font-semibold text-blue-300">
+                  <Droplets className="h-4 w-4" />
                   {period.pop}%
                 </span>
               )}
@@ -115,37 +115,37 @@ export function WeatherWidget() {
       )}
 
       {/* Location, humidity, wind, air quality */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base font-semibold text-white/50">
-        <span className="flex items-center gap-1">
-          <MapPin className="h-3.5 w-3.5" />
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xl font-semibold text-white/50">
+        <span className="flex items-center gap-2">
+          <MapPin className="h-5 w-5" />
           {current.location}
         </span>
-        <span className="flex items-center gap-1">
-          <Droplets className="h-3.5 w-3.5" />
+        <span className="flex items-center gap-2">
+          <Droplets className="h-5 w-5" />
           {current.humidity}%
         </span>
-        <span className="flex items-center gap-1">
-          <Wind className="h-3.5 w-3.5" />
+        <span className="flex items-center gap-2">
+          <Wind className="h-5 w-5" />
           {current.windSpeed} km/h
         </span>
         {airQuality && (
-          <span className={`flex items-center gap-1 ${
+          <span className={`flex items-center gap-2 ${
             airQuality.aqi <= 2 ? 'text-emerald-400' :
             airQuality.aqi === 3 ? 'text-amber-400' :
             'text-red-400'
           }`}>
-            <Leaf className="h-3.5 w-3.5" />
+            <Leaf className="h-5 w-5" />
             Air: {airQuality.label}
           </span>
         )}
         {pollen && (pollen.grass.level > 0 || pollen.tree.level > 0 || pollen.weed.level > 0) && (
-          <span className={`flex items-center gap-1 ${
+          <span className={`flex items-center gap-2 ${
             Math.max(pollen.grass.level, pollen.tree.level, pollen.weed.level) <= 1 ? 'text-emerald-400' :
             Math.max(pollen.grass.level, pollen.tree.level, pollen.weed.level) <= 2 ? 'text-lime-400' :
             Math.max(pollen.grass.level, pollen.tree.level, pollen.weed.level) <= 3 ? 'text-amber-400' :
             'text-red-400'
           }`}>
-            <Flower2 className="h-3.5 w-3.5" />
+            <Flower2 className="h-5 w-5" />
             Pollen: {[
               pollen.grass.level > 0 && `Grass ${pollen.grass.label}`,
               pollen.tree.level > 0 && `Tree ${pollen.tree.label}`,

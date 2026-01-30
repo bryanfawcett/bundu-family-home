@@ -19,11 +19,11 @@ export function ClockWidget() {
 
   return (
     <div className="drop-shadow-lg">
-      <div className="flex items-baseline gap-2">
-        <span className="text-9xl font-light tracking-tight text-white">{timeStr}</span>
-        {ampm && <span className="text-4xl font-medium text-white/70">{ampm}</span>}
+      <div className="flex items-baseline gap-3">
+        <span className="text-[10rem] font-light leading-none tracking-tight text-white">{timeStr}</span>
+        {ampm && <span className="text-6xl font-medium text-white/70">{ampm}</span>}
       </div>
-      <div className="mt-3 text-3xl font-medium text-white/70">{dateStr}</div>
+      <div className="mt-4 text-5xl font-medium text-white/70">{dateStr}</div>
     </div>
   );
 }
