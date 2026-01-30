@@ -103,6 +103,12 @@ export default function AdminDashboard() {
           </div>
           <div className="flex items-center gap-4">
             <Badge variant="default">Admin</Badge>
+            <Link href="/settings">
+              <Button variant="outline">
+                <Settings className="mr-2 h-4 w-4" />
+                Settings
+              </Button>
+            </Link>
             <Link href="https://portfolio.bundu.family">
               <Button variant="outline">Back to Portfolio</Button>
             </Link>

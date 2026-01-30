@@ -9,6 +9,9 @@ const ADMIN_HOSTS = ['admin.bundu.family'];
 // Public routes that don't require authentication
 const PUBLIC_ROUTES = ['/login', '/authenticate', '/api/auth', '/setup'];
 
+// Shared routes that require authentication but are accessible from all subdomains
+const SHARED_AUTH_ROUTES = ['/settings'];
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host') || '';
@@ -35,6 +38,16 @@ export async function middleware(request: NextRequest) {
   // Check for Stytch session cookie
   const stytchSession = request.cookies.get('stytch_session')?.value;
   const isAuthenticated = !!stytchSession;
+
+  // Handle shared authenticated routes (accessible from all subdomains)
+  if (SHARED_AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
+    if (!isAuthenticated) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
+  }
 
   // Signage subdomain (home.bundu.family)
   if (SIGNAGE_HOSTS.some((h) => host.includes(h.split(':')[0]))) {
