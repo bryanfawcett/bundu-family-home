@@ -171,7 +171,7 @@ export default function SetupWizard({ deviceCode }: SetupWizardProps) {
   if (!isInitialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800">
-        <div className="animate-pulse text-gray-400">Loading...</div>
+        <div className="animate-pulse text-gray-50">Loading...</div>
       </div>
     );
   }
@@ -186,7 +186,7 @@ export default function SetupWizard({ deviceCode }: SetupWizardProps) {
               <Tv className="h-8 w-8 text-purple-400" />
             </div>
             <h1 className="text-2xl font-bold text-white">Set Up Your Display</h1>
-            <p className="mt-2 text-gray-400">Code: {deviceCode}</p>
+            <p className="mt-2 text-gray-50">Code: {deviceCode}</p>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow-2xl">
@@ -195,13 +195,13 @@ export default function SetupWizard({ deviceCode }: SetupWizardProps) {
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
                   <Check className="h-6 w-6 text-green-600" />
                 </div>
-                <p className="text-gray-700">Check your email for a magic link to continue setup!</p>
+                <p className="text-gray-900">Check your email for a magic link to continue setup!</p>
               </div>
             ) : (
               <>
                 <button
                   onClick={handleGoogleOAuth}
-                  className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-700 transition-colors hover:bg-gray-50"
+                  className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 transition-colors hover:bg-gray-50"
                 >
                   <svg className="h-5 w-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -214,7 +214,7 @@ export default function SetupWizard({ deviceCode }: SetupWizardProps) {
 
                 <div className="my-4 flex items-center">
                   <div className="flex-1 border-t border-gray-300" />
-                  <span className="px-3 text-sm text-gray-500">or</span>
+                  <span className="px-3 text-sm text-gray-900">or</span>
                   <div className="flex-1 border-t border-gray-300" />
                 </div>
 
@@ -224,7 +224,7 @@ export default function SetupWizard({ deviceCode }: SetupWizardProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email address"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 placeholder-gray-400 focus:border-purple-500 focus:outline-none"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 placeholder-gray-900 focus:border-purple-500 focus:outline-none"
                     required
                   />
                   <button

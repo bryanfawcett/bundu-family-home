@@ -60,7 +60,7 @@ export function Header() {
               className={`text-sm font-medium transition-colors ${
                 pathname === link.href
                   ? "text-purple-600"
-                  : "text-gray-600 hover:text-gray-900"
+                  : "text-gray-900 hover:text-gray-900"
               }`}
             >
               {link.label}

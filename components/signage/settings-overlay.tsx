@@ -284,7 +284,7 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
                             <span className="text-sm text-white truncate">{device.name}</span>
                             <span className="flex items-center gap-1">
                               <Circle
-                                className={`h-2 w-2 ${device.isOnline ? 'fill-green-400 text-green-400' : 'fill-gray-500 text-gray-500'}`}
+                                className={`h-2 w-2 ${device.isOnline ? 'fill-green-400 text-green-400' : 'fill-gray-50 text-gray-50'}`}
                               />
                               <span className="text-xs text-white/40">
                                 {device.isOnline ? 'Online' : 'Offline'}

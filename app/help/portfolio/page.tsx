@@ -156,7 +156,7 @@ export default function PortfolioHelpPage() {
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Portfolio Management Guide
             </h1>
-            <p className="text-xl text-gray-600">
+            <p className="text-xl text-gray-900">
               Track your investments, analyze performance, and get AI-powered insights.
             </p>
           </div>
@@ -211,7 +211,7 @@ export default function PortfolioHelpPage() {
                                 <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
                                   <span className="text-sm font-bold text-blue-600">{idx + 1}</span>
                                 </div>
-                                <p className="text-gray-700">{step}</p>
+                                <p className="text-gray-900">{step}</p>
                               </div>
                             ))}
                           </div>
@@ -225,7 +225,7 @@ export default function PortfolioHelpPage() {
                                 <DollarSign className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
                                 <div>
                                   <p className="font-semibold text-gray-900">{metric.name}</p>
-                                  <p className="text-sm text-gray-600">{metric.description}</p>
+                                  <p className="text-sm text-gray-900">{metric.description}</p>
                                 </div>
                               </div>
                             ))}
@@ -238,7 +238,7 @@ export default function PortfolioHelpPage() {
                             {section.features.map((feature, idx) => (
                               <div key={idx} className="flex items-start gap-3">
                                 <div className="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0 mt-2" />
-                                <p className="text-gray-700">{feature}</p>
+                                <p className="text-gray-900">{feature}</p>
                               </div>
                             ))}
                           </div>
@@ -249,7 +249,7 @@ export default function PortfolioHelpPage() {
                             <p className="font-semibold text-gray-900 mb-2">💡 Tips:</p>
                             <ul className="space-y-1">
                               {section.tips.map((tip, idx) => (
-                                <li key={idx} className="text-sm text-gray-700">• {tip}</li>
+                                <li key={idx} className="text-sm text-gray-900">• {tip}</li>
                               ))}
                             </ul>
                           </div>
@@ -268,7 +268,7 @@ export default function PortfolioHelpPage() {
               <h3 className="text-2xl font-bold text-gray-900 mb-4">
                 Ready to Start Tracking?
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-gray-900 mb-6">
                 Head to your dashboard and add your first transaction.
               </p>
               <Link href="/dashboard">

@@ -26,7 +26,7 @@ export function Footer() {
           </div>
           <div className="flex flex-col">
             <span className="text-xl font-bold text-gray-900">Bundu Family</span>
-            <span className="text-xs text-gray-500 italic hidden sm:inline">
+            <span className="text-xs text-gray-900 italic hidden sm:inline">
               Portfolio & Signage Platform
             </span>
           </div>
@@ -38,7 +38,7 @@ export function Footer() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              className="text-sm text-gray-900 hover:text-gray-900 transition-colors"
             >
               {link.label}
             </Link>
@@ -46,7 +46,7 @@ export function Footer() {
         </nav>
 
         {/* Right */}
-        <div className="flex items-center gap-6 text-sm text-gray-500">
+        <div className="flex items-center gap-6 text-sm text-gray-900">
           <span>
             By{" "}
             <Link href="https://nyuchi.africa" className="text-purple-600 font-semibold hover:underline">

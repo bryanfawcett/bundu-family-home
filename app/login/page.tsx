@@ -7,7 +7,7 @@ const LoginForm = dynamic(() => import('./login-form'), {
   ssr: false,
   loading: () => (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800">
-      <div className="animate-pulse text-gray-400">Loading...</div>
+      <div className="animate-pulse text-gray-50">Loading...</div>
     </div>
   ),
 });

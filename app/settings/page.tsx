@@ -108,7 +108,7 @@ export default function SettingsPage() {
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-purple-500 border-t-transparent" />
-          <p className="text-gray-500">Loading...</p>
+          <p className="text-gray-900">Loading...</p>
         </div>
       </div>
     );
@@ -147,21 +147,21 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-500">Email</label>
+                <label className="text-sm font-medium text-gray-900">Email</label>
                 <p className="text-lg">{userEmail}</p>
               </div>
               {userName && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Name</label>
+                  <label className="text-sm font-medium text-gray-900">Name</label>
                   <p className="text-lg">{userName}</p>
                 </div>
               )}
               <div>
-                <label className="text-sm font-medium text-gray-500">User ID</label>
-                <p className="font-mono text-sm text-gray-600">{userId}</p>
+                <label className="text-sm font-medium text-gray-900">User ID</label>
+                <p className="font-mono text-sm text-gray-900">{userId}</p>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-500">Organization</label>
+                <label className="text-sm font-medium text-gray-900">Organization</label>
                 <p className="text-lg">Bundu Family</p>
               </div>
             </CardContent>
@@ -192,16 +192,16 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent>
               {loading ? (
-                <div className="py-8 text-center text-gray-500">
+                <div className="py-8 text-center text-gray-900">
                   Loading devices...
                 </div>
               ) : devices.length === 0 ? (
                 <div className="py-8 text-center">
-                  <Tv className="mx-auto mb-4 h-12 w-12 text-gray-400" />
+                  <Tv className="mx-auto mb-4 h-12 w-12 text-gray-900" />
                   <p className="mb-2 text-lg font-medium text-gray-900">
                     No devices connected
                   </p>
-                  <p className="mb-4 text-sm text-gray-500">
+                  <p className="mb-4 text-sm text-gray-900">
                     Open{' '}
                     <a
                       href="https://home.bundu.family"
@@ -261,10 +261,10 @@ export default function SettingsPage() {
                                 <Badge variant="secondary">Offline</Badge>
                               )}
                             </div>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-gray-900">
                               Last seen: {formatDate(device.lastSeenAt)}
                             </p>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-gray-900">
                               Added: {formatDate(device.createdAt)}
                             </p>
                           </div>
@@ -310,7 +310,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <p className="font-medium">Open signage on your TV</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-900">
                     Navigate to{' '}
                     <a
                       href="https://home.bundu.family"
@@ -328,7 +328,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <p className="font-medium">Link the device</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-900">
                     On your phone, visit{' '}
                     <Link
                       href="/link"
@@ -346,7 +346,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <p className="font-medium">Complete setup</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-900">
                     Configure your device preferences and it will appear in your connected devices
                   </p>
                 </div>

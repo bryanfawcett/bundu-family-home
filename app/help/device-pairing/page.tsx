@@ -160,7 +160,7 @@ export default function DevicePairingPage() {
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Device Pairing Guide
             </h1>
-            <p className="text-xl text-gray-600">
+            <p className="text-xl text-gray-900">
               Connect your TV or display to show your family dashboard in minutes.
             </p>
           </div>
@@ -173,12 +173,12 @@ export default function DevicePairingPage() {
                 <div>
                   <Tv className="h-12 w-12 text-green-600 mx-auto mb-3" />
                   <p className="font-semibold text-gray-900">On Your TV</p>
-                  <p className="text-sm text-gray-600 mt-1">home.bundu.family</p>
+                  <p className="text-sm text-gray-900 mt-1">home.bundu.family</p>
                 </div>
                 <div>
                   <Smartphone className="h-12 w-12 text-blue-600 mx-auto mb-3" />
                   <p className="font-semibold text-gray-900">On Your Phone</p>
-                  <p className="text-sm text-gray-600 mt-1">app.bundu.family/link</p>
+                  <p className="text-sm text-gray-900 mt-1">app.bundu.family/link</p>
                 </div>
               </div>
             </CardContent>
@@ -211,7 +211,7 @@ export default function DevicePairingPage() {
                       {step.details.map((detail, idx) => (
                         <div key={idx} className="flex items-start gap-3">
                           <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                          <p className="text-gray-700">{detail}</p>
+                          <p className="text-gray-900">{detail}</p>
                         </div>
                       ))}
                     </div>
@@ -247,7 +247,7 @@ export default function DevicePairingPage() {
                           <div className="w-6 h-6 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0 mt-0.5">
                             <span className="text-xs font-bold text-orange-600">{sIdx + 1}</span>
                           </div>
-                          <p className="text-gray-700">{solution}</p>
+                          <p className="text-gray-900">{solution}</p>
                         </div>
                       ))}
                     </div>
@@ -267,7 +267,7 @@ export default function DevicePairingPage() {
                 {tips.map((tip, idx) => (
                   <div key={idx} className="flex items-start gap-3">
                     <div className="w-2 h-2 rounded-full bg-purple-600 flex-shrink-0 mt-2" />
-                    <p className="text-gray-700">{tip}</p>
+                    <p className="text-gray-900">{tip}</p>
                   </div>
                 ))}
               </div>
@@ -281,7 +281,7 @@ export default function DevicePairingPage() {
               <h3 className="text-2xl font-bold text-gray-900 mb-4">
                 Ready to Pair Your Device?
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-gray-900 mb-6">
                 Follow the steps above to connect your TV to Bundu Family.
               </p>
               <Link href="/link">

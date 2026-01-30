@@ -51,7 +51,7 @@ export default function LoginForm() {
   if (!isInitialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800">
-        <div className="animate-pulse text-gray-400">Loading...</div>
+        <div className="animate-pulse text-gray-50">Loading...</div>
       </div>
     );
   }
@@ -65,14 +65,14 @@ export default function LoginForm() {
       <div className="w-full max-w-md mx-4">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-white">Bundu Family</h1>
-          <p className="mt-2 text-gray-400">Sign in to your account</p>
+          <p className="mt-2 text-gray-50">Sign in to your account</p>
         </div>
 
         <div className="rounded-xl bg-white p-8 shadow-2xl">
           {/* Google OAuth */}
           <button
             onClick={handleGoogleOAuth}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-700 transition-colors hover:bg-gray-50"
+            className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 transition-colors hover:bg-gray-50"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24">
               <path
@@ -97,13 +97,13 @@ export default function LoginForm() {
 
           <div className="my-6 flex items-center">
             <div className="flex-1 border-t border-gray-300" />
-            <span className="px-4 text-sm text-gray-500">or</span>
+            <span className="px-4 text-sm text-gray-900">or</span>
             <div className="flex-1 border-t border-gray-300" />
           </div>
 
           {/* Email Magic Link */}
           <form onSubmit={handleMagicLink}>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-900">
               Email address
             </label>
             <input
@@ -137,7 +137,7 @@ export default function LoginForm() {
           )}
         </div>
 
-        <p className="mt-6 text-center text-sm text-gray-400">
+        <p className="mt-6 text-center text-sm text-gray-50">
           By signing in, you agree to our Terms of Service and Privacy Policy.
         </p>
       </div>

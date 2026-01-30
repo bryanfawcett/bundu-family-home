@@ -110,7 +110,7 @@ export default function GettingStartedPage() {
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Welcome to Bundu Family
             </h1>
-            <p className="text-xl text-gray-600">
+            <p className="text-xl text-gray-900">
               Everything you need to know to get started with portfolio tracking and digital signage.
             </p>
           </div>
@@ -133,7 +133,7 @@ export default function GettingStartedPage() {
                         <Icon className="h-6 w-6 text-purple-600" />
                       </div>
                       <h3 className="font-semibold text-gray-900 mb-2">{feature.title}</h3>
-                      <p className="text-sm text-gray-600">{feature.description}</p>
+                      <p className="text-sm text-gray-900">{feature.description}</p>
                     </div>
                   );
                 })}
@@ -165,7 +165,7 @@ export default function GettingStartedPage() {
                     {step.details.map((detail, detailIdx) => (
                       <div key={detailIdx} className="flex items-start gap-3">
                         <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-gray-700">{detail}</p>
+                        <p className="text-gray-900">{detail}</p>
                       </div>
                     ))}
                   </div>
@@ -188,7 +188,7 @@ export default function GettingStartedPage() {
                   <Button variant="outline" className="w-full justify-start h-auto py-4 px-6 text-left">
                     <div>
                       <p className="font-semibold text-gray-900 mb-1">Portfolio Management</p>
-                      <p className="text-sm text-gray-600">Learn advanced portfolio features</p>
+                      <p className="text-sm text-gray-900">Learn advanced portfolio features</p>
                     </div>
                   </Button>
                 </Link>
@@ -196,7 +196,7 @@ export default function GettingStartedPage() {
                   <Button variant="outline" className="w-full justify-start h-auto py-4 px-6 text-left">
                     <div>
                       <p className="font-semibold text-gray-900 mb-1">Signage Dashboard</p>
-                      <p className="text-sm text-gray-600">Customize your TV dashboard</p>
+                      <p className="text-sm text-gray-900">Customize your TV dashboard</p>
                     </div>
                   </Button>
                 </Link>
@@ -204,7 +204,7 @@ export default function GettingStartedPage() {
                   <Button variant="outline" className="w-full justify-start h-auto py-4 px-6 text-left">
                     <div>
                       <p className="font-semibold text-gray-900 mb-1">Device Pairing</p>
-                      <p className="text-sm text-gray-600">Connect more displays</p>
+                      <p className="text-sm text-gray-900">Connect more displays</p>
                     </div>
                   </Button>
                 </Link>
@@ -212,7 +212,7 @@ export default function GettingStartedPage() {
                   <Button variant="outline" className="w-full justify-start h-auto py-4 px-6 text-left">
                     <div>
                       <p className="font-semibold text-gray-900 mb-1">Account Settings</p>
-                      <p className="text-sm text-gray-600">Manage your profile and preferences</p>
+                      <p className="text-sm text-gray-900">Manage your profile and preferences</p>
                     </div>
                   </Button>
                 </Link>

@@ -122,7 +122,7 @@ export default function AdminDashboard() {
           {/* Welcome Section */}
           <div className="mb-8">
             <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
-            <p className="text-gray-500">
+            <p className="text-gray-900">
               Welcome to the Bundu Family administration dashboard
             </p>
           </div>
@@ -137,11 +137,11 @@ export default function AdminDashboard() {
                     <CardTitle className="text-sm font-medium">
                       {stat.title}
                     </CardTitle>
-                    <Icon className="h-4 w-4 text-gray-500" />
+                    <Icon className="h-4 w-4 text-gray-900" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{stat.value}</div>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-900">
                       <span className="text-green-600">{stat.change}</span> {stat.description}
                     </p>
                   </CardContent>
@@ -189,7 +189,7 @@ export default function AdminDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-gray-900">
                   <p className="mb-2">Jenkins is accessible on your local network:</p>
                   <a
                     href="http://192.168.3.206:8080"

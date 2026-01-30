@@ -133,7 +133,7 @@ export default function SupportPage() {
                         <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors">
                           {item.title}
                         </h3>
-                        <p className="text-sm text-gray-600">{item.description}</p>
+                        <p className="text-sm text-gray-900">{item.description}</p>
                       </CardContent>
                     </Card>
                   </Link>
@@ -156,7 +156,7 @@ export default function SupportPage() {
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">
                       Message Sent!
                     </h3>
-                    <p className="text-gray-600 mb-6">
+                    <p className="text-gray-900 mb-6">
                       Thank you for contacting us. We'll get back to you within 24 hours.
                     </p>
                     <Button
@@ -172,7 +172,7 @@ export default function SupportPage() {
                   <CardContent className="p-6">
                     <form onSubmit={handleSubmit} className="space-y-6">
                       <div>
-                        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="name" className="block text-sm font-medium text-gray-900 mb-2">
                           Name *
                         </label>
                         <Input
@@ -187,7 +187,7 @@ export default function SupportPage() {
                       </div>
 
                       <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="email" className="block text-sm font-medium text-gray-900 mb-2">
                           Email *
                         </label>
                         <Input
@@ -202,7 +202,7 @@ export default function SupportPage() {
                       </div>
 
                       <div>
-                        <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="subject" className="block text-sm font-medium text-gray-900 mb-2">
                           Subject *
                         </label>
                         <Input
@@ -217,7 +217,7 @@ export default function SupportPage() {
                       </div>
 
                       <div>
-                        <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="message" className="block text-sm font-medium text-gray-900 mb-2">
                           Message *
                         </label>
                         <Textarea
@@ -240,7 +240,7 @@ export default function SupportPage() {
                         Send Message
                       </Button>
 
-                      <p className="text-sm text-gray-500 text-center">
+                      <p className="text-sm text-gray-900 text-center">
                         * Required fields
                       </p>
                     </form>
@@ -268,7 +268,7 @@ export default function SupportPage() {
                             <CardDescription className="text-base font-medium text-purple-600">
                               {method.description}
                             </CardDescription>
-                            <p className="text-sm text-gray-600 mt-2">{method.detail}</p>
+                            <p className="text-sm text-gray-900 mt-2">{method.detail}</p>
                           </div>
                         </div>
                       </CardHeader>
@@ -284,18 +284,18 @@ export default function SupportPage() {
                   <CardDescription>Based in Zimbabwe 🇿🇼</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600 mb-4">
+                  <p className="text-sm text-gray-900 mb-4">
                     We're a family-run technology company building tools to help
                     families and investors manage their wealth and stay connected.
                   </p>
                   <div className="space-y-2">
                     <div>
                       <p className="text-sm font-medium text-gray-900">Support Hours</p>
-                      <p className="text-sm text-gray-600">Monday - Friday, 9:00 AM - 5:00 PM CAT</p>
+                      <p className="text-sm text-gray-900">Monday - Friday, 9:00 AM - 5:00 PM CAT</p>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-gray-900">Response Time</p>
-                      <p className="text-sm text-gray-600">Typically within 24 hours</p>
+                      <p className="text-sm text-gray-900">Typically within 24 hours</p>
                     </div>
                   </div>
                 </CardContent>

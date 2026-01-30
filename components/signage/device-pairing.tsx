@@ -168,7 +168,7 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
       <div className="flex h-full w-full items-center justify-center bg-black">
         <div className="text-center">
           <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-purple-500 border-t-transparent" />
-          <p className="text-gray-400">Initializing display...</p>
+          <p className="text-gray-50">Initializing display...</p>
         </div>
       </div>
     );
@@ -200,7 +200,7 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
             <Tv className="h-10 w-10 text-purple-400" />
           </div>
           <h1 className="text-4xl font-bold text-white">Bundu Family</h1>
-          <p className="mt-2 text-lg text-gray-400">Digital Signage</p>
+          <p className="mt-2 text-lg text-gray-50">Digital Signage</p>
         </div>
 
         {/* QR Code */}
@@ -217,24 +217,24 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
 
         {/* Instructions */}
         <div className="mt-8 space-y-4">
-          <p className="text-xl text-gray-300">
+          <p className="text-xl text-gray-50">
             Scan the QR code with your phone to set up
           </p>
 
           {/* Device code display */}
           {deviceCode && (
             <div className="inline-block rounded-xl bg-gray-800/50 px-8 py-4">
-              <p className="mb-1 text-sm text-gray-500">Or enter this code</p>
+              <p className="mb-1 text-sm text-gray-50">Or enter this code</p>
               <p className="font-mono text-4xl font-bold tracking-widest text-white">
                 {deviceCode}
               </p>
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-xs text-gray-50">
                 Code expires in {formatTimeRemaining()}
               </p>
             </div>
           )}
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-50">
             Visit home.bundu.family/setup to enter the code manually
           </p>
         </div>
