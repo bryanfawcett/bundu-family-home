@@ -205,14 +205,21 @@ export default function SettingsPage() {
                     No devices connected
                   </p>
                   <p className="mb-4 text-sm text-gray-500">
-                    Visit{' '}
+                    Open{' '}
                     <a
                       href="https://home.bundu.family"
                       className="text-purple-600 hover:underline"
                     >
                       home.bundu.family
                     </a>{' '}
-                    on your TV or display to pair a new device
+                    on your TV, then visit{' '}
+                    <Link
+                      href="/link"
+                      className="text-purple-600 hover:underline"
+                    >
+                      app.bundu.family/link
+                    </Link>{' '}
+                    on your phone to pair
                   </p>
                 </div>
               ) : (
@@ -305,7 +312,7 @@ export default function SettingsPage() {
                   1
                 </div>
                 <div>
-                  <p className="font-medium">Open the signage page</p>
+                  <p className="font-medium">Open signage on your TV</p>
                   <p className="text-sm text-gray-500">
                     Navigate to{' '}
                     <a
@@ -314,7 +321,7 @@ export default function SettingsPage() {
                     >
                       home.bundu.family
                     </a>{' '}
-                    on your TV or display
+                    on your TV or display to show the pairing screen
                   </p>
                 </div>
               </div>
@@ -323,9 +330,16 @@ export default function SettingsPage() {
                   2
                 </div>
                 <div>
-                  <p className="font-medium">Scan the QR code</p>
+                  <p className="font-medium">Link the device</p>
                   <p className="text-sm text-gray-500">
-                    Use your phone to scan the QR code or enter the 6-digit code
+                    On your phone, visit{' '}
+                    <Link
+                      href="/link"
+                      className="text-purple-600 hover:underline"
+                    >
+                      app.bundu.family/link
+                    </Link>{' '}
+                    to scan the QR code or enter the 6-digit code shown on TV
                   </p>
                 </div>
               </div>
@@ -336,7 +350,7 @@ export default function SettingsPage() {
                 <div>
                   <p className="font-medium">Complete setup</p>
                   <p className="text-sm text-gray-500">
-                    Configure your device preferences and start displaying content
+                    Configure your device preferences and it will appear in your connected devices
                   </p>
                 </div>
               </div>
