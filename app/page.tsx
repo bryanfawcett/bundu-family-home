@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Header, Footer } from '@/components/layout';
 import {
   TrendingUp,
   Tv,
@@ -70,38 +71,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center gap-2">
-              <img src="/logo.png" alt="Bundu Family" className="h-8 w-8 rounded-lg" />
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">Bundu Family</h1>
-                <p className="text-xs text-gray-500">Portfolio & Signage Platform</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Link href="/help">
-                <Button variant="ghost" size="sm" className="hidden sm:flex">
-                  Help
-                </Button>
-              </Link>
-              <Link href="/login">
-                <Button variant="ghost" size="sm">
-                  Log In
-                </Button>
-              </Link>
-              <Link href="/login">
-                <Button size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700">
-                  Get Started
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       {/* Hero Section */}
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -306,55 +276,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-200 bg-white">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <img src="/logo.png" alt="Bundu Family" className="h-6 w-6 rounded-lg" />
-                <h3 className="font-bold text-gray-900">Bundu Family</h3>
-              </div>
-              <p className="text-sm text-gray-600">
-                Portfolio management and family signage platform.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Product</h4>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li><Link href="/dashboard" className="hover:text-purple-600">Portfolio</Link></li>
-                <li><Link href="https://home.bundu.family" className="hover:text-purple-600">Signage</Link></li>
-                <li><Link href="/link" className="hover:text-purple-600">Device Pairing</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Resources</h4>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li><Link href="/help" className="hover:text-purple-600">Help Center</Link></li>
-                <li><Link href="/help/getting-started" className="hover:text-purple-600">Getting Started</Link></li>
-                <li><Link href="/support" className="hover:text-purple-600">Support</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Account</h4>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li><Link href="/settings" className="hover:text-purple-600">Settings</Link></li>
-                <li><Link href="https://admin.bundu.family" className="hover:text-purple-600">Admin</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Connect</h4>
-              <p className="text-sm text-gray-600">
-                Nyuchi Africa<br />
-                Zimbabwe 🇿🇼
-              </p>
-            </div>
-          </div>
-          <div className="border-t border-gray-200 mt-12 pt-8 text-center text-sm text-gray-500">
-            <p>&copy; {new Date().getFullYear()} Bundu Family. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
