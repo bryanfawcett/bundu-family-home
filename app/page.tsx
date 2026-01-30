@@ -84,6 +84,11 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="flex items-center gap-3">
+              <Link href="/help">
+                <Button variant="ghost" size="sm" className="hidden sm:flex">
+                  Help
+                </Button>
+              </Link>
               <Link href="/login">
                 <Button variant="ghost" size="sm">
                   Log In
@@ -327,7 +332,15 @@ export default function LandingPage() {
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Company</h4>
+              <h4 className="font-semibold text-gray-900 mb-4">Resources</h4>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li><Link href="/help" className="hover:text-purple-600">Help Center</Link></li>
+                <li><Link href="/help/getting-started" className="hover:text-purple-600">Getting Started</Link></li>
+                <li><Link href="/support" className="hover:text-purple-600">Support</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-gray-900 mb-4">Account</h4>
               <ul className="space-y-2 text-sm text-gray-600">
                 <li><Link href="/settings" className="hover:text-purple-600">Settings</Link></li>
                 <li><Link href="https://admin.bundu.family" className="hover:text-purple-600">Admin</Link></li>
