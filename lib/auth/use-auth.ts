@@ -1,6 +1,6 @@
 'use client';
 
-import { useStytchUser, useStytch } from '@stytch/nextjs';
+import { useStytchB2BClient, useStytchMember } from '@stytch/nextjs/b2b';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
@@ -13,20 +13,20 @@ interface DbUser {
 }
 
 export function useAuth() {
-  const { user: stytchUser, isInitialized } = useStytchUser();
-  const stytch = useStytch();
+  const { member, isInitialized } = useStytchMember();
+  const stytch = useStytchB2BClient();
   const router = useRouter();
 
   // Fetch database user info
   const { data: dbUser, isLoading: isLoadingDbUser } = useQuery<DbUser | null>({
-    queryKey: ['user', stytchUser?.user_id],
+    queryKey: ['user', member?.member_id],
     queryFn: async () => {
-      if (!stytchUser) return null;
+      if (!member) return null;
       const response = await fetch('/api/auth/me');
       if (!response.ok) return null;
       return response.json();
     },
-    enabled: !!stytchUser,
+    enabled: !!member,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
@@ -39,11 +39,11 @@ export function useAuth() {
     }
   }, [stytch, router]);
 
-  const isLoading = !isInitialized || (!!stytchUser && isLoadingDbUser);
-  const isAuthenticated = !!stytchUser;
+  const isLoading = !isInitialized || (!!member && isLoadingDbUser);
+  const isAuthenticated = !!member;
 
   return {
-    user: stytchUser,
+    user: member,
     dbUser,
     isLoading,
     isAuthenticated,

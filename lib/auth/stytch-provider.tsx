@@ -1,7 +1,7 @@
 'use client';
 
-import { StytchProvider as BaseStytchProvider } from '@stytch/nextjs';
-import { createStytchUIClient } from '@stytch/nextjs/ui';
+import { StytchB2BProvider } from '@stytch/nextjs/b2b';
+import { createStytchB2BUIClient } from '@stytch/nextjs/b2b/ui';
 import { ReactNode, useMemo } from 'react';
 
 interface StytchProviderProps {
@@ -15,7 +15,7 @@ export function StytchProvider({ children }: StytchProviderProps) {
       console.warn('Stytch public token not configured');
       return null;
     }
-    return createStytchUIClient(publicToken);
+    return createStytchB2BUIClient(publicToken);
   }, []);
 
   if (!stytchClient) {
@@ -24,8 +24,8 @@ export function StytchProvider({ children }: StytchProviderProps) {
   }
 
   return (
-    <BaseStytchProvider stytch={stytchClient}>
+    <StytchB2BProvider stytch={stytchClient}>
       {children}
-    </BaseStytchProvider>
+    </StytchB2BProvider>
   );
 }

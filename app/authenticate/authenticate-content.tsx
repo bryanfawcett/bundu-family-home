@@ -1,12 +1,12 @@
 'use client';
 
-import { useStytch, useStytchUser } from '@stytch/nextjs';
+import { useStytchB2BClient, useStytchMember } from '@stytch/nextjs/b2b';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useCallback, useState, Suspense } from 'react';
 
 function AuthenticateInner() {
-  const stytch = useStytch();
-  const { user, isInitialized } = useStytchUser();
+  const stytch = useStytchB2BClient();
+  const { member, isInitialized } = useStytchMember();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +17,7 @@ function AuthenticateInner() {
 
     if (!token || !tokenType) {
       // No token in URL, check if user is already authenticated
-      if (isInitialized && user) {
+      if (isInitialized && member) {
         // Create/update user in database
         await syncUserToDatabase();
         router.push('/');
@@ -26,13 +26,25 @@ function AuthenticateInner() {
     }
 
     try {
-      if (tokenType === 'magic_links') {
-        await stytch.magicLinks.authenticate(token, {
-          session_duration_minutes: 60 * 24 * 7, // 7 days
+      if (tokenType === 'discovery') {
+        // B2B discovery flow
+        const discoveryResponse = await stytch.magicLinks.discovery.authenticate({
+          discovery_magic_links_token: token,
         });
+
+        // If there's a discovered organization, exchange for a session
+        if (discoveryResponse.discovered_organizations?.length > 0) {
+          const org = discoveryResponse.discovered_organizations[0];
+          await stytch.discovery.intermediateSessions.exchange({
+            intermediate_session_token: discoveryResponse.intermediate_session_token,
+            organization_id: org.organization.organization_id,
+            session_duration_minutes: 60 * 24 * 7, // 7 days
+          });
+        }
       } else if (tokenType === 'oauth') {
-        await stytch.oauth.authenticate(token, {
-          session_duration_minutes: 60 * 24 * 7, // 7 days
+        // B2B OAuth discovery flow
+        await stytch.oauth.discovery.authenticate({
+          discovery_oauth_token: token,
         });
       }
 
@@ -43,7 +55,7 @@ function AuthenticateInner() {
       console.error('Authentication error:', err);
       setError('Authentication failed. Please try again.');
     }
-  }, [stytch, searchParams, isInitialized, user, router]);
+  }, [stytch, searchParams, isInitialized, member, router]);
 
   const syncUserToDatabase = async () => {
     try {

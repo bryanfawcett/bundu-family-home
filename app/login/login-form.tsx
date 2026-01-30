@@ -1,12 +1,12 @@
 'use client';
 
-import { useStytchUser, useStytch } from '@stytch/nextjs';
+import { useStytchMember, useStytchB2BClient } from '@stytch/nextjs/b2b';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function LoginForm() {
-  const { user, isInitialized } = useStytchUser();
-  const stytch = useStytch();
+  const { member, isInitialized } = useStytchMember();
+  const stytch = useStytchB2BClient();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -14,11 +14,11 @@ export default function LoginForm() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isInitialized && user) {
+    if (isInitialized && member) {
       // User is already logged in, redirect to home
       router.push('/');
     }
-  }, [user, isInitialized, router]);
+  }, [member, isInitialized, router]);
 
   const handleMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,9 +29,9 @@ export default function LoginForm() {
     setMessage('');
 
     try {
-      await stytch.magicLinks.email.loginOrCreate(email, {
-        login_magic_link_url: `${window.location.origin}/authenticate`,
-        signup_magic_link_url: `${window.location.origin}/authenticate`,
+      await stytch.magicLinks.email.discovery.send({
+        email_address: email,
+        discovery_redirect_url: `${window.location.origin}/authenticate`,
       });
       setMessage('Check your email for a magic link to sign in!');
     } catch (err) {
@@ -43,9 +43,8 @@ export default function LoginForm() {
   };
 
   const handleGoogleOAuth = () => {
-    stytch.oauth.google.start({
-      login_redirect_url: `${window.location.origin}/authenticate`,
-      signup_redirect_url: `${window.location.origin}/authenticate`,
+    stytch.oauth.google.discovery.start({
+      discovery_redirect_url: `${window.location.origin}/authenticate`,
     });
   };
 
@@ -57,7 +56,7 @@ export default function LoginForm() {
     );
   }
 
-  if (user) {
+  if (member) {
     return null; // Will redirect
   }
 
