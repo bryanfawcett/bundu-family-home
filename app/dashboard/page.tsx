@@ -1,25 +1,23 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
-import {
-  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
-} from 'recharts';
 import {
   TrendingUp, TrendingDown, DollarSign, Activity, RefreshCw,
   Plus, Download, AlertCircle, Target, PieChart as PieIcon,
   BarChart3, Clock, Wallet, ArrowUpRight, ArrowDownRight, Menu, X
 } from 'lucide-react';
+import {
+  BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts';
 import { format } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { StockDetailView } from '@/components/portfolio/stock-detail-view';
-import { GrowthRecommendations } from '@/components/portfolio/growth-recommendations';
-import { AiAdvisor } from '@/components/portfolio/ai-advisor';
 import { usePortfolioStore } from '@/lib/stores/portfolio-store';
 import {
   calculateHoldings,
@@ -31,6 +29,11 @@ import { getMultipleQuotes } from '@/lib/api/stocks';
 import { Holding } from '@/lib/stores/portfolio-store';
 import { legacyTransactions } from '@/data/legacy-transactions';
 import { QUERY_CONFIG, CHART_COLORS } from '@/lib/config/constants';
+
+// Lazy-load heavy components (only loaded when needed)
+const StockDetailView = dynamic(() => import('@/components/portfolio/stock-detail-view').then(m => ({ default: m.StockDetailView })), { ssr: false });
+const GrowthRecommendations = dynamic(() => import('@/components/portfolio/growth-recommendations').then(m => ({ default: m.GrowthRecommendations })), { ssr: false });
+const AiAdvisor = dynamic(() => import('@/components/portfolio/ai-advisor').then(m => ({ default: m.AiAdvisor })), { ssr: false });
 
 export default function EnterprisePortfolioDashboard() {
   const [selectedStock, setSelectedStock] = useState<Holding | null>(null);
@@ -737,7 +740,7 @@ export default function EnterprisePortfolioDashboard() {
       </main>
 
       {/* Stock Detail Dialog */}
-      <Dialog open={!!selectedStock}>
+      <Dialog open={!!selectedStock} onClose={() => setSelectedStock(null)}>
         <DialogContent>
           {selectedStock && (
             <StockDetailView

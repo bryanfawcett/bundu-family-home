@@ -35,18 +35,42 @@
   --color-blue-800: #002a5c;
   --color-blue-900: #001c3d;
 
+  /* Semantic tokens for shadcn/ui components */
+  --color-background: #ffffff;
+  --color-foreground: #1d1d1d;
+  --color-card: #ffffff;
+  --color-card-foreground: #1d1d1d;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1d1d1d;
+  --color-primary: #4b0082;
+  --color-primary-foreground: #f5f5f5;
+  --color-secondary: #f3f0ff;
+  --color-secondary-foreground: #3d0066;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #6b7280;
+  --color-accent: #f3f0ff;
+  --color-accent-foreground: #3d0066;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #f5f5f5;
+  --color-border: #e5e7eb;
+  --color-input: #e5e7eb;
+  --color-ring: #4b0082;
+
+  /* Border radius */
+  --radius: 0.75rem;
+
   /* Font families */
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-serif: 'Noto Serif', serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   /* WCAG AAA Compliant Text Colors */
-  --color-text-dark: #1d1d1d;      /* For light backgrounds */
-  --color-text-light: #f5f5f5;     /* For dark backgrounds */
+  --color-text-dark: #1d1d1d;
+  --color-text-light: #f5f5f5;
 
   /* Gray scale overrides for WCAG compliance */
-  --color-gray-900: #1d1d1d;       /* Primary dark text */
-  --color-gray-50: #f5f5f5;        /* Primary light text */
+  --color-gray-900: #1d1d1d;
+  --color-gray-50: #f5f5f5;
 }
 
 body {
