@@ -61,6 +61,12 @@ export const navigation: NavItem[] = [
     group: "footer",
     requiresAuth: true,
   },
+  {
+    "@type": "SiteNavigationElement",
+    label: "Privacy",
+    href: "/privacy",
+    group: "footer",
+  },
 
   // Admin quick actions
   {
