@@ -56,6 +56,28 @@
   --color-input: #e5e7eb;
   --color-ring: #4b0082;
 
+  /* Error page tokens */
+  --color-error-bg: #fef2f2;
+  --color-error-icon: #dc2626;
+  --color-error-text: #991b1b;
+
+  /* Success tokens */
+  --color-success-bg: #f0fdf4;
+  --color-success-icon: #16a34a;
+  --color-success-text: #166534;
+
+  /* Warning tokens */
+  --color-warning-bg: #fffbeb;
+  --color-warning-icon: #d97706;
+  --color-warning-text: #92400e;
+
+  /* Dark surface tokens (signage/login) */
+  --color-surface-dark: #000000;
+  --color-surface-dark-muted: rgba(255, 255, 255, 0.05);
+  --color-surface-dark-border: rgba(255, 255, 255, 0.1);
+  --color-surface-dark-error-bg: rgba(239, 68, 68, 0.2);
+  --color-surface-dark-error-icon: #f87171;
+
   /* Border radius */
   --radius: 0.75rem;
 

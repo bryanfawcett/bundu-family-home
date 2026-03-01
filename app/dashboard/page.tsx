@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { ComponentErrorBoundary } from '@/components/ui/component-error-boundary';
 import { usePortfolioStore } from '@/lib/stores/portfolio-store';
 import {
   calculateHoldings,
@@ -328,6 +329,7 @@ export default function EnterprisePortfolioDashboard() {
               </div>
 
               {/* Portfolio Performance Chart */}
+              <ComponentErrorBoundary name="Performance Chart">
               <Card className="border-slate-200">
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -388,6 +390,7 @@ export default function EnterprisePortfolioDashboard() {
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
+              </ComponentErrorBoundary>
 
               {/* Holdings and Analytics Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -522,6 +525,7 @@ export default function EnterprisePortfolioDashboard() {
               </Card>
 
               {/* Growth Recommendations */}
+              <ComponentErrorBoundary name="Growth Recommendations">
               <GrowthRecommendations
                 holdings={holdings}
                 sectorAllocation={sectorAllocation}
@@ -529,6 +533,7 @@ export default function EnterprisePortfolioDashboard() {
                 totalValue={metrics.totalValue}
                 totalGainPercent={metrics.totalGainPercent}
               />
+              </ComponentErrorBoundary>
             </div>
           )}
 
@@ -753,11 +758,13 @@ export default function EnterprisePortfolioDashboard() {
       </Dialog>
 
       {/* AI Advisor Chat */}
+      <ComponentErrorBoundary name="AI Advisor">
       <AiAdvisor
         holdings={holdings}
         metrics={metrics}
         sectorAllocation={sectorAllocation}
       />
+      </ComponentErrorBoundary>
     </div>
   );
 }

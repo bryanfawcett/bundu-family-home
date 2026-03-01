@@ -13,6 +13,7 @@ import { NewsWidget } from './widgets/news-widget';
 import { PortfolioSummaryWidget } from './widgets/portfolio-summary-widget';
 import { ExchangeRatesWidget } from './widgets/exchange-rates-widget';
 import { Check } from 'lucide-react';
+import { ComponentErrorBoundary } from '@/components/ui/component-error-boundary';
 import type { SignagePhoto } from '@/lib/types/signage';
 import type { AuthStatus } from '@/lib/hooks/use-signage-data';
 
@@ -37,28 +38,44 @@ export function WidgetOverlay({ currentPhoto, isAuthenticated, authStatus }: Wid
         {/* Left column: Clock/Date + News */}
         <div className="flex w-full sm:w-96 md:w-[28%] shrink-0 flex-col gap-4 overflow-hidden">
           <div className="shrink-0">
-            {visibility.clock && <ClockWidget />}
+            {visibility.clock && (
+              <ComponentErrorBoundary name="Clock">
+                <ClockWidget />
+              </ComponentErrorBoundary>
+            )}
           </div>
           {visibility.news && (
             <div className="min-h-0 flex-1 overflow-hidden">
-              <NewsWidget />
+              <ComponentErrorBoundary name="News">
+                <NewsWidget />
+              </ComponentErrorBoundary>
             </div>
           )}
         </div>
 
         {/* Center column: Calendar (main focus) */}
         <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
-          {isAuthenticated && visibility.calendar && <CalendarWidget />}
+          {isAuthenticated && visibility.calendar && (
+            <ComponentErrorBoundary name="Calendar">
+              <CalendarWidget />
+            </ComponentErrorBoundary>
+          )}
         </div>
 
         {/* Right column: Weather + Tasks */}
         <div className="flex w-full sm:w-80 md:w-[24%] shrink-0 flex-col gap-4 overflow-hidden">
           {visibility.weather && (
             <div className="shrink-0">
-              <WeatherWidget />
+              <ComponentErrorBoundary name="Weather">
+                <WeatherWidget />
+              </ComponentErrorBoundary>
             </div>
           )}
-          {isAuthenticated && visibility.tasks && <TasksWidget />}
+          {isAuthenticated && visibility.tasks && (
+            <ComponentErrorBoundary name="Tasks">
+              <TasksWidget />
+            </ComponentErrorBoundary>
+          )}
         </div>
       </div>
 
@@ -68,15 +85,27 @@ export function WidgetOverlay({ currentPhoto, isAuthenticated, authStatus }: Wid
         <div className="min-w-0 flex-1">
           {(visibility.portfolio || visibility.stocks || visibility.rates) && (
             <div className="flex h-full flex-wrap items-center gap-5 rounded-xl bg-black/50 px-6 py-4 backdrop-blur-md">
-              {visibility.portfolio && <PortfolioSummaryWidget />}
+              {visibility.portfolio && (
+                <ComponentErrorBoundary name="Portfolio">
+                  <PortfolioSummaryWidget />
+                </ComponentErrorBoundary>
+              )}
               {(visibility.portfolio && visibility.stocks) && (
                 <div className="h-6 w-px bg-white/20" />
               )}
-              {visibility.stocks && <StockTickerWidget />}
+              {visibility.stocks && (
+                <ComponentErrorBoundary name="Stocks">
+                  <StockTickerWidget />
+                </ComponentErrorBoundary>
+              )}
               {((visibility.portfolio || visibility.stocks) && visibility.rates) && (
                 <div className="h-6 w-px bg-white/20" />
               )}
-              {visibility.rates && <ExchangeRatesWidget />}
+              {visibility.rates && (
+                <ComponentErrorBoundary name="Rates">
+                  <ExchangeRatesWidget />
+                </ComponentErrorBoundary>
+              )}
             </div>
           )}
         </div>
