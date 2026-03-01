@@ -12,7 +12,7 @@ jest.mock('@/lib/hooks/use-signage-data', () => ({
 }));
 
 jest.mock('@/lib/stores/signage-store', () => ({
-  useSignageStore: jest.fn((selector: any) => {
+  useSignageStore: jest.fn((selector: ((state: Record<string, unknown>) => unknown) | undefined) => {
     const mockState = {
       onboardingCompleted: false,
       userName: '',

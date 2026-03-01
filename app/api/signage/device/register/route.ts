@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db/mongodb';
-import Device from '@/lib/db/models/Device';
+import Device, { type IDeviceModel } from '@/lib/db/models/Device';
 
 /**
  * POST /api/signage/device/register
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create new device
-    const newCode = await (Device as any).generateUniqueCode();
+    const newCode = await (Device as IDeviceModel).generateUniqueCode();
 
     device = await Device.create({
       deviceCode: newCode,

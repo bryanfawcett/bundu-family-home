@@ -17,7 +17,7 @@ export async function GET() {
     }
 
     const listsData = await listsRes.json();
-    const taskLists: Array<{ id: string; title: string }> = (listsData.items || []).map((item: any) => ({
+    const taskLists: Array<{ id: string; title: string }> = (listsData.items || []).map((item: Record<string, unknown>) => ({
       id: item.id,
       title: item.title || '(No name)',
     }));
@@ -37,7 +37,7 @@ export async function GET() {
           );
           if (!res.ok) return [];
           const data = await res.json();
-          return (data.items || []).map((item: any) => ({
+          return (data.items || []).map((item: Record<string, unknown>) => ({
             id: item.id,
             title: item.title || '(No title)',
             due: item.due,

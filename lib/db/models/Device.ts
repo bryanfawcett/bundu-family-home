@@ -91,7 +91,7 @@ DeviceSchema.statics.generateUniqueCode = async function (): Promise<string> {
 // Method to regenerate code (if expired)
 DeviceSchema.methods.regenerateCode = async function (): Promise<string> {
   const Device = this.constructor as Model<IDevice>;
-  this.deviceCode = await (Device as any).generateUniqueCode();
+  this.deviceCode = await (Device as IDeviceModel).generateUniqueCode();
   this.pairingExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
   await this.save();
   return this.deviceCode;

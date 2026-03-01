@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Holding } from '@/lib/stores/portfolio-store';
 import { PortfolioMetrics, SectorAllocation } from '@/lib/utils/portfolio-calculator';
+import { logger } from '@/lib/utils/logger';
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -74,7 +75,17 @@ export async function generateChatResponse(
   return anthropic.messages.stream({
     model: 'claude-sonnet-4-20250514',
     max_tokens: 1024,
-    system: `${SYSTEM_PROMPT}\n\n${portfolioSummary}`,
+    system: [
+      {
+        type: 'text',
+        text: SYSTEM_PROMPT,
+        cache_control: { type: 'ephemeral' },
+      },
+      {
+        type: 'text',
+        text: portfolioSummary,
+      },
+    ],
     messages,
   });
 }
@@ -85,7 +96,17 @@ export async function generateRecommendations(context: PortfolioContext) {
   const response = await anthropic.messages.create({
     model: 'claude-sonnet-4-20250514',
     max_tokens: 1024,
-    system: `${SYSTEM_PROMPT}\n\n${portfolioSummary}`,
+    system: [
+      {
+        type: 'text',
+        text: SYSTEM_PROMPT,
+        cache_control: { type: 'ephemeral' },
+      },
+      {
+        type: 'text',
+        text: portfolioSummary,
+      },
+    ],
     messages: [
       {
         role: 'user',
@@ -114,7 +135,7 @@ Return ONLY the JSON array, no other text.`,
     }
     return [];
   } catch {
-    console.error('Failed to parse AI recommendations:', text);
+    logger.error('Failed to parse AI recommendations', undefined, { rawText: text });
     return [];
   }
 }

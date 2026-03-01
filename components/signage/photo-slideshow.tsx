@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useGooglePhotos, useUnsplashPhotos } from '@/lib/hooks/use-signage-data';
 import { useSignageStore } from '@/lib/stores/signage-store';
 import { SIGNAGE_CONFIG } from '@/lib/config/constants';
@@ -24,7 +24,10 @@ export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlidesho
   const [isTransitioning, setIsTransitioning] = useState(false);
   const preloadRef = useRef<HTMLImageElement | null>(null);
 
-  const photos = googlePhotos.length > 0 ? googlePhotos : (unsplashData?.photos || []);
+  const photos = useMemo(
+    () => googlePhotos.length > 0 ? googlePhotos : (unsplashData?.photos || []),
+    [googlePhotos, unsplashData?.photos]
+  );
 
   const getPhotoUrl = useCallback(
     (photo: SignagePhoto) => {
@@ -34,15 +37,21 @@ export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlidesho
     []
   );
 
-  // Load initial photo
+  // Derive the initial photo URL to display before cycling begins
+  const initialPhotoUrl = useMemo(
+    () => photos.length > 0 ? getPhotoUrl(photos[0]) : '',
+    [photos, getPhotoUrl]
+  );
+
+  // The effective first source: use state-managed firstSrc once cycling starts, otherwise derive from data
+  const effectiveFirstSrc = firstSrc || initialPhotoUrl;
+
+  // Notify parent when initial photo becomes available
   useEffect(() => {
-    if (photos.length > 0 && !firstSrc) {
-      const url = getPhotoUrl(photos[0]);
-      setFirstSrc(url);
-      setShowFirst(true);
+    if (photos.length > 0 && initialPhotoUrl) {
       onPhotoChange(photos[0]);
     }
-  }, [photos, firstSrc, getPhotoUrl, onPhotoChange]);
+  }, [initialPhotoUrl]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Preload next photo
   const preloadNext = useCallback(
@@ -102,9 +111,9 @@ export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlidesho
   return (
     <div className="absolute inset-0 bg-black">
       {/* First image layer */}
-      {firstSrc && (
+      {effectiveFirstSrc && (
         <img
-          src={firstSrc}
+          src={effectiveFirstSrc}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           style={{

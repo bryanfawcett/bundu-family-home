@@ -31,8 +31,8 @@ export async function GET(request: NextRequest) {
     const dbTransactions = await Transaction.find(query).sort({ date: -1 }).lean();
 
     if (dbTransactions.length > 0) {
-      const transactions = dbTransactions.map((t: any) => ({
-        id: t._id.toString(),
+      const transactions = dbTransactions.map((t) => ({
+        id: String(t._id),
         date: t.date,
         ticker: t.ticker,
         type: t.type,

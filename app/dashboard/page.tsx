@@ -1,36 +1,41 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
-import {
-  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
-} from 'recharts';
 import {
   TrendingUp, TrendingDown, DollarSign, Activity, RefreshCw,
   Plus, Download, AlertCircle, Target, PieChart as PieIcon,
   BarChart3, Clock, Wallet, ArrowUpRight, ArrowDownRight, Menu, X
 } from 'lucide-react';
+import {
+  BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts';
 import { format } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { StockDetailView } from '@/components/portfolio/stock-detail-view';
-import { GrowthRecommendations } from '@/components/portfolio/growth-recommendations';
-import { AiAdvisor } from '@/components/portfolio/ai-advisor';
+import { ComponentErrorBoundary } from '@/components/ui/component-error-boundary';
 import { usePortfolioStore } from '@/lib/stores/portfolio-store';
 import {
   calculateHoldings,
   calculatePortfolioMetrics,
   calculateSectorAllocation,
-  calculateDiversificationScore
+  calculateDiversificationScore,
+  type SectorAllocation
 } from '@/lib/utils/portfolio-calculator';
 import { getMultipleQuotes } from '@/lib/api/stocks';
 import { Holding } from '@/lib/stores/portfolio-store';
 import { legacyTransactions } from '@/data/legacy-transactions';
 import { QUERY_CONFIG, CHART_COLORS } from '@/lib/config/constants';
+
+// Lazy-load heavy components (only loaded when needed)
+const StockDetailView = dynamic(() => import('@/components/portfolio/stock-detail-view').then(m => ({ default: m.StockDetailView })), { ssr: false });
+const GrowthRecommendations = dynamic(() => import('@/components/portfolio/growth-recommendations').then(m => ({ default: m.GrowthRecommendations })), { ssr: false });
+const AiAdvisor = dynamic(() => import('@/components/portfolio/ai-advisor').then(m => ({ default: m.AiAdvisor })), { ssr: false });
 
 export default function EnterprisePortfolioDashboard() {
   const [selectedStock, setSelectedStock] = useState<Holding | null>(null);
@@ -325,6 +330,7 @@ export default function EnterprisePortfolioDashboard() {
               </div>
 
               {/* Portfolio Performance Chart */}
+              <ComponentErrorBoundary name="Performance Chart">
               <Card className="border-slate-200">
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -372,7 +378,7 @@ export default function EnterprisePortfolioDashboard() {
                           boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
                         }}
                         labelStyle={{ color: '#0f172a', fontWeight: 600 }}
-                        formatter={(value: any) => [`$${value.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, 'Value']}
+                        formatter={(value: number | undefined) => [`$${(value ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`, 'Value']}
                       />
                       <Area
                         type="monotone"
@@ -385,6 +391,7 @@ export default function EnterprisePortfolioDashboard() {
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
+              </ComponentErrorBoundary>
 
               {/* Holdings and Analytics Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -519,6 +526,7 @@ export default function EnterprisePortfolioDashboard() {
               </Card>
 
               {/* Growth Recommendations */}
+              <ComponentErrorBoundary name="Growth Recommendations">
               <GrowthRecommendations
                 holdings={holdings}
                 sectorAllocation={sectorAllocation}
@@ -526,6 +534,7 @@ export default function EnterprisePortfolioDashboard() {
                 totalValue={metrics.totalValue}
                 totalGainPercent={metrics.totalGainPercent}
               />
+              </ComponentErrorBoundary>
             </div>
           )}
 
@@ -712,13 +721,13 @@ export default function EnterprisePortfolioDashboard() {
                     <ResponsiveContainer width="100%" height={250}>
                       <PieChart>
                         <Pie
-                          data={sectorAllocation as any}
+                          data={sectorAllocation as unknown as readonly Record<string, unknown>[]}
                           dataKey="value"
                           nameKey="sector"
                           cx="50%"
                           cy="50%"
                           outerRadius={80}
-                          label={(entry: any) => `${entry.sector} ${entry.percent.toFixed(0)}%`}
+                          label={({ sector, percent }: { sector?: string; percent?: number }) => `${sector ?? ''} ${(percent ?? 0).toFixed(0)}%`}
                           labelLine={false}
                         >
                           {sectorAllocation.map((_, index) => (
@@ -737,7 +746,7 @@ export default function EnterprisePortfolioDashboard() {
       </main>
 
       {/* Stock Detail Dialog */}
-      <Dialog open={!!selectedStock}>
+      <Dialog open={!!selectedStock} onClose={() => setSelectedStock(null)}>
         <DialogContent>
           {selectedStock && (
             <StockDetailView
@@ -750,11 +759,13 @@ export default function EnterprisePortfolioDashboard() {
       </Dialog>
 
       {/* AI Advisor Chat */}
+      <ComponentErrorBoundary name="AI Advisor">
       <AiAdvisor
         holdings={holdings}
         metrics={metrics}
         sectorAllocation={sectorAllocation}
       />
+      </ComponentErrorBoundary>
     </div>
   );
 }

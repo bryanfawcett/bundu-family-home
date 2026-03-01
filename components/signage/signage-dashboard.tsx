@@ -47,50 +47,13 @@ export function SignageDashboard() {
   useWakeLock();
 
   const [showSettings, setShowSettings] = useState(false);
-  const [isPaired, setIsPaired] = useState<boolean | null>(null);
+  // Initialize isPaired from onboardingCompleted to avoid synchronous setState in effect
+  const [isPaired, setIsPaired] = useState<boolean | null>(onboardingCompleted ? true : null);
   const [cursorHidden, setCursorHidden] = useState(false);
   const [currentPhoto, setCurrentPhoto] = useState<SignagePhoto | null>(null);
   const [scale, setScale] = useState(1);
 
-  // Check if device is already paired
-  useEffect(() => {
-    const deviceId = localStorage.getItem('bundu-device-id');
-
-    if (onboardingCompleted) {
-      // Already completed onboarding via local store
-      setIsPaired(true);
-    } else if (deviceId) {
-      // Has device ID - check with server
-      checkDeviceStatus(deviceId);
-    } else {
-      // No device ID - needs pairing
-      setIsPaired(false);
-    }
-  }, [onboardingCompleted]);
-
-  const checkDeviceStatus = async (deviceId: string) => {
-    try {
-      const response = await fetch(`/api/signage/device/status?deviceId=${deviceId}`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.isPaired && data.settings?.onboardingCompleted) {
-          handleDevicePaired(data.settings);
-        } else if (data.isPaired) {
-          // Paired but no settings - still show as paired
-          setIsPaired(true);
-        } else {
-          setIsPaired(false);
-        }
-      } else {
-        setIsPaired(false);
-      }
-    } catch {
-      // If server check fails, use local state
-      setIsPaired(onboardingCompleted);
-    }
-  };
-
-  const handleDevicePaired = (settings: DeviceSettings) => {
+  const handleDevicePaired = useCallback((settings: DeviceSettings) => {
     // Sync settings from server to local store
     if (settings.userName) setUserName(settings.userName);
     if (settings.weatherLocation) setWeatherLocation(settings.weatherLocation);
@@ -103,7 +66,47 @@ export function SignageDashboard() {
 
     completeOnboarding();
     setIsPaired(true);
-  };
+  }, [setUserName, setWeatherLocation, setNewsPreferences, setStockSymbols, setPhotoInterval, setTemperatureUnit, setClockFormat, setSelectedCalendarId, completeOnboarding]);
+
+  // Check if device is already paired (only when not already determined from onboardingCompleted)
+  useEffect(() => {
+    if (onboardingCompleted) {
+      // Already handled by initial state
+      return;
+    }
+
+    const checkPairing = async () => {
+      const deviceId = localStorage.getItem('bundu-device-id');
+
+      if (deviceId) {
+        // Has device ID - check with server
+        try {
+          const response = await fetch(`/api/signage/device/status?deviceId=${deviceId}`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.isPaired && data.settings?.onboardingCompleted) {
+              handleDevicePaired(data.settings);
+            } else if (data.isPaired) {
+              // Paired but no settings - still show as paired
+              setIsPaired(true);
+            } else {
+              setIsPaired(false);
+            }
+          } else {
+            setIsPaired(false);
+          }
+        } catch {
+          // If server check fails, use local state
+          setIsPaired(onboardingCompleted);
+        }
+      } else {
+        // No device ID - needs pairing
+        setIsPaired(false);
+      }
+    };
+
+    checkPairing();
+  }, [onboardingCompleted, handleDevicePaired]);
 
   // Calculate scale based on screen width
   useEffect(() => {

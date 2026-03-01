@@ -51,10 +51,11 @@ export async function POST(request: NextRequest) {
         success,
       });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error in price fetch:', error);
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
-      { error: error.message },
+      { error: message },
       { status: 500 }
     );
   }

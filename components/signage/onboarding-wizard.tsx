@@ -122,7 +122,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
               <div className="text-center">
                 <h2 className="text-2xl font-bold text-white">Welcome to Bundu Signage</h2>
                 <p className="mt-2 text-zinc-400">
-                  Let's set up your display in just a few steps
+                  Let&apos;s set up your display in just a few steps
                 </p>
               </div>
               <div>
@@ -184,7 +184,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
               <div className="text-center">
                 <h2 className="text-2xl font-bold text-white">News Preferences</h2>
                 <p className="mt-2 text-zinc-400">
-                  Select the topics you're interested in
+                  Select the topics you&apos;re interested in
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -215,9 +215,9 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 <Check className="h-10 w-10 text-green-400" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-white">You're All Set!</h2>
+                <h2 className="text-2xl font-bold text-white">You&apos;re All Set!</h2>
                 <p className="mt-2 text-zinc-400">
-                  Your signage display is ready. Press 'S' anytime to open settings.
+                  Your signage display is ready. Press &apos;S&apos; anytime to open settings.
                 </p>
               </div>
               <div className="rounded-lg bg-zinc-800 p-4 text-left text-sm">

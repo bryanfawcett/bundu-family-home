@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { StickyHeader } from '@/components/layout/sticky-header';
+import { HeroSection } from '@/components/layout/hero-section';
 import {
   ArrowLeft,
   MessageCircle,
@@ -13,8 +15,21 @@ import {
   Send,
   Book,
   Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
+import { supportQuickHelp, contactMethods } from '@/lib/data/content';
+import { siteConfig } from '@/lib/data/site';
+
+const iconMap: Record<string, LucideIcon> = {
+  Book, HelpCircle, Zap, Mail, MessageCircle,
+};
+
+const gradientMap: Record<string, string> = {
+  blue: 'var(--gradient-card-blue)',
+  purple: 'var(--gradient-card-purple)',
+  green: 'var(--gradient-card-green)',
+};
 
 export default function SupportPage() {
   const [formData, setFormData] = useState({
@@ -27,7 +42,6 @@ export default function SupportPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement form submission
     console.log('Support request:', formData);
     setSubmitted(true);
   };
@@ -39,78 +53,25 @@ export default function SupportPage() {
     });
   };
 
-  const quickHelp = [
-    {
-      icon: Book,
-      title: 'Documentation',
-      description: 'Browse our comprehensive guides and tutorials',
-      href: '/help',
-      color: 'from-blue-500 to-blue-600',
-    },
-    {
-      icon: HelpCircle,
-      title: 'FAQ',
-      description: 'Find answers to commonly asked questions',
-      href: '/help',
-      color: 'from-purple-500 to-purple-600',
-    },
-    {
-      icon: Zap,
-      title: 'Getting Started',
-      description: 'New to Bundu Family? Start here',
-      href: '/help/getting-started',
-      color: 'from-green-500 to-green-600',
-    },
-  ];
-
-  const contactMethods = [
-    {
-      icon: Mail,
-      title: 'Email Support',
-      description: 'hello@bundu.family',
-      detail: 'We typically respond within 24 hours',
-    },
-    {
-      icon: MessageCircle,
-      title: 'In-App Chat',
-      description: 'Available 9 AM - 5 PM CAT',
-      detail: 'Get real-time help from our team',
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <Link href="/help" className="flex items-center gap-2 text-purple-600 hover:text-purple-700">
-              <ArrowLeft className="h-5 w-5" />
-              <span className="font-medium">Back to Help Center</span>
-            </Link>
-            <Link href="/">
-              <Button size="sm" className="bg-purple-600 hover:bg-purple-700">
-                Back to Home
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-page-light">
+      <StickyHeader>
+        <Link href="/help" className="flex items-center gap-2 text-purple-600 hover:text-purple-700">
+          <ArrowLeft className="h-5 w-5" />
+          <span className="font-medium">Back to Help Center</span>
+        </Link>
+        <Link href="/">
+          <Button size="sm" className="bg-primary hover:bg-primary/90">
+            Back to Home
+          </Button>
+        </Link>
+      </StickyHeader>
 
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-purple-600 to-blue-600 text-white py-20">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center">
-            <MessageCircle className="h-16 w-16 mx-auto mb-6" />
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Get in Touch
-            </h1>
-            <p className="text-xl text-purple-100">
-              We're here to help. Send us a message and we'll respond as soon as possible.
-            </p>
-          </div>
-        </div>
-      </section>
+      <HeroSection
+        title="Get in Touch"
+        description="We're here to help. Send us a message and we'll respond as soon as possible."
+        icon={<MessageCircle className="h-16 w-16 mx-auto" />}
+      />
 
       {/* Content */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -121,17 +82,20 @@ export default function SupportPage() {
               Try These First
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {quickHelp.map((item, idx) => {
-                const Icon = item.icon;
+              {supportQuickHelp.map((item, idx) => {
+                const Icon = iconMap[item.icon] || HelpCircle;
                 return (
                   <Link key={idx} href={item.href}>
                     <Card className="border-2 hover:border-purple-200 hover:shadow-lg transition-all cursor-pointer group h-full">
                       <CardContent className="p-6 text-center">
-                        <div className={`mx-auto mb-4 w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center`}>
+                        <div
+                          className="mx-auto mb-4 w-12 h-12 rounded-xl flex items-center justify-center"
+                          style={{ backgroundImage: gradientMap[item.gradientKey] }}
+                        >
                           <Icon className="h-6 w-6 text-white" />
                         </div>
                         <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors">
-                          {item.title}
+                          {item.name}
                         </h3>
                         <p className="text-sm text-gray-900">{item.description}</p>
                       </CardContent>
@@ -148,7 +112,7 @@ export default function SupportPage() {
               <h2 className="text-3xl font-bold text-gray-900 mb-6">Send Us a Message</h2>
 
               {submitted ? (
-                <Card className="border-2 border-green-200 bg-gradient-to-br from-green-50 to-blue-50">
+                <Card className="border-2 border-green-200 bg-[image:var(--gradient-cta)]">
                   <CardContent className="p-8 text-center">
                     <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                       <MessageCircle className="h-8 w-8 text-green-600" />
@@ -157,7 +121,7 @@ export default function SupportPage() {
                       Message Sent!
                     </h3>
                     <p className="text-gray-900 mb-6">
-                      Thank you for contacting us. We'll get back to you within 24 hours.
+                      Thank you for contacting us. We&apos;ll get back to you within 24 hours.
                     </p>
                     <Button
                       onClick={() => setSubmitted(false)}
@@ -234,7 +198,7 @@ export default function SupportPage() {
                       <Button
                         type="submit"
                         size="lg"
-                        className="w-full bg-purple-600 hover:bg-purple-700"
+                        className="w-full bg-primary hover:bg-primary/90"
                       >
                         <Send className="mr-2 h-5 w-5" />
                         Send Message
@@ -255,16 +219,16 @@ export default function SupportPage() {
 
               <div className="space-y-6 mb-8">
                 {contactMethods.map((method, idx) => {
-                  const Icon = method.icon;
+                  const Icon = iconMap[method.icon] || Mail;
                   return (
                     <Card key={idx} className="border-2">
                       <CardHeader>
                         <div className="flex items-start gap-4">
-                          <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500">
+                          <div className="p-3 rounded-xl bg-[image:var(--gradient-brand)]">
                             <Icon className="h-6 w-6 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="mb-1">{method.title}</CardTitle>
+                            <CardTitle className="mb-1">{method.name}</CardTitle>
                             <CardDescription className="text-base font-medium text-purple-600">
                               {method.description}
                             </CardDescription>
@@ -278,24 +242,23 @@ export default function SupportPage() {
               </div>
 
               {/* Office Info */}
-              <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-purple-50">
+              <Card className="border-2 border-blue-200 bg-[image:var(--gradient-cta)]">
                 <CardHeader>
-                  <CardTitle>Nyuchi Africa</CardTitle>
-                  <CardDescription>Based in Zimbabwe 🇿🇼</CardDescription>
+                  <CardTitle>{siteConfig.legalName}</CardTitle>
+                  <CardDescription>Based in {siteConfig.location} {siteConfig.locationFlag}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-900 mb-4">
-                    We're a family-run technology company building tools to help
-                    families and investors manage their wealth and stay connected.
+                    {siteConfig.companyDescription}
                   </p>
                   <div className="space-y-2">
                     <div>
                       <p className="text-sm font-medium text-gray-900">Support Hours</p>
-                      <p className="text-sm text-gray-900">Monday - Friday, 9:00 AM - 5:00 PM CAT</p>
+                      <p className="text-sm text-gray-900">{siteConfig.supportHours}</p>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-gray-900">Response Time</p>
-                      <p className="text-sm text-gray-900">Typically within 24 hours</p>
+                      <p className="text-sm text-gray-900">{siteConfig.responseTime}</p>
                     </div>
                   </div>
                 </CardContent>

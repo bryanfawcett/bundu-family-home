@@ -3,13 +3,14 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  XAxis, YAxis, CartesianGrid, ResponsiveContainer,
   ReferenceLine, Scatter, ComposedChart, Area
 } from 'recharts';
 import { format } from 'date-fns';
 import { TrendingUp, TrendingDown, ShoppingCart, DollarSign, Activity, Brain, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { getHistoricalPrices, calculateTechnicalIndicators } from '@/lib/api/stocks';
 import { Transaction, Holding } from '@/lib/stores/portfolio-store';
 import { QUERY_CONFIG } from '@/lib/config/constants';
@@ -29,6 +30,44 @@ interface ChartDataPoint {
     amount: number;
     price: number;
   };
+}
+
+interface ScatterShapeProps {
+  cx?: number;
+  cy?: number;
+  payload?: ChartDataPoint;
+}
+
+function StockChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: ChartDataPoint }> }) {
+  if (!active || !payload || !payload[0]) return null;
+
+  const data = payload[0].payload;
+  const txn = data.transaction;
+
+  return (
+    <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
+      <p className="font-medium text-muted-foreground">
+        {format(new Date(data.date), 'MMM dd, yyyy')}
+      </p>
+      <p className="text-lg font-bold text-foreground">
+        ${data.price.toFixed(2)}
+      </p>
+
+      {txn && (
+        <div className="mt-2 border-t border-border pt-2">
+          <Badge variant={
+            txn.type === 'BUY' ? 'success' :
+            txn.type === 'SELL' ? 'destructive' : 'secondary'
+          } className="mb-1">
+            {txn.type}
+          </Badge>
+          <p className="text-muted-foreground">Qty: {txn.quantity.toFixed(4)}</p>
+          <p className="text-muted-foreground">Price: ${txn.price.toFixed(2)}</p>
+          <p className="font-semibold text-foreground">Total: ${txn.amount.toFixed(2)}</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function StockDetailView({ holding, transactions, onClose }: StockDetailViewProps) {
@@ -213,34 +252,6 @@ export function StockDetailView({ holding, transactions, onClose }: StockDetailV
     };
   }, [stockTransactions]);
 
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (!active || !payload || !payload[0]) return null;
-
-    const data = payload[0].payload;
-    const txn = data.transaction;
-
-    return (
-      <div className="bg-slate-800 border border-white/20 rounded-lg p-3 shadow-xl">
-        <p className="text-xs text-slate-400">{format(new Date(data.date), 'MMM dd, yyyy')}</p>
-        <p className="text-lg font-bold text-white">${data.price.toFixed(2)}</p>
-
-        {txn && (
-          <div className="mt-2 pt-2 border-t border-white/10">
-            <Badge variant={
-              txn.type === 'BUY' ? 'success' :
-              txn.type === 'SELL' ? 'destructive' : 'secondary'
-            } className="mb-1">
-              {txn.type}
-            </Badge>
-            <p className="text-xs text-slate-300">Qty: {txn.quantity.toFixed(4)}</p>
-            <p className="text-xs text-slate-300">Price: ${txn.price.toFixed(2)}</p>
-            <p className="text-xs font-semibold text-white">Total: ${txn.amount.toFixed(2)}</p>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -416,7 +427,7 @@ export function StockDetailView({ holding, transactions, onClose }: StockDetailV
                   domain={['auto', 'auto']}
                   tickFormatter={(value) => `$${value.toFixed(0)}`}
                 />
-                <Tooltip content={<CustomTooltip />} />
+                <ChartTooltip content={<StockChartTooltip />} />
 
                 {/* Average cost line */}
                 <ReferenceLine
@@ -468,8 +479,8 @@ export function StockDetailView({ holding, transactions, onClose }: StockDetailV
                 <Scatter
                   dataKey={(entry: ChartDataPoint) => entry.transaction ? entry.price : null}
                   fill="#22c55e"
-                  shape={(props: any) => {
-                    const { cx, cy, payload } = props;
+                  shape={(props: ScatterShapeProps) => {
+                    const { cx = 0, cy = 0, payload } = props;
                     if (!payload?.transaction) return <></>;
 
                     const txn = payload.transaction;
