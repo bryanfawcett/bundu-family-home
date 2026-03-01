@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { SIGNAGE_CONFIG } from '@/lib/config/constants';
-import type { WeatherData, CalendarEvent, GoogleTask, SignagePhoto, NewsHeadline, ForecastData } from '@/lib/types/signage';
+import type { CalendarEvent, GoogleTask, SignagePhoto, NewsHeadline } from '@/lib/types/signage';
 import type { StockQuote } from '@/lib/api/stocks';
 import type { ExchangeRate } from '@/app/api/signage/rates/route';
 import type { Transaction } from '@/lib/stores/portfolio-store';
@@ -24,20 +24,6 @@ export function useAuthStatus() {
     },
     refetchInterval: 60 * 1000,
     staleTime: 30 * 1000,
-  });
-}
-
-export function useWeather(lat: number | null, lon: number | null) {
-  return useQuery<WeatherData>({
-    queryKey: ['signage', 'weather', lat, lon],
-    queryFn: async () => {
-      const res = await fetch(`/api/signage/weather?lat=${lat}&lon=${lon}`);
-      if (!res.ok) throw new Error('Failed to fetch weather');
-      return res.json();
-    },
-    enabled: lat !== null && lon !== null,
-    refetchInterval: SIGNAGE_CONFIG.WEATHER_REFETCH_MS,
-    staleTime: 15 * 60 * 1000,
   });
 }
 
@@ -136,20 +122,6 @@ export function useNews() {
     },
     refetchInterval: 10 * 60 * 1000, // 10 minutes
     staleTime: 5 * 60 * 1000,
-  });
-}
-
-export function useForecast(lat: number | null, lon: number | null) {
-  return useQuery<ForecastData>({
-    queryKey: ['signage', 'forecast', lat, lon],
-    queryFn: async () => {
-      const res = await fetch(`/api/signage/forecast?lat=${lat}&lon=${lon}`);
-      if (!res.ok) throw new Error('Failed to fetch forecast');
-      return res.json();
-    },
-    enabled: lat !== null && lon !== null,
-    refetchInterval: SIGNAGE_CONFIG.WEATHER_REFETCH_MS,
-    staleTime: 15 * 60 * 1000,
   });
 }
 

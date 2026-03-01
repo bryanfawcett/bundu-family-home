@@ -41,5 +41,6 @@ export const siteConfig = {
     website: "https://nyuchi.africa",
     portfolio: "https://portfolio.bundu.family",
     jenkins: "http://192.168.3.206:8080",
+    weatherEmbed: "https://weather.mukoko.com/embed/iframe",
   },
 } as const;
