@@ -339,7 +339,7 @@ export default function SetupWizard({ deviceCode }: SetupWizardProps) {
                 <div className="text-center">
                   <h2 className="text-xl font-bold text-white">News Preferences</h2>
                   <p className="mt-2 text-sm text-zinc-400">
-                    Select topics you're interested in
+                    Select topics you&apos;re interested in
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -370,9 +370,9 @@ export default function SetupWizard({ deviceCode }: SetupWizardProps) {
                   <Check className="h-8 w-8 text-green-400" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">You're All Set!</h2>
+                  <h2 className="text-xl font-bold text-white">You&apos;re All Set!</h2>
                   <p className="mt-2 text-sm text-zinc-400">
-                    Your display "{deviceName || 'My Display'}" is now connected.
+                    Your display &quot;{deviceName || 'My Display'}&quot; is now connected.
                   </p>
                 </div>
                 <div className="rounded-lg bg-zinc-800 p-4 text-left text-sm">

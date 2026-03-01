@@ -24,7 +24,8 @@ import {
   calculateHoldings,
   calculatePortfolioMetrics,
   calculateSectorAllocation,
-  calculateDiversificationScore
+  calculateDiversificationScore,
+  type SectorAllocation
 } from '@/lib/utils/portfolio-calculator';
 import { getMultipleQuotes } from '@/lib/api/stocks';
 import { Holding } from '@/lib/stores/portfolio-store';
@@ -377,7 +378,7 @@ export default function EnterprisePortfolioDashboard() {
                           boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
                         }}
                         labelStyle={{ color: '#0f172a', fontWeight: 600 }}
-                        formatter={(value: any) => [`$${value.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, 'Value']}
+                        formatter={(value: number | undefined) => [`$${(value ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`, 'Value']}
                       />
                       <Area
                         type="monotone"
@@ -720,13 +721,13 @@ export default function EnterprisePortfolioDashboard() {
                     <ResponsiveContainer width="100%" height={250}>
                       <PieChart>
                         <Pie
-                          data={sectorAllocation as any}
+                          data={sectorAllocation as unknown as readonly Record<string, unknown>[]}
                           dataKey="value"
                           nameKey="sector"
                           cx="50%"
                           cy="50%"
                           outerRadius={80}
-                          label={(entry: any) => `${entry.sector} ${entry.percent.toFixed(0)}%`}
+                          label={({ sector, percent }: { sector?: string; percent?: number }) => `${sector ?? ''} ${(percent ?? 0).toFixed(0)}%`}
                           labelLine={false}
                         >
                           {sectorAllocation.map((_, index) => (

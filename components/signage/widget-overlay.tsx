@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+
+
 import { QRCodeSVG } from 'qrcode.react';
 import { formatDistanceToNow } from 'date-fns';
 import { useSignageStore } from '@/lib/stores/signage-store';
@@ -23,13 +24,9 @@ interface WidgetOverlayProps {
   authStatus?: AuthStatus;
 }
 
-export function WidgetOverlay({ currentPhoto, isAuthenticated, authStatus }: WidgetOverlayProps) {
+export function WidgetOverlay({ isAuthenticated, authStatus }: WidgetOverlayProps) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
-  const [origin, setOrigin] = useState('');
-
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden p-8">

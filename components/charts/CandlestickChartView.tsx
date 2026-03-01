@@ -19,7 +19,15 @@ interface CandlestickChartViewProps {
 }
 
 // Custom Candlestick Shape Component
-const Candlestick = (props: any) => {
+interface CandlestickProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  payload?: PriceData;
+}
+
+const Candlestick = (props: CandlestickProps) => {
   const { x, y, width, height, payload } = props;
   if (!payload) return null;
 

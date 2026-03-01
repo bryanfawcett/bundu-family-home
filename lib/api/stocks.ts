@@ -206,7 +206,7 @@ async function fetchPolygonHistorical(
 
     if (!data.results) return [];
 
-    return data.results.map((bar: any) => ({
+    return data.results.map((bar: Record<string, number>) => ({
       date: new Date(bar.t).toISOString().split('T')[0],
       open: bar.o,
       high: bar.h,

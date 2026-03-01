@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,7 @@ export default function AdminDashboard() {
       {/* Header */}
       <StickyHeader>
         <div className="flex items-center gap-4">
-          <img src="/logo.png" alt={siteConfig.name} className="h-7 w-7 rounded-lg" />
+          <Image src="/logo.png" alt={siteConfig.name} width={28} height={28} className="rounded-lg" />
           <h1 className="text-2xl font-bold">{siteConfig.name} Admin</h1>
         </div>
         <div className="flex items-center gap-4">

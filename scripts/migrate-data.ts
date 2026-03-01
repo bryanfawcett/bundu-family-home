@@ -102,8 +102,8 @@ async function migrateData() {
         totalDocsMigrated += result.insertedCount;
       } catch (error) {
         if (error instanceof Error && 'writeErrors' in error) {
-          const writeErrors = (error as any).writeErrors || [];
-          const duplicates = writeErrors.filter((e: any) => e.code === 11000).length;
+          const writeErrors = (error as Record<string, unknown>).writeErrors as Array<{ code: number }> || [];
+          const duplicates = writeErrors.filter((e) => e.code === 11000).length;
           console.log(`   ⚠️  Skipped ${duplicates} duplicate documents`);
           console.log(`   ✅ Inserted ${documents.length - duplicates} documents`);
           totalDocsMigrated += documents.length - duplicates;

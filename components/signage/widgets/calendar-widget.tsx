@@ -131,17 +131,18 @@ export function CalendarWidget() {
   const allGroups = groupEventsByDay(events);
 
   // Distribute events across day groups to fit within MAX_VISIBLE_EVENTS
-  let remaining = MAX_VISIBLE_EVENTS;
-  const dayGroups = allGroups.map((group) => {
-    if (remaining <= 0) return { ...group, events: [], overflow: group.events.length };
-    const take = Math.min(group.events.length, remaining);
-    remaining -= take;
-    return {
+  const dayGroups = allGroups.reduce<Array<DayGroup & { overflow: number }>>((acc, group) => {
+    const used = acc.reduce((sum, g) => sum + g.events.length, 0);
+    const left = MAX_VISIBLE_EVENTS - used;
+    if (left <= 0) return acc;
+    const take = Math.min(group.events.length, left);
+    acc.push({
       ...group,
       events: group.events.slice(0, take),
       overflow: group.events.length - take,
-    };
-  }).filter((g) => g.events.length > 0);
+    });
+    return acc;
+  }, []);
 
   return (
     <div className="flex w-full flex-col rounded-2xl bg-black/50 p-8 backdrop-blur-md drop-shadow-lg">

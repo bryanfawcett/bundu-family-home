@@ -1,32 +1,38 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+function subscribe(callback: () => void) {
+  // No-op: wake lock state is tracked internally
+  void callback;
+  return () => {};
+}
 
 export function useWakeLock() {
-  const [isActive, setIsActive] = useState(false);
-  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
-
   const isSupported = typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const activeRef = useRef(false);
 
-  const requestWakeLock = useCallback(async () => {
-    if (!isSupported) return;
-
-    try {
-      wakeLockRef.current = await navigator.wakeLock.request('screen');
-      setIsActive(true);
-
-      wakeLockRef.current.addEventListener('release', () => {
-        setIsActive(false);
-      });
-    } catch {
-      setIsActive(false);
-    }
-  }, [isSupported]);
+  const isActive = useSyncExternalStore(subscribe, () => activeRef.current, () => false);
 
   useEffect(() => {
-    requestWakeLock();
+    if (!isSupported) return;
+
+    async function acquire() {
+      try {
+        wakeLockRef.current = await navigator.wakeLock.request('screen');
+        activeRef.current = true;
+        wakeLockRef.current.addEventListener('release', () => {
+          activeRef.current = false;
+        });
+      } catch {
+        activeRef.current = false;
+      }
+    }
+
+    acquire();
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        requestWakeLock();
+        acquire();
       }
     };
 
@@ -36,7 +42,7 @@ export function useWakeLock() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       wakeLockRef.current?.release();
     };
-  }, [requestWakeLock]);
+  }, [isSupported]);
 
   return { isSupported, isActive };
 }

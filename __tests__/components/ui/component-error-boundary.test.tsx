@@ -102,6 +102,7 @@ describe('ComponentErrorBoundary', () => {
   });
 
   it('should log errors via structured logger', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { logger } = require('@/lib/utils/logger');
 
     render(

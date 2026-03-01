@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 
     const calListData = await calListRes.json();
     const calendars: Array<{ id: string; summary: string; backgroundColor: string; selected: boolean }> =
-      (calListData.items || []).map((item: any) => ({
+      (calListData.items || []).map((item: Record<string, unknown>) => ({
         id: item.id,
         summary: item.summary || '(No name)',
         backgroundColor: item.backgroundColor || '#7986cb',
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
             );
             if (!res.ok) return [];
             const data = await res.json();
-            return (data.items || []).map((item: any) => ({
+            return (data.items || []).map((item: { id?: string; summary?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; location?: string; colorId?: string }) => ({
               id: item.id,
               summary: item.summary || '(No title)',
               start: item.start?.dateTime || item.start?.date || '',

@@ -48,6 +48,7 @@ describe('withApiHandler', () => {
   });
 
   it('should log errors via structured logger', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { logger } = require('@/lib/utils/logger');
 
     const handler = withApiHandler(async () => {
