@@ -3,6 +3,8 @@ import connectDB from '@/lib/db/mongodb';
 import StockPrice from '@/lib/db/models/StockPrice';
 import { API_LIMITS } from '@/lib/config/constants';
 import { withApiHandler } from '@/lib/api/with-api-handler';
+import { validateTicker, validateDateFormat } from '@/lib/types/api';
+import type { ApiResponse, StockPricePoint } from '@/lib/types/api';
 
 /**
  * GET /api/prices?ticker=AAPL&from=2024-01-01&to=2024-12-31&limit=365
@@ -25,7 +27,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     );
   }
 
-  if (!/^[A-Z]{1,5}$/.test(ticker.toUpperCase())) {
+  if (!validateTicker(ticker)) {
     return NextResponse.json(
       { error: 'Invalid ticker symbol format' },
       { status: 400 }
@@ -52,14 +54,14 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   }
 
   // Validate date formats if provided
-  if (from && !/^\d{4}-\d{2}-\d{2}$/.test(from)) {
+  if (from && !validateDateFormat(from)) {
     return NextResponse.json(
       { error: 'Invalid from date format. Use YYYY-MM-DD' },
       { status: 400 }
     );
   }
 
-  if (to && !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+  if (to && !validateDateFormat(to)) {
     return NextResponse.json(
       { error: 'Invalid to date format. Use YYYY-MM-DD' },
       { status: 400 }
@@ -91,9 +93,12 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   // Reverse to get chronological order
   prices.reverse();
 
-  return NextResponse.json({
-    ticker: ticker.toUpperCase(),
-    count: prices.length,
-    prices,
-  });
+  const response: ApiResponse<{ ticker: string; prices: StockPricePoint[] }> = {
+    data: {
+      ticker: ticker.toUpperCase(),
+      prices: prices as unknown as StockPricePoint[],
+    },
+    meta: { count: prices.length },
+  };
+  return NextResponse.json(response);
 });

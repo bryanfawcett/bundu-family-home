@@ -78,6 +78,23 @@
   --color-surface-dark-error-bg: rgba(239, 68, 68, 0.2);
   --color-surface-dark-error-icon: #f87171;
 
+  /* Page background variants */
+  --color-page-light: #f8fafc;
+  --color-page-dark: #000000;
+  --color-page-auth: #1a0a2e;
+
+  /* Gradient tokens */
+  --gradient-brand: linear-gradient(to right, var(--color-purple-600), var(--color-blue-600));
+  --gradient-brand-hover: linear-gradient(to right, var(--color-purple-700), var(--color-blue-700));
+  --gradient-hero: linear-gradient(135deg, var(--color-purple-50), #ffffff, var(--color-blue-50));
+  --gradient-hero-dark: linear-gradient(135deg, #1a0a2e, #0a1628);
+  --gradient-card-blue: linear-gradient(135deg, #3b82f6, #2563eb);
+  --gradient-card-purple: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  --gradient-card-green: linear-gradient(135deg, #10b981, #059669);
+  --gradient-icon-bg: linear-gradient(135deg, var(--color-purple-100), var(--color-blue-100));
+  --gradient-section-alt: linear-gradient(135deg, #f9fafb, #f3f4f6);
+  --gradient-cta: linear-gradient(135deg, var(--color-purple-50), var(--color-blue-50));
+
   /* Border radius */
   --radius: 0.75rem;
 

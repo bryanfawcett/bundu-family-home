@@ -16,61 +16,18 @@ import {
   CheckCircle2,
   ArrowRight,
   Sparkles,
+  type LucideIcon,
 } from 'lucide-react';
+import { landingFeatures, landingBenefits, landingUseCases } from '@/lib/data/content';
+import { siteConfig } from '@/lib/data/site';
+
+const iconMap: Record<string, LucideIcon> = {
+  TrendingUp, Tv, Shield, Zap, Users, BarChart3, Clock,
+};
 
 export default function LandingPage() {
-  const features = [
-    {
-      icon: TrendingUp,
-      title: 'Smart Portfolio Tracking',
-      description: 'Track your investments in real-time with AI-powered insights and recommendations. Know exactly where your money is and how it\'s performing.',
-    },
-    {
-      icon: Tv,
-      title: 'Digital Signage Dashboard',
-      description: 'Turn any TV into a beautiful family dashboard showing photos, calendar, weather, news, and your portfolio performance.',
-    },
-    {
-      icon: Shield,
-      title: 'Secure & Private',
-      description: 'Enterprise-grade authentication with Stytch B2B. Your financial data is encrypted and never shared with third parties.',
-    },
-    {
-      icon: Zap,
-      title: 'Real-Time Updates',
-      description: 'Live stock prices, automatic calculations, and instant sync across all your devices.',
-    },
-  ];
-
-  const benefits = [
-    'Track multiple portfolios in one place',
-    'AI-powered investment recommendations',
-    'Beautiful TV dashboard for family',
-    'Sector diversification analysis',
-    'Transaction history & performance charts',
-    'Multi-device pairing & management',
-  ];
-
-  const useCases = [
-    {
-      title: 'For Investors',
-      description: 'Monitor your portfolio performance, track gains/losses, and get AI-powered recommendations for better diversification.',
-      icon: BarChart3,
-    },
-    {
-      title: 'For Families',
-      description: 'Share a beautiful dashboard on your living room TV with photos, calendar, weather, and family portfolio updates.',
-      icon: Users,
-    },
-    {
-      title: 'For Wealth Managers',
-      description: 'Manage multiple client portfolios with advanced analytics, sector allocation views, and automated reporting.',
-      icon: Shield,
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
+    <div className="min-h-screen bg-[image:var(--gradient-hero)]">
       <Header />
 
       {/* Hero Section */}
@@ -78,22 +35,21 @@ export default function LandingPage() {
         <div className="text-center max-w-4xl mx-auto">
           <Badge className="mb-6 bg-purple-100 text-purple-700 hover:bg-purple-200" variant="secondary">
             <Sparkles className="mr-2 h-3 w-3" />
-            Your Family's Financial Dashboard
+            Your Family&apos;s Financial Dashboard
           </Badge>
           <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
             Track Your Portfolio,
             <br />
-            <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            <span className="bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">
               Share Your Life
             </span>
           </h2>
           <p className="text-xl text-gray-900 mb-10 max-w-2xl mx-auto">
-            A beautiful platform for tracking investments and sharing what matters most.
-            Portfolio analytics for the smart investor, digital signage for the modern family.
+            {siteConfig.description}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/login">
-              <Button size="lg" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-lg px-8">
+              <Button size="lg" className="bg-[image:var(--gradient-brand)] hover:opacity-90 text-lg px-8">
                 Start Free Trial
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
@@ -106,7 +62,7 @@ export default function LandingPage() {
             </Link>
           </div>
           <p className="text-sm text-gray-900 mt-6">
-            No credit card required • Free 30-day trial • Cancel anytime
+            No credit card required &bull; Free {siteConfig.trial.duration} trial &bull; Cancel anytime
           </p>
         </div>
       </section>
@@ -120,16 +76,16 @@ export default function LandingPage() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {features.map((feature, idx) => {
-            const Icon = feature.icon;
+          {landingFeatures.map((feature, idx) => {
+            const Icon = iconMap[feature.icon] || Zap;
             return (
               <Card key={idx} className="border-2 hover:border-purple-200 hover:shadow-lg transition-all">
                 <CardHeader>
                   <div className="flex items-center gap-4 mb-2">
-                    <div className="p-3 rounded-xl bg-gradient-to-br from-purple-100 to-blue-100">
+                    <div className="p-3 rounded-xl bg-[image:var(--gradient-icon-bg)]">
                       <Icon className="h-6 w-6 text-purple-600" />
                     </div>
-                    <CardTitle className="text-xl">{feature.title}</CardTitle>
+                    <CardTitle className="text-xl">{feature.name}</CardTitle>
                   </div>
                   <CardDescription className="text-base">
                     {feature.description}
@@ -146,14 +102,14 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
           <div>
             <h3 className="text-4xl font-bold text-gray-900 mb-6">
-              Built For Modern Families & Investors
+              Built For Modern Families &amp; Investors
             </h3>
             <p className="text-lg text-gray-900 mb-8">
-              Whether you're tracking your investment portfolio or creating a beautiful
-              family dashboard, Bundu Family has everything you need in one place.
+              Whether you&apos;re tracking your investment portfolio or creating a beautiful
+              family dashboard, {siteConfig.name} has everything you need in one place.
             </p>
             <div className="space-y-4">
-              {benefits.map((benefit, idx) => (
+              {landingBenefits.map((benefit, idx) => (
                 <div key={idx} className="flex items-start gap-3">
                   <CheckCircle2 className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
                   <p className="text-gray-900 text-lg">{benefit}</p>
@@ -161,14 +117,14 @@ export default function LandingPage() {
               ))}
             </div>
             <Link href="/login">
-              <Button size="lg" className="mt-8 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700">
+              <Button size="lg" className="mt-8 bg-[image:var(--gradient-brand)] hover:opacity-90">
                 Get Started Free
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
           </div>
           <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-200 to-blue-200 rounded-3xl transform rotate-6"></div>
+            <div className="absolute inset-0 bg-[image:var(--gradient-icon-bg)] rounded-3xl transform rotate-6"></div>
             <div className="relative bg-white rounded-3xl shadow-2xl p-8 border-2 border-gray-100">
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
@@ -180,11 +136,11 @@ export default function LandingPage() {
                     <p className="text-green-700 font-semibold">+12.5%</p>
                   </div>
                 </div>
-                <div className="h-40 bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl flex items-end justify-around p-4">
+                <div className="h-40 bg-[image:var(--gradient-icon-bg)] rounded-xl flex items-end justify-around p-4">
                   {[40, 60, 45, 70, 55, 80].map((height, idx) => (
                     <div
                       key={idx}
-                      className="bg-gradient-to-t from-purple-600 to-blue-600 rounded-t-lg w-8"
+                      className="bg-[image:var(--gradient-brand)] rounded-t-lg w-8"
                       style={{ height: `${height}%` }}
                     />
                   ))}
@@ -210,7 +166,7 @@ export default function LandingPage() {
       </section>
 
       {/* Use Cases Section */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 bg-gradient-to-br from-gray-50 to-gray-100">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 bg-[image:var(--gradient-section-alt)]">
         <div className="text-center mb-16">
           <h3 className="text-4xl font-bold text-gray-900 mb-4">Perfect For Everyone</h3>
           <p className="text-xl text-gray-900 max-w-2xl mx-auto">
@@ -218,15 +174,15 @@ export default function LandingPage() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {useCases.map((useCase, idx) => {
-            const Icon = useCase.icon;
+          {landingUseCases.map((useCase, idx) => {
+            const Icon = iconMap[useCase.icon] || BarChart3;
             return (
               <Card key={idx} className="border-2 hover:shadow-xl transition-all">
                 <CardHeader className="text-center">
-                  <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
+                  <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-[image:var(--gradient-brand)] flex items-center justify-center">
                     <Icon className="h-8 w-8 text-white" />
                   </div>
-                  <CardTitle className="text-2xl mb-2">{useCase.title}</CardTitle>
+                  <CardTitle className="text-2xl mb-2">{useCase.name}</CardTitle>
                   <CardDescription className="text-base">
                     {useCase.description}
                   </CardDescription>
@@ -240,7 +196,7 @@ export default function LandingPage() {
       {/* CTA Section */}
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="max-w-4xl mx-auto text-center">
-          <Card className="border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50">
+          <Card className="border-2 border-purple-200 bg-[image:var(--gradient-cta)]">
             <CardHeader className="pb-8 pt-12">
               <div className="mb-6">
                 <Clock className="h-16 w-16 text-purple-600 mx-auto" />
@@ -249,14 +205,14 @@ export default function LandingPage() {
                 Ready to Get Started?
               </CardTitle>
               <CardDescription className="text-xl text-gray-900">
-                Join families and investors who trust Bundu Family to manage their portfolios
+                Join families and investors who trust {siteConfig.name} to manage their portfolios
                 and share what matters most.
               </CardDescription>
             </CardHeader>
             <CardContent className="pb-12">
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/login">
-                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-lg px-12">
+                  <Button size="lg" className="bg-[image:var(--gradient-brand)] hover:opacity-90 text-lg px-12">
                     Start Free Trial
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
@@ -269,7 +225,7 @@ export default function LandingPage() {
                 </Link>
               </div>
               <p className="text-sm text-gray-900 mt-6">
-                Start your 30-day free trial. No credit card required.
+                Start your {siteConfig.trial.duration} free trial. No credit card required.
               </p>
             </CardContent>
           </Card>

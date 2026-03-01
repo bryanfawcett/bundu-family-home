@@ -5,12 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { TrendingUp, Tv, Settings } from "lucide-react";
+import { getNavItems } from "@/lib/data/navigation";
+import { siteConfig } from "@/lib/data/site";
 
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/dashboard", label: "Portfolio" },
-  { href: "/signage", label: "Signage" },
-];
+const navLinks = getNavItems("main");
 
 export function Header() {
   const pathname = usePathname();
@@ -41,13 +39,13 @@ export function Header() {
           <div className="w-8 h-8 rounded-lg overflow-hidden">
             <Image
               src="/logo.png"
-              alt="Bundu Family"
+              alt={siteConfig.name}
               width={32}
               height={32}
             />
           </div>
           <span className="text-xl font-bold text-gray-900">
-            Bundu Family
+            {siteConfig.name}
           </span>
         </Link>
 
