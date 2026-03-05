@@ -37,6 +37,10 @@ export interface EnvConfig {
     projectId: string | null;
     isConfigured: boolean;
   };
+  cron: {
+    secret: string | null;
+    isConfigured: boolean;
+  };
 }
 
 /**
@@ -79,6 +83,10 @@ export function validateEnv(): EnvConfig {
         !!process.env.NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN &&
         !!process.env.STYTCH_SECRET &&
         !!process.env.STYTCH_PROJECT_ID,
+    },
+    cron: {
+      secret: process.env.CRON_SECRET || null,
+      isConfigured: !!process.env.CRON_SECRET,
     },
   };
 
