@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/db/mongodb';
-import Device from '@/lib/db/models/Device';
 import { getCurrentUser } from '@/lib/auth/get-user';
+import {
+  devicesDb,
+  findBySelector,
+  type CouchDevice,
+} from '@/lib/db/couchdb';
 
 /**
  * GET /api/user/devices
@@ -17,23 +20,23 @@ export async function GET() {
       );
     }
 
-    await connectDB();
-
-    const devices = await Device.find({
+    const db = await devicesDb();
+    const devices = await findBySelector<CouchDevice>(db, {
       userId: user._id,
       isPaired: true,
-    })
-      .sort({ lastSeenAt: -1 })
-      .lean();
+    });
+
+    // Sort by lastSeenAt descending
+    devices.sort((a, b) => new Date(b.lastSeenAt).getTime() - new Date(a.lastSeenAt).getTime());
 
     return NextResponse.json({
       devices: devices.map((d) => ({
-        id: d._id.toString(),
+        id: d._id,
         name: d.name,
         type: d.type,
-        lastSeenAt: d.lastSeenAt.toISOString(),
-        createdAt: d.createdAt.toISOString(),
-        isOnline: Date.now() - d.lastSeenAt.getTime() < 5 * 60 * 1000, // Online if seen in last 5 min
+        lastSeenAt: d.lastSeenAt,
+        createdAt: d.createdAt,
+        isOnline: Date.now() - new Date(d.lastSeenAt).getTime() < 5 * 60 * 1000,
       })),
     });
   } catch (error) {
@@ -69,15 +72,18 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    await connectDB();
+    const db = await devicesDb();
 
-    // Only delete if device belongs to user
-    const result = await Device.findOneAndDelete({
-      _id: deviceId,
-      userId: user._id,
-    });
-
-    if (!result) {
+    try {
+      const device = await db.get(deviceId);
+      if (device.userId !== user._id) {
+        return NextResponse.json(
+          { error: 'Device not found' },
+          { status: 404 }
+        );
+      }
+      await db.destroy(device._id!, device._rev!);
+    } catch {
       return NextResponse.json(
         { error: 'Device not found' },
         { status: 404 }
@@ -128,28 +134,34 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    await connectDB();
+    const db = await devicesDb();
 
-    const device = await Device.findOneAndUpdate(
-      { _id: deviceId, userId: user._id },
-      { name },
-      { new: true }
-    );
+    try {
+      const device = await db.get(deviceId);
+      if (device.userId !== user._id) {
+        return NextResponse.json(
+          { error: 'Device not found' },
+          { status: 404 }
+        );
+      }
 
-    if (!device) {
+      device.name = name;
+      device.updatedAt = new Date().toISOString();
+      await db.insert(device);
+
+      return NextResponse.json({
+        device: {
+          id: device._id,
+          name: device.name,
+          type: device.type,
+        },
+      });
+    } catch {
       return NextResponse.json(
         { error: 'Device not found' },
         { status: 404 }
       );
     }
-
-    return NextResponse.json({
-      device: {
-        id: device._id.toString(),
-        name: device.name,
-        type: device.type,
-      },
-    });
   } catch (error) {
     console.error('Update device error:', error);
     return NextResponse.json(

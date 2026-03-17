@@ -1,25 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/db/mongodb';
-import StockPrice from '@/lib/db/models/StockPrice';
 import { API_LIMITS } from '@/lib/config/constants';
 import { withApiHandler } from '@/lib/api/with-api-handler';
 import { validateTicker, validateDateFormat } from '@/lib/types/api';
+import { findStockPrices } from '@/lib/db/supabase';
 import type { ApiResponse, StockPricePoint } from '@/lib/types/api';
 
 /**
  * GET /api/prices?ticker=AAPL&from=2024-01-01&to=2024-12-31&limit=365
- * Fetch historical prices for a ticker from MongoDB
+ * Fetch historical prices for a ticker from Supabase
  */
 export const GET = withApiHandler(async (request: NextRequest) => {
-  await connectDB();
-
   const { searchParams } = new URL(request.url);
   const ticker = searchParams.get('ticker');
   const from = searchParams.get('from');
   const to = searchParams.get('to');
   const limitParam = searchParams.get('limit');
 
-  // Validation
   if (!ticker) {
     return NextResponse.json(
       { error: 'Ticker parameter is required' },
@@ -34,7 +30,6 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     );
   }
 
-  // Parse and validate limit
   let limit: number = API_LIMITS.DEFAULT_PRICE_HISTORY_LIMIT;
   if (limitParam) {
     const parsedLimit = parseInt(limitParam, 10);
@@ -53,7 +48,6 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     limit = parsedLimit;
   }
 
-  // Validate date formats if provided
   if (from && !validateDateFormat(from)) {
     return NextResponse.json(
       { error: 'Invalid from date format. Use YYYY-MM-DD' },
@@ -68,29 +62,13 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     );
   }
 
-  // Build query
-  interface PriceQuery {
-    ticker: string;
-    date?: {
-      $gte?: Date;
-      $lte?: Date;
-    };
-  }
+  const prices = await findStockPrices(ticker, {
+    from: from || undefined,
+    to: to || undefined,
+    limit,
+  });
 
-  const query: PriceQuery = { ticker: ticker.toUpperCase() };
-
-  if (from || to) {
-    query.date = {};
-    if (from) query.date.$gte = new Date(from);
-    if (to) query.date.$lte = new Date(to);
-  }
-
-  const prices = await StockPrice.find(query)
-    .sort({ date: -1 })
-    .limit(limit)
-    .lean();
-
-  // Reverse to get chronological order
+  // Reverse to get chronological order (fetched desc)
   prices.reverse();
 
   const response: ApiResponse<{ ticker: string; prices: StockPricePoint[] }> = {

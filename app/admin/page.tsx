@@ -44,7 +44,7 @@ export default function AdminDashboard() {
               Settings
             </Button>
           </Link>
-          <Link href={siteConfig.links.portfolio}>
+          <Link href="/dashboard">
             <Button variant="outline">Back to Portfolio</Button>
           </Link>
         </div>
@@ -113,25 +113,25 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Jenkins Link Section */}
+          {/* Deployment Section */}
           <div className="mt-8">
             <Card>
               <CardHeader>
-                <CardTitle>CI/CD Pipeline</CardTitle>
+                <CardTitle>Deployment</CardTitle>
                 <CardDescription>
-                  Access Jenkins on local network for build and deployment management
+                  Deployed on Vercel — auto-deploys from GitHub on push to main
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-sm text-gray-900">
-                  <p className="mb-2">Jenkins is accessible on your local network:</p>
+                  <p className="mb-2">Production:</p>
                   <a
-                    href={siteConfig.links.jenkins}
+                    href={siteConfig.links.home}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-purple-600 hover:underline font-mono"
                   >
-                    {siteConfig.links.jenkins}
+                    {siteConfig.links.home}
                   </a>
                 </div>
               </CardContent>

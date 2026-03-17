@@ -1,12 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { validateSession } from '@/lib/auth/stytch-server';
-import connectDB from '@/lib/db/mongodb';
-import User from '@/lib/db/models/User';
+import { upsertUser } from '@/lib/db/supabase';
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
-    // Get session token from cookies
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get('stytch_session')?.value;
 
@@ -17,7 +15,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate session
     const authUser = await validateSession(sessionToken);
     if (!authUser) {
       return NextResponse.json(
@@ -26,27 +23,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Connect to database
-    await connectDB();
-
-    // Upsert user
-    const user = await User.findOneAndUpdate(
-      { stytchUserId: authUser.userId },
-      {
-        stytchUserId: authUser.userId,
-        email: authUser.email,
-        name: authUser.name,
-      },
-      { upsert: true, new: true }
-    );
+    const user = await upsertUser(authUser.userId, {
+      email: authUser.email,
+      name: authUser.name,
+    });
 
     return NextResponse.json({
       success: true,
       user: {
-        id: user._id.toString(),
+        id: user.id,
         email: user.email,
         name: user.name,
-        subscriptionTier: user.subscriptionTier,
+        subscriptionTier: user.subscription_tier,
       },
     });
   } catch (error) {

@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/db/mongodb';
-import Device from '@/lib/db/models/Device';
-import SignageSettings from '@/lib/db/models/SignageSettings';
 import { getCurrentUser } from '@/lib/auth/get-user';
+import {
+  devicesDb,
+  signageSettingsDb,
+  findOneBySelector,
+  upsertBySelector,
+  type CouchDevice,
+  type CouchSignageSettings,
+} from '@/lib/db/couchdb';
 
 /**
  * POST /api/signage/device/pair
@@ -19,8 +24,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await connectDB();
-
+    const deviceDb = await devicesDb();
     const body = await request.json();
     const { deviceCode, deviceName, settings } = body;
 
@@ -32,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Find the unpaired device by code
-    const device = await Device.findOne({
+    const device = await findOneBySelector<CouchDevice>(deviceDb, {
       deviceCode: deviceCode.toString(),
       isPaired: false,
     });
@@ -45,7 +49,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if code is expired
-    if (device.pairingExpiresAt < new Date()) {
+    if (new Date(device.pairingExpiresAt) < new Date()) {
       return NextResponse.json(
         { error: 'Device code has expired. Please refresh the TV screen.' },
         { status: 410 }
@@ -53,34 +57,43 @@ export async function POST(request: NextRequest) {
     }
 
     // Link device to user
-    device.userId = user._id;
-    device.isPaired = true;
-    device.name = deviceName || 'My Display';
-    device.lastSeenAt = new Date();
-    await device.save();
+    const now = new Date().toISOString();
+    const updatedDevice = {
+      ...device,
+      userId: user._id,
+      isPaired: true,
+      name: deviceName || 'My Display',
+      lastSeenAt: now,
+      updatedAt: now,
+    };
+    await deviceDb.insert(updatedDevice);
 
     // Save or update user's signage settings if provided
     if (settings) {
-      await SignageSettings.findOneAndUpdate(
+      const settingsDb = await signageSettingsDb();
+      await upsertBySelector<CouchSignageSettings>(
+        settingsDb,
         { userId: user._id },
         {
           userId: user._id,
           onboardingCompleted: true,
-          userName: settings.userName || user.name,
-          weatherLocation: settings.weatherLocation,
-          newsPreferences: settings.newsPreferences,
-          stockSymbols: settings.stockSymbols,
-          widgetVisibility: settings.widgetVisibility,
-        },
-        { upsert: true, new: true }
+          userName: settings.userName || user.name || '',
+          weatherLocation: settings.weatherLocation || null,
+          newsPreferences: settings.newsPreferences || { sources: [], categories: [] },
+          stockSymbols: settings.stockSymbols || ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
+          widgetVisibility: settings.widgetVisibility || {
+            weather: true, stocks: true, calendar: true, tasks: true,
+            photoMeta: false, clock: true, portfolio: true, rates: true, news: true,
+          },
+        }
       );
     }
 
     return NextResponse.json({
       success: true,
       device: {
-        id: device._id.toString(),
-        name: device.name,
+        id: device._id,
+        name: deviceName || 'My Display',
         type: device.type,
       },
     });

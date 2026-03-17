@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/db/mongodb';
-import Device from '@/lib/db/models/Device';
-import SignageSettings from '@/lib/db/models/SignageSettings';
+import {
+  devicesDb,
+  signageSettingsDb,
+  findOneBySelector,
+  generateUniqueDeviceCode,
+  type CouchSignageSettings,
+} from '@/lib/db/couchdb';
 
 /**
  * GET /api/signage/device/status?deviceId=xxx
@@ -19,11 +23,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    await connectDB();
+    const db = await devicesDb();
 
-    const device = await Device.findById(deviceId);
-
-    if (!device) {
+    let device;
+    try {
+      device = await db.get(deviceId);
+    } catch {
       return NextResponse.json(
         { error: 'Device not found' },
         { status: 404 }
@@ -31,33 +36,43 @@ export async function GET(request: NextRequest) {
     }
 
     // Update last seen
-    device.lastSeenAt = new Date();
-    await device.save();
+    const now = new Date().toISOString();
+    device.lastSeenAt = now;
+    device.updatedAt = now;
 
     // If not paired, check if code expired and regenerate if needed
     if (!device.isPaired) {
       let deviceCode = device.deviceCode;
       let expiresAt = device.pairingExpiresAt;
 
-      if (device.pairingExpiresAt < new Date()) {
-        deviceCode = await device.regenerateCode();
-        expiresAt = device.pairingExpiresAt;
+      if (new Date(device.pairingExpiresAt) < new Date()) {
+        deviceCode = await generateUniqueDeviceCode();
+        expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+        device.deviceCode = deviceCode;
+        device.pairingExpiresAt = expiresAt;
       }
+
+      await db.insert(device);
 
       return NextResponse.json({
         isPaired: false,
         deviceCode,
-        expiresAt: expiresAt.toISOString(),
+        expiresAt,
       });
     }
 
+    await db.insert(device);
+
     // Device is paired - get user's settings
-    const settings = await SignageSettings.findOne({ userId: device.userId });
+    const settingsDb = await signageSettingsDb();
+    const settings = await findOneBySelector<CouchSignageSettings>(settingsDb, {
+      userId: device.userId,
+    });
 
     return NextResponse.json({
       isPaired: true,
       deviceName: device.name,
-      userId: device.userId?.toString(),
+      userId: device.userId,
       settings: settings
         ? {
             onboardingCompleted: settings.onboardingCompleted,

@@ -1,6 +1,9 @@
-import connectDB from '@/lib/db/mongodb';
-import GoogleToken from '@/lib/db/models/GoogleToken';
-import { Types } from 'mongoose';
+import {
+  googleTokensDb,
+  findOneBySelector,
+  upsertBySelector,
+  type CouchGoogleToken,
+} from '@/lib/db/couchdb';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -52,7 +55,7 @@ export function getAuthUrl(userId?: string): string {
 /**
  * Exchange OAuth code for tokens and store for user
  * @param code OAuth authorization code
- * @param userId MongoDB user ID to associate token with
+ * @param userId User ID to associate token with
  */
 export async function exchangeCode(code: string, userId?: string): Promise<void> {
   const response = await fetch(GOOGLE_TOKEN_URL, {
@@ -92,25 +95,19 @@ export async function exchangeCode(code: string, userId?: string): Promise<void>
     // Profile fetch is best-effort
   }
 
-  await connectDB();
+  const db = await googleTokensDb();
+  const selector = userId ? { userId } : {};
 
-  // Build query - if userId provided, scope to user; otherwise global (legacy)
-  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
-
-  await GoogleToken.findOneAndUpdate(
-    query,
-    {
-      ...(userId && { userId: new Types.ObjectId(userId) }),
-      accessToken: data.access_token,
-      refreshToken: data.refresh_token,
-      expiresAt: new Date(Date.now() + data.expires_in * 1000),
-      scopes: SCOPES,
-      ...(userName && { userName }),
-      ...(userEmail && { userEmail }),
-      ...(userPhoto && { userPhoto }),
-    },
-    { upsert: true, new: true }
-  );
+  await upsertBySelector<CouchGoogleToken>(db, selector, {
+    ...(userId && { userId }),
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token,
+    expiresAt: new Date(Date.now() + data.expires_in * 1000).toISOString(),
+    scopes: SCOPES,
+    ...(userName && { userName }),
+    ...(userEmail && { userEmail }),
+    ...(userPhoto && { userPhoto }),
+  } as Partial<CouchGoogleToken>);
 }
 
 async function refreshAccessToken(refreshToken: string, userId?: string): Promise<string> {
@@ -132,14 +129,16 @@ async function refreshAccessToken(refreshToken: string, userId?: string): Promis
 
   const data = await response.json();
 
-  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
-  await GoogleToken.findOneAndUpdate(
-    query,
-    {
-      accessToken: data.access_token,
-      expiresAt: new Date(Date.now() + data.expires_in * 1000),
-    }
-  );
+  const db = await googleTokensDb();
+  const selector = userId ? { userId } : {};
+  const existing = await findOneBySelector<CouchGoogleToken>(db, selector);
+
+  if (existing) {
+    existing.accessToken = data.access_token;
+    existing.expiresAt = new Date(Date.now() + data.expires_in * 1000).toISOString();
+    existing.updatedAt = new Date().toISOString();
+    await db.insert(existing);
+  }
 
   return data.access_token;
 }
@@ -149,10 +148,9 @@ async function refreshAccessToken(refreshToken: string, userId?: string): Promis
  * @param userId Optional user ID for multi-tenant; if not provided, uses global token (legacy)
  */
 export async function getValidToken(userId?: string): Promise<string> {
-  await connectDB();
-
-  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
-  const token = await GoogleToken.findOne(query);
+  const db = await googleTokensDb();
+  const selector = userId ? { userId } : {};
+  const token = await findOneBySelector<CouchGoogleToken>(db, selector);
 
   if (!token) {
     throw new Error('Not authenticated with Google');
@@ -160,7 +158,7 @@ export async function getValidToken(userId?: string): Promise<string> {
 
   // Refresh if expiring within 5 minutes
   const bufferMs = 5 * 60 * 1000;
-  if (token.expiresAt.getTime() - Date.now() < bufferMs) {
+  if (new Date(token.expiresAt).getTime() - Date.now() < bufferMs) {
     return refreshAccessToken(token.refreshToken, userId);
   }
 
@@ -180,13 +178,12 @@ export async function isAuthenticated(userId?: string): Promise<{
   authenticatedAt?: string;
 }> {
   try {
-    await connectDB();
-
-    const query = userId ? { userId: new Types.ObjectId(userId) } : {};
-    const token = await GoogleToken.findOne(query);
+    const db = await googleTokensDb();
+    const selector = userId ? { userId } : {};
+    const token = await findOneBySelector<CouchGoogleToken>(db, selector);
     if (!token) return { authenticated: false, scopes: [] };
 
-    // Backfill profile data if missing (token created before profile fetch was added)
+    // Backfill profile data if missing
     if (!token.userName && token.accessToken) {
       try {
         const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
@@ -198,7 +195,8 @@ export async function isAuthenticated(userId?: string): Promise<{
             token.userName = profile.name;
             token.userEmail = profile.email;
             token.userPhoto = profile.picture;
-            await token.save();
+            token.updatedAt = new Date().toISOString();
+            await db.insert(token);
           }
         }
       } catch {
@@ -212,7 +210,7 @@ export async function isAuthenticated(userId?: string): Promise<{
       userName: token.userName,
       userEmail: token.userEmail,
       userPhoto: token.userPhoto,
-      authenticatedAt: (token as unknown as { updatedAt?: Date }).updatedAt?.toISOString(),
+      authenticatedAt: token.updatedAt,
     };
   } catch {
     return { authenticated: false, scopes: [] };
@@ -224,10 +222,9 @@ export async function isAuthenticated(userId?: string): Promise<{
  * @param userId Optional user ID for multi-tenant; if not provided, revokes global token (legacy)
  */
 export async function revokeToken(userId?: string): Promise<void> {
-  await connectDB();
-
-  const query = userId ? { userId: new Types.ObjectId(userId) } : {};
-  const token = await GoogleToken.findOne(query);
+  const db = await googleTokensDb();
+  const selector = userId ? { userId } : {};
+  const token = await findOneBySelector<CouchGoogleToken>(db, selector);
 
   if (token) {
     try {
@@ -239,10 +236,6 @@ export async function revokeToken(userId?: string): Promise<void> {
       // Revocation is best-effort
     }
 
-    if (userId) {
-      await GoogleToken.deleteOne({ userId: new Types.ObjectId(userId) });
-    } else {
-      await GoogleToken.deleteMany({});
-    }
+    await db.destroy(token._id, token._rev);
   }
 }
