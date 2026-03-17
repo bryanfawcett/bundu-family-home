@@ -6,6 +6,21 @@
  */
 
 export interface EnvConfig {
+  // CouchDB (primary document store — replaces MongoDB)
+  couchdb: {
+    url: string;
+    user: string | null;
+    password: string | null;
+    isConfigured: boolean;
+  };
+  // Supabase (relational store — identity, wallet, finance)
+  supabase: {
+    url: string | null;
+    anonKey: string | null;
+    serviceRoleKey: string | null;
+    isConfigured: boolean;
+  };
+  // MongoDB (legacy — active during migration)
   mongodb: {
     uri: string;
     isConfigured: boolean;
@@ -52,6 +67,20 @@ export interface EnvConfig {
  */
 export function validateEnv(): EnvConfig {
   const config: EnvConfig = {
+    couchdb: {
+      url: process.env.COUCHDB_URL || 'http://localhost:5984',
+      user: process.env.COUCHDB_USER || null,
+      password: process.env.COUCHDB_PASSWORD || null,
+      isConfigured: !!process.env.COUCHDB_URL,
+    },
+    supabase: {
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL || null,
+      anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || null,
+      serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || null,
+      isConfigured:
+        !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
+        !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    },
     mongodb: {
       uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/bundu-portfolio',
       isConfigured: !!process.env.MONGODB_URI,
@@ -66,7 +95,7 @@ export function validateEnv(): EnvConfig {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || null,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || null,
-      redirectUri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3123/api/auth/google/callback',
+      redirectUri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3073/api/auth/google/callback',
       isConfigured: !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
     },
     openWeatherMap: {
@@ -99,21 +128,27 @@ export function validateEnv(): EnvConfig {
   };
 
   // Validation warnings
-  if (!config.mongodb.isConfigured) {
+  if (!config.couchdb.isConfigured) {
+    console.info(
+      'ℹ️  COUCHDB_URL not set. Using default: http://localhost:5984'
+    );
+  }
+
+  if (!config.supabase.isConfigured) {
     console.warn(
-      '⚠️  MONGODB_URI not set in environment. Using default: mongodb://localhost:27017/bundu-portfolio'
+      '⚠️  Supabase not configured. Financial data features will not work.'
+    );
+  }
+
+  if (config.mongodb.isConfigured) {
+    console.info(
+      'ℹ️  MongoDB still configured (legacy). Migration to CouchDB + Supabase in progress.'
     );
   }
 
   if (config.apis.polygon.isPlaceholder) {
     console.warn(
       '⚠️  Polygon API key is set to placeholder value. Using Yahoo Finance fallback for stock data.'
-    );
-  }
-
-  if (!config.apis.polygon.isConfigured) {
-    console.info(
-      'ℹ️  Polygon API key not configured. Using Yahoo Finance for stock data.'
     );
   }
 
