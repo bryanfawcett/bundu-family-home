@@ -4,19 +4,19 @@
  */
 export const siteConfig = {
   "@type": "Organization" as const,
-  name: "Bundu Family",
+  name: "Mukoko Home",
   legalName: "Nyuchi Africa",
-  url: process.env.NEXT_PUBLIC_BASE_URL || "https://bundu.family",
-  email: "hello@bundu.family",
+  url: process.env.NEXT_PUBLIC_BASE_URL || "https://home.mukoko.com",
+  email: "hello@mukoko.com",
   location: "Zimbabwe",
   locationFlag: "\u{1F1FF}\u{1F1FC}",
-  tagline: "Portfolio & Signage Platform",
+  tagline: "Your smart home, powered by Shamwari",
   description:
-    "A beautiful platform for tracking investments and sharing what matters most. Portfolio analytics for the smart investor, digital signage for the modern family.",
+    "A smart home interface and digital wall for everyone. Photos, calendar, weather, news, portfolio tracking, and an AI assistant that reads your emails and manages your life.",
   supportHours: "Monday - Friday, 9:00 AM - 5:00 PM CAT",
   responseTime: "Typically within 24 hours",
   companyDescription:
-    "We're a family-run technology company building tools to help families and investors manage their wealth and stay connected.",
+    "We're building the smart home platform for Africa and beyond — digital walls, agentic AI assistants, and tools to help families stay connected and informed.",
   copyright: `\u00A9 ${new Date().getFullYear()}`,
   trial: {
     duration: "30-day",
@@ -24,23 +24,28 @@ export const siteConfig = {
     cancelAnytime: true,
   },
   products: {
+    home: {
+      name: "Mukoko Home",
+      url: "home.mukoko.com",
+      description:
+        "Transform any TV or display into a smart family hub with photos, calendar, weather, news, and more.",
+    },
+    shamwari: {
+      name: "Shamwari",
+      url: "home.mukoko.com",
+      description:
+        "Your agentic AI assistant — reads emails, manages to-dos, provides portfolio advice, and takes actions on your behalf.",
+    },
     portfolio: {
       name: "Portfolio Manager",
-      url: "app.bundu.family",
+      url: "home.mukoko.com/dashboard",
       description:
         "Monitor your investments with real-time prices, performance charts, and AI-powered insights.",
-    },
-    signage: {
-      name: "Digital Signage",
-      url: "home.bundu.family",
-      description:
-        "Transform any TV into a beautiful family dashboard with photos, calendar, weather, and news.",
     },
   },
   links: {
     website: "https://nyuchi.africa",
-    portfolio: "https://portfolio.bundu.family",
-    jenkins: "http://192.168.3.206:8080",
+    home: "https://home.mukoko.com",
     weatherEmbed: "https://weather.mukoko.com/embed/iframe",
   },
 } as const;

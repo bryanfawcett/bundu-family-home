@@ -41,6 +41,10 @@ export interface EnvConfig {
     secret: string | null;
     isConfigured: boolean;
   };
+  flyio: {
+    apiUrl: string | null;
+    isConfigured: boolean;
+  };
 }
 
 /**
@@ -87,6 +91,10 @@ export function validateEnv(): EnvConfig {
     cron: {
       secret: process.env.CRON_SECRET || null,
       isConfigured: !!process.env.CRON_SECRET,
+    },
+    flyio: {
+      apiUrl: process.env.FLY_API_URL || null,
+      isConfigured: !!process.env.FLY_API_URL,
     },
   };
 
