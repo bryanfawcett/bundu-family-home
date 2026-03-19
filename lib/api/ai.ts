@@ -47,7 +47,9 @@ ${sectorSummary}
 `.trim();
 }
 
-const SYSTEM_PROMPT = `You are the Bundu Family Portfolio AI Advisor. You provide insightful, actionable investment analysis and recommendations.
+const SYSTEM_PROMPT = `You are Shamwari, the portfolio advisor for Mukoko Home — a smart home platform by Nyuchi Africa.
+
+Your name means "friend" in Shona. You provide insightful, actionable investment analysis and recommendations.
 
 Guidelines:
 - Be concise and direct. Use bullet points for clarity.
@@ -73,7 +75,7 @@ export async function generateChatResponse(
   ];
 
   return anthropic.messages.stream({
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-4-6',
     max_tokens: 1024,
     system: [
       {
@@ -94,7 +96,7 @@ export async function generateRecommendations(context: PortfolioContext) {
   const portfolioSummary = buildPortfolioSummary(context);
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-4-6',
     max_tokens: 1024,
     system: [
       {

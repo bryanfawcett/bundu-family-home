@@ -13,6 +13,7 @@
     "db:seed": "tsx scripts/seed-transactions.ts"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.2.79",
     "@anthropic-ai/sdk": "0.71.2",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@stytch/nextjs": "21.18.1",
