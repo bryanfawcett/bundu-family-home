@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "pnpm build",
+  "installCommand": "pnpm install",
+  "functions": {
+    "api/*.py": {
+      "runtime": "@vercel/python@4.5.0",
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/prices",
+      "schedule": "*/5 9-16 * * 1-5"
+    },
+    {
+      "path": "/api/cron/prices?type=eod",
+      "schedule": "30 16 * * 1-5"
+    },
+    {
+      "path": "/api/cron/prices?type=premarket",
+      "schedule": "0 9 * * 1-5"
+    },
+    {
+      "path": "/api/cron/prices?type=weekend",
+      "schedule": "0 10 * * 0,6"
+    }
+  ]
+}

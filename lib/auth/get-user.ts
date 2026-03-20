@@ -1,11 +1,9 @@
 import { cookies } from 'next/headers';
 import { validateSession } from './stytch-server';
-import connectDB from '@/lib/db/mongodb';
-import User from '@/lib/db/models/User';
-import { Types } from 'mongoose';
+import { findUserByStytchId } from '@/lib/db/supabase';
 
 export interface CurrentUser {
-  _id: Types.ObjectId;
+  _id: string;
   stytchUserId: string;
   email: string;
   name?: string;
@@ -30,19 +28,18 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       return null;
     }
 
-    await connectDB();
-    const user = await User.findOne({ stytchUserId: authUser.userId });
+    const user = await findUserByStytchId(authUser.userId);
 
     if (!user) {
       return null;
     }
 
     return {
-      _id: user._id as Types.ObjectId,
-      stytchUserId: user.stytchUserId,
+      _id: user.id,
+      stytchUserId: user.stytch_user_id,
       email: user.email,
-      name: user.name,
-      subscriptionTier: user.subscriptionTier,
+      name: user.name || undefined,
+      subscriptionTier: user.subscription_tier,
     };
   } catch (error) {
     console.error('Get current user error:', error);

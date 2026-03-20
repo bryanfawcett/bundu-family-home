@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/db/mongodb';
-import Transaction from '@/lib/db/models/Transaction';
 import { getCurrentUser } from '@/lib/auth/get-user';
 import { withApiHandler } from '@/lib/api/with-api-handler';
 import { validateTransactionRequest } from '@/lib/types/api';
+import { findTransactions, createTransaction, deleteTransaction } from '@/lib/db/supabase';
 import type { ApiResponse, TransactionResponse } from '@/lib/types/api';
 
 /**
@@ -19,23 +18,30 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     );
   }
 
-  await connectDB();
-
   const { searchParams } = new URL(request.url);
-  const ticker = searchParams.get('ticker');
+  const ticker = searchParams.get('ticker') || undefined;
 
-  const query: Record<string, unknown> = { userId: user._id };
-  if (ticker) {
-    query.ticker = ticker.toUpperCase();
-  }
+  const transactions = await findTransactions(user._id, ticker);
 
-  const transactions = await Transaction.find(query)
-    .sort({ date: -1 })
-    .lean();
+  // Map Supabase snake_case to camelCase for API response
+  const mapped = transactions.map((t) => ({
+    _id: t.id,
+    userId: t.user_id,
+    ticker: t.ticker,
+    date: t.date,
+    type: t.type,
+    quantity: t.quantity,
+    price: t.price,
+    amount: t.amount,
+    fees: t.fees,
+    notes: t.notes,
+    createdAt: t.created_at,
+    updatedAt: t.updated_at,
+  }));
 
   const response: ApiResponse<TransactionResponse[]> = {
-    data: transactions as unknown as TransactionResponse[],
-    meta: { count: transactions.length },
+    data: mapped as unknown as TransactionResponse[],
+    meta: { count: mapped.length },
   };
   return NextResponse.json(response);
 });
@@ -53,8 +59,6 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     );
   }
 
-  await connectDB();
-
   const body = await request.json();
   const validation = validateTransactionRequest(body);
 
@@ -66,10 +70,9 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   }
 
   const { data } = validation;
-  const transaction = await Transaction.create({
-    userId: user._id,
+  const transaction = await createTransaction(user._id, {
     ticker: data.ticker,
-    date: new Date(data.date),
+    date: new Date(data.date).toISOString(),
     type: data.type,
     quantity: data.quantity,
     price: data.price,
@@ -78,8 +81,23 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     notes: data.notes,
   });
 
+  const mapped = {
+    _id: transaction.id,
+    userId: transaction.user_id,
+    ticker: transaction.ticker,
+    date: transaction.date,
+    type: transaction.type,
+    quantity: transaction.quantity,
+    price: transaction.price,
+    amount: transaction.amount,
+    fees: transaction.fees,
+    notes: transaction.notes,
+    createdAt: transaction.created_at,
+    updatedAt: transaction.updated_at,
+  };
+
   const response: ApiResponse<TransactionResponse> = {
-    data: transaction as unknown as TransactionResponse,
+    data: mapped as unknown as TransactionResponse,
     message: 'Transaction created successfully',
   };
   return NextResponse.json(response, { status: 201 });
@@ -98,8 +116,6 @@ export const DELETE = withApiHandler(async (request: NextRequest) => {
     );
   }
 
-  await connectDB();
-
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
 
@@ -110,13 +126,9 @@ export const DELETE = withApiHandler(async (request: NextRequest) => {
     );
   }
 
-  // Only delete if transaction belongs to current user
-  const result = await Transaction.findOneAndDelete({
-    _id: id,
-    userId: user._id,
-  });
+  const deleted = await deleteTransaction(id, user._id);
 
-  if (!result) {
+  if (!deleted) {
     return NextResponse.json(
       { error: 'Transaction not found' },
       { status: 404 }

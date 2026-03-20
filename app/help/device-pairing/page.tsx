@@ -75,7 +75,7 @@ export default function DevicePairingPage() {
                 <div>
                   <Tv className="h-12 w-12 text-green-600 mx-auto mb-3" />
                   <p className="font-semibold text-gray-900">On Your TV</p>
-                  <p className="text-sm text-gray-900 mt-1">{siteConfig.products.signage.url}</p>
+                  <p className="text-sm text-gray-900 mt-1">{siteConfig.products.home.url}</p>
                 </div>
                 <div>
                   <Smartphone className="h-12 w-12 text-blue-600 mx-auto mb-3" />

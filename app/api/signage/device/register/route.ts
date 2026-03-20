@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/db/mongodb';
-import Device, { type IDeviceModel } from '@/lib/db/models/Device';
+import {
+  devicesDb,
+  findOneBySelector,
+  generateUniqueDeviceCode,
+  type CouchDevice,
+} from '@/lib/db/couchdb';
 
 /**
  * POST /api/signage/device/register
@@ -8,70 +12,87 @@ import Device, { type IDeviceModel } from '@/lib/db/models/Device';
  */
 export async function POST(request: NextRequest) {
   try {
-    await connectDB();
-
+    const db = await devicesDb();
     const body = await request.json().catch(() => ({}));
     const { deviceId, userAgent } = body;
 
-    // Get IP address
     const forwarded = request.headers.get('x-forwarded-for');
     const ipAddress = forwarded ? forwarded.split(',')[0] : request.headers.get('x-real-ip') || 'unknown';
-
-    let device;
+    const now = new Date().toISOString();
 
     if (deviceId) {
       // Check if device already exists
-      device = await Device.findById(deviceId);
+      try {
+        const device = await db.get(deviceId);
 
-      if (device) {
-        // If already paired, return the device info
         if (device.isPaired) {
-          device.lastSeenAt = new Date();
-          await device.save();
+          const updated = { ...device, lastSeenAt: now };
+          await db.insert(updated);
 
           return NextResponse.json({
-            deviceId: device._id.toString(),
+            deviceId: device._id,
             deviceCode: device.deviceCode,
             isPaired: true,
-            userId: device.userId?.toString(),
+            userId: device.userId,
             name: device.name,
           });
         }
 
         // If code expired, regenerate
-        if (device.pairingExpiresAt < new Date()) {
-          await device.regenerateCode();
+        let deviceCode = device.deviceCode;
+        let pairingExpiresAt = device.pairingExpiresAt;
+        if (new Date(device.pairingExpiresAt) < new Date()) {
+          deviceCode = await generateUniqueDeviceCode();
+          pairingExpiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
         }
 
-        device.lastSeenAt = new Date();
-        device.userAgent = userAgent;
-        device.ipAddress = ipAddress;
-        await device.save();
+        const updated = {
+          ...device,
+          deviceCode,
+          pairingExpiresAt,
+          lastSeenAt: now,
+          userAgent,
+          ipAddress,
+          updatedAt: now,
+        };
+        await db.insert(updated);
 
         return NextResponse.json({
-          deviceId: device._id.toString(),
-          deviceCode: device.deviceCode,
+          deviceId: device._id,
+          deviceCode,
           isPaired: false,
-          expiresAt: device.pairingExpiresAt.toISOString(),
+          expiresAt: pairingExpiresAt,
         });
+      } catch {
+        // Device not found — fall through to create new
       }
     }
 
     // Create new device
-    const newCode = await (Device as IDeviceModel).generateUniqueCode();
+    const newCode = await generateUniqueDeviceCode();
+    const pairingExpiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-    device = await Device.create({
+    const newDevice: CouchDevice = {
+      userId: null,
       deviceCode: newCode,
+      name: 'Unnamed Device',
+      type: 'tv',
+      isPaired: false,
+      lastSeenAt: now,
+      pairingExpiresAt,
       userAgent,
       ipAddress,
-      lastSeenAt: new Date(),
-    });
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const result = await db.insert(newDevice);
 
     return NextResponse.json({
-      deviceId: device._id.toString(),
-      deviceCode: device.deviceCode,
+      deviceId: result.id,
+      deviceCode: newCode,
       isPaired: false,
-      expiresAt: device.pairingExpiresAt.toISOString(),
+      expiresAt: pairingExpiresAt,
     });
   } catch (error) {
     console.error('Device registration error:', error);

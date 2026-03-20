@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { devicesDb, type CouchDevice } from '@/lib/db/couchdb';
+import { findTransactions } from '@/lib/db/supabase';
 import { legacyTransactions } from '@/data/legacy-transactions';
 
 /**
@@ -10,42 +12,43 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const deviceId = searchParams.get('deviceId');
 
-  // Try MongoDB if available
   try {
-    const connectDB = (await import('@/lib/db/mongodb')).default;
-    const Transaction = (await import('@/lib/db/models/Transaction')).default;
-    const Device = (await import('@/lib/db/models/Device')).default;
-    await connectDB();
+    let userId: string | null = null;
 
-    // If deviceId provided, get the user who owns this device
-    let userId = null;
+    // Look up device owner from CouchDB
     if (deviceId) {
-      const device = await Device.findById(deviceId).lean();
-      if (device?.userId && device.isPaired) {
-        userId = device.userId;
+      try {
+        const db = await devicesDb();
+        const device = await db.get(deviceId) as CouchDevice & { _id: string };
+        if (device?.userId && device.isPaired) {
+          userId = device.userId;
+        }
+      } catch {
+        // Device not found — fall through
       }
     }
 
-    // Fetch transactions for this user (or all if no user - legacy mode)
-    const query = userId ? { userId } : {};
-    const dbTransactions = await Transaction.find(query).sort({ date: -1 }).lean();
+    // Fetch transactions from Supabase if we have a userId
+    if (userId) {
+      const dbTransactions = await findTransactions(userId);
 
-    if (dbTransactions.length > 0) {
-      const transactions = dbTransactions.map((t) => ({
-        id: String(t._id),
-        date: t.date,
-        ticker: t.ticker,
-        type: t.type,
-        quantity: t.quantity,
-        price: t.price,
-        amount: t.amount,
-        fees: t.fees,
-        notes: t.notes,
-      }));
-      return NextResponse.json({ count: transactions.length, transactions });
+      if (dbTransactions.length > 0) {
+        const transactions = dbTransactions.map((t) => ({
+          id: t.id,
+          date: t.date,
+          ticker: t.ticker,
+          type: t.type,
+          quantity: t.quantity,
+          price: t.price,
+          amount: t.amount,
+          fees: t.fees,
+          notes: t.notes,
+        }));
+        return NextResponse.json({ count: transactions.length, transactions });
+      }
     }
   } catch {
-    // MongoDB not available — fall through to legacy data
+    // DB not available — fall through to legacy data
   }
 
   // Fallback: static legacy data

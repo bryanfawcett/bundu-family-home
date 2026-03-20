@@ -1,6 +1,10 @@
-import connectDB from '../db/mongodb';
-import StockPrice from '../db/models/StockPrice';
-import Stock from '../db/models/Stock';
+import {
+  stocksDb,
+  findBySelector,
+  upsertBySelector,
+  type CouchStock,
+} from '../db/couchdb';
+import { upsertStockPrice } from '../db/supabase';
 import { getHistoricalPrices, getStockQuote } from '../api/stocks';
 import { PRICE_FETCH_CONFIG } from '../config/constants';
 
@@ -11,15 +15,13 @@ export async function fetchAndStoreHistoricalPrices(
   ticker: string,
   period: '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y' | '5y' = '1y'
 ): Promise<number> {
-  await connectDB();
-
-  console.log(`📊 Fetching historical prices for ${ticker} (${period})...`);
+  console.log(`Fetching historical prices for ${ticker} (${period})...`);
 
   try {
     const historicalData = await getHistoricalPrices(ticker, period);
 
     if (!historicalData || historicalData.length === 0) {
-      console.warn(`⚠️  No historical data found for ${ticker}`);
+      console.warn(`No historical data found for ${ticker}`);
       return 0;
     }
 
@@ -27,42 +29,27 @@ export async function fetchAndStoreHistoricalPrices(
 
     for (const priceData of historicalData) {
       try {
-        await StockPrice.findOneAndUpdate(
-          {
-            ticker: ticker.toUpperCase(),
-            date: new Date(priceData.date),
-          },
-          {
-            ticker: ticker.toUpperCase(),
-            date: new Date(priceData.date),
-            open: priceData.open,
-            high: priceData.high,
-            low: priceData.low,
-            close: priceData.close,
-            volume: priceData.volume,
-            vwap: priceData.vwap,
-            timestamp: new Date(),
-          },
-          {
-            upsert: true,
-            new: true,
-          }
-        );
+        const dateStr = new Date(priceData.date).toISOString().split('T')[0];
+        await upsertStockPrice(ticker, dateStr, {
+          open: priceData.open,
+          high: priceData.high,
+          low: priceData.low,
+          close: priceData.close,
+          volume: priceData.volume,
+          vwap: priceData.vwap,
+        });
         savedCount++;
       } catch (error: unknown) {
-        // Skip duplicate key errors (E11000)
-        const mongoError = error as { code?: number; message?: string };
-        if (mongoError.code !== 11000) {
-          console.error(`Error saving price for ${ticker} on ${priceData.date}:`, mongoError.message || 'Unknown error');
-        }
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        console.error(`Error saving price for ${ticker} on ${priceData.date}:`, errorMessage);
       }
     }
 
-    console.log(`✅ Saved ${savedCount} price records for ${ticker}`);
+    console.log(`Saved ${savedCount} price records for ${ticker}`);
     return savedCount;
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error(`❌ Error fetching prices for ${ticker}:`, errorMessage);
+    console.error(`Error fetching prices for ${ticker}:`, errorMessage);
     return 0;
   }
 }
@@ -71,46 +58,30 @@ export async function fetchAndStoreHistoricalPrices(
  * Fetch and store current price for a stock
  */
 export async function fetchAndStoreCurrentPrice(ticker: string): Promise<boolean> {
-  await connectDB();
-
   try {
     const quote = await getStockQuote(ticker);
 
     if (!quote) {
-      console.warn(`⚠️  No quote found for ${ticker}`);
+      console.warn(`No quote found for ${ticker}`);
       return false;
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = new Date().toISOString().split('T')[0];
 
-    await StockPrice.findOneAndUpdate(
-      {
-        ticker: ticker.toUpperCase(),
-        date: today,
-      },
-      {
-        ticker: ticker.toUpperCase(),
-        date: today,
-        open: quote.open || quote.price,
-        high: quote.high || quote.price,
-        low: quote.low || quote.price,
-        close: quote.price,
-        volume: quote.volume,
-        vwap: quote.vwap,
-        timestamp: new Date(),
-      },
-      {
-        upsert: true,
-        new: true,
-      }
-    );
+    await upsertStockPrice(ticker, today, {
+      open: quote.open || quote.price,
+      high: quote.high || quote.price,
+      low: quote.low || quote.price,
+      close: quote.price,
+      volume: quote.volume,
+      vwap: quote.vwap,
+    });
 
-    console.log(`✅ Updated current price for ${ticker}: $${quote.price}`);
+    console.log(`Updated current price for ${ticker}: $${quote.price}`);
     return true;
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error(`❌ Error fetching current price for ${ticker}:`, errorMessage);
+    console.error(`Error fetching current price for ${ticker}:`, errorMessage);
     return false;
   }
 }
@@ -119,11 +90,13 @@ export async function fetchAndStoreCurrentPrice(ticker: string): Promise<boolean
  * Fetch prices for all active stocks
  */
 export async function fetchAllStockPrices(): Promise<{ success: number; failed: number }> {
-  await connectDB();
+  const db = await stocksDb();
+  const stocks = await findBySelector<CouchStock>(db, {
+    isActive: true,
+    fetchEnabled: true,
+  });
 
-  const stocks = await Stock.find({ isActive: true, fetchEnabled: true });
-
-  console.log(`\n🚀 Starting price fetch for ${stocks.length} stocks...`);
+  console.log(`Starting price fetch for ${stocks.length} stocks...`);
 
   let success = 0;
   let failed = 0;
@@ -140,7 +113,7 @@ export async function fetchAllStockPrices(): Promise<{ success: number; failed: 
     await new Promise((resolve) => setTimeout(resolve, PRICE_FETCH_CONFIG.RATE_LIMIT_DELAY_MS));
   }
 
-  console.log(`\n📊 Price fetch complete: ${success} succeeded, ${failed} failed\n`);
+  console.log(`Price fetch complete: ${success} succeeded, ${failed} failed`);
 
   return { success, failed };
 }
@@ -149,24 +122,26 @@ export async function fetchAllStockPrices(): Promise<{ success: number; failed: 
  * Initialize stock metadata from portfolio
  */
 export async function initializeStocksFromPortfolio(tickers: string[]): Promise<number> {
-  await connectDB();
-
+  const db = await stocksDb();
   let initialized = 0;
 
   for (const ticker of tickers) {
     try {
-      const existing = await Stock.findOne({ ticker: ticker.toUpperCase() });
+      const existing = await findBySelector<CouchStock>(db, {
+        ticker: ticker.toUpperCase(),
+      });
 
-      if (!existing) {
-        await Stock.create({
+      if (existing.length === 0) {
+        await upsertBySelector<CouchStock>(db, { ticker: ticker.toUpperCase() }, {
           ticker: ticker.toUpperCase(),
-          name: ticker, // Will be updated when we fetch profile
+          name: ticker,
           isActive: true,
           fetchEnabled: true,
           dataSource: 'yahoo',
-        });
+          currency: 'USD',
+        } as Partial<CouchStock>);
         initialized++;
-        console.log(`✅ Initialized stock: ${ticker}`);
+        console.log(`Initialized stock: ${ticker}`);
       }
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -183,11 +158,13 @@ export async function initializeStocksFromPortfolio(tickers: string[]): Promise<
 export async function backfillHistoricalData(
   period: '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y' | '5y' = '1y'
 ): Promise<void> {
-  await connectDB();
+  const db = await stocksDb();
+  const stocks = await findBySelector<CouchStock>(db, {
+    isActive: true,
+    fetchEnabled: true,
+  });
 
-  const stocks = await Stock.find({ isActive: true, fetchEnabled: true });
-
-  console.log(`\n🔄 Backfilling ${period} historical data for ${stocks.length} stocks...`);
+  console.log(`Backfilling ${period} historical data for ${stocks.length} stocks...`);
 
   for (const stock of stocks) {
     await fetchAndStoreHistoricalPrices(stock.ticker, period);
@@ -196,5 +173,5 @@ export async function backfillHistoricalData(
     await new Promise((resolve) => setTimeout(resolve, PRICE_FETCH_CONFIG.BACKFILL_RATE_LIMIT_DELAY_MS));
   }
 
-  console.log(`\n✅ Backfill complete!\n`);
+  console.log(`Backfill complete!`);
 }

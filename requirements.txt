@@ -1,0 +1,2 @@
+# Python dependencies for Vercel Serverless Functions (api/*.py)
+# Add packages here as needed for Python endpoints.
