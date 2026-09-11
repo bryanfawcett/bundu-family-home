@@ -60,6 +60,7 @@ db.createUser({
 ```
 
 If using authentication, update your `.env.local`:
+
 ```bash
 MONGODB_URI=mongodb://bundu_admin:your_secure_password@192.168.3.206:27017/bundu-portfolio?authSource=admin
 ```
@@ -86,6 +87,7 @@ mongosh mongodb://192.168.3.206:27017/bundu-portfolio
 **Expected result:** Connection successful
 
 **If connection fails:**
+
 - Check Proxmox firewall rules
 - Check container firewall (ufw/iptables)
 - Verify MongoDB is running: `systemctl status mongod`
@@ -108,12 +110,14 @@ npm run db:test
 ```
 
 This will:
+
 - ✅ Test connection to MongoDB
 - ✅ Display server version and info
 - ✅ Show database statistics
 - ✅ List all collections
 
 **Expected Output:**
+
 ```
 ✅ Successfully connected to MongoDB!
 
@@ -140,6 +144,7 @@ npm run db:migrate
 ```
 
 This interactive script will:
+
 1. Connect to both local and remote MongoDB
 2. List all collections and document counts
 3. Ask for confirmation before copying
@@ -149,11 +154,13 @@ This interactive script will:
 ### Option B: Manual MongoDB Tools
 
 **Export from local:**
+
 ```bash
 mongodump --uri mongodb://localhost:27017/bundu-portfolio --out ./backups/local-export
 ```
 
 **Import to Proxmox:**
+
 ```bash
 mongorestore --uri mongodb://192.168.3.206:27017/bundu-portfolio ./backups/local-export/bundu-portfolio
 ```
@@ -194,7 +201,7 @@ Start the development server:
 npm run dev
 ```
 
-Open http://localhost:3000 and verify:
+Open <http://localhost:3000> and verify:
 
 - ✅ Portfolio data loads correctly
 - ✅ Stock prices are fetching
@@ -208,6 +215,7 @@ Open http://localhost:3000 and verify:
 The backup and restore scripts have been updated to use the Proxmox MongoDB:
 
 **Create Backup:**
+
 ```bash
 npm run db:backup
 ```
@@ -215,11 +223,13 @@ npm run db:backup
 This creates a backup in `./backups/YYYYMMDD/`
 
 **Restore from Backup:**
+
 ```bash
 npm run db:restore
 ```
 
 **Manual backups:**
+
 ```bash
 # Backup
 mongodump --uri mongodb://192.168.3.206:27017/bundu-portfolio --out ./backups/manual-backup
@@ -239,6 +249,7 @@ Error: connect ECONNREFUSED 192.168.3.206:27017
 ```
 
 **Solutions:**
+
 1. Verify MongoDB is running: `systemctl status mongod`
 2. Check MongoDB is bound to 0.0.0.0 in `/etc/mongod.conf`
 3. Restart MongoDB: `systemctl restart mongod`
@@ -252,6 +263,7 @@ Error: Server selection timed out
 ```
 
 **Solutions:**
+
 1. Check network connectivity
 2. Verify port 27017 is open in firewall
 3. Test with: `nc -zv 192.168.3.206 27017`
@@ -264,6 +276,7 @@ Error: Authentication failed
 ```
 
 **Solutions:**
+
 1. Verify username/password in MONGODB_URI
 2. Check user exists: `db.getUsers()` in mongosh
 3. Verify authSource is correct (usually `admin`)
@@ -271,6 +284,7 @@ Error: Authentication failed
 ### Slow Performance
 
 **Solutions:**
+
 1. Add indexes (already configured in models)
 2. Monitor with: `db.currentOp()`
 3. Check network latency: `ping 192.168.3.206`
@@ -324,6 +338,7 @@ operationProfiling:
 ### Application-Side Optimizations
 
 The application already includes:
+
 - ✅ Connection pooling (mongoose default)
 - ✅ Query caching (React Query)
 - ✅ Indexed queries (defined in models)
@@ -347,11 +362,13 @@ mongosh mongodb://192.168.3.206:27017/bundu-portfolio
 ### Monitor Logs
 
 **MongoDB logs (on Proxmox):**
+
 ```bash
 tail -f /var/log/mongodb/mongod.log
 ```
 
 **Application logs:**
+
 ```bash
 # Check browser console for connection errors
 # Check terminal for price fetcher logs
@@ -364,16 +381,19 @@ tail -f /var/log/mongodb/mongod.log
 If you need to roll back to local MongoDB:
 
 1. Update `.env.local`:
+
    ```bash
    MONGODB_URI=mongodb://localhost:27017/bundu-portfolio
    ```
 
 2. Restart application:
+
    ```bash
    npm run dev
    ```
 
 3. Restore local data if needed:
+
    ```bash
    mongorestore --db bundu-portfolio ./backups/YYYYMMDD/bundu-portfolio
    ```
@@ -407,6 +427,7 @@ If you encounter issues:
 ## Summary
 
 Your MongoDB is now running on:
+
 - **Host:** 192.168.3.206
 - **Port:** 27017
 - **Database:** bundu-portfolio

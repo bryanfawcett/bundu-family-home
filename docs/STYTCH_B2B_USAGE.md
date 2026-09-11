@@ -3,6 +3,7 @@
 ## Current Implementation ✅
 
 ### Provider Setup
+
 ```typescript
 // lib/auth/stytch-provider.tsx
 import { StytchB2BProvider } from '@stytch/nextjs/b2b';
@@ -22,6 +23,7 @@ export function StytchProvider({ children }: StytchProviderProps) {
 ```
 
 ### Auth Hook Usage
+
 ```typescript
 // lib/auth/use-auth.ts
 import { useStytchMember, useStytchB2BClient } from '@stytch/nextjs/b2b';
@@ -40,6 +42,7 @@ export function useAuth() {
 ```
 
 ### Magic Link (Discovery Flow)
+
 ```typescript
 // app/login/login-form.tsx
 import { useStytchB2BClient } from '@stytch/nextjs/b2b';
@@ -54,6 +57,7 @@ await stytch.magicLinks.email.discovery.send({
 ```
 
 ### OAuth (Discovery Flow)
+
 ```typescript
 // app/login/login-form.tsx
 import { useStytchB2BClient } from '@stytch/nextjs/b2b';
@@ -67,6 +71,7 @@ stytch.oauth.google.discovery.start({
 ```
 
 ### Authentication Callback
+
 ```typescript
 // app/authenticate/authenticate-content.tsx
 import { useStytchB2BClient } from '@stytch/nextjs/b2b';
@@ -92,6 +97,7 @@ if (discoveryResponse.discovered_organizations?.length > 0) {
 ## ❌ Wrong Patterns (Consumer SDK)
 
 ### DON'T Use Consumer Provider
+
 ```typescript
 // ❌ WRONG - This is for B2C
 import { StytchProvider } from '@stytch/nextjs';
@@ -99,6 +105,7 @@ import { createStytchUIClient } from '@stytch/nextjs/ui';
 ```
 
 ### DON'T Use Consumer Hooks
+
 ```typescript
 // ❌ WRONG - These are for B2C
 import { useStytchUser, useStytch } from '@stytch/nextjs';
@@ -108,6 +115,7 @@ const stytch = useStytch(); // ❌ Use useStytchB2BClient() instead
 ```
 
 ### DON'T Use Consumer Auth Methods
+
 ```typescript
 // ❌ WRONG - Consumer magic links
 await stytch.magicLinks.email.loginOrCreate(email, {
@@ -124,20 +132,21 @@ await stytch.magicLinks.email.discovery.send({
 
 ## Key Differences: B2C vs B2B
 
-| Feature | B2C (Consumer) | B2B (Organizations) |
-|---------|---------------|-------------------|
-| **Provider** | `StytchProvider` | `StytchB2BProvider` |
-| **Client Factory** | `createStytchUIClient()` | `createStytchB2BUIClient()` |
-| **User Hook** | `useStytchUser()` | `useStytchMember()` |
-| **Client Hook** | `useStytch()` | `useStytchB2BClient()` |
-| **Auth Flow** | Direct login/signup | Discovery → Organization |
-| **User Model** | `user_id`, `emails[]` | `member_id`, `organization_id` |
-| **Magic Links** | `.loginOrCreate()` | `.discovery.send()` |
-| **OAuth** | `.start()` | `.discovery.start()` |
+| Feature            | B2C (Consumer)           | B2B (Organizations)            |
+| ------------------ | ------------------------ | ------------------------------ |
+| **Provider**       | `StytchProvider`         | `StytchB2BProvider`            |
+| **Client Factory** | `createStytchUIClient()` | `createStytchB2BUIClient()`    |
+| **User Hook**      | `useStytchUser()`        | `useStytchMember()`            |
+| **Client Hook**    | `useStytch()`            | `useStytchB2BClient()`         |
+| **Auth Flow**      | Direct login/signup      | Discovery → Organization       |
+| **User Model**     | `user_id`, `emails[]`    | `member_id`, `organization_id` |
+| **Magic Links**    | `.loginOrCreate()`       | `.discovery.send()`            |
+| **OAuth**          | `.start()`               | `.discovery.start()`           |
 
 ## B2B Organization Concepts
 
 ### Discovery Flow
+
 ```
 1. User enters email
 2. Stytch searches for organizations with this user
@@ -147,11 +156,13 @@ await stytch.magicLinks.email.discovery.send({
 ```
 
 ### Member Roles
+
 ```typescript
 member.roles // ['admin', 'member', 'viewer']
 ```
 
 ### Organization Data
+
 ```typescript
 member.organization_id // "org_12345"
 member.organization.organization_name // "Smith Family"
@@ -161,6 +172,7 @@ member.organization.organization_slug // "smith-family"
 ## Testing
 
 ### Test Magic Link Flow
+
 ```bash
 1. Visit http://localhost:3073/login
 2. Enter email address
@@ -173,6 +185,7 @@ member.organization.organization_slug // "smith-family"
 ```
 
 ### Test OAuth Flow
+
 ```bash
 1. Visit http://localhost:3073/login
 2. Click "Continue with Google"
@@ -198,6 +211,7 @@ STYTCH_PROJECT_ID=project-test-xxx
 ## Stytch Dashboard Configuration
 
 ### Redirect URLs
+
 ```
 Add these to your Stytch B2B dashboard:
 
@@ -209,6 +223,7 @@ Production:
 ```
 
 ### Enabled Products
+
 ```
 ☑ Email Magic Links (Discovery)
 ☑ OAuth (Discovery)
@@ -218,18 +233,22 @@ Production:
 ## Common Errors
 
 ### "Consumer project, but token is for B2B"
+
 **Cause**: Using Consumer SDK imports with B2B token
 **Fix**: Use B2B imports (`@stytch/nextjs/b2b`)
 
 ### "SSR not supported"
+
 **Cause**: Using `new StytchB2BUIClient()` instead of factory
 **Fix**: Use `createStytchB2BUIClient()`
 
 ### "No organizations found"
+
 **Cause**: Email not associated with any organization yet
 **Solution**: First user should create organization, then invite others
 
 ### "Intermediate session expired"
+
 **Cause**: Took too long between discovery and organization selection
 **Solution**: Discovery tokens expire after 5 minutes - restart flow
 

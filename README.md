@@ -12,6 +12,7 @@ A Next.js 16 platform combining **stock portfolio management** with **digital si
 ## Features
 
 ### Portfolio Manager (`/dashboard`)
+
 - Real-time stock prices via Yahoo Finance
 - Transaction tracking (BUY, SELL, DIV, SPLIT)
 - Sector allocation and diversification scoring
@@ -20,6 +21,7 @@ A Next.js 16 platform combining **stock portfolio management** with **digital si
 - Historical price data cached in MongoDB
 
 ### Digital Signage (`/signage`)
+
 - Google Photos slideshow
 - Calendar events and tasks (Google Calendar/Tasks)
 - Weather, forecast, air quality, and pollen data
@@ -31,6 +33,7 @@ A Next.js 16 platform combining **stock portfolio management** with **digital si
 ## Quick Start
 
 ### Prerequisites
+
 - Node.js 20+
 - pnpm 9+
 - MongoDB (local or Atlas)
@@ -87,19 +90,19 @@ Layer 5: Pages             -> app/**/page.tsx (thin compositions)
 
 ### Tech Stack
 
-| Technology | Purpose |
-|---|---|
-| Next.js 16 | App Router, React 19 |
-| TypeScript | Strict mode |
-| Tailwind CSS 4 | Design tokens, semantic styling |
-| shadcn/ui | UI component primitives |
-| Zustand | Client-side state (persisted) |
-| React Query | Server state, caching |
-| MongoDB / Mongoose 8 | Data persistence |
-| Stytch B2B | Authentication (magic links, SSO) |
-| Anthropic Claude | AI recommendations and chat |
-| Recharts 3 | Data visualization |
-| Jest 30 | Testing (jsdom + node) |
+| Technology           | Purpose                           |
+| -------------------- | --------------------------------- |
+| Next.js 16           | App Router, React 19              |
+| TypeScript           | Strict mode                       |
+| Tailwind CSS 4       | Design tokens, semantic styling   |
+| shadcn/ui            | UI component primitives           |
+| Zustand              | Client-side state (persisted)     |
+| React Query          | Server state, caching             |
+| MongoDB / Mongoose 8 | Data persistence                  |
+| Stytch B2B           | Authentication (magic links, SSO) |
+| Anthropic Claude     | AI recommendations and chat       |
+| Recharts 3           | Data visualization                |
+| Jest 30              | Testing (jsdom + node)            |
 
 ### Directory Structure
 
@@ -139,6 +142,7 @@ pnpm test:coverage                                      # Coverage
 ```
 
 72 tests across 7 suites covering:
+
 - Portfolio calculations (holdings, metrics, sectors, diversification)
 - Zustand stores (portfolio, signage)
 - Error boundaries (component-level, global)

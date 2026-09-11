@@ -7,17 +7,20 @@ You're right - the previous version was focused on looking pretty instead of man
 ## ✅ Core Infrastructure
 
 ### 1. MongoDB Database (Persistent Storage)
+
 - **stocks** collection - All your portfolio tickers
 - **stockprices** collection - Historical OHLCV data
 - **transactions** collection - Your buy/sell/dividend transactions
 
 ### 2. Automated Price Fetching (Cron Jobs)
+
 - Fetches prices every 5 minutes during market hours
 - End-of-day updates at market close
 - Pre-market updates before trading begins
 - Weekend maintenance runs
 
 ### 3. REST API for Data Management
+
 - `GET /api/prices` - Query historical prices
 - `POST /api/prices/fetch` - Manually trigger fetches
 - `GET /api/transactions` - Get transactions
@@ -27,21 +30,27 @@ You're right - the previous version was focused on looking pretty instead of man
 ### 4. Three Chart Types (What You Asked For)
 
 #### Bar Chart
+
 ![Bar Chart](https://via.placeholder.com/800x400/1e293b/22c55e?text=Bar+Chart+-+Daily+Price+Changes)
+
 - Green bars = bullish days (close > open)
 - Red bars = bearish days (close < open)
 - Shows daily sentiment at a glance
 - Win rate and average change metrics
 
 #### Line Chart
+
 ![Line Chart](https://via.placeholder.com/800x400/1e293b/3b82f6?text=Line+Chart+-+Price+Trend)
+
 - Smooth closing price visualization
 - Average price reference line
 - Period high/low markers
 - Best for trend analysis
 
 #### Candlestick Chart
+
 ![Candlestick](https://via.placeholder.com/800x400/1e293b/ffffff?text=Candlestick+Chart+-+OHLC+Data)
+
 - Full OHLC (Open, High, Low, Close) data
 - Traditional Japanese candlesticks
 - Pattern recognition
@@ -82,6 +91,7 @@ You're right - the previous version was focused on looking pretty instead of man
 ## 📊 Data Flow
 
 ### 1. Initial Setup
+
 ```
 User runs: npm run price-fetcher
   └─▶ Connects to MongoDB
@@ -91,6 +101,7 @@ User runs: npm run price-fetcher
 ```
 
 ### 2. Automated Updates (Cron)
+
 ```
 Every 5 minutes (during market hours):
   └─▶ Fetch current price for all stocks
@@ -103,6 +114,7 @@ End of day (4:30 PM ET):
 ```
 
 ### 3. User Views Charts
+
 ```
 User opens stock detail view
   └─▶ Frontend calls: GET /api/prices?ticker=AAPL&from=2024-01-01
@@ -112,6 +124,7 @@ User opens stock detail view
 ```
 
 ### 4. User Adds Transaction
+
 ```
 User creates transaction via UI
   └─▶ POST /api/transactions
@@ -123,6 +136,7 @@ User creates transaction via UI
 ## 💾 Database Structure
 
 ### Stock Collection
+
 ```json
 {
   "_id": "60f7b3b3b3b3b3b3b3b3b3b3",
@@ -141,6 +155,7 @@ User creates transaction via UI
 ```
 
 ### StockPrice Collection
+
 ```json
 {
   "_id": "60f7b3b3b3b3b3b3b3b3b3b4",
@@ -159,6 +174,7 @@ User creates transaction via UI
 ```
 
 ### Transaction Collection
+
 ```json
 {
   "_id": "60f7b3b3b3b3b3b3b3b3b3b5",
@@ -199,7 +215,9 @@ npm run dev
 ## 📈 Chart Types Usage
 
 ### Bar Chart
+
 **Best for**: Daily sentiment analysis
+
 ```typescript
 import { BarChartView } from '@/components/charts/BarChartView';
 
@@ -207,13 +225,16 @@ import { BarChartView } from '@/components/charts/BarChartView';
 ```
 
 **Shows**:
+
 - Daily price change (close - open)
 - Bullish vs bearish day count
 - Average daily change
 - Win rate percentage
 
 ### Line Chart
+
 **Best for**: Trend identification
+
 ```typescript
 import { LineChartView } from '@/components/charts/LineChartView';
 
@@ -221,13 +242,16 @@ import { LineChartView } from '@/components/charts/LineChartView';
 ```
 
 **Shows**:
+
 - Closing price over time
 - Average price reference line
 - Period high and low
 - Price range percentage
 
 ### Candlestick Chart
+
 **Best for**: Technical analysis
+
 ```typescript
 import { CandlestickChartView } from '@/components/charts/CandlestickChartView';
 
@@ -235,6 +259,7 @@ import { CandlestickChartView } from '@/components/charts/CandlestickChartView';
 ```
 
 **Shows**:
+
 - Open, High, Low, Close (OHLC)
 - Candlestick patterns
 - Intraday price movement
@@ -245,6 +270,7 @@ import { CandlestickChartView } from '@/components/charts/CandlestickChartView';
 ### Option 1: Systemd Service (Linux)
 
 Create `/etc/systemd/system/bundu-portfolio.service`:
+
 ```ini
 [Unit]
 Description=Bundu Portfolio Price Fetcher
@@ -262,6 +288,7 @@ WantedBy=multi-user.target
 ```
 
 Start:
+
 ```bash
 sudo systemctl enable bundu-portfolio
 sudo systemctl start bundu-portfolio
@@ -302,6 +329,7 @@ CMD npm run price-fetcher & npm start
 ## 📊 Data Management Commands
 
 ### Query Database
+
 ```bash
 # Connect to MongoDB
 mongosh bundu-portfolio
@@ -320,6 +348,7 @@ db.stocks.find({ ticker: "AAPL" })
 ```
 
 ### Backup & Restore
+
 ```bash
 # Backup
 npm run db:backup
@@ -329,6 +358,7 @@ npm run db:restore ./backups/20240115/bundu-portfolio
 ```
 
 ### Manual Price Fetch
+
 ```bash
 # Via API
 curl -X POST http://localhost:3000/api/prices/fetch \
@@ -341,15 +371,15 @@ npm run price-fetcher
 
 ## 🎯 Key Differences from Before
 
-| Before | Now |
-|--------|-----|
-| ❌ In-memory only | ✅ MongoDB persistence |
-| ❌ Hardcoded prices | ✅ Real-time automated fetching |
-| ❌ Manual updates | ✅ Cron jobs (every 5 min) |
-| ❌ One chart type | ✅ Three chart types (Bar/Line/Candlestick) |
-| ❌ No API | ✅ Full REST API |
-| ❌ No transaction storage | ✅ Transaction CRUD operations |
-| ❌ Pretty UI focus | ✅ Data infrastructure focus |
+| Before                    | Now                                         |
+| ------------------------- | ------------------------------------------- |
+| ❌ In-memory only         | ✅ MongoDB persistence                      |
+| ❌ Hardcoded prices       | ✅ Real-time automated fetching             |
+| ❌ Manual updates         | ✅ Cron jobs (every 5 min)                  |
+| ❌ One chart type         | ✅ Three chart types (Bar/Line/Candlestick) |
+| ❌ No API                 | ✅ Full REST API                            |
+| ❌ No transaction storage | ✅ Transaction CRUD operations              |
+| ❌ Pretty UI focus        | ✅ Data infrastructure focus                |
 
 ## 📚 File Structure
 

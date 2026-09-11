@@ -53,6 +53,7 @@ npm run dev
 ## ❌ If Connection Fails
 
 ### Check 1: MongoDB Running?
+
 ```bash
 # On Proxmox container:
 systemctl status mongod
@@ -60,6 +61,7 @@ systemctl status mongod
 ```
 
 ### Check 2: Listening on 0.0.0.0?
+
 ```bash
 # On Proxmox container:
 netstat -tulpn | grep 27017
@@ -67,6 +69,7 @@ netstat -tulpn | grep 27017
 ```
 
 ### Check 3: Firewall?
+
 ```bash
 # On Proxmox container:
 ufw status
@@ -78,6 +81,7 @@ ufw allow 27017
 ```
 
 ### Check 4: Network?
+
 ```bash
 # From dev machine:
 ping 192.168.3.206
@@ -115,12 +119,12 @@ npm run db:restore
 
 ## 📞 Quick Troubleshooting
 
-| Error | Solution |
-|-------|----------|
-| ECONNREFUSED | MongoDB not running or bindIp = 127.0.0.1 |
-| ETIMEDOUT | Firewall blocking port 27017 |
-| Authentication failed | Check username/password in MONGODB_URI |
-| Network unreachable | Check IP address, network connectivity |
+| Error                 | Solution                                  |
+| --------------------- | ----------------------------------------- |
+| ECONNREFUSED          | MongoDB not running or bindIp = 127.0.0.1 |
+| ETIMEDOUT             | Firewall blocking port 27017              |
+| Authentication failed | Check username/password in MONGODB_URI    |
+| Network unreachable   | Check IP address, network connectivity    |
 
 ## 🎯 Success Checklist
 
@@ -130,4 +134,4 @@ npm run db:restore
 - [ ] `npm run db:test` shows ✅ Connected
 - [ ] Data seeded or migrated
 - [ ] `npm run dev` works without errors
-- [ ] Portfolio loads at http://localhost:3000
+- [ ] Portfolio loads at <http://localhost:3000>

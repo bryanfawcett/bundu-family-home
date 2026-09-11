@@ -3,6 +3,7 @@
 ## 🎯 System Architecture
 
 This is a **data-driven portfolio management system** with:
+
 - ✅ **MongoDB** for persistent data storage
 - ✅ **Automated cron jobs** for price fetching
 - ✅ **3 chart types** (Bar, Line, Candlestick)
@@ -22,6 +23,7 @@ This is a **data-driven portfolio management system** with:
 #### Option A: Local MongoDB (Recommended for local server)
 
 **macOS (Homebrew)**:
+
 ```bash
 brew tap mongodb/brew
 brew install mongodb-community
@@ -29,6 +31,7 @@ brew services start mongodb-community
 ```
 
 **Ubuntu/Debian**:
+
 ```bash
 sudo apt-get install mongodb
 sudo systemctl start mongodb
@@ -36,12 +39,13 @@ sudo systemctl enable mongodb
 ```
 
 **Windows**:
-- Download from https://www.mongodb.com/try/download/community
+
+- Download from <https://www.mongodb.com/try/download/community>
 - Run installer and start MongoDB service
 
 #### Option B: MongoDB Atlas (Cloud)
 
-1. Go to https://www.mongodb.com/cloud/atlas
+1. Go to <https://www.mongodb.com/cloud/atlas>
 2. Create free account
 3. Create cluster
 4. Get connection string
@@ -60,6 +64,7 @@ cp .env.example .env.local
 ```
 
 Edit `.env.local`:
+
 ```bash
 # Required: MongoDB connection
 MONGODB_URI=mongodb://localhost:27017/bundu-portfolio
@@ -71,6 +76,7 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 ### Step 4: Initialize Database
 
 This script will:
+
 1. Connect to MongoDB
 2. Create collections
 3. Initialize your portfolio stocks
@@ -86,6 +92,7 @@ npx tsx scripts/start-price-fetcher.ts
 ```
 
 **What happens**:
+
 ```
 🚀 Bundu Family Portfolio - Price Fetcher Service
 
@@ -123,13 +130,14 @@ Schedule:
 npm run dev
 ```
 
-Open http://localhost:3000
+Open <http://localhost:3000>
 
 ## 📊 Database Schema
 
 ### Collections
 
 **1. stocks** - Stock metadata
+
 ```javascript
 {
   ticker: "AAPL",
@@ -142,6 +150,7 @@ Open http://localhost:3000
 ```
 
 **2. stockprices** - Historical OHLCV data
+
 ```javascript
 {
   ticker: "AAPL",
@@ -156,6 +165,7 @@ Open http://localhost:3000
 ```
 
 **3. transactions** - Your buy/sell/dividend transactions
+
 ```javascript
 {
   ticker: "AAPL",
@@ -172,23 +182,25 @@ Open http://localhost:3000
 
 The price fetcher runs automatically:
 
-| Time | Frequency | Purpose |
-|------|-----------|---------|
-| **9:00 AM ET** | Mon-Fri | Pre-market prices |
-| **9:30 AM - 4:00 PM ET** | Every 5 min (Mon-Fri) | Intraday updates |
-| **4:30 PM ET** | Mon-Fri | End-of-day prices |
-| **10:00 AM ET** | Sat-Sun | Weekend maintenance |
+| Time                     | Frequency             | Purpose             |
+| ------------------------ | --------------------- | ------------------- |
+| **9:00 AM ET**           | Mon-Fri               | Pre-market prices   |
+| **9:30 AM - 4:00 PM ET** | Every 5 min (Mon-Fri) | Intraday updates    |
+| **4:30 PM ET**           | Mon-Fri               | End-of-day prices   |
+| **10:00 AM ET**          | Sat-Sun               | Weekend maintenance |
 
 ## 🌐 API Endpoints
 
 ### Prices
 
 **Get historical prices**:
+
 ```bash
 GET /api/prices?ticker=AAPL&from=2024-01-01&to=2024-12-31&limit=365
 ```
 
 **Manually fetch prices**:
+
 ```bash
 # Fetch current price for one stock
 POST /api/prices/fetch
@@ -214,6 +226,7 @@ POST /api/prices/fetch
 ### Transactions
 
 **Get all transactions**:
+
 ```bash
 GET /api/transactions
 
@@ -222,6 +235,7 @@ GET /api/transactions?ticker=AAPL
 ```
 
 **Create transaction**:
+
 ```bash
 POST /api/transactions
 {
@@ -235,6 +249,7 @@ POST /api/transactions
 ```
 
 **Delete transaction**:
+
 ```bash
 DELETE /api/transactions?id=60f7b3b3b3b3b3b3b3b3b3b3
 ```
@@ -242,17 +257,20 @@ DELETE /api/transactions?id=60f7b3b3b3b3b3b3b3b3b3b3
 ## 📈 Chart Types
 
 ### 1. Bar Chart
+
 - Shows daily price change (close - open)
 - Green bars = bullish days (close > open)
 - Red bars = bearish days (close < open)
 - **Use case**: Quick visual of daily sentiment
 
 ### 2. Line Chart
+
 - Smooth closing price over time
 - Average price reference line
 - **Use case**: Trend analysis, support/resistance
 
 ### 3. Candlestick Chart
+
 - Full OHLC (Open, High, Low, Close) data
 - Traditional Japanese candlestick visualization
 - Green candles = bullish, Red candles = bearish
@@ -265,6 +283,7 @@ To run the price fetcher as a background service:
 ### Using systemd
 
 Create `/etc/systemd/system/bundu-portfolio.service`:
+
 ```ini
 [Unit]
 Description=Bundu Portfolio Price Fetcher
@@ -283,6 +302,7 @@ WantedBy=multi-user.target
 ```
 
 Enable and start:
+
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable bundu-portfolio
@@ -342,6 +362,7 @@ mongorestore --db bundu-portfolio /backup/20240115/bundu-portfolio
 ### Add/Remove Stocks
 
 Edit `scripts/start-price-fetcher.ts`:
+
 ```typescript
 const PORTFOLIO_TICKERS = [
   'AAPL', 'MSFT', 'GOOGL', // Add your tickers here
@@ -351,6 +372,7 @@ const PORTFOLIO_TICKERS = [
 ### Change Cron Schedule
 
 Edit `lib/services/cron-jobs.ts`:
+
 ```typescript
 // Every 10 minutes instead of 5
 cron.schedule('*/10 9-16 * * 1-5', async () => {
@@ -361,6 +383,7 @@ cron.schedule('*/10 9-16 * * 1-5', async () => {
 ### Change Data Retention
 
 Add to `lib/services/price-fetcher.ts`:
+
 ```typescript
 // Delete prices older than 2 years
 await StockPrice.deleteMany({
@@ -371,10 +394,13 @@ await StockPrice.deleteMany({
 ## 🐛 Troubleshooting
 
 ### MongoDB connection error
+
 ```
 Error: connect ECONNREFUSED 127.0.0.1:27017
 ```
+
 **Solution**: Make sure MongoDB is running
+
 ```bash
 # macOS
 brew services start mongodb-community
@@ -384,14 +410,18 @@ sudo systemctl start mongodb
 ```
 
 ### Prices not updating
+
 **Check**:
+
 1. Is price fetcher running? (`ps aux | grep tsx`)
 2. Check logs for errors
 3. Verify cron schedule matches current time
 4. Test manual fetch: `POST /api/prices/fetch` with `{ "all": true }`
 
 ### "Too many requests" error
+
 **Solution**: You hit API rate limits
+
 - Free Polygon.io: 5 requests/minute
 - Yahoo Finance: ~2000 requests/hour
 - Add delays between requests in `price-fetcher.ts`

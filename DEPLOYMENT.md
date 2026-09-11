@@ -77,6 +77,7 @@ The automated deployment script handles everything for you:
 ```
 
 **What it does:**
+
 1. ✅ Builds the application locally
 2. ✅ Creates deployment package
 3. ✅ Uploads to Proxmox
@@ -86,6 +87,7 @@ The automated deployment script handles everything for you:
 7. ✅ Starts the application
 
 **Deployment options:**
+
 - `--host HOST` - Proxmox server IP (default: 192.168.3.206)
 - `--user USER` - SSH user (default: root)
 - `--method METHOD` - Use `pm2` or `systemd` (default: pm2)
@@ -229,6 +231,7 @@ systemctl status mongod
 ```
 
 Update application `.env.production`:
+
 ```bash
 MONGODB_URI=mongodb://localhost:27017/bundu-portfolio
 ```
@@ -261,6 +264,7 @@ Choose **ONE** of these methods:
 PM2 is a production process manager for Node.js with built-in load balancing.
 
 **Installation:**
+
 ```bash
 # Install PM2 globally
 npm install -g pm2
@@ -270,6 +274,7 @@ pm2 --version
 ```
 
 **Deploy with PM2:**
+
 ```bash
 cd /opt/bundu-family
 
@@ -287,6 +292,7 @@ pm2 monit
 ```
 
 **Configure Auto-Start on Boot:**
+
 ```bash
 # Generate startup script
 pm2 startup systemd -u root --hp /root
@@ -299,6 +305,7 @@ pm2 list  # Should show processes after reboot
 ```
 
 **PM2 Commands:**
+
 ```bash
 pm2 start ecosystem.config.js    # Start
 pm2 stop bundu-portfolio          # Stop
@@ -318,6 +325,7 @@ pm2 monit                         # Monitor CPU/Memory
 systemd is the built-in Linux service manager.
 
 **Installation:**
+
 ```bash
 # Copy service file
 cp /opt/bundu-family/deployment/bundu-portfolio.service /etc/systemd/system/
@@ -336,6 +344,7 @@ systemctl status bundu-portfolio
 ```
 
 **Systemd Commands:**
+
 ```bash
 systemctl start bundu-portfolio      # Start
 systemctl stop bundu-portfolio       # Stop
@@ -391,6 +400,7 @@ docker logs -f bundu-portfolio
 ## Nginx Reverse Proxy Setup
 
 Nginx provides:
+
 - SSL/TLS termination
 - Load balancing
 - Static file caching
@@ -420,6 +430,7 @@ systemctl status nginx
 ```
 
 **Access:**
+
 - Without nginx: `http://192.168.3.206:3000`
 - With nginx: `http://192.168.3.206`
 
@@ -460,6 +471,7 @@ npm run price-fetcher
 ### Verify Deployment
 
 1. **Check application is running:**
+
    ```bash
    # PM2
    pm2 status
@@ -472,6 +484,7 @@ npm run price-fetcher
    ```
 
 2. **Test web interface:**
+
    ```bash
    # From server
    curl http://localhost:3000
@@ -481,6 +494,7 @@ npm run price-fetcher
    ```
 
 3. **Check logs:**
+
    ```bash
    # PM2
    pm2 logs bundu-portfolio
@@ -505,6 +519,7 @@ npm run price-fetcher
 ### Log Management
 
 **PM2 Logs:**
+
 ```bash
 pm2 logs                      # All logs
 pm2 logs bundu-portfolio      # App logs only
@@ -513,6 +528,7 @@ pm2 flush                     # Clear all logs
 ```
 
 **systemd Logs:**
+
 ```bash
 journalctl -u bundu-portfolio -f              # Follow logs
 journalctl -u bundu-portfolio --since today   # Today's logs
@@ -520,6 +536,7 @@ journalctl -u bundu-portfolio --since "1 hour ago"
 ```
 
 **Application Logs:**
+
 ```bash
 tail -f /var/log/bundu-portfolio/output.log
 tail -f /var/log/bundu-portfolio/error.log
@@ -680,6 +697,7 @@ systemctl restart nginx
 ### Node.js Optimization
 
 In `.env.production`:
+
 ```bash
 # Set production mode
 NODE_ENV=production
@@ -691,6 +709,7 @@ NODE_OPTIONS=--max-old-space-size=2048
 ### PM2 Cluster Mode (for high traffic)
 
 Edit `deployment/ecosystem.config.js`:
+
 ```javascript
 {
   name: 'bundu-portfolio',
@@ -738,6 +757,7 @@ db.createUser({
 ```
 
 Update `.env.production`:
+
 ```bash
 MONGODB_URI=mongodb://bundu_admin:STRONG_PASSWORD_HERE@localhost:27017/bundu-portfolio?authSource=admin
 ```
@@ -818,6 +838,7 @@ Before going live:
 The application uses Cloudflare Tunnel for public access with subdomain-based routing:
 
 **Subdomain Configuration:**
+
 - `portfolio.bundu.family` → Main portfolio app (requires authentication)
 - `home.bundu.family` → Digital signage dashboard (public access)
 
@@ -849,6 +870,7 @@ ingress:
 ```
 
 **Key Configuration:**
+
 - `httpHostHeader`: Passes the correct hostname to the Next.js middleware for subdomain routing
 - `noTLSVerify`: Allows connection to local HTTP backend (optional if using HTTPS locally)
 - All three domains point to the same port (3000) - routing logic is handled by `middleware.ts`
@@ -880,6 +902,7 @@ systemctl status cloudflared
 ### DNS Configuration
 
 In Cloudflare dashboard, add CNAME records:
+
 - `portfolio.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
 - `home.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
 - `admin.bundu.family` → `YOUR_TUNNEL_ID.cfargotunnel.com`
@@ -887,12 +910,14 @@ In Cloudflare dashboard, add CNAME records:
 ### Middleware Routing
 
 The application's `middleware.ts` handles subdomain routing:
+
 - Checks the `host` header to determine which subdomain is being accessed
 - `home.bundu.family` → rewrites to `/signage` route (public access)
 - `portfolio.bundu.family` → requires Stytch authentication (stytch_member role)
 - `admin.bundu.family` → requires Stytch authentication (stytch_admin role for full access)
 
 **After any middleware changes, restart the application:**
+
 ```bash
 pm2 restart bundu-portfolio
 # Or with systemd
@@ -934,14 +959,16 @@ If you encounter issues not covered here:
 ## Summary
 
 **Your Production Setup:**
+
 - **Application:** /opt/bundu-family
 - **Process Manager:** PM2 or systemd
 - **Web Server:** Nginx (reverse proxy)
 - **Database:** MongoDB 8.0 (localhost)
 - **Logs:** /var/log/bundu-portfolio/
-- **Access:** http://192.168.3.206
+- **Access:** <http://192.168.3.206>
 
 **Quick Commands:**
+
 ```bash
 # Check status
 pm2 status

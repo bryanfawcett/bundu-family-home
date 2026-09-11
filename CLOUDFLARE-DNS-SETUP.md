@@ -15,6 +15,7 @@ Go to your Cloudflare dashboard → Select `bundu.family` domain → DNS → Rec
 Add the following CNAME records:
 
 ### 1. app.bundu.family (Landing Page)
+
 - **Type**: CNAME
 - **Name**: `app`
 - **Target**: `5d30fc6f-a436-4469-b6e2-8a775adfc39c.cfargotunnel.com`
@@ -26,6 +27,7 @@ Add the following CNAME records:
 ---
 
 ### 2. home.bundu.family (Signage Display)
+
 - **Type**: CNAME
 - **Name**: `home`
 - **Target**: `5d30fc6f-a436-4469-b6e2-8a775adfc39c.cfargotunnel.com`
@@ -37,6 +39,7 @@ Add the following CNAME records:
 ---
 
 ### 3. portfolio.bundu.family (Portfolio App)
+
 - **Type**: CNAME
 - **Name**: `portfolio`
 - **Target**: `5d30fc6f-a436-4469-b6e2-8a775adfc39c.cfargotunnel.com`
@@ -48,6 +51,7 @@ Add the following CNAME records:
 ---
 
 ### 4. admin.bundu.family (Admin Dashboard)
+
 - **Type**: CNAME
 - **Name**: `admin`
 - **Target**: `5d30fc6f-a436-4469-b6e2-8a775adfc39c.cfargotunnel.com`
@@ -83,6 +87,7 @@ All subdomains should resolve to Cloudflare proxy IPs (e.g., `104.21.x.x` or `17
 ## DNS Propagation
 
 DNS changes typically propagate within:
+
 - **Cloudflare cache**: Immediate (proxied)
 - **Global DNS**: 5-15 minutes
 - **Local ISP cache**: Up to 24 hours (rare)
@@ -123,27 +128,30 @@ ingress:
 
 ## Subdomain Architecture
 
-| Subdomain | Purpose | Auth Required | Role Required |
-|-----------|---------|---------------|---------------|
-| app.bundu.family | Landing page, help, support | No | None |
-| home.bundu.family | TV signage display | No (pairing required) | None |
-| portfolio.bundu.family | Portfolio dashboard | Yes | stytch_member |
-| admin.bundu.family | Admin dashboard | Yes | stytch_admin |
+| Subdomain              | Purpose                     | Auth Required         | Role Required |
+| ---------------------- | --------------------------- | --------------------- | ------------- |
+| app.bundu.family       | Landing page, help, support | No                    | None          |
+| home.bundu.family      | TV signage display          | No (pairing required) | None          |
+| portfolio.bundu.family | Portfolio dashboard         | Yes                   | stytch_member |
+| admin.bundu.family     | Admin dashboard             | Yes                   | stytch_admin  |
 
 ## Troubleshooting
 
 ### Subdomain not resolving
+
 1. Check DNS record is saved in Cloudflare
 2. Verify CNAME target is exactly: `5d30fc6f-a436-4469-b6e2-8a775adfc39c.cfargotunnel.com`
 3. Ensure proxy status is enabled (orange cloud)
 4. Wait 5-10 minutes for propagation
 
 ### "This site can't be reached"
+
 1. Verify cloudflared service is running on server: `ssh root@192.168.3.206 'systemctl status cloudflared'`
 2. Check tunnel ingress configuration: `ssh root@192.168.3.206 'cat /etc/cloudflared/config.yml'`
 3. Verify Next.js app is running: `ssh root@192.168.3.206 'pm2 list'`
 
 ### Wrong content showing
+
 1. Clear browser cache
 2. Check middleware routing in `middleware.ts`
 3. Verify httpHostHeader matches subdomain in cloudflared config
@@ -151,6 +159,7 @@ ingress:
 ## SSL/TLS Settings
 
 Recommended Cloudflare settings:
+
 - **SSL/TLS encryption mode**: Full (strict)
 - **Always Use HTTPS**: On
 - **Minimum TLS Version**: TLS 1.2
@@ -159,6 +168,7 @@ Recommended Cloudflare settings:
 ## Support
 
 For issues:
+
 - Check Cloudflare Dashboard → Analytics → Logs
 - Check server logs: `ssh root@192.168.3.206 'journalctl -u cloudflared -f'`
 - Check Next.js logs: `ssh root@192.168.3.206 'pm2 logs bundu-family'`

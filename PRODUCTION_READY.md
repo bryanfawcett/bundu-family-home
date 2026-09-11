@@ -1,6 +1,6 @@
 # ✅ Production-Ready Bundu Family Portfolio Manager
 
-## 🎉 Setup Complete!
+## 🎉 Setup Complete
 
 Your portfolio management system is now **fully operational** with enterprise-grade error handling, automated testing, and background services.
 
@@ -9,11 +9,13 @@ Your portfolio management system is now **fully operational** with enterprise-gr
 ## 🚀 What's Running Right Now
 
 ### 1. Development Server
+
 - **Status**: ✅ Running
-- **URL**: http://localhost:3000
-- **Network**: http://10.200.15.94:3000
+- **URL**: <http://localhost:3000>
+- **Network**: <http://10.200.15.94:3000>
 
 ### 2. Price Fetcher Service
+
 - **Status**: ✅ Running (LaunchAgent)
 - **Schedule**:
   - Every 5 minutes during market hours (9:30 AM - 4:00 PM ET)
@@ -21,12 +23,14 @@ Your portfolio management system is now **fully operational** with enterprise-gr
   - Pre-market at 9:00 AM ET
   - Weekend maintenance
 - **Logs**:
+
   ```bash
   npm run service:logs      # View output
   npm run service:errors    # View errors
   ```
 
 ### 3. MongoDB Database
+
 - **Status**: ✅ Running
 - **Database**: `bundu-portfolio`
 - **Collections**: stocks, stockprices, transactions
@@ -36,6 +40,7 @@ Your portfolio management system is now **fully operational** with enterprise-gr
 ## 🛡️ Error Handling & Resilience
 
 ### Error Boundaries (3 Levels)
+
 1. **Component-Level** (`ErrorBoundary`)
    - Catches errors in React components
    - Shows user-friendly error UI
@@ -52,11 +57,13 @@ Your portfolio management system is now **fully operational** with enterprise-gr
    - Full page reload option
 
 ### React Query Retry Logic
+
 - **Queries**: 3 automatic retries with exponential backoff
 - **Mutations**: 1 retry attempt
 - **Stale Time**: 60 seconds (reduces unnecessary fetches)
 
 ### Hydration Error Fix
+
 - Added `suppressHydrationWarning` to body tag
 - Prevents browser extension conflicts (Grammarly, etc.)
 - No more console warnings!
@@ -66,11 +73,13 @@ Your portfolio management system is now **fully operational** with enterprise-gr
 ## 🧪 Testing Infrastructure
 
 ### Test Suite
+
 - **Framework**: Jest + React Testing Library
 - **Coverage**: Portfolio calculations, error boundaries
 - **Status**: ✅ All 10 tests passing
 
 ### Running Tests
+
 ```bash
 npm test              # Run all tests
 npm run test:watch    # Watch mode
@@ -78,6 +87,7 @@ npm run test:coverage # Coverage report
 ```
 
 ### Test Files
+
 - `__tests__/lib/utils/portfolio-calculator.test.ts`
   - Holdings calculations
   - Performance metrics
@@ -91,6 +101,7 @@ npm run test:coverage # Coverage report
 ## 📊 Automated Price Fetcher
 
 ### How It Works
+
 1. Runs as background service (LaunchAgent on macOS)
 2. Fetches prices from Yahoo Finance (free) or Polygon.io (optional)
 3. Stores historical OHLCV data in MongoDB
@@ -98,6 +109,7 @@ npm run test:coverage # Coverage report
 5. Runs on schedule during market hours
 
 ### Service Management
+
 ```bash
 # View logs (real-time)
 npm run service:logs
@@ -116,7 +128,9 @@ npm run service:install
 ```
 
 ### Manual Price Fetch
+
 If you need to trigger a price update manually:
+
 ```bash
 # From the web app
 POST http://localhost:3000/api/prices/fetch
@@ -131,6 +145,7 @@ npm run price-fetcher
 ## 🔧 Available Scripts
 
 ### Development
+
 ```bash
 npm run dev           # Start Next.js dev server
 npm run build         # Build for production
@@ -139,6 +154,7 @@ npm run lint          # Run ESLint
 ```
 
 ### Testing
+
 ```bash
 npm test              # Run tests
 npm run test:watch    # Watch mode
@@ -146,6 +162,7 @@ npm run test:coverage # Generate coverage report
 ```
 
 ### Services
+
 ```bash
 npm run service:install  # Install price fetcher service
 npm run service:logs     # View service logs
@@ -153,6 +170,7 @@ npm run service:errors   # View service errors
 ```
 
 ### Database
+
 ```bash
 npm run db:seed       # Seed database (not yet implemented)
 npm run db:backup     # Backup MongoDB to ./backups/
@@ -207,6 +225,7 @@ bundu-family/
 ## 🐛 Troubleshooting
 
 ### Price Fetcher Not Running
+
 ```bash
 # Check if service is loaded
 launchctl list | grep bundu
@@ -219,6 +238,7 @@ npm run service:install
 ```
 
 ### MongoDB Connection Issues
+
 ```bash
 # Check if MongoDB is running
 brew services list | grep mongodb
@@ -231,11 +251,14 @@ mongosh bundu-portfolio
 ```
 
 ### Dev Server Hydration Warnings
+
 - Fixed! Body tag now has `suppressHydrationWarning`
 - Browser extensions won't cause warnings anymore
 
 ### TypeScript Errors
+
 All TypeScript errors have been resolved:
+
 - ✅ MongoDB global types fixed
 - ✅ node-cron types installed
 - ✅ Test type definitions added
@@ -245,27 +268,35 @@ All TypeScript errors have been resolved:
 ## 🎯 Next Steps
 
 ### 1. Initialize Portfolio Data
+
 The price fetcher will automatically initialize stocks from your portfolio on first run. To backfill historical data:
+
 ```bash
 POST http://localhost:3000/api/prices/fetch
 Body: { "all": true, "historical": true, "period": "1y" }
 ```
 
 ### 2. (Optional) Add Polygon.io API Key
+
 Edit `.env.local`:
+
 ```bash
 NEXT_PUBLIC_POLYGON_API_KEY=your_api_key_here
 ```
+
 Then restart the dev server for enhanced data (VWAP, technical indicators).
 
 ### 3. Deploy to Production
+
 ```bash
 npm run build
 npm start
 ```
 
 ### 4. Add More Tests
+
 Expand test coverage for:
+
 - API routes
 - Portfolio calculations
 - Chart components
@@ -276,16 +307,19 @@ Expand test coverage for:
 ## 📊 Monitoring
 
 ### Application Health
-- **Frontend**: http://localhost:3000
+
+- **Frontend**: <http://localhost:3000>
 - **Error handling**: 3-layer error boundaries
 - **API retry**: Automatic with exponential backoff
 
 ### Background Service
+
 - **Service status**: `launchctl list | grep bundu`
 - **Logs**: `npm run service:logs`
 - **Errors**: `npm run service:errors`
 
 ### Database
+
 - **Connection**: MongoDB on `localhost:27017`
 - **Database**: `bundu-portfolio`
 - **Monitoring**: `mongosh bundu-portfolio`
@@ -303,22 +337,29 @@ Expand test coverage for:
 
 ---
 
-## 🎉 You're All Set!
+## 🎉 You're All Set
 
 Your portfolio manager is now:
+
 - ✅ **Resilient** - Multiple error boundaries prevent crashes
 - ✅ **Tested** - Automated test suite ensures reliability
 - ✅ **Automated** - Price fetcher runs without manual intervention
 - ✅ **Production-Ready** - Clean TypeScript, no warnings
 - ✅ **Monitored** - Comprehensive logging and error tracking
 
-**Next:** Open http://localhost:3000 and start managing your portfolio!
+**Next:** Open <http://localhost:3000> and start managing your portfolio!
 
 For help, check:
+
 - `SETUP_GUIDE.md` - Detailed setup instructions
 - `DATA_SYSTEM.md` - Architecture documentation
 - `README.md` - Feature overview
 
 ---
 
+<!-- markdownlint-disable MD036 -->
+<!-- Attribution footer, not a section heading. -->
+
 **Built with ❤️ by Nyuchi Africa 🇿🇼**
+
+<!-- markdownlint-enable MD036 -->

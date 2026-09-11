@@ -2,11 +2,12 @@
 
 ## 🎯 Goal: Transform from Static Viewer to Growth Tool
 
-As requested: *"The goal for this is to grow the portfolio, not to look at it statically."*
+As requested: _"The goal for this is to grow the portfolio, not to look at it statically."_
 
 ## ✅ Completed Features
 
 ### 1. Polygon.io Integration (Dual API System)
+
 **File**: `lib/api/stocks.ts`
 
 - ✅ Added Polygon.io as primary data source
@@ -16,6 +17,7 @@ As requested: *"The goal for this is to grow the portfolio, not to look at it st
 - ✅ Professional-grade data quality
 
 **Setup**:
+
 ```bash
 # Optional but recommended for enhanced data
 cp .env.example .env.local
@@ -24,6 +26,7 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 ```
 
 ### 2. Interactive Stock Detail Views
+
 **File**: `components/portfolio/stock-detail-view.tsx`
 
 - ✅ Click any holding to open detailed modal
@@ -42,12 +45,14 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 - ✅ Complete transaction history for each stock
 
 **User Experience**:
+
 - Click any row in Holdings table → Opens detailed view
 - Click any card in Top Performers → Opens detailed view
 - Visual chart shows WHERE you bought/sold
 - AI tells you WHAT to do now
 
 ### 3. Advanced Technical Indicators
+
 **File**: `lib/api/stocks.ts` - `calculateTechnicalIndicators()`
 
 - ✅ SMA 20/50/200 (Simple Moving Averages)
@@ -59,12 +64,14 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 - ✅ Confidence scoring based on multiple factors
 
 **Signal Logic**:
+
 - **BUY Signal**: Price > SMA20 > SMA50 > SMA200 (strong uptrend)
 - **SELL Signal**: Price < SMA20 < SMA50 < SMA200 (strong downtrend)
 - **RSI < 30**: Oversold → BUY opportunity
 - **RSI > 70**: Overbought → SELL opportunity
 
 ### 4. Growth Recommendations Component
+
 **File**: `components/portfolio/growth-recommendations.tsx`
 
 **Actionable Insights**:
@@ -110,6 +117,7 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
    - Profit protection strategies
 
 **Priority System**:
+
 - 🔴 **HIGH**: Immediate action recommended (risk or major opportunity)
 - 🟡 **MEDIUM**: Consider within next week
 - 🔵 **LOW**: Monitor and review
@@ -117,6 +125,7 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 ### 5. Enhanced UI/UX
 
 **Changes**:
+
 - ✅ All holdings clickable with hover effects
 - ✅ Top performers clickable
 - ✅ Modal dialog for stock details
@@ -127,23 +136,26 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 
 ## 📊 How to Use for Portfolio Growth
 
-### Daily Workflow:
+### Daily Workflow
+
 1. **Check Dashboard** → Review sector allocation and diversification
 2. **Visit Analytics** → Read Growth Recommendations (top priority)
 3. **Click Holdings** → Review AI signals for each position
 4. **Take Action** → Buy, sell, or hold based on recommendations
 
-### Weekly Workflow:
+### Weekly Workflow
+
 1. Review all HIGH priority recommendations
 2. Click underperformers to see detailed charts
 3. Check if technical indicators support recommendations
 4. Execute trades based on conviction level
 
-### Example Use Case:
+### Example Use Case
 
 **Scenario**: NVDA is up 150%, representing 30% of portfolio
 
 **What the App Shows**:
+
 1. ❌ **Growth Recommendations**: "NVDA is 30% of portfolio - HIGH RISK"
    - Action: "Trim position to 15-20% of portfolio"
    - Impact: "Reduce single-position risk while maintaining ~$X exposure"
@@ -162,13 +174,15 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 
 ## 🆚 Before vs After
 
-### Before (Static Viewer):
+### Before (Static Viewer)
+
 - ❌ See current prices
 - ❌ View holdings list
 - ❌ Basic charts
 - ❌ Manual analysis needed
 
-### After (Growth Tool):
+### After (Growth Tool)
+
 - ✅ **See** current prices + 1-year history
 - ✅ **Know** when you bought/sold (chart markers)
 - ✅ **Understand** why price moved (technical indicators)
@@ -178,20 +192,21 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 
 ## 📈 Growth-Oriented Features Summary
 
-| Feature | Purpose | Impact |
-|---------|---------|--------|
-| **AI Trading Signals** | Know when to buy/sell each stock | Maximize timing |
-| **Growth Recommendations** | Optimize overall portfolio | Reduce risk, increase returns |
-| **Technical Indicators** | Understand market trends | Data-driven decisions |
-| **Transaction Markers** | See your trading history visually | Learn from past trades |
-| **Profit-Taking Alerts** | Lock in gains strategically | Realize profits |
-| **Accumulation Alerts** | Buy quality stocks on sale | Lower cost basis |
-| **Rebalancing Suggestions** | Maintain optimal diversification | Risk management |
-| **Position Sizing** | Prevent overconcentration | Portfolio stability |
+| Feature                     | Purpose                           | Impact                        |
+| --------------------------- | --------------------------------- | ----------------------------- |
+| **AI Trading Signals**      | Know when to buy/sell each stock  | Maximize timing               |
+| **Growth Recommendations**  | Optimize overall portfolio        | Reduce risk, increase returns |
+| **Technical Indicators**    | Understand market trends          | Data-driven decisions         |
+| **Transaction Markers**     | See your trading history visually | Learn from past trades        |
+| **Profit-Taking Alerts**    | Lock in gains strategically       | Realize profits               |
+| **Accumulation Alerts**     | Buy quality stocks on sale        | Lower cost basis              |
+| **Rebalancing Suggestions** | Maintain optimal diversification  | Risk management               |
+| **Position Sizing**         | Prevent overconcentration         | Portfolio stability           |
 
 ## 🔧 Technical Implementation
 
 **Key Technologies**:
+
 - Polygon.io API for professional data
 - Technical analysis algorithms (SMA, RSI)
 - Recharts for interactive visualizations
@@ -199,6 +214,7 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 - Zustand for state management
 
 **Performance**:
+
 - Auto-refresh every 60 seconds
 - Cached API responses
 - Optimized calculations with useMemo
@@ -207,6 +223,7 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 ## 🎓 Next Steps
 
 **To maximize portfolio growth**:
+
 1. Add your Polygon.io API key for enhanced signals
 2. Review Growth Recommendations daily
 3. Click each holding to see AI trading signals
@@ -217,6 +234,7 @@ NEXT_PUBLIC_POLYGON_API_KEY=your_key_here
 ## 🚀 Future Enhancements
 
 Potential additions for even more growth focus:
+
 - [ ] Backtesting framework to test strategies
 - [ ] Portfolio optimization suggestions (Sharpe ratio)
 - [ ] Tax loss harvesting automation

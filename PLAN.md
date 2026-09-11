@@ -54,6 +54,7 @@ Not used by Tailwind CSS 4. Content detection is automatic. The `@theme` block i
 ### 1c. Update `app/layout.tsx`
 
 Add base body classes:
+
 ```tsx
 <body className="bg-background text-foreground antialiased">
 ```
@@ -72,6 +73,7 @@ CardDescription: `text-slate-300` → `text-muted-foreground`
 ### 2b. `components/ui/button.tsx`
 
 **Current variants with dark-only colors:**
+
 - `outline`: `border-white/20 bg-white/10 hover:bg-white/20` → `border-border bg-background hover:bg-accent hover:text-accent-foreground`
 - `ghost`: `hover:bg-white/10` → `hover:bg-accent hover:text-accent-foreground`
 - `link`: `text-blue-400` → `text-primary underline-offset-4 hover:underline`
@@ -111,6 +113,7 @@ Keep `bg-slate-900` - modals on dark overlays is correct UX. No change needed.
 ### 3a. Minimum 48px touch targets
 
 **Button sizes (current → fix):**
+
 - `default`: `h-10` (40px) → `h-12` (48px)
 - `sm`: `h-9` (36px) → `h-10` (40px) with min `min-h-[44px]`
 - `lg`: `h-11` (44px) → `h-12` (48px)
@@ -121,11 +124,13 @@ Keep `bg-slate-900` - modals on dark overlays is correct UX. No change needed.
 ### 3b. ARIA attributes on custom components
 
 **Tabs (`components/ui/tabs.tsx`):**
+
 - TabsList: add `role="tablist"`
 - TabsTrigger: add `role="tab"`, `aria-selected={active}`
 - TabsContent: add `role="tabpanel"`
 
 **Dialog (`components/ui/dialog.tsx`):**
+
 - Outer wrapper: add `role="dialog"`, `aria-modal="true"`
 - Backdrop: add `aria-hidden="true"`
 - Add focus trap (trap focus inside dialog while open)
@@ -139,6 +144,7 @@ Keep `bg-slate-900` - modals on dark overlays is correct UX. No change needed.
 ### 3d. Skip link
 
 Add skip-to-content link in `app/layout.tsx`:
+
 ```tsx
 <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-background focus:text-foreground focus:p-4">
   Skip to content
@@ -152,6 +158,7 @@ Add skip-to-content link in `app/layout.tsx`:
 ### 4a. Add `loading.tsx` files
 
 Create loading states for key routes:
+
 - `app/loading.tsx` - Root loading (spinner/skeleton)
 - `app/dashboard/loading.tsx` - Dashboard skeleton with card placeholders
 - `app/signage/loading.tsx` - Black screen with loading indicator
@@ -174,6 +181,7 @@ Wrap heavy sections (charts, AI advisor, growth recommendations) in `<Suspense>`
 ### 5a. Dynamic imports for heavy components
 
 In `app/dashboard/page.tsx`, use `next/dynamic` for:
+
 - Recharts components (LineChart, BarChart, PieChart, AreaChart)
 - `AiAdvisor` component
 - `GrowthRecommendations` component
@@ -195,20 +203,20 @@ The signage dashboard already loads all widgets eagerly. Consider dynamic import
 
 ## Files Modified (Summary)
 
-| File | Change |
-|------|--------|
-| `app/globals.css` | Add semantic color tokens to `@theme` |
-| `tailwind.config.ts` | DELETE |
-| `app/layout.tsx` | Add `bg-background text-foreground`, skip link |
-| `components/ui/card.tsx` | Light-friendly defaults |
-| `components/ui/button.tsx` | Fix outline/ghost/link variants |
-| `components/ui/badge.tsx` | Fix outline variant border |
-| `components/ui/tabs.tsx` | Semantic colors, ARIA roles |
-| `components/ui/dialog.tsx` | ARIA attributes, focus trap, Escape handler |
-| `components/layout/header.tsx` | 48px touch targets |
-| `components/layout/footer.tsx` | Hover contrast fix |
-| `app/loading.tsx` | NEW - root loading state |
-| `app/dashboard/loading.tsx` | NEW - dashboard skeleton |
-| `app/signage/loading.tsx` | NEW - signage loading |
-| `app/not-found.tsx` | NEW - 404 page |
-| `app/dashboard/page.tsx` | Dynamic imports for heavy components |
+| File                           | Change                                         |
+| ------------------------------ | ---------------------------------------------- |
+| `app/globals.css`              | Add semantic color tokens to `@theme`          |
+| `tailwind.config.ts`           | DELETE                                         |
+| `app/layout.tsx`               | Add `bg-background text-foreground`, skip link |
+| `components/ui/card.tsx`       | Light-friendly defaults                        |
+| `components/ui/button.tsx`     | Fix outline/ghost/link variants                |
+| `components/ui/badge.tsx`      | Fix outline variant border                     |
+| `components/ui/tabs.tsx`       | Semantic colors, ARIA roles                    |
+| `components/ui/dialog.tsx`     | ARIA attributes, focus trap, Escape handler    |
+| `components/layout/header.tsx` | 48px touch targets                             |
+| `components/layout/footer.tsx` | Hover contrast fix                             |
+| `app/loading.tsx`              | NEW - root loading state                       |
+| `app/dashboard/loading.tsx`    | NEW - dashboard skeleton                       |
+| `app/signage/loading.tsx`      | NEW - signage loading                          |
+| `app/not-found.tsx`            | NEW - 404 page                                 |
+| `app/dashboard/page.tsx`       | Dynamic imports for heavy components           |

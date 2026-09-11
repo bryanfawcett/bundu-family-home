@@ -14,6 +14,7 @@ This guide sets up Jenkins on your Proxmox container to automatically deploy whe
 ```
 
 **Benefits:**
+
 - ✅ Works on private network (no port forwarding needed)
 - ✅ Push to GitHub from anywhere
 - ✅ Automatic deployments
@@ -40,6 +41,7 @@ bash /opt/bundu-family/scripts/install-jenkins.sh
 ```
 
 This will:
+
 1. Install Java 17
 2. Install Jenkins
 3. Start Jenkins service
@@ -51,7 +53,7 @@ This will:
 
 ## Step 2: Initial Jenkins Setup
 
-1. Open your browser and go to: **http://192.168.3.206:8080**
+1. Open your browser and go to: **<http://192.168.3.206:8080>**
 
 2. **Unlock Jenkins:**
    - Paste the initial admin password from Step 1
@@ -169,6 +171,7 @@ pipeline {
    - Watch the deployment happen live!
 
 4. If successful, you should see:
+
    ```
    ✅ Deployment completed successfully!
    ```
@@ -194,7 +197,7 @@ ufw status
 
 ## How to Use
 
-### From Now On, Just Push to GitHub:
+### From Now On, Just Push to GitHub
 
 ```bash
 # On your Mac (or anywhere)
@@ -222,19 +225,19 @@ git push origin main
 
 ## Monitoring
 
-### View Deployment Status:
+### View Deployment Status
 
-1. Go to: http://192.168.3.206:8080
+1. Go to: <http://192.168.3.206:8080>
 2. Click on `bundu-family-deploy`
 3. See build history and status
 
-### View Build Logs:
+### View Build Logs
 
 1. Click on any build number
 2. Click "Console Output"
 3. See full deployment logs
 
-### View Application Logs:
+### View Application Logs
 
 ```bash
 ssh root@192.168.3.206
@@ -250,6 +253,7 @@ pm2 logs bundu-portfolio
 **Problem:** "Failed to connect to repository"
 
 **Solution:** Make sure the repository URL is correct and accessible:
+
 ```bash
 # On container, test git clone
 git clone https://github.com/bryanfawcett/bundu-family.git /tmp/test-clone
@@ -266,6 +270,7 @@ git clone https://github.com/bryanfawcett/bundu-family.git /tmp/test-clone
 **Problem:** "pm2: command not found"
 
 **Solution:**
+
 ```bash
 ssh root@192.168.3.206
 npm install -g pm2
@@ -279,6 +284,7 @@ which pm2  # Should show /usr/bin/pm2 or /usr/local/bin/pm2
 **Problem:** Jenkins doesn't detect changes
 
 **Solution:**
+
 1. Check "Git Polling Log" in job page
 2. Make sure schedule is correct: `H/2 * * * *`
 3. Verify GitHub repository URL is correct
@@ -299,6 +305,7 @@ Edit the job → Build Triggers → Poll SCM schedule:
 ### Deploy to Different Environment
 
 Edit `Jenkinsfile` and change:
+
 ```groovy
 environment {
     APP_DIR = '/opt/bundu-family'  // Change this path
@@ -311,6 +318,7 @@ environment {
 ## Security Best Practices
 
 1. **Restrict Jenkins Access:**
+
    ```bash
    # Only allow local network
    ufw allow from 192.168.3.0/24 to any port 8080
@@ -323,6 +331,7 @@ environment {
    - Enabled by default in Jenkins
 
 4. **Keep Jenkins Updated:**
+
    ```bash
    # Jenkins will notify you of updates in the UI
    # Or check: Manage Jenkins → System Information
@@ -334,11 +343,13 @@ environment {
 
 If a deployment breaks something:
 
-### Automatic Rollback:
+### Automatic Rollback
+
 - Jenkins automatically rolls back on build failure
 - Previous version is in `/opt/bundu-family.backup.TIMESTAMP`
 
-### Manual Rollback:
+### Manual Rollback
+
 ```bash
 ssh root@192.168.3.206
 
@@ -363,8 +374,14 @@ pm2 restart bundu-portfolio
 4. **Relax:** Jenkins auto-deploys within 2 minutes
 
 **URLs to Bookmark:**
-- Production App: http://192.168.3.206:3000
-- Jenkins: http://192.168.3.206:8080
-- GitHub Repo: https://github.com/bryanfawcett/bundu-family
+
+- Production App: <http://192.168.3.206:3000>
+- Jenkins: <http://192.168.3.206:8080>
+- GitHub Repo: <https://github.com/bryanfawcett/bundu-family>
+
+<!-- markdownlint-disable MD036 -->
+<!-- Closing sign-off line, not a section heading. -->
 
 **No more manual deployments! 🎉**
+
+<!-- markdownlint-enable MD036 -->

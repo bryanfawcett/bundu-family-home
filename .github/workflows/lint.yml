@@ -1,0 +1,34 @@
+# Lint CI for mukoko-dev/mukoko-home.
+#
+# A thin caller of the shared lint workflow in nyuchi/.github, which is
+# public and therefore callable from any repo in any org.
+#
+# The job MUST be named `lint`. A reusable-workflow call publishes its
+# checks as "<caller job>/<called job>", which is what produces the five
+# contexts the mukoko-dev org ruleset requires:
+#
+#   lint / actionlint      lint / markdownlint
+#   lint / JSON validity   lint / yamllint
+#   lint / prettier
+#
+# This repo had no lint workflow, so those contexts never reported. There
+# happen to be no open PRs today, but the next one would have blocked.
+
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    uses: nyuchi/.github/.github/workflows/reusable-lint.yml@main

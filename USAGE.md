@@ -7,6 +7,7 @@
 **Visit**: `http://localhost:3073` (dev) or `https://app.bundu.family` (production)
 
 #### Option A: Google OAuth (Recommended)
+
 ```
 1. Click "Continue with Google"
 2. Select your Google account
@@ -15,6 +16,7 @@
 ```
 
 #### Option B: Magic Link Email
+
 ```
 1. Enter your email address
 2. Click "Send Magic Link"
@@ -26,6 +28,7 @@
 ### 2. Portfolio Management
 
 #### Add Your First Transaction
+
 ```typescript
 // Navigate to: /dashboard
 // Click: "Add Transaction" button
@@ -42,6 +45,7 @@
 ```
 
 #### View Holdings
+
 ```
 Dashboard shows:
 - Total portfolio value
@@ -52,6 +56,7 @@ Dashboard shows:
 ```
 
 #### AI-Powered Recommendations
+
 ```
 Click "Get AI Recommendations" to receive:
 - Diversification analysis
@@ -63,6 +68,7 @@ Click "Get AI Recommendations" to receive:
 ### 3. Digital Signage
 
 #### Pair a TV Device
+
 ```
 1. On your TV, visit: https://app.bundu.family/link
 2. You'll see a 6-digit pairing code
@@ -72,6 +78,7 @@ Click "Get AI Recommendations" to receive:
 ```
 
 #### Configure Signage Display
+
 ```javascript
 // Navigate to: /signage
 
@@ -86,6 +93,7 @@ Click "Get AI Recommendations" to receive:
 ```
 
 #### Signage URL for TV
+
 ```
 Full-screen TV display: https://app.bundu.family/signage
 ```
@@ -93,6 +101,7 @@ Full-screen TV display: https://app.bundu.family/signage
 ### 4. Organization Management (B2B)
 
 #### Create Organization
+
 ```
 When first signing in:
 1. You'll be prompted to create or join an organization
@@ -102,6 +111,7 @@ When first signing in:
 ```
 
 #### Invite Family Members
+
 ```
 Navigate to: /settings → Members
 1. Click "Invite Member"
@@ -111,6 +121,7 @@ Navigate to: /settings → Members
 ```
 
 #### Member Roles
+
 ```
 Admin:    Full access, can manage members
 Member:   Can add transactions, view all data
@@ -120,6 +131,7 @@ Viewer:   Read-only access to portfolio
 ## API Usage Examples
 
 ### Fetch Portfolio Holdings
+
 ```typescript
 // GET /api/holdings
 const response = await fetch('/api/holdings');
@@ -140,6 +152,7 @@ console.log(holdings);
 ```
 
 ### Add Transaction
+
 ```typescript
 // POST /api/transactions
 const response = await fetch('/api/transactions', {
@@ -159,6 +172,7 @@ const transaction = await response.json();
 ```
 
 ### Get AI Recommendations
+
 ```typescript
 // POST /api/ai/recommendations
 const response = await fetch('/api/ai/recommendations', {
@@ -182,6 +196,7 @@ console.log(recommendations.suggestions);
 ```
 
 ### Fetch Weather for Signage
+
 ```typescript
 // GET /api/signage/weather
 const response = await fetch('/api/signage/weather');
@@ -200,6 +215,7 @@ console.log(weather.current);
 ## Authentication Examples
 
 ### Check Auth Status
+
 ```typescript
 import { useAuth } from '@/lib/auth/use-auth';
 
@@ -219,6 +235,7 @@ function MyComponent() {
 ```
 
 ### Protected API Route
+
 ```typescript
 // app/api/protected/route.ts
 import { cookies } from 'next/headers';
@@ -262,6 +279,7 @@ GOOGLE_CLIENT_SECRET=xxx
 ## Common Workflows
 
 ### Daily Portfolio Check
+
 ```
 1. Visit /dashboard
 2. Review overnight price changes
@@ -270,6 +288,7 @@ GOOGLE_CLIENT_SECRET=xxx
 ```
 
 ### Weekly Review
+
 ```
 1. Review performance charts
 2. Check sector allocation
@@ -278,6 +297,7 @@ GOOGLE_CLIENT_SECRET=xxx
 ```
 
 ### TV Signage Setup
+
 ```
 1. Pair TV using /link
 2. Navigate TV browser to /signage
@@ -288,6 +308,7 @@ GOOGLE_CLIENT_SECRET=xxx
 ## Troubleshooting
 
 ### Authentication Issues
+
 ```
 Problem: "Stytch B2B token error"
 Solution: Ensure NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN starts with "public-token-"
@@ -300,6 +321,7 @@ Solution: Verify redirect URL matches Stytch dashboard config
 ```
 
 ### Styling Not Loading
+
 ```
 Problem: Page shows no colors/gradients
 Solution:
@@ -309,6 +331,7 @@ Solution:
 ```
 
 ### Stock Prices Not Updating
+
 ```
 Problem: Prices show as $0.00
 Solution:
@@ -320,7 +343,7 @@ Solution:
 
 ## Support
 
-- Help Center: https://app.bundu.family/help
-- Support: https://app.bundu.family/support
-- Admin Dashboard: https://app.bundu.family/admin
-- Jenkins (local): http://192.168.3.206:8080
+- Help Center: <https://app.bundu.family/help>
+- Support: <https://app.bundu.family/support>
+- Admin Dashboard: <https://app.bundu.family/admin>
+- Jenkins (local): <http://192.168.3.206:8080>

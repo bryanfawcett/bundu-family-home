@@ -42,7 +42,7 @@ systemctl status jenkins
 cat /var/lib/jenkins/secrets/initialAdminPassword
 ```
 
-Jenkins will be available at: **http://192.168.3.206:8080**
+Jenkins will be available at: **<http://192.168.3.206:8080>**
 
 ---
 
@@ -50,7 +50,7 @@ Jenkins will be available at: **http://192.168.3.206:8080**
 
 ### 1. Initial Setup
 
-1. Open http://192.168.3.206:8080
+1. Open <http://192.168.3.206:8080>
 2. Enter the initial admin password from above
 3. Select **Install suggested plugins**
 4. Create your admin user
@@ -61,6 +61,7 @@ Jenkins will be available at: **http://192.168.3.206:8080**
 Go to **Manage Jenkins** → **Plugins** → **Available plugins**
 
 Install:
+
 - **GitHub Plugin** (for GitHub integration)
 - **NodeJS Plugin** (for Node.js builds)
 - **Pipeline** (should be pre-installed)
@@ -82,15 +83,18 @@ Install:
 3. Select **Pipeline**
 4. Click **OK**
 
-#### Pipeline Configuration:
+#### Pipeline Configuration
 
 **General:**
+
 - ✅ GitHub project: `https://github.com/YOUR_USERNAME/bundu-family`
 
 **Build Triggers:**
+
 - ✅ GitHub hook trigger for GITScm polling
 
 **Pipeline:**
+
 - Definition: `Pipeline script from SCM`
 - SCM: `Git`
 - Repository URL: `https://github.com/YOUR_USERNAME/bundu-family.git`
@@ -130,10 +134,12 @@ sudo cat /var/lib/jenkins/.ssh/id_ed25519.pub
 3. ID: `github-ssh`
 4. Username: `git`
 5. Private Key: **Enter directly**
+
    ```bash
    # On Proxmox, get the private key:
    sudo cat /var/lib/jenkins/.ssh/id_ed25519
    ```
+
 6. Click **Create**
 
 ### 4. Configure GitHub Webhook
@@ -147,6 +153,7 @@ sudo cat /var/lib/jenkins/.ssh/id_ed25519.pub
 7. Click **Add webhook**
 
 **Important:** If Jenkins is not publicly accessible, you have two options:
+
 - Use ngrok or similar to expose Jenkins temporarily
 - Use GitHub Actions instead (simpler for local deployments)
 
@@ -156,7 +163,7 @@ sudo cat /var/lib/jenkins/.ssh/id_ed25519.pub
 
 If Jenkins seems too complex, use GitHub Actions instead:
 
-### Create `.github/workflows/deploy.yml`:
+### Create `.github/workflows/deploy.yml`
 
 ```yaml
 name: Deploy to Proxmox
@@ -227,6 +234,7 @@ jobs:
 ```
 
 **Add GitHub Secrets:**
+
 1. Go to GitHub → **Settings** → **Secrets and variables** → **Actions**
 2. Add:
    - `SSH_PRIVATE_KEY`: Your SSH private key for root@192.168.3.206
@@ -237,7 +245,8 @@ jobs:
 
 ## Testing the Pipeline
 
-### With Jenkins:
+### With Jenkins
+
 ```bash
 # Push to main branch
 git push origin main
@@ -245,7 +254,8 @@ git push origin main
 # Or trigger manually in Jenkins UI
 ```
 
-### With GitHub Actions:
+### With GitHub Actions
+
 ```bash
 # Just push to main
 git add .
@@ -259,11 +269,13 @@ git push origin main
 
 ## Monitoring
 
-### Jenkins:
-- View builds: http://192.168.3.206:8080/job/bundu-family-deploy/
+### Jenkins
+
+- View builds: <http://192.168.3.206:8080/job/bundu-family-deploy/>
 - View logs: Click on build number → **Console Output**
 
-### PM2 on Server:
+### PM2 on Server
+
 ```bash
 ssh root@192.168.3.206
 
@@ -285,7 +297,8 @@ If a deployment fails:
 
 ### Automatic (Jenkins does this automatically on failure)
 
-### Manual:
+### Manual
+
 ```bash
 ssh root@192.168.3.206
 
@@ -316,6 +329,7 @@ ufw status
 ## Summary
 
 **Jenkins Approach:**
+
 - ✅ Full-featured CI/CD
 - ✅ Build logs and history
 - ✅ Manual trigger option
@@ -323,6 +337,7 @@ ufw status
 - ❌ More complex setup
 
 **GitHub Actions Approach:**
+
 - ✅ Simpler setup
 - ✅ No additional infrastructure
 - ✅ Free for public repos
