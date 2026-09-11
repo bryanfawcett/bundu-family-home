@@ -1,173 +1,160 @@
-# Bundu Family
+# Mukoko Home
 
-A Next.js 16 platform combining **stock portfolio management** with **digital signage** for families and investors.
+> A smart home interface and digital wall for families — photos, calendar,
+> weather, news and a stock portfolio on any TV, with an AI assistant that
+> reads your email and acts on your behalf.
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)
-![MongoDB](https://img.shields.io/badge/MongoDB-8-green?logo=mongodb)
-![Tests](https://img.shields.io/badge/Tests-72_passing-success)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-## Features
+**Live:** [home.mukoko.com](https://home.mukoko.com) | **Deploy target:** Vercel
+| **Dev port:** 3073
 
-### Portfolio Manager (`/dashboard`)
+---
 
-- Real-time stock prices via Yahoo Finance
-- Transaction tracking (BUY, SELL, DIV, SPLIT)
-- Sector allocation and diversification scoring
-- AI-powered recommendations via Claude
-- Performance charts and technical indicators (SMA, RSI)
-- Historical price data cached in MongoDB
+## What it is
 
-### Digital Signage (`/signage`)
+Mukoko Home turns a television or a spare display into a family hub. It runs
+three things that share one account and one screen:
 
-- Google Photos slideshow
-- Calendar events and tasks (Google Calendar/Tasks)
-- Weather, forecast, air quality, and pollen data
-- Multi-region news headlines
-- Stock ticker and exchange rates
-- Portfolio summary widget
-- Multi-device pairing via 6-digit codes
+**The digital wall** (`/signage`) is the product. A display pairs to an account
+with a six-digit code and then shows a rotating Google Photos slideshow with
+calendar events and tasks over it, plus weather, forecast, air quality and
+pollen, multi-region news headlines, exchange rates, a stock ticker and a
+portfolio summary. It is built to be left running, unattended, on a wall.
 
-## Quick Start
+**Shamwari** is the agentic assistant, built on the Claude Agent SDK and served
+from `/api/ai/shamwari` as a Server-Sent Event stream. It is meant for
+interactive agentic work — research, processing email, managing tasks — not
+one-shot completions. There is also a plain chat endpoint and a
+recommendations endpoint for the portfolio.
 
-### Prerequisites
+**The portfolio manager** (`/dashboard`) tracks holdings against live prices,
+records BUY / SELL / DIV / SPLIT transactions, scores sector allocation and
+diversification, draws performance charts with SMA and RSI, and asks Claude for
+recommendations. Prices refresh on Vercel cron jobs rather than on page load.
 
-- Node.js 20+
-- pnpm 9+
-- MongoDB (local or Atlas)
+The repository slug, the package name and the README title have disagreed with
+each other for a while. The product is **Mukoko Home**; `package.json` still
+says `bundu-family`, and the `*.bundu.family` domains, the
+`bundu-portfolio.service` unit and the nginx config are the previous name.
+`lib/data/site.ts` is the authority.
 
-### Installation
-
-```bash
-# Install dependencies
-pnpm install
-
-# Configure environment
-cp .env.example .env.local
-# Edit .env.local with your MongoDB URI and API keys
-
-# Start development server
-pnpm dev
-```
-
-Open [http://localhost:3073](http://localhost:3073)
-
-### Required Environment Variables
-
-```bash
-MONGODB_URI=mongodb://localhost:27017/bundu-portfolio
-NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN=
-STYTCH_PROJECT_ID=
-STYTCH_SECRET=
-```
-
-See `.env.example` for the full list including Google OAuth, weather API, and optional keys.
-
-## Commands
-
-```bash
-pnpm dev              # Development server (port 3073)
-pnpm build            # Production build
-pnpm start            # Production server
-pnpm lint             # ESLint
-pnpm test             # Jest tests (72 tests)
-pnpm test:coverage    # Coverage report
-pnpm price-fetcher    # Background stock price updater
-```
+---
 
 ## Architecture
 
-```
-Layer 0: Design Tokens    -> app/globals.css (@theme)
-Layer 1: Data Layer        -> lib/data/ (schema.org typed content)
-Layer 2: API Types         -> lib/types/api.ts (OpenAPI-style schemas)
-Layer 3: UI Primitives     -> components/ui/ (shadcn/ui)
-Layer 4: Layout Components -> components/layout/ (PageShell, Section, HeroSection, StickyHeader)
-Layer 5: Pages             -> app/**/page.tsx (thin compositions)
-```
+| Concern        | Choice                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Framework      | Next.js 16.1 App Router, React 19.2, TypeScript strict               |
+| Styling        | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base)      |
+| Client state   | Zustand, persisted                                                   |
+| Server state   | TanStack Query                                                       |
+| Relational     | Supabase / PostgreSQL — identity, wallet, transactions, prices       |
+| Document store | Apache CouchDB via `nano` — devices, Google tokens, signage settings |
+| Auth           | Stytch B2B — magic links and SSO                                     |
+| AI             | Anthropic Claude, plus the Claude Agent SDK for Shamwari             |
+| Charts         | Recharts 3                                                           |
+| Testing        | Jest 30 (jsdom and node) — 7 suites, 72 tests                        |
 
-### Tech Stack
+Financial data goes through Supabase because it needs ACID guarantees;
+device and signage state goes to CouchDB because it needs to work
+local-first and sync later. MongoDB was the original store and has been
+removed — there is no `mongoose` or `mongodb` dependency left, and `lib/db/`
+holds only `couchdb.ts` and `supabase.ts`. Some documentation and
+`.env.example` still carry `MONGODB_URI` as a legacy entry.
 
-| Technology           | Purpose                           |
-| -------------------- | --------------------------------- |
-| Next.js 16           | App Router, React 19              |
-| TypeScript           | Strict mode                       |
-| Tailwind CSS 4       | Design tokens, semantic styling   |
-| shadcn/ui            | UI component primitives           |
-| Zustand              | Client-side state (persisted)     |
-| React Query          | Server state, caching             |
-| MongoDB / Mongoose 8 | Data persistence                  |
-| Stytch B2B           | Authentication (magic links, SSO) |
-| Anthropic Claude     | AI recommendations and chat       |
-| Recharts 3           | Data visualization                |
-| Jest 30              | Testing (jsdom + node)            |
+### Layout
 
-### Directory Structure
-
-```
-app/                    # Next.js App Router
-  api/                  # API routes (transactions, prices, signage, auth, ai)
-  dashboard/            # Portfolio dashboard (protected)
-  signage/              # Signage display
-  help/                 # Help center pages
-  admin/                # Admin panel (protected)
+```text
+app/
+  api/              29 routes: signage (15), Google auth (4), AI (3),
+                    portfolio (transactions, prices), user, cron
+  dashboard/        Portfolio (protected)
+  signage/          The digital wall
+  setup/[code]/     Device pairing
+  admin/ settings/  Protected
+  help/ support/ privacy/ login/ authenticate/
 components/
-  layout/               # PageShell, Header, Footer, StickyHeader, HeroSection, Section
-  portfolio/            # Holdings, stock details, AI advisor
-  signage/              # Dashboard, widgets, settings, pairing
-  ui/                   # shadcn/ui primitives
+  signage/          Dashboard, widgets, pairing, onboarding, slideshow
+  portfolio/        AI advisor, growth recommendations, stock detail
+  charts/ layout/ ui/
 lib/
-  data/                 # Schema.org data layer (site.ts, navigation.ts, content.ts)
-  types/                # API types (OpenAPI-style envelopes)
-  api/                  # API clients (stocks, AI, with-api-handler)
-  auth/                 # Stytch auth helpers
-  config/               # Constants, environment validation
-  db/                   # MongoDB models and connection
-  hooks/                # React hooks (signage data, fullscreen, geolocation)
-  stores/               # Zustand stores (portfolio, signage)
-  utils/                # Logger, portfolio calculator, utilities
-__tests__/              # Test files (mirrors source structure)
-deployment/             # deploy.sh, PM2 config, nginx, systemd
+  db/               couchdb.ts, supabase.ts
+  api/ auth/ config/ data/ hooks/ services/ stores/ types/ utils/
+api/                Vercel Python functions
+deployment/         Legacy Proxmox path — PM2, nginx, systemd
 ```
 
-## Testing
+---
+
+## Getting started
 
 ```bash
-pnpm test                                              # All tests
-pnpm test -- --testPathPattern="portfolio-calculator"   # Single file
-pnpm test -- -t "diversification"                       # By name
-pnpm test:coverage                                      # Coverage
+pnpm install
+cp .env.example .env.local
+pnpm dev
 ```
 
-72 tests across 7 suites covering:
+Then open <http://localhost:3073>.
 
-- Portfolio calculations (holdings, metrics, sectors, diversification)
-- Zustand stores (portfolio, signage)
-- Error boundaries (component-level, global)
-- API handler wrapper
-- Signage dashboard rendering
+`.env.local` needs, at minimum, Supabase credentials
+(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`) and Stytch credentials
+(`NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN`, `STYTCH_PROJECT_ID`, `STYTCH_SECRET`).
+Google OAuth, CouchDB, weather and Anthropic keys unlock the corresponding
+features. `.env.example` is the full list.
+
+## Commands
+
+| Command              | Description                    |
+| -------------------- | ------------------------------ |
+| `pnpm dev`           | Dev server on port 3073        |
+| `pnpm build`         | Production build               |
+| `pnpm start`         | Production server on port 3073 |
+| `pnpm lint`          | ESLint                         |
+| `pnpm test`          | Jest                           |
+| `pnpm test:coverage` | Jest with coverage             |
+| `pnpm db:seed`       | Seed transactions from `data/` |
 
 ## Deployment
 
-Production deployment targets a Proxmox server:
+Production is Vercel: `framework: nextjs`, pnpm install and build, a
+`@vercel/python` runtime for `api/*.py`, and four cron jobs that keep prices
+fresh.
 
-```bash
-./deployment/deploy.sh              # Build + deploy via SSH
-./deployment/deploy.sh --skip-build # Deploy without rebuild
-```
+| Schedule           | Path                              | What it does     |
+| ------------------ | --------------------------------- | ---------------- |
+| `*/5 9-16 * * 1-5` | `/api/cron/prices`                | Intraday refresh |
+| `30 16 * * 1-5`    | `/api/cron/prices?type=eod`       | End of day       |
+| `0 9 * * 1-5`      | `/api/cron/prices?type=premarket` | Pre-market       |
+| `0 10 * * 0,6`     | `/api/cron/prices?type=weekend`   | Weekend catch-up |
 
-Uses PM2 (`deployment/ecosystem.config.js`) or systemd for process management, nginx for reverse proxy.
+`deployment/` still holds the previous self-hosted path — `deploy.sh`, a PM2
+ecosystem file, an nginx site and a systemd unit for a Proxmox box behind a
+Cloudflare Tunnel. It is kept for reference; Vercel is where the site runs.
+
+## CI
+
+| Workflow                 | Trigger               | What it does                                                                    |
+| ------------------------ | --------------------- | ------------------------------------------------------------------------------- |
+| `ci.yml`                 | Push and PR to `main` | Lint and test on Node 20 / pnpm 9                                               |
+| `lint.yml`               | Push and PR           | The org lint gate — actionlint, JSON validity, prettier, markdownlint, yamllint |
+| `claude-code-review.yml` | PR opened or updated  | Automated review                                                                |
+| `claude.yml`             | `@claude` mention     | On-demand agent                                                                 |
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and guidelines, and
+[SECURITY.md](SECURITY.md) for the security policy and how to report a
+vulnerability.
 
-## Security
+## Licence
 
-See [SECURITY.md](SECURITY.md) for our security policy and how to report vulnerabilities.
+Licensed under the [MIT Licence](LICENSE). © 2026 Bryan Fawcett.
 
-## License
-
-[MIT](LICENSE) - Built by [Nyuchi Africa](https://nyuchi.africa)
+Built by [Nyuchi Africa](https://nyuchi.com).
