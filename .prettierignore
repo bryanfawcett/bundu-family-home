@@ -1,4 +1,4 @@
-# Prettier ignore for mukoko-dev/mukoko-home.
+# Prettier ignore for nyuchi/.github.
 
 # Standard ignores
 node_modules/
@@ -7,6 +7,7 @@ node_modules/
 # Files with structural meaning that Prettier would harm
 LICENSE
 CODEOWNERS
+CODEOWNERS.example
 .github/CODEOWNERS
 
 # YAML is handled by yamllint and actionlint, not Prettier — they have
@@ -14,6 +15,13 @@ CODEOWNERS
 # not understand (e.g. the `on:` truthy quirk).
 *.yml
 *.yaml
+
+# Governance documents are authored by the Founder as legal / formal
+# documents. Prettier's markdown formatter reflows numbered paragraphs
+# ("2.2 The company pursues...") after a list as loose list-item
+# continuations, which corrupts the document's structure. Hand-format
+# these files.
+profile/governance/
 
 # Lockfiles, generated output
 *-lock.json
