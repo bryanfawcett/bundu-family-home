@@ -12,7 +12,7 @@ If you discover a security vulnerability within Bundu Family, please report it r
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
-Instead, please email us at **<hello@bundu.family>** with:
+Instead, please email us at **<security@nyuchi.com>** with:
 
 1. A description of the vulnerability
 2. Steps to reproduce the issue
