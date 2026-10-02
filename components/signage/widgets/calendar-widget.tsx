@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { Calendar, MapPin } from 'lucide-react';
+import { Calendar, MapPin } from "lucide-react";
 import {
   format,
   parseISO,
@@ -8,25 +8,25 @@ import {
   isTomorrow,
   startOfDay,
   addDays,
-} from 'date-fns';
-import { useCalendarEvents } from '@/lib/hooks/use-signage-data';
-import type { CalendarEvent } from '@/lib/types/signage';
+} from "date-fns";
+import { useCalendarEvents } from "@/lib/hooks/use-signage-data";
+import type { CalendarEvent } from "@/lib/types/signage";
 
 function formatEventTime(start: string, end: string, allDay: boolean): string {
-  if (allDay) return 'All day';
+  if (allDay) return "All day";
   try {
     const s = parseISO(start);
     const e = parseISO(end);
-    return `${format(s, 'h:mm a')} – ${format(e, 'h:mm a')}`;
+    return `${format(s, "h:mm a")} – ${format(e, "h:mm a")}`;
   } catch {
-    return '';
+    return "";
   }
 }
 
 function getDayLabel(date: Date): string {
-  if (isToday(date)) return 'Today';
-  if (isTomorrow(date)) return 'Tomorrow';
-  return format(date, 'EEEE, MMM d');
+  if (isToday(date)) return "Today";
+  if (isTomorrow(date)) return "Tomorrow";
+  return format(date, "EEEE, MMM d");
 }
 
 interface DayGroup {
@@ -41,7 +41,7 @@ function groupEventsByDay(events: CalendarEvent[]): DayGroup[] {
   events.forEach((event) => {
     try {
       const eventDate = startOfDay(parseISO(event.start));
-      const key = format(eventDate, 'yyyy-MM-dd');
+      const key = format(eventDate, "yyyy-MM-dd");
       if (!groups.has(key)) {
         groups.set(key, {
           date: eventDate,
@@ -56,7 +56,7 @@ function groupEventsByDay(events: CalendarEvent[]): DayGroup[] {
   });
 
   return Array.from(groups.values()).sort(
-    (a, b) => a.date.getTime() - b.date.getTime()
+    (a, b) => a.date.getTime() - b.date.getTime(),
   );
 }
 
@@ -68,7 +68,7 @@ function MiniWeekStrip({ events }: { events: CalendarEvent[] }) {
   const eventDates = new Set<string>();
   events.forEach((e) => {
     try {
-      eventDates.add(format(parseISO(e.start), 'yyyy-MM-dd'));
+      eventDates.add(format(parseISO(e.start), "yyyy-MM-dd"));
     } catch {
       // skip
     }
@@ -77,25 +77,25 @@ function MiniWeekStrip({ events }: { events: CalendarEvent[] }) {
   return (
     <div className="mb-6 flex gap-3">
       {days.map((day) => {
-        const dayKey = format(day, 'yyyy-MM-dd');
+        const dayKey = format(day, "yyyy-MM-dd");
         const hasEvents = eventDates.has(dayKey);
         const isCurrentDay = isToday(day);
         return (
           <div
             key={dayKey}
             className={`flex flex-1 flex-col items-center rounded-xl py-3 ${
-              isCurrentDay ? 'bg-white/15' : 'bg-white/5'
+              isCurrentDay ? "bg-white/15" : "bg-white/5"
             }`}
           >
             <span className="text-base font-bold uppercase tracking-wider text-white/50">
-              {format(day, 'EEE')}
+              {format(day, "EEE")}
             </span>
             <span
               className={`mt-1 text-3xl font-bold ${
-                isCurrentDay ? 'text-white' : 'text-white/70'
+                isCurrentDay ? "text-white" : "text-white/70"
               }`}
             >
-              {format(day, 'd')}
+              {format(day, "d")}
             </span>
             {hasEvents && (
               <div className="mt-2 h-2 w-2 rounded-full bg-purple-400" />
@@ -131,18 +131,21 @@ export function CalendarWidget() {
   const allGroups = groupEventsByDay(events);
 
   // Distribute events across day groups to fit within MAX_VISIBLE_EVENTS
-  const dayGroups = allGroups.reduce<Array<DayGroup & { overflow: number }>>((acc, group) => {
-    const used = acc.reduce((sum, g) => sum + g.events.length, 0);
-    const left = MAX_VISIBLE_EVENTS - used;
-    if (left <= 0) return acc;
-    const take = Math.min(group.events.length, left);
-    acc.push({
-      ...group,
-      events: group.events.slice(0, take),
-      overflow: group.events.length - take,
-    });
-    return acc;
-  }, []);
+  const dayGroups = allGroups.reduce<Array<DayGroup & { overflow: number }>>(
+    (acc, group) => {
+      const used = acc.reduce((sum, g) => sum + g.events.length, 0);
+      const left = MAX_VISIBLE_EVENTS - used;
+      if (left <= 0) return acc;
+      const take = Math.min(group.events.length, left);
+      acc.push({
+        ...group,
+        events: group.events.slice(0, take),
+        overflow: group.events.length - take,
+      });
+      return acc;
+    },
+    [],
+  );
 
   return (
     <div className="flex w-full flex-col rounded-2xl bg-black/50 p-8 backdrop-blur-md drop-shadow-lg">
@@ -167,18 +170,22 @@ export function CalendarWidget() {
                 >
                   <div
                     className="mt-1 h-full w-1.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: event.calendarColor || '#a78bfa' }}
+                    style={{
+                      backgroundColor: event.calendarColor || "#a78bfa",
+                    }}
                   />
                   <div className="min-w-0 flex-1">
                     <div className="text-2xl font-semibold leading-snug text-white/90">
                       {event.summary}
                     </div>
                     <div className="mt-1 flex items-center gap-4 text-lg font-medium text-white/50">
-                      <span>{formatEventTime(event.start, event.end, event.allDay)}</span>
+                      <span>
+                        {formatEventTime(event.start, event.end, event.allDay)}
+                      </span>
                       {event.calendarName && (
                         <span
                           className="text-base font-semibold"
-                          style={{ color: event.calendarColor || '#a78bfa' }}
+                          style={{ color: event.calendarColor || "#a78bfa" }}
                         >
                           {event.calendarName}
                         </span>

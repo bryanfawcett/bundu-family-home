@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import { logger } from '@/lib/utils/logger';
+import { useEffect } from "react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { logger } from "@/lib/utils/logger";
 
 export default function SettingsError({
   error,
@@ -12,7 +12,7 @@ export default function SettingsError({
   reset: () => void;
 }) {
   useEffect(() => {
-    logger.error('Settings error', error);
+    logger.error("Settings error", error);
   }, [error]);
 
   return (

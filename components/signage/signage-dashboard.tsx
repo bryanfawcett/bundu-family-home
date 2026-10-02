@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useEffect, useState, useCallback } from 'react';
-import { useSignageStore } from '@/lib/stores/signage-store';
-import { useAuthStatus } from '@/lib/hooks/use-signage-data';
-import { useWakeLock } from '@/lib/hooks/use-wake-lock';
-import { useFullscreen } from '@/lib/hooks/use-fullscreen';
-import { SIGNAGE_CONFIG } from '@/lib/config/constants';
-import { PhotoSlideshow } from './photo-slideshow';
-import { WidgetOverlay } from './widget-overlay';
-import { SettingsOverlay } from './settings-overlay';
-import { DevicePairing } from './device-pairing';
-import type { SignagePhoto } from '@/lib/types/signage';
+import { useEffect, useState, useCallback } from "react";
+import { useSignageStore } from "@/lib/stores/signage-store";
+import { useAuthStatus } from "@/lib/hooks/use-signage-data";
+import { useWakeLock } from "@/lib/hooks/use-wake-lock";
+import { useFullscreen } from "@/lib/hooks/use-fullscreen";
+import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+import { PhotoSlideshow } from "./photo-slideshow";
+import { WidgetOverlay } from "./widget-overlay";
+import { SettingsOverlay } from "./settings-overlay";
+import { DevicePairing } from "./device-pairing";
+import type { SignagePhoto } from "@/lib/types/signage";
 
 // Base resolution the UI is designed for
 // Using a higher base to make text larger on all screens
@@ -23,8 +23,8 @@ interface DeviceSettings {
   stockSymbols?: string[];
   widgetVisibility?: Record<string, boolean>;
   photoIntervalMs?: number;
-  temperatureUnit?: 'metric' | 'imperial';
-  clockFormat?: '12h' | '24h';
+  temperatureUnit?: "metric" | "imperial";
+  clockFormat?: "12h" | "24h";
   selectedCalendarId?: string | null;
   onboardingCompleted?: boolean;
 }
@@ -48,25 +48,44 @@ export function SignageDashboard() {
 
   const [showSettings, setShowSettings] = useState(false);
   // Initialize isPaired from onboardingCompleted to avoid synchronous setState in effect
-  const [isPaired, setIsPaired] = useState<boolean | null>(onboardingCompleted ? true : null);
+  const [isPaired, setIsPaired] = useState<boolean | null>(
+    onboardingCompleted ? true : null,
+  );
   const [cursorHidden, setCursorHidden] = useState(false);
   const [currentPhoto, setCurrentPhoto] = useState<SignagePhoto | null>(null);
   const [scale, setScale] = useState(1);
 
-  const handleDevicePaired = useCallback((settings: DeviceSettings) => {
-    // Sync settings from server to local store
-    if (settings.userName) setUserName(settings.userName);
-    if (settings.weatherLocation) setWeatherLocation(settings.weatherLocation);
-    if (settings.newsPreferences) setNewsPreferences(settings.newsPreferences);
-    if (settings.stockSymbols) setStockSymbols(settings.stockSymbols);
-    if (settings.photoIntervalMs) setPhotoInterval(settings.photoIntervalMs);
-    if (settings.temperatureUnit) setTemperatureUnit(settings.temperatureUnit);
-    if (settings.clockFormat) setClockFormat(settings.clockFormat);
-    if (settings.selectedCalendarId !== undefined) setSelectedCalendarId(settings.selectedCalendarId);
+  const handleDevicePaired = useCallback(
+    (settings: DeviceSettings) => {
+      // Sync settings from server to local store
+      if (settings.userName) setUserName(settings.userName);
+      if (settings.weatherLocation)
+        setWeatherLocation(settings.weatherLocation);
+      if (settings.newsPreferences)
+        setNewsPreferences(settings.newsPreferences);
+      if (settings.stockSymbols) setStockSymbols(settings.stockSymbols);
+      if (settings.photoIntervalMs) setPhotoInterval(settings.photoIntervalMs);
+      if (settings.temperatureUnit)
+        setTemperatureUnit(settings.temperatureUnit);
+      if (settings.clockFormat) setClockFormat(settings.clockFormat);
+      if (settings.selectedCalendarId !== undefined)
+        setSelectedCalendarId(settings.selectedCalendarId);
 
-    completeOnboarding();
-    setIsPaired(true);
-  }, [setUserName, setWeatherLocation, setNewsPreferences, setStockSymbols, setPhotoInterval, setTemperatureUnit, setClockFormat, setSelectedCalendarId, completeOnboarding]);
+      completeOnboarding();
+      setIsPaired(true);
+    },
+    [
+      setUserName,
+      setWeatherLocation,
+      setNewsPreferences,
+      setStockSymbols,
+      setPhotoInterval,
+      setTemperatureUnit,
+      setClockFormat,
+      setSelectedCalendarId,
+      completeOnboarding,
+    ],
+  );
 
   // Check if device is already paired (only when not already determined from onboardingCompleted)
   useEffect(() => {
@@ -76,12 +95,14 @@ export function SignageDashboard() {
     }
 
     const checkPairing = async () => {
-      const deviceId = localStorage.getItem('bundu-device-id');
+      const deviceId = localStorage.getItem("bundu-device-id");
 
       if (deviceId) {
         // Has device ID - check with server
         try {
-          const response = await fetch(`/api/signage/device/status?deviceId=${deviceId}`);
+          const response = await fetch(
+            `/api/signage/device/status?deviceId=${deviceId}`,
+          );
           if (response.ok) {
             const data = await response.json();
             if (data.isPaired && data.settings?.onboardingCompleted) {
@@ -117,8 +138,8 @@ export function SignageDashboard() {
     };
 
     updateScale();
-    window.addEventListener('resize', updateScale);
-    return () => window.removeEventListener('resize', updateScale);
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
   }, []);
 
   // Hide cursor after inactivity (only when paired)
@@ -130,17 +151,20 @@ export function SignageDashboard() {
     const resetCursor = () => {
       setCursorHidden(false);
       clearTimeout(timer);
-      timer = setTimeout(() => setCursorHidden(true), SIGNAGE_CONFIG.CURSOR_HIDE_MS);
+      timer = setTimeout(
+        () => setCursorHidden(true),
+        SIGNAGE_CONFIG.CURSOR_HIDE_MS,
+      );
     };
 
     resetCursor();
-    window.addEventListener('mousemove', resetCursor);
-    window.addEventListener('mousedown', resetCursor);
+    window.addEventListener("mousemove", resetCursor);
+    window.addEventListener("mousedown", resetCursor);
 
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('mousemove', resetCursor);
-      window.removeEventListener('mousedown', resetCursor);
+      window.removeEventListener("mousemove", resetCursor);
+      window.removeEventListener("mousedown", resetCursor);
     };
   }, [isPaired]);
 
@@ -155,7 +179,7 @@ export function SignageDashboard() {
     // Auto-detect location from IP
     const detectLocation = async () => {
       try {
-        const response = await fetch('/api/signage/location');
+        const response = await fetch("/api/signage/location");
         if (response.ok) {
           const location = await response.json();
           if (location?.lat && location?.lon && location?.name) {
@@ -163,7 +187,7 @@ export function SignageDashboard() {
           }
         }
       } catch (error) {
-        console.error('Failed to auto-detect location:', error);
+        console.error("Failed to auto-detect location:", error);
       }
     };
 
@@ -174,26 +198,29 @@ export function SignageDashboard() {
   useEffect(() => {
     if (!isPaired) return;
 
-    const refreshInterval = setInterval(async () => {
-      try {
-        // Call cache-bust endpoint to clear Cloudflare cache
-        await fetch('/api/signage/cache-bust', {
-          method: 'POST',
-          headers: {
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-          },
-        });
-      } catch (error) {
-        console.error('Cache bust failed:', error);
-      }
+    const refreshInterval = setInterval(
+      async () => {
+        try {
+          // Call cache-bust endpoint to clear Cloudflare cache
+          await fetch("/api/signage/cache-bust", {
+            method: "POST",
+            headers: {
+              "Cache-Control": "no-cache, no-store, must-revalidate",
+            },
+          });
+        } catch (error) {
+          console.error("Cache bust failed:", error);
+        }
 
-      // Add cache-busting query parameter to force fresh page load
-      const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set('_refresh', Date.now().toString());
+        // Add cache-busting query parameter to force fresh page load
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set("_refresh", Date.now().toString());
 
-      // Reload with cache bypass
-      window.location.href = currentUrl.href;
-    }, 30 * 60 * 1000); // 30 minutes
+        // Reload with cache bypass
+        window.location.href = currentUrl.href;
+      },
+      30 * 60 * 1000,
+    ); // 30 minutes
 
     return () => clearInterval(refreshInterval);
   }, [isPaired]);
@@ -203,20 +230,20 @@ export function SignageDashboard() {
     (e: KeyboardEvent) => {
       if (!isPaired) return;
 
-      if (e.key === 'f' || e.key === 'F') {
+      if (e.key === "f" || e.key === "F") {
         toggleFullscreen();
-      } else if (e.key === 's' || e.key === 'S') {
+      } else if (e.key === "s" || e.key === "S") {
         setShowSettings((prev) => !prev);
-      } else if (e.key === 'Escape') {
+      } else if (e.key === "Escape") {
         setShowSettings(false);
       }
     },
-    [toggleFullscreen, isPaired]
+    [toggleFullscreen, isPaired],
   );
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
   const isAuthenticated = authStatus?.authenticated ?? false;
@@ -238,13 +265,16 @@ export function SignageDashboard() {
   // Main signage display
   return (
     <div
-      className={`relative h-full w-full ${cursorHidden ? 'cursor-none' : ''}`}
+      className={`relative h-full w-full ${cursorHidden ? "cursor-none" : ""}`}
       style={{
         // @ts-expect-error CSS custom property
-        '--signage-scale': scale,
+        "--signage-scale": scale,
       }}
     >
-      <PhotoSlideshow onPhotoChange={setCurrentPhoto} isAuthenticated={isAuthenticated} />
+      <PhotoSlideshow
+        onPhotoChange={setCurrentPhoto}
+        isAuthenticated={isAuthenticated}
+      />
 
       {/* Scale the widget overlay for high-res displays */}
       <div
@@ -255,12 +285,19 @@ export function SignageDashboard() {
           height: `${100 / scale}%`,
         }}
       >
-        <WidgetOverlay currentPhoto={currentPhoto} isAuthenticated={isAuthenticated} authStatus={authStatus} />
+        <WidgetOverlay
+          currentPhoto={currentPhoto}
+          isAuthenticated={isAuthenticated}
+          authStatus={authStatus}
+        />
       </div>
 
       {/* Settings overlay */}
       {showSettings && (
-        <SettingsOverlay onClose={() => setShowSettings(false)} isAuthenticated={isAuthenticated} />
+        <SettingsOverlay
+          onClose={() => setShowSettings(false)}
+          isAuthenticated={isAuthenticated}
+        />
       )}
     </div>
   );

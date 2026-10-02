@@ -9,7 +9,10 @@ export default function DashboardLoading() {
         </div>
         <div className="p-4 space-y-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-11 bg-slate-100 rounded-lg animate-pulse" />
+            <div
+              key={i}
+              className="h-11 bg-slate-100 rounded-lg animate-pulse"
+            />
           ))}
         </div>
       </aside>
@@ -27,7 +30,10 @@ export default function DashboardLoading() {
         <div className="px-4 sm:px-6 lg:px-8 py-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-xl border border-slate-200 p-6">
+              <div
+                key={i}
+                className="bg-white rounded-xl border border-slate-200 p-6"
+              >
                 <div className="h-4 w-24 bg-slate-200 rounded animate-pulse mb-3" />
                 <div className="h-8 w-36 bg-slate-200 rounded animate-pulse" />
               </div>

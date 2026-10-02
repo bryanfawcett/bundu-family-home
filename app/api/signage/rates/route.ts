@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
 export interface ExchangeRate {
   pair: string;
@@ -15,29 +15,29 @@ async function fetchCurrencyRates(): Promise<ExchangeRate[]> {
   try {
     // Fetch SGD and CNY to USD rates
     const res = await fetch(
-      'https://api.frankfurter.dev/v1/latest?base=USD&symbols=SGD,CNY',
-      { next: { revalidate: 300 } }
+      "https://api.frankfurter.dev/v1/latest?base=USD&symbols=SGD,CNY",
+      { next: { revalidate: 300 } },
     );
 
     if (res.ok) {
       const data = await res.json();
       if (data.rates?.SGD) {
         rates.push({
-          pair: 'SGD/USD',
-          label: 'SGD/USD',
+          pair: "SGD/USD",
+          label: "SGD/USD",
           rate: 1 / data.rates.SGD,
         });
       }
       if (data.rates?.CNY) {
         rates.push({
-          pair: 'CNY/USD',
-          label: 'CNY/USD',
+          pair: "CNY/USD",
+          label: "CNY/USD",
           rate: 1 / data.rates.CNY,
         });
       }
     }
   } catch (err) {
-    console.error('Currency rate fetch error:', err);
+    console.error("Currency rate fetch error:", err);
   }
 
   return rates;
@@ -48,11 +48,11 @@ async function fetchZigRate(): Promise<ExchangeRate | null> {
   try {
     // Try Yahoo Finance for ZWL=X
     const res = await fetch(
-      'https://query1.finance.yahoo.com/v8/finance/chart/ZWD=X?interval=1d&range=2d',
+      "https://query1.finance.yahoo.com/v8/finance/chart/ZWD=X?interval=1d&range=2d",
       {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
+        headers: { "User-Agent": "Mozilla/5.0" },
         next: { revalidate: 300 },
-      }
+      },
     );
 
     if (res.ok) {
@@ -61,18 +61,22 @@ async function fetchZigRate(): Promise<ExchangeRate | null> {
       const closes = result?.indicators?.quote?.[0]?.close;
       if (closes && closes.length > 0) {
         const current = closes[closes.length - 1];
-        const previous = closes.length > 1 ? closes[closes.length - 2] : current;
+        const previous =
+          closes.length > 1 ? closes[closes.length - 2] : current;
         return {
-          pair: 'ZIG/USD',
-          label: 'ZIG/USD',
+          pair: "ZIG/USD",
+          label: "ZIG/USD",
           rate: current ? 1 / current : 0,
-          change: current && previous ? (1 / current) - (1 / previous) : undefined,
-          changePercent: current && previous ? (((1 / current) - (1 / previous)) / (1 / previous)) * 100 : undefined,
+          change: current && previous ? 1 / current - 1 / previous : undefined,
+          changePercent:
+            current && previous
+              ? ((1 / current - 1 / previous) / (1 / previous)) * 100
+              : undefined,
         };
       }
     }
   } catch (err) {
-    console.error('ZIG rate fetch error:', err);
+    console.error("ZIG rate fetch error:", err);
   }
 
   return null;
@@ -82,8 +86,8 @@ async function fetchZigRate(): Promise<ExchangeRate | null> {
 async function fetchCommodityPrices(): Promise<ExchangeRate[]> {
   const rates: ExchangeRate[] = [];
   const symbols = [
-    { symbol: 'GC=F', pair: 'XAU/USD', label: 'Gold' },
-    { symbol: 'SI=F', pair: 'XAG/USD', label: 'Silver' },
+    { symbol: "GC=F", pair: "XAU/USD", label: "Gold" },
+    { symbol: "SI=F", pair: "XAG/USD", label: "Silver" },
   ];
 
   for (const { symbol, pair, label } of symbols) {
@@ -91,9 +95,9 @@ async function fetchCommodityPrices(): Promise<ExchangeRate[]> {
       const res = await fetch(
         `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=2d`,
         {
-          headers: { 'User-Agent': 'Mozilla/5.0' },
+          headers: { "User-Agent": "Mozilla/5.0" },
           next: { revalidate: 300 },
-        }
+        },
       );
 
       if (res.ok) {
@@ -102,13 +106,17 @@ async function fetchCommodityPrices(): Promise<ExchangeRate[]> {
         const closes = result?.indicators?.quote?.[0]?.close;
         if (closes && closes.length > 0) {
           const current = closes[closes.length - 1];
-          const previous = closes.length > 1 ? closes[closes.length - 2] : current;
+          const previous =
+            closes.length > 1 ? closes[closes.length - 2] : current;
           rates.push({
             pair,
             label,
             rate: current || 0,
             change: current && previous ? current - previous : undefined,
-            changePercent: current && previous ? ((current - previous) / previous) * 100 : undefined,
+            changePercent:
+              current && previous
+                ? ((current - previous) / previous) * 100
+                : undefined,
           });
         }
       }
@@ -136,8 +144,9 @@ export async function GET() {
 
     return NextResponse.json({ rates });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch rates';
-    console.error('Rates API error:', message);
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch rates";
+    console.error("Rates API error:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

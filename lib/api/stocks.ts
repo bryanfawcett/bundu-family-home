@@ -12,7 +12,7 @@
  * 3. Benefits: VWAP data, better accuracy, technical indicators
  */
 
-const POLYGON_API_KEY = process.env.NEXT_PUBLIC_POLYGON_API_KEY || '';
+const POLYGON_API_KEY = process.env.NEXT_PUBLIC_POLYGON_API_KEY || "";
 const USE_POLYGON = false; // Disabled - using Yahoo Finance for all data
 
 export interface StockQuote {
@@ -68,20 +68,20 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
     // Get previous close for comparison
     const prevResponse = await fetch(
       `https://api.polygon.io/v2/aggs/ticker/${symbol}/prev?adjusted=true&apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 60 } }
+      { next: { revalidate: 60 } },
     );
 
-    if (!prevResponse.ok) throw new Error('Failed to fetch previous close');
+    if (!prevResponse.ok) throw new Error("Failed to fetch previous close");
     const prevData = await prevResponse.json();
     const prevClose = prevData.results?.[0]?.c || 0;
 
     // Get current snapshot
     const response = await fetch(
       `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers/${symbol}?apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 60 } }
+      { next: { revalidate: 60 } },
     );
 
-    if (!response.ok) throw new Error('Failed to fetch stock data');
+    if (!response.ok) throw new Error("Failed to fetch stock data");
 
     const data = await response.json();
     const ticker = data.ticker;
@@ -114,10 +114,10 @@ async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
   try {
     const response = await fetch(
       `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=1d&interval=1m&indicators=quote&includeTimestamps=true`,
-      { next: { revalidate: 60 } } // Cache for 1 minute
+      { next: { revalidate: 60 } }, // Cache for 1 minute
     );
 
-    if (!response.ok) throw new Error('Failed to fetch stock data');
+    if (!response.ok) throw new Error("Failed to fetch stock data");
 
     const data = await response.json();
     const result = data.chart.result[0];
@@ -145,7 +145,9 @@ async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
   }
 }
 
-export async function getStockQuote(symbol: string): Promise<StockQuote | null> {
+export async function getStockQuote(
+  symbol: string,
+): Promise<StockQuote | null> {
   // Try Polygon.io first if API key is available
   if (USE_POLYGON) {
     const polygonQuote = await fetchPolygonQuote(symbol);
@@ -156,14 +158,16 @@ export async function getStockQuote(symbol: string): Promise<StockQuote | null> 
   return fetchYahooFinance(symbol);
 }
 
-export async function getMultipleQuotes(symbols: string[]): Promise<Record<string, StockQuote>> {
+export async function getMultipleQuotes(
+  symbols: string[],
+): Promise<Record<string, StockQuote>> {
   const quotes = await Promise.allSettled(
-    symbols.map(symbol => getStockQuote(symbol))
+    symbols.map((symbol) => getStockQuote(symbol)),
   );
 
   const result: Record<string, StockQuote> = {};
   quotes.forEach((quote, index) => {
-    if (quote.status === 'fulfilled' && quote.value) {
+    if (quote.status === "fulfilled" && quote.value) {
       result[symbols[index]] = quote.value;
     }
   });
@@ -173,7 +177,7 @@ export async function getMultipleQuotes(symbols: string[]): Promise<Record<strin
 
 async function fetchPolygonHistorical(
   symbol: string,
-  period: '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y' | '5y' = '1y'
+  period: "1d" | "5d" | "1mo" | "3mo" | "6mo" | "1y" | "5y" = "1y",
 ): Promise<HistoricalPrice[]> {
   if (!USE_POLYGON) return [];
 
@@ -183,31 +187,45 @@ async function fetchPolygonHistorical(
     const from = new Date();
 
     switch (period) {
-      case '1d': from.setDate(from.getDate() - 1); break;
-      case '5d': from.setDate(from.getDate() - 5); break;
-      case '1mo': from.setMonth(from.getMonth() - 1); break;
-      case '3mo': from.setMonth(from.getMonth() - 3); break;
-      case '6mo': from.setMonth(from.getMonth() - 6); break;
-      case '1y': from.setFullYear(from.getFullYear() - 1); break;
-      case '5y': from.setFullYear(from.getFullYear() - 5); break;
+      case "1d":
+        from.setDate(from.getDate() - 1);
+        break;
+      case "5d":
+        from.setDate(from.getDate() - 5);
+        break;
+      case "1mo":
+        from.setMonth(from.getMonth() - 1);
+        break;
+      case "3mo":
+        from.setMonth(from.getMonth() - 3);
+        break;
+      case "6mo":
+        from.setMonth(from.getMonth() - 6);
+        break;
+      case "1y":
+        from.setFullYear(from.getFullYear() - 1);
+        break;
+      case "5y":
+        from.setFullYear(from.getFullYear() - 5);
+        break;
     }
 
-    const fromStr = from.toISOString().split('T')[0];
-    const toStr = to.toISOString().split('T')[0];
+    const fromStr = from.toISOString().split("T")[0];
+    const toStr = to.toISOString().split("T")[0];
 
     const response = await fetch(
       `https://api.polygon.io/v2/aggs/ticker/${symbol}/range/1/day/${fromStr}/${toStr}?adjusted=true&sort=asc&apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 3600 } }
+      { next: { revalidate: 3600 } },
     );
 
-    if (!response.ok) throw new Error('Failed to fetch historical data');
+    if (!response.ok) throw new Error("Failed to fetch historical data");
 
     const data = await response.json();
 
     if (!data.results) return [];
 
     return data.results.map((bar: Record<string, number>) => ({
-      date: new Date(bar.t).toISOString().split('T')[0],
+      date: new Date(bar.t).toISOString().split("T")[0],
       open: bar.o,
       high: bar.h,
       low: bar.l,
@@ -216,45 +234,53 @@ async function fetchPolygonHistorical(
       vwap: bar.vw,
     }));
   } catch (error) {
-    console.error(`Error fetching historical data from Polygon for ${symbol}:`, error);
+    console.error(
+      `Error fetching historical data from Polygon for ${symbol}:`,
+      error,
+    );
     return [];
   }
 }
 
 async function fetchYahooHistorical(
   symbol: string,
-  period: '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y' | '5y' = '1y'
+  period: "1d" | "5d" | "1mo" | "3mo" | "6mo" | "1y" | "5y" = "1y",
 ): Promise<HistoricalPrice[]> {
   try {
     const response = await fetch(
       `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=${period}&interval=1d&indicators=quote`,
-      { next: { revalidate: 3600 } } // Cache for 1 hour
+      { next: { revalidate: 3600 } }, // Cache for 1 hour
     );
 
-    if (!response.ok) throw new Error('Failed to fetch historical data');
+    if (!response.ok) throw new Error("Failed to fetch historical data");
 
     const data = await response.json();
     const result = data.chart.result[0];
     const timestamps = result.timestamp;
     const quote = result.indicators.quote[0];
 
-    return timestamps.map((timestamp: number, index: number) => ({
-      date: new Date(timestamp * 1000).toISOString().split('T')[0],
-      open: quote.open[index] || 0,
-      high: quote.high[index] || 0,
-      low: quote.low[index] || 0,
-      close: quote.close[index] || 0,
-      volume: quote.volume[index] || 0,
-    })).filter((item: HistoricalPrice) => item.close > 0);
+    return timestamps
+      .map((timestamp: number, index: number) => ({
+        date: new Date(timestamp * 1000).toISOString().split("T")[0],
+        open: quote.open[index] || 0,
+        high: quote.high[index] || 0,
+        low: quote.low[index] || 0,
+        close: quote.close[index] || 0,
+        volume: quote.volume[index] || 0,
+      }))
+      .filter((item: HistoricalPrice) => item.close > 0);
   } catch (error) {
-    console.error(`Error fetching historical data from Yahoo for ${symbol}:`, error);
+    console.error(
+      `Error fetching historical data from Yahoo for ${symbol}:`,
+      error,
+    );
     return [];
   }
 }
 
 export async function getHistoricalPrices(
   symbol: string,
-  period: '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y' | '5y' = '1y'
+  period: "1d" | "5d" | "1mo" | "3mo" | "6mo" | "1y" | "5y" = "1y",
 ): Promise<HistoricalPrice[]> {
   // Try Polygon.io first if API key is available
   if (USE_POLYGON) {
@@ -266,16 +292,18 @@ export async function getHistoricalPrices(
   return fetchYahooHistorical(symbol, period);
 }
 
-async function fetchPolygonProfile(symbol: string): Promise<StockProfile | null> {
+async function fetchPolygonProfile(
+  symbol: string,
+): Promise<StockProfile | null> {
   if (!USE_POLYGON) return null;
 
   try {
     const response = await fetch(
       `https://api.polygon.io/v3/reference/tickers/${symbol}?apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 86400 } }
+      { next: { revalidate: 86400 } },
     );
 
-    if (!response.ok) throw new Error('Failed to fetch stock profile');
+    if (!response.ok) throw new Error("Failed to fetch stock profile");
 
     const data = await response.json();
     const result = data.results;
@@ -285,9 +313,9 @@ async function fetchPolygonProfile(symbol: string): Promise<StockProfile | null>
     return {
       symbol: result.ticker,
       name: result.name,
-      exchange: result.primary_exchange || result.exchange || 'Unknown',
-      currency: result.currency_name || 'USD',
-      type: result.type || 'EQUITY',
+      exchange: result.primary_exchange || result.exchange || "Unknown",
+      currency: result.currency_name || "USD",
+      type: result.type || "EQUITY",
       description: result.description,
       sector: result.sic_description,
       marketCap: result.market_cap,
@@ -302,10 +330,10 @@ async function fetchYahooProfile(symbol: string): Promise<StockProfile | null> {
   try {
     const response = await fetch(
       `https://query2.finance.yahoo.com/v1/finance/search?q=${symbol}&quotesCount=1&newsCount=0`,
-      { next: { revalidate: 86400 } } // Cache for 24 hours
+      { next: { revalidate: 86400 } }, // Cache for 24 hours
     );
 
-    if (!response.ok) throw new Error('Failed to fetch stock profile');
+    if (!response.ok) throw new Error("Failed to fetch stock profile");
 
     const data = await response.json();
     const quote = data.quotes[0];
@@ -315,9 +343,9 @@ async function fetchYahooProfile(symbol: string): Promise<StockProfile | null> {
     return {
       symbol: quote.symbol,
       name: quote.shortname || quote.longname || symbol,
-      exchange: quote.exchange || 'Unknown',
-      currency: quote.currency || 'USD',
-      type: quote.quoteType || 'EQUITY',
+      exchange: quote.exchange || "Unknown",
+      currency: quote.currency || "USD",
+      type: quote.quoteType || "EQUITY",
     };
   } catch (error) {
     console.error(`Error fetching profile from Yahoo for ${symbol}:`, error);
@@ -325,7 +353,9 @@ async function fetchYahooProfile(symbol: string): Promise<StockProfile | null> {
   }
 }
 
-export async function getStockProfile(symbol: string): Promise<StockProfile | null> {
+export async function getStockProfile(
+  symbol: string,
+): Promise<StockProfile | null> {
   // Try Polygon.io first if API key is available
   if (USE_POLYGON) {
     const polygonProfile = await fetchPolygonProfile(symbol);
@@ -338,11 +368,11 @@ export async function getStockProfile(symbol: string): Promise<StockProfile | nu
 
 // Calculate technical indicators from historical data
 export function calculateTechnicalIndicators(
-  historicalPrices: HistoricalPrice[]
+  historicalPrices: HistoricalPrice[],
 ): TechnicalIndicators | null {
   if (historicalPrices.length < 200) return null;
 
-  const prices = historicalPrices.map(p => p.close);
+  const prices = historicalPrices.map((p) => p.close);
   const currentPrice = prices[prices.length - 1];
 
   // Calculate Simple Moving Averages
@@ -353,41 +383,44 @@ export function calculateTechnicalIndicators(
   // Calculate RSI (14-period)
   let rsi: number | undefined;
   if (prices.length >= 15) {
-    const changes = prices.slice(-15).map((p, i, arr) =>
-      i === 0 ? 0 : p - arr[i - 1]
-    );
-    const gains = changes.filter(c => c > 0).reduce((sum, c) => sum + c, 0) / 14;
-    const losses = Math.abs(changes.filter(c => c < 0).reduce((sum, c) => sum + c, 0)) / 14;
-    rsi = losses === 0 ? 100 : 100 - (100 / (1 + gains / losses));
+    const changes = prices
+      .slice(-15)
+      .map((p, i, arr) => (i === 0 ? 0 : p - arr[i - 1]));
+    const gains =
+      changes.filter((c) => c > 0).reduce((sum, c) => sum + c, 0) / 14;
+    const losses =
+      Math.abs(changes.filter((c) => c < 0).reduce((sum, c) => sum + c, 0)) /
+      14;
+    rsi = losses === 0 ? 100 : 100 - 100 / (1 + gains / losses);
   }
 
   // Determine signal
-  let signal: 'BUY' | 'SELL' | 'HOLD' = 'HOLD';
+  let signal: "BUY" | "SELL" | "HOLD" = "HOLD";
   let strength = 50;
 
   // Bullish signals
   if (currentPrice > sma20 && sma20 > sma50 && sma50 > sma200) {
-    signal = 'BUY';
+    signal = "BUY";
     strength = 80;
   } else if (currentPrice > sma50 && sma50 > sma200) {
-    signal = 'BUY';
+    signal = "BUY";
     strength = 65;
   }
   // Bearish signals
   else if (currentPrice < sma20 && sma20 < sma50 && sma50 < sma200) {
-    signal = 'SELL';
+    signal = "SELL";
     strength = 80;
   } else if (currentPrice < sma50 && sma50 < sma200) {
-    signal = 'SELL';
+    signal = "SELL";
     strength = 65;
   }
 
   // RSI adjustments
   if (rsi && rsi < 30) {
-    signal = 'BUY';
+    signal = "BUY";
     strength = Math.max(strength, 70);
   } else if (rsi && rsi > 70) {
-    signal = 'SELL';
+    signal = "SELL";
     strength = Math.max(strength, 70);
   }
 

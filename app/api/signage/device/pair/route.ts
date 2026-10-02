@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth/get-user';
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth/get-user";
 import {
   devicesDb,
   signageSettingsDb,
@@ -7,7 +7,7 @@ import {
   upsertBySelector,
   type CouchDevice,
   type CouchSignageSettings,
-} from '@/lib/db/couchdb';
+} from "@/lib/db/couchdb";
 
 /**
  * POST /api/signage/device/pair
@@ -19,8 +19,8 @@ export async function POST(request: NextRequest) {
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
+        { error: "Authentication required" },
+        { status: 401 },
       );
     }
 
@@ -30,8 +30,8 @@ export async function POST(request: NextRequest) {
 
     if (!deviceCode) {
       return NextResponse.json(
-        { error: 'Device code is required' },
-        { status: 400 }
+        { error: "Device code is required" },
+        { status: 400 },
       );
     }
 
@@ -43,16 +43,16 @@ export async function POST(request: NextRequest) {
 
     if (!device) {
       return NextResponse.json(
-        { error: 'Invalid or expired device code' },
-        { status: 404 }
+        { error: "Invalid or expired device code" },
+        { status: 404 },
       );
     }
 
     // Check if code is expired
     if (new Date(device.pairingExpiresAt) < new Date()) {
       return NextResponse.json(
-        { error: 'Device code has expired. Please refresh the TV screen.' },
-        { status: 410 }
+        { error: "Device code has expired. Please refresh the TV screen." },
+        { status: 410 },
       );
     }
 
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       ...device,
       userId: user._id,
       isPaired: true,
-      name: deviceName || 'My Display',
+      name: deviceName || "My Display",
       lastSeenAt: now,
       updatedAt: now,
     };
@@ -77,15 +77,31 @@ export async function POST(request: NextRequest) {
         {
           userId: user._id,
           onboardingCompleted: true,
-          userName: settings.userName || user.name || '',
+          userName: settings.userName || user.name || "",
           weatherLocation: settings.weatherLocation || null,
-          newsPreferences: settings.newsPreferences || { sources: [], categories: [] },
-          stockSymbols: settings.stockSymbols || ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
-          widgetVisibility: settings.widgetVisibility || {
-            weather: true, stocks: true, calendar: true, tasks: true,
-            photoMeta: false, clock: true, portfolio: true, rates: true, news: true,
+          newsPreferences: settings.newsPreferences || {
+            sources: [],
+            categories: [],
           },
-        }
+          stockSymbols: settings.stockSymbols || [
+            "AAPL",
+            "MSFT",
+            "GOOG",
+            "AMZN",
+            "TSLA",
+          ],
+          widgetVisibility: settings.widgetVisibility || {
+            weather: true,
+            stocks: true,
+            calendar: true,
+            tasks: true,
+            photoMeta: false,
+            clock: true,
+            portfolio: true,
+            rates: true,
+            news: true,
+          },
+        },
       );
     }
 
@@ -93,15 +109,15 @@ export async function POST(request: NextRequest) {
       success: true,
       device: {
         id: device._id,
-        name: deviceName || 'My Display',
+        name: deviceName || "My Display",
         type: device.type,
       },
     });
   } catch (error) {
-    console.error('Device pairing error:', error);
+    console.error("Device pairing error:", error);
     return NextResponse.json(
-      { error: 'Failed to pair device' },
-      { status: 500 }
+      { error: "Failed to pair device" },
+      { status: 500 },
     );
   }
 }

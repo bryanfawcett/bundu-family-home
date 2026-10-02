@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 export default function GlobalError({
   error,
@@ -14,9 +14,7 @@ export default function GlobalError({
           <div className="max-w-lg w-full p-8 bg-white/10 backdrop-blur-lg border border-white/20 rounded-lg">
             <div className="text-center space-y-4">
               <div className="text-6xl">🚨</div>
-              <h1 className="text-2xl font-bold text-white">
-                Critical Error
-              </h1>
+              <h1 className="text-2xl font-bold text-white">Critical Error</h1>
               <p className="text-white/70">
                 A critical error occurred in the application
               </p>

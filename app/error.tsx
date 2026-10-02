@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export default function Error({
   error,
@@ -12,7 +12,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('Application error:', error);
+    console.error("Application error:", error);
   }, [error]);
 
   return (
@@ -20,11 +20,9 @@ export default function Error({
       <Card className="max-w-lg w-full p-8 bg-white/10 backdrop-blur-lg border-white/20">
         <div className="text-center space-y-4">
           <div className="text-6xl">💥</div>
-          <h1 className="text-2xl font-bold text-white">
-            Application Error
-          </h1>
+          <h1 className="text-2xl font-bold text-white">Application Error</h1>
           <p className="text-white/70">
-            {error.message || 'Something went wrong in the application'}
+            {error.message || "Something went wrong in the application"}
           </p>
           {error.digest && (
             <p className="text-xs text-white/50 font-mono">
@@ -39,7 +37,7 @@ export default function Error({
               Try Again
             </Button>
             <Button
-              onClick={() => window.location.href = '/'}
+              onClick={() => (window.location.href = "/")}
               variant="outline"
               className="border-white/20 text-white hover:bg-white/10"
             >

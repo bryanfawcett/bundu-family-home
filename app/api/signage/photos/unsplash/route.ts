@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import type { SignagePhoto } from '@/lib/types/signage';
+import { NextResponse } from "next/server";
+import type { SignagePhoto } from "@/lib/types/signage";
 
 interface UnsplashPhoto {
   id: string;
@@ -20,8 +20,8 @@ export async function GET() {
     const accessKey = process.env.UNSPLASH_ACCESS_KEY;
     if (!accessKey) {
       return NextResponse.json(
-        { error: 'UNSPLASH_ACCESS_KEY not configured' },
-        { status: 500 }
+        { error: "UNSPLASH_ACCESS_KEY not configured" },
+        { status: 500 },
       );
     }
 
@@ -32,7 +32,7 @@ export async function GET() {
           Authorization: `Client-ID ${accessKey}`,
         },
         next: { revalidate: 3600 },
-      }
+      },
     );
 
     if (!response.ok) {
@@ -44,16 +44,19 @@ export async function GET() {
     const photos: SignagePhoto[] = data.map((photo) => ({
       id: photo.id,
       baseUrl: photo.urls.regular,
-      filename: photo.alt_description || photo.description || 'unsplash-photo',
-      mimeType: 'image/jpeg',
+      filename: photo.alt_description || photo.description || "unsplash-photo",
+      mimeType: "image/jpeg",
       creationTime: photo.created_at,
-      source: 'unsplash' as const,
+      source: "unsplash" as const,
     }));
 
     return NextResponse.json({ photos, nextPageToken: null });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch Unsplash photos';
-    console.error('Unsplash photos error:', message);
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch Unsplash photos";
+    console.error("Unsplash photos error:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -46,14 +46,14 @@ export const DIVERSIFICATION_CONFIG = {
 
 // Chart Configuration
 export const CHART_COLORS = [
-  '#3b82f6', // blue
-  '#8b5cf6', // violet
-  '#ec4899', // pink
-  '#f59e0b', // amber
-  '#10b981', // emerald
-  '#06b6d4', // cyan
-  '#6366f1', // indigo
-  '#f97316', // orange
+  "#3b82f6", // blue
+  "#8b5cf6", // violet
+  "#ec4899", // pink
+  "#f59e0b", // amber
+  "#10b981", // emerald
+  "#06b6d4", // cyan
+  "#6366f1", // indigo
+  "#f97316", // orange
 ] as const;
 
 // API Limits
@@ -73,11 +73,11 @@ export const SIGNAGE_CONFIG = {
   TASKS_REFETCH_MS: 5 * 60 * 1000,
   PHOTOS_LIST_REFETCH_MS: 10 * 60 * 1000,
   CURSOR_HIDE_MS: 3000,
-  PHOTO_RESOLUTION: 'w1920-h1080-no',
+  PHOTO_RESOLUTION: "w1920-h1080-no",
   MAX_CALENDAR_EVENTS: 5,
   MAX_TASKS: 5,
   MAX_PHOTOS_FETCH: 50,
-  DEFAULT_STOCK_SYMBOLS: ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
+  DEFAULT_STOCK_SYMBOLS: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
 } as const;
 
 // Minimum holdings threshold (to filter out dust positions)
@@ -85,8 +85,8 @@ export const MIN_POSITION_QUANTITY = 0.001;
 
 // Transaction types
 export const TRANSACTION_TYPES = {
-  BUY: 'BUY',
-  SELL: 'SELL',
-  DIVIDEND: 'DIV',
-  SPLIT: 'SPLIT',
+  BUY: "BUY",
+  SELL: "SELL",
+  DIVIDEND: "DIV",
+  SPLIT: "SPLIT",
 } as const;

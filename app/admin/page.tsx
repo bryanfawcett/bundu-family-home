@@ -1,9 +1,15 @@
-'use client';
+"use client";
 
-import Image from 'next/image';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import Image from "next/image";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Users,
   Settings,
@@ -14,18 +20,25 @@ import {
   Activity,
   TrendingUp,
   type LucideIcon,
-} from 'lucide-react';
-import Link from 'next/link';
-import { StickyHeader } from '@/components/layout/sticky-header';
-import { getNavItems } from '@/lib/data/navigation';
-import { adminStats } from '@/lib/data/content';
-import { siteConfig } from '@/lib/data/site';
+} from "lucide-react";
+import Link from "next/link";
+import { StickyHeader } from "@/components/layout/sticky-header";
+import { getNavItems } from "@/lib/data/navigation";
+import { adminStats } from "@/lib/data/content";
+import { siteConfig } from "@/lib/data/site";
 
 const iconMap: Record<string, LucideIcon> = {
-  Users, Settings, BarChart3, Package, FileText, Shield, Activity, TrendingUp,
+  Users,
+  Settings,
+  BarChart3,
+  Package,
+  FileText,
+  Shield,
+  Activity,
+  TrendingUp,
 };
 
-const quickActions = getNavItems('admin');
+const quickActions = getNavItems("admin");
 
 export default function AdminDashboard() {
   return (
@@ -33,7 +46,13 @@ export default function AdminDashboard() {
       {/* Header */}
       <StickyHeader>
         <div className="flex items-center gap-4">
-          <Image src="/logo.png" alt={siteConfig.name} width={28} height={28} className="rounded-lg" />
+          <Image
+            src="/logo.png"
+            alt={siteConfig.name}
+            width={28}
+            height={28}
+            className="rounded-lg"
+          />
           <h1 className="text-2xl font-bold">{siteConfig.name} Admin</h1>
         </div>
         <div className="flex items-center gap-4">
@@ -76,7 +95,8 @@ export default function AdminDashboard() {
                   <CardContent>
                     <div className="text-2xl font-bold">{stat.value}</div>
                     <p className="text-xs text-gray-900">
-                      <span className="text-green-600">{stat.change}</span> {stat.description}
+                      <span className="text-green-600">{stat.change}</span>{" "}
+                      {stat.description}
                     </p>
                   </CardContent>
                 </Card>
@@ -89,16 +109,23 @@ export default function AdminDashboard() {
             <h3 className="mb-4 text-xl font-semibold">Quick Actions</h3>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {quickActions.map((action) => {
-                const Icon = iconMap[action.icon || ''] || Settings;
+                const Icon = iconMap[action.icon || ""] || Settings;
                 return (
-                  <Card key={action.label} className="transition-shadow hover:shadow-lg">
+                  <Card
+                    key={action.label}
+                    className="transition-shadow hover:shadow-lg"
+                  >
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <Icon className="h-8 w-8 text-purple-600" />
-                        {action.badge && <Badge variant="secondary">{action.badge}</Badge>}
+                        {action.badge && (
+                          <Badge variant="secondary">{action.badge}</Badge>
+                        )}
                       </div>
                       <CardTitle className="mt-4">{action.label}</CardTitle>
-                      <CardDescription>Manage {action.label.toLowerCase()}</CardDescription>
+                      <CardDescription>
+                        Manage {action.label.toLowerCase()}
+                      </CardDescription>
                     </CardHeader>
                     <CardContent>
                       <Link href={action.href}>

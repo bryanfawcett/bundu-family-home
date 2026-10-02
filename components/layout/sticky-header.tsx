@@ -16,15 +16,12 @@ export function StickyHeader({
       className={cn(
         "sticky top-0 z-50 backdrop-blur-xl border-b",
         variant === "light" && "bg-card/80 border-border",
-        variant === "dark" &&
-          "bg-surface-dark/80 border-surface-dark-border",
-        className
+        variant === "dark" && "bg-surface-dark/80 border-surface-dark-border",
+        className,
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          {children}
-        </div>
+        <div className="flex h-16 items-center justify-between">{children}</div>
       </div>
     </header>
   );

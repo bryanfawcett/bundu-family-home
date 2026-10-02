@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { CheckSquare, Clock } from 'lucide-react';
-import { format, parseISO, isPast, isToday } from 'date-fns';
-import { useGoogleTasks } from '@/lib/hooks/use-signage-data';
+import { CheckSquare, Clock } from "lucide-react";
+import { format, parseISO, isPast, isToday } from "date-fns";
+import { useGoogleTasks } from "@/lib/hooks/use-signage-data";
 
 export function TasksWidget() {
   const { data } = useGoogleTasks();
@@ -17,11 +17,13 @@ export function TasksWidget() {
           <CheckSquare className="h-4 w-4" />
           Tasks
         </div>
-        <span className="text-xs font-semibold text-white/30">{tasks.length} pending</span>
+        <span className="text-xs font-semibold text-white/30">
+          {tasks.length} pending
+        </span>
       </div>
       <div className="space-y-2">
         {tasks.map((task) => {
-          let dueLabel = '';
+          let dueLabel = "";
           let isOverdue = false;
           let isDueToday = false;
           if (task.due) {
@@ -30,10 +32,10 @@ export function TasksWidget() {
               isOverdue = isPast(dueDate) && !isToday(dueDate);
               isDueToday = isToday(dueDate);
               dueLabel = isOverdue
-                ? 'Overdue'
+                ? "Overdue"
                 : isDueToday
-                  ? 'Due today'
-                  : format(dueDate, 'MMM d');
+                  ? "Due today"
+                  : format(dueDate, "MMM d");
             } catch {
               // skip
             }
@@ -66,10 +68,10 @@ export function TasksWidget() {
                       <span
                         className={`text-xs font-semibold ${
                           isOverdue
-                            ? 'text-red-400'
+                            ? "text-red-400"
                             : isDueToday
-                              ? 'text-amber-400'
-                              : 'text-white/40'
+                              ? "text-amber-400"
+                              : "text-white/40"
                         }`}
                       >
                         {dueLabel}

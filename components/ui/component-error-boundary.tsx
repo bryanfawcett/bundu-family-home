@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { logger } from '@/lib/utils/logger';
+import React from "react";
+import { logger } from "@/lib/utils/logger";
 
 interface ComponentErrorBoundaryProps {
   children: React.ReactNode;
@@ -28,7 +28,7 @@ export class ComponentErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
-    logger.error(`Component error in ${this.props.name || 'unknown'}`, error, {
+    logger.error(`Component error in ${this.props.name || "unknown"}`, error, {
       componentStack: errorInfo.componentStack ?? undefined,
     });
   }
@@ -46,7 +46,9 @@ export class ComponentErrorBoundary extends React.Component<
       return (
         <div className="flex items-center gap-3 rounded-lg bg-error-bg px-4 py-3 text-sm text-error-text">
           <span>
-            {this.props.name ? `${this.props.name} failed to load` : 'Something went wrong'}
+            {this.props.name
+              ? `${this.props.name} failed to load`
+              : "Something went wrong"}
           </span>
           <button
             onClick={this.handleRetry}

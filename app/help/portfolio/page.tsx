@@ -1,10 +1,16 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { StickyHeader } from '@/components/layout/sticky-header';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { StickyHeader } from "@/components/layout/sticky-header";
 import {
   ArrowLeft,
   TrendingUp,
@@ -15,18 +21,26 @@ import {
   Target,
   DollarSign,
   type LucideIcon,
-} from 'lucide-react';
-import { portfolioSections } from '@/lib/data/content';
+} from "lucide-react";
+import { portfolioSections } from "@/lib/data/content";
 
 const iconMap: Record<string, LucideIcon> = {
-  TrendingUp, Plus, BarChart3, PieChart, Activity, Target,
+  TrendingUp,
+  Plus,
+  BarChart3,
+  PieChart,
+  Activity,
+  Target,
 };
 
 export default function PortfolioHelpPage() {
   return (
     <div className="min-h-screen bg-page-light">
       <StickyHeader>
-        <Link href="/help" className="flex items-center gap-2 text-purple-600 hover:text-purple-700">
+        <Link
+          href="/help"
+          className="flex items-center gap-2 text-purple-600 hover:text-purple-700"
+        >
           <ArrowLeft className="h-5 w-5" />
           <span className="font-medium">Back to Help Center</span>
         </Link>
@@ -49,7 +63,10 @@ export default function PortfolioHelpPage() {
         <div className="max-w-4xl mx-auto">
           {/* Title */}
           <div className="mb-12">
-            <Badge className="mb-4 bg-blue-100 text-blue-700" variant="secondary">
+            <Badge
+              className="mb-4 bg-blue-100 text-blue-700"
+              variant="secondary"
+            >
               <TrendingUp className="mr-2 h-3 w-3" />
               Portfolio Management
             </Badge>
@@ -57,7 +74,8 @@ export default function PortfolioHelpPage() {
               Portfolio Management Guide
             </h1>
             <p className="text-xl text-gray-900">
-              Track your investments, analyze performance, and get AI-powered insights.
+              Track your investments, analyze performance, and get AI-powered
+              insights.
             </p>
           </div>
 
@@ -94,22 +112,31 @@ export default function PortfolioHelpPage() {
                           <Icon className="h-6 w-6 text-white" />
                         </div>
                         <div className="flex-1">
-                          <CardTitle className="text-2xl mb-2">{section.name}</CardTitle>
+                          <CardTitle className="text-2xl mb-2">
+                            {section.name}
+                          </CardTitle>
                           <CardDescription className="text-base">
                             {section.description}
                           </CardDescription>
                         </div>
                       </div>
                     </CardHeader>
-                    {(section.steps || section.tips || section.metrics || section.features) && (
+                    {(section.steps ||
+                      section.tips ||
+                      section.metrics ||
+                      section.features) && (
                       <CardContent>
                         {section.steps && (
                           <div className="space-y-3">
-                            <p className="font-semibold text-gray-900 mb-4">Step-by-Step:</p>
+                            <p className="font-semibold text-gray-900 mb-4">
+                              Step-by-Step:
+                            </p>
                             {section.steps.map((step, idx) => (
                               <div key={idx} className="flex items-start gap-3">
                                 <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
-                                  <span className="text-sm font-bold text-blue-600">{idx + 1}</span>
+                                  <span className="text-sm font-bold text-blue-600">
+                                    {idx + 1}
+                                  </span>
                                 </div>
                                 <p className="text-gray-900">{step}</p>
                               </div>
@@ -119,13 +146,22 @@ export default function PortfolioHelpPage() {
 
                         {section.metrics && (
                           <div className="space-y-4">
-                            <p className="font-semibold text-gray-900 mb-4">Key Metrics:</p>
+                            <p className="font-semibold text-gray-900 mb-4">
+                              Key Metrics:
+                            </p>
                             {section.metrics.map((metric, idx) => (
-                              <div key={idx} className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                              <div
+                                key={idx}
+                                className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg"
+                              >
                                 <DollarSign className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
                                 <div>
-                                  <p className="font-semibold text-gray-900">{metric.name}</p>
-                                  <p className="text-sm text-gray-900">{metric.description}</p>
+                                  <p className="font-semibold text-gray-900">
+                                    {metric.name}
+                                  </p>
+                                  <p className="text-sm text-gray-900">
+                                    {metric.description}
+                                  </p>
                                 </div>
                               </div>
                             ))}
@@ -134,7 +170,9 @@ export default function PortfolioHelpPage() {
 
                         {section.features && (
                           <div className="space-y-3">
-                            <p className="font-semibold text-gray-900 mb-4">Features:</p>
+                            <p className="font-semibold text-gray-900 mb-4">
+                              Features:
+                            </p>
                             {section.features.map((feature, idx) => (
                               <div key={idx} className="flex items-start gap-3">
                                 <div className="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0 mt-2" />
@@ -146,10 +184,14 @@ export default function PortfolioHelpPage() {
 
                         {section.tips && (
                           <div className="mt-6 p-4 bg-warning-bg border-l-4 border-warning-icon rounded-r-lg">
-                            <p className="font-semibold text-gray-900 mb-2">Tips:</p>
+                            <p className="font-semibold text-gray-900 mb-2">
+                              Tips:
+                            </p>
                             <ul className="space-y-1">
                               {section.tips.map((tip, idx) => (
-                                <li key={idx} className="text-sm text-gray-900">&bull; {tip}</li>
+                                <li key={idx} className="text-sm text-gray-900">
+                                  &bull; {tip}
+                                </li>
                               ))}
                             </ul>
                           </div>

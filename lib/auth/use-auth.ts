@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useStytchB2BClient, useStytchMember } from '@stytch/nextjs/b2b';
-import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import { useCallback } from 'react';
+import { useStytchB2BClient, useStytchMember } from "@stytch/nextjs/b2b";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useCallback } from "react";
 
 interface DbUser {
   id: string;
   email: string;
   name?: string;
-  subscriptionTier: 'free' | 'pro' | 'family';
+  subscriptionTier: "free" | "pro" | "family";
 }
 
 export function useAuth() {
@@ -19,10 +19,10 @@ export function useAuth() {
 
   // Fetch database user info
   const { data: dbUser, isLoading: isLoadingDbUser } = useQuery<DbUser | null>({
-    queryKey: ['user', member?.member_id],
+    queryKey: ["user", member?.member_id],
     queryFn: async () => {
       if (!member) return null;
-      const response = await fetch('/api/auth/me');
+      const response = await fetch("/api/auth/me");
       if (!response.ok) return null;
       return response.json();
     },
@@ -33,9 +33,9 @@ export function useAuth() {
   const logout = useCallback(async () => {
     try {
       await stytch.session.revoke();
-      router.push('/login');
+      router.push("/login");
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error("Logout error:", error);
     }
   }, [stytch, router]);
 

@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { fetchAllStockPrices } from '@/lib/services/price-fetcher';
+import { NextRequest, NextResponse } from "next/server";
+import { fetchAllStockPrices } from "@/lib/services/price-fetcher";
 
 /**
  * GET /api/cron/prices
@@ -21,14 +21,14 @@ import { fetchAllStockPrices } from '@/lib/services/price-fetcher';
  */
 export async function GET(request: NextRequest) {
   // Verify cron secret — Vercel sends it as Authorization: Bearer <secret>
-  const authHeader = request.headers.get('authorization');
+  const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
 
   if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const type = request.nextUrl.searchParams.get('type');
+  const type = request.nextUrl.searchParams.get("type");
 
   try {
     // For the default market-hours cron (no type param), check if we're
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     if (!type) {
       const now = new Date();
       const etTime = new Date(
-        now.toLocaleString('en-US', { timeZone: 'America/New_York' })
+        now.toLocaleString("en-US", { timeZone: "America/New_York" }),
       );
       const hour = etTime.getHours();
       const minutes = etTime.getMinutes();
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
 
       if (!inMarketHours) {
         return NextResponse.json({
-          message: 'Outside market hours, skipping',
+          message: "Outside market hours, skipping",
           etTime: etTime.toISOString(),
         });
       }
@@ -57,13 +57,13 @@ export async function GET(request: NextRequest) {
     const result = await fetchAllStockPrices();
 
     return NextResponse.json({
-      message: `Price fetch complete (${type || 'market-hours'})`,
+      message: `Price fetch complete (${type || "market-hours"})`,
       ...result,
       timestamp: new Date().toISOString(),
     });
   } catch (error: unknown) {
-    console.error('Cron price fetch error:', error);
-    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error("Cron price fetch error:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

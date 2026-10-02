@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import { logger } from '@/lib/utils/logger';
+import { useEffect } from "react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { logger } from "@/lib/utils/logger";
 
 export default function AdminError({
   error,
@@ -12,7 +12,7 @@ export default function AdminError({
   reset: () => void;
 }) {
   useEffect(() => {
-    logger.error('Admin error', error);
+    logger.error("Admin error", error);
   }, [error]);
 
   return (

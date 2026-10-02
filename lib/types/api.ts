@@ -104,10 +104,10 @@ export function validateDateFormat(date: string): boolean {
 }
 
 export function validateTransactionRequest(
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
 ): { valid: true; data: TransactionRequest } | { valid: false; error: string } {
   const missing = TRANSACTION_REQUIRED_FIELDS.filter(
-    (field) => body[field] === undefined || body[field] === null
+    (field) => body[field] === undefined || body[field] === null,
   );
 
   if (missing.length > 0) {

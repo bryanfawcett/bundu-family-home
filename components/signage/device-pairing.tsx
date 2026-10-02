@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
-import { Tv, RefreshCw } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { Tv, RefreshCw } from "lucide-react";
 
 interface DevicePairingProps {
   onPaired: (settings: DeviceSettings) => void;
@@ -15,8 +15,8 @@ interface DeviceSettings {
   stockSymbols: string[];
   widgetVisibility: Record<string, boolean>;
   photoIntervalMs: number;
-  temperatureUnit: 'metric' | 'imperial';
-  clockFormat: '12h' | '24h';
+  temperatureUnit: "metric" | "imperial";
+  clockFormat: "12h" | "24h";
   selectedCalendarId: string | null;
 }
 
@@ -63,11 +63,11 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
 
     try {
       // Check if we have a stored device ID
-      const storedDeviceId = localStorage.getItem('bundu-device-id');
+      const storedDeviceId = localStorage.getItem("bundu-device-id");
 
-      const response = await fetch('/api/signage/device/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/signage/device/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           deviceId: storedDeviceId,
           userAgent: navigator.userAgent,
@@ -75,13 +75,13 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to register device');
+        throw new Error("Failed to register device");
       }
 
       const data = await response.json();
 
       // Store device ID
-      localStorage.setItem('bundu-device-id', data.deviceId);
+      localStorage.setItem("bundu-device-id", data.deviceId);
       setDeviceId(data.deviceId);
 
       if (data.isPaired) {
@@ -92,8 +92,8 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
         setExpiresAt(new Date(data.expiresAt));
       }
     } catch (err) {
-      console.error('Device registration error:', err);
-      setError('Failed to register device. Please refresh the page.');
+      console.error("Device registration error:", err);
+      setError("Failed to register device. Please refresh the page.");
     } finally {
       setIsLoading(false);
     }
@@ -103,10 +103,12 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
     if (!deviceId) return;
 
     try {
-      const response = await fetch(`/api/signage/device/status?deviceId=${deviceId}`);
+      const response = await fetch(
+        `/api/signage/device/status?deviceId=${deviceId}`,
+      );
 
       if (!response.ok) {
-        throw new Error('Failed to check status');
+        throw new Error("Failed to check status");
       }
 
       const data = await response.json();
@@ -120,18 +122,18 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
         setExpiresAt(new Date(data.expiresAt));
       }
     } catch (err) {
-      console.error('Status check error:', err);
+      console.error("Status check error:", err);
     }
   };
 
   const getDefaultSettings = (): DeviceSettings => ({
-    userName: '',
+    userName: "",
     weatherLocation: null,
     newsPreferences: {
-      sources: ['bbc-news', 'reuters', 'the-verge'],
-      categories: ['technology', 'business', 'science'],
+      sources: ["bbc-news", "reuters", "the-verge"],
+      categories: ["technology", "business", "science"],
     },
-    stockSymbols: ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
+    stockSymbols: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
     widgetVisibility: {
       weather: true,
       stocks: true,
@@ -144,23 +146,23 @@ export function DevicePairing({ onPaired }: DevicePairingProps) {
       news: true,
     },
     photoIntervalMs: 20000,
-    temperatureUnit: 'metric',
-    clockFormat: '12h',
+    temperatureUnit: "metric",
+    clockFormat: "12h",
     selectedCalendarId: null,
   });
 
   const getSetupUrl = () => {
-    if (typeof window === 'undefined') return '';
-    const baseUrl = window.location.origin.replace('home.', '');
+    if (typeof window === "undefined") return "";
+    const baseUrl = window.location.origin.replace("home.", "");
     return `${baseUrl}/setup/${deviceCode}`;
   };
 
   const formatTimeRemaining = () => {
-    if (!expiresAt) return '';
+    if (!expiresAt) return "";
     const remaining = Math.max(0, expiresAt.getTime() - Date.now());
     const minutes = Math.floor(remaining / 60000);
     const seconds = Math.floor((remaining % 60000) / 1000);
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
   if (isLoading) {

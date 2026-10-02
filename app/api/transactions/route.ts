@@ -1,9 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth/get-user';
-import { withApiHandler } from '@/lib/api/with-api-handler';
-import { validateTransactionRequest } from '@/lib/types/api';
-import { findTransactions, createTransaction, deleteTransaction } from '@/lib/db/supabase';
-import type { ApiResponse, TransactionResponse } from '@/lib/types/api';
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth/get-user";
+import { withApiHandler } from "@/lib/api/with-api-handler";
+import { validateTransactionRequest } from "@/lib/types/api";
+import {
+  findTransactions,
+  createTransaction,
+  deleteTransaction,
+} from "@/lib/db/supabase";
+import type { ApiResponse, TransactionResponse } from "@/lib/types/api";
 
 /**
  * GET /api/transactions?ticker=AAPL
@@ -12,14 +16,11 @@ import type { ApiResponse, TransactionResponse } from '@/lib/types/api';
 export const GET = withApiHandler(async (request: NextRequest) => {
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.json(
-      { error: 'Unauthorized' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
-  const ticker = searchParams.get('ticker') || undefined;
+  const ticker = searchParams.get("ticker") || undefined;
 
   const transactions = await findTransactions(user._id, ticker);
 
@@ -53,10 +54,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
 export const POST = withApiHandler(async (request: NextRequest) => {
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.json(
-      { error: 'Unauthorized' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const body = await request.json();
@@ -65,7 +63,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.valid) {
     return NextResponse.json(
       { error: validation.error } satisfies ApiResponse<never>,
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -98,7 +96,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
 
   const response: ApiResponse<TransactionResponse> = {
     data: mapped as unknown as TransactionResponse,
-    message: 'Transaction created successfully',
+    message: "Transaction created successfully",
   };
   return NextResponse.json(response, { status: 201 });
 });
@@ -110,19 +108,16 @@ export const POST = withApiHandler(async (request: NextRequest) => {
 export const DELETE = withApiHandler(async (request: NextRequest) => {
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.json(
-      { error: 'Unauthorized' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
-  const id = searchParams.get('id');
+  const id = searchParams.get("id");
 
   if (!id) {
     return NextResponse.json(
-      { error: 'Transaction ID is required' },
-      { status: 400 }
+      { error: "Transaction ID is required" },
+      { status: 400 },
     );
   }
 
@@ -130,13 +125,13 @@ export const DELETE = withApiHandler(async (request: NextRequest) => {
 
   if (!deleted) {
     return NextResponse.json(
-      { error: 'Transaction not found' },
-      { status: 404 }
+      { error: "Transaction not found" },
+      { status: 404 },
     );
   }
 
   const response: ApiResponse<null> = {
-    message: 'Transaction deleted successfully',
+    message: "Transaction deleted successfully",
   };
   return NextResponse.json(response);
 });

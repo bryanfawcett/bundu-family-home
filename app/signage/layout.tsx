@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Bundu Family Signage',
-  description: 'Digital signage dashboard',
+  title: "Bundu Family Signage",
+  description: "Digital signage dashboard",
 };
 
 export default function SignageLayout({

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import { logger } from '@/lib/utils/logger';
+import { useEffect } from "react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { logger } from "@/lib/utils/logger";
 
 export default function SignageError({
   error,
@@ -12,7 +12,7 @@ export default function SignageError({
   reset: () => void;
 }) {
   useEffect(() => {
-    logger.error('Signage error', error);
+    logger.error("Signage error", error);
   }, [error]);
 
   return (
@@ -23,7 +23,8 @@ export default function SignageError({
         </div>
         <h2 className="text-xl font-bold text-white">Display Error</h2>
         <p className="mt-2 text-sm text-white/60">
-          The signage display encountered an error. It will attempt to recover automatically.
+          The signage display encountered an error. It will attempt to recover
+          automatically.
         </p>
         <button
           onClick={reset}

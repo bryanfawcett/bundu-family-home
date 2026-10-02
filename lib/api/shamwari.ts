@@ -1,6 +1,6 @@
-import { query } from '@anthropic-ai/claude-agent-sdk';
-import type { Options } from '@anthropic-ai/claude-agent-sdk';
-import { logger } from '@/lib/utils/logger';
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import { logger } from "@/lib/utils/logger";
 
 /**
  * Shamwari — Mukoko Home's agentic AI assistant.
@@ -52,7 +52,7 @@ export interface ShamwariResult {
 }
 
 export interface ShamwariStreamEvent {
-  type: 'text' | 'tool_use' | 'result' | 'error';
+  type: "text" | "tool_use" | "result" | "error";
   content: string;
   sessionId?: string;
   metadata?: Record<string, unknown>;
@@ -63,14 +63,20 @@ export interface ShamwariStreamEvent {
  * Returns the final result. Use for background tasks like email processing.
  */
 export async function runShamwariTask(
-  request: ShamwariRequest
+  request: ShamwariRequest,
 ): Promise<ShamwariResult> {
   const options: Options = {
-    model: 'claude-sonnet-4-6',
+    model: "claude-sonnet-4-6",
     systemPrompt: SHAMWARI_SYSTEM_PROMPT,
     maxTurns: request.maxTurns ?? 10,
-    permissionMode: 'plan',
-    allowedTools: request.tools ?? ['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep'],
+    permissionMode: "plan",
+    allowedTools: request.tools ?? [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep",
+    ],
     ...(request.sessionId && { resume: request.sessionId }),
   };
 
@@ -79,8 +85,8 @@ export async function runShamwariTask(
   let result: ShamwariResult | null = null;
 
   for await (const message of q) {
-    if (message.type === 'result') {
-      if (message.subtype === 'success') {
+    if (message.type === "result") {
+      if (message.subtype === "success") {
         result = {
           result: message.result,
           sessionId: message.session_id,
@@ -89,8 +95,11 @@ export async function runShamwariTask(
           numTurns: message.num_turns,
         };
       } else {
-        const errorMsg = 'errors' in message ? (message.errors as string[]).join('; ') : 'Unknown error';
-        logger.error('Shamwari task failed', undefined, {
+        const errorMsg =
+          "errors" in message
+            ? (message.errors as string[]).join("; ")
+            : "Unknown error";
+        logger.error("Shamwari task failed", undefined, {
           subtype: message.subtype,
           errors: errorMsg,
         });
@@ -100,7 +109,7 @@ export async function runShamwariTask(
   }
 
   if (!result) {
-    throw new Error('Shamwari task completed without a result');
+    throw new Error("Shamwari task completed without a result");
   }
 
   return result;
@@ -111,14 +120,20 @@ export async function runShamwariTask(
  * Use for interactive chat where the user sees progress in real time.
  */
 export async function* streamShamwariTask(
-  request: ShamwariRequest
+  request: ShamwariRequest,
 ): AsyncGenerator<ShamwariStreamEvent> {
   const options: Options = {
-    model: 'claude-sonnet-4-6',
+    model: "claude-sonnet-4-6",
     systemPrompt: SHAMWARI_SYSTEM_PROMPT,
     maxTurns: request.maxTurns ?? 10,
-    permissionMode: 'plan',
-    allowedTools: request.tools ?? ['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep'],
+    permissionMode: "plan",
+    allowedTools: request.tools ?? [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep",
+    ],
     includePartialMessages: true,
     ...(request.sessionId && { resume: request.sessionId }),
   };
@@ -126,33 +141,36 @@ export async function* streamShamwariTask(
   const q = query({ prompt: request.prompt, options });
 
   for await (const message of q) {
-    if (message.type === 'assistant') {
+    if (message.type === "assistant") {
       // Extract text content from the assistant message
       const content = message.message.content;
       if (Array.isArray(content)) {
         for (const block of content) {
-          if (typeof block === 'object' && 'type' in block) {
-            if (block.type === 'text' && 'text' in block) {
+          if (typeof block === "object" && "type" in block) {
+            if (block.type === "text" && "text" in block) {
               yield {
-                type: 'text',
+                type: "text",
                 content: block.text as string,
                 sessionId: message.session_id,
               };
-            } else if (block.type === 'tool_use' && 'name' in block) {
+            } else if (block.type === "tool_use" && "name" in block) {
               yield {
-                type: 'tool_use',
+                type: "tool_use",
                 content: `Using tool: ${block.name}`,
                 sessionId: message.session_id,
-                metadata: { tool: block.name, input: 'input' in block ? block.input : undefined },
+                metadata: {
+                  tool: block.name,
+                  input: "input" in block ? block.input : undefined,
+                },
               };
             }
           }
         }
       }
-    } else if (message.type === 'result') {
-      if (message.subtype === 'success') {
+    } else if (message.type === "result") {
+      if (message.subtype === "success") {
         yield {
-          type: 'result',
+          type: "result",
           content: message.result,
           sessionId: message.session_id,
           metadata: {
@@ -162,9 +180,12 @@ export async function* streamShamwariTask(
           },
         };
       } else {
-        const errorMsg = 'errors' in message ? (message.errors as string[]).join('; ') : 'Unknown error';
+        const errorMsg =
+          "errors" in message
+            ? (message.errors as string[]).join("; ")
+            : "Unknown error";
         yield {
-          type: 'error',
+          type: "error",
           content: errorMsg,
           sessionId: message.session_id,
         };

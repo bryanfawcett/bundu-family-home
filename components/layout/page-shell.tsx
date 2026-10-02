@@ -30,14 +30,14 @@ export function PageShell({
         variant === "light" && "bg-page-light",
         variant === "dark" && "bg-page-dark text-white",
         variant === "auth" && "bg-page-auth text-white",
-        className
+        className,
       )}
     >
       <div
         className={cn(
           padding && "px-4 sm:px-6 lg:px-8 py-6",
           maxWidthClasses[maxWidth],
-          maxWidth !== "full" && "mx-auto"
+          maxWidth !== "full" && "mx-auto",
         )}
       >
         {children}

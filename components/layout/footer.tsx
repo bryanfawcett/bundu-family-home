@@ -22,7 +22,9 @@ export function Footer() {
             />
           </div>
           <div className="flex flex-col">
-            <span className="text-xl font-bold text-gray-900">{siteConfig.name}</span>
+            <span className="text-xl font-bold text-gray-900">
+              {siteConfig.name}
+            </span>
             <span className="text-xs text-gray-900 italic hidden sm:inline">
               {siteConfig.tagline}
             </span>
@@ -46,11 +48,17 @@ export function Footer() {
         <div className="flex items-center gap-6 text-sm text-gray-900">
           <span>
             By{" "}
-            <Link href={siteConfig.links.website} className="text-purple-600 font-semibold hover:underline">
+            <Link
+              href={siteConfig.links.website}
+              className="text-purple-600 font-semibold hover:underline"
+            >
               {siteConfig.legalName}
             </Link>
           </span>
-          <span>{siteConfig.copyright} {siteConfig.location} {siteConfig.locationFlag}</span>
+          <span>
+            {siteConfig.copyright} {siteConfig.location}{" "}
+            {siteConfig.locationFlag}
+          </span>
         </div>
       </div>
     </footer>

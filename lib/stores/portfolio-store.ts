@@ -1,11 +1,11 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 export interface Transaction {
   id: string;
   date: string;
   ticker: string;
-  type: 'BUY' | 'SELL' | 'DIV' | 'SPLIT';
+  type: "BUY" | "SELL" | "DIV" | "SPLIT";
   quantity: number;
   price: number;
   amount: number;
@@ -38,7 +38,7 @@ export interface PortfolioSnapshot {
 export interface Alert {
   id: string;
   ticker: string;
-  type: 'price_above' | 'price_below' | 'percent_change';
+  type: "price_above" | "price_below" | "percent_change";
   value: number;
   triggered: boolean;
   createdAt: string;
@@ -53,14 +53,14 @@ interface PortfolioState {
   lastUpdate: string | null;
 
   // Actions
-  addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
+  addTransaction: (transaction: Omit<Transaction, "id">) => void;
   updateTransaction: (id: string, transaction: Partial<Transaction>) => void;
   deleteTransaction: (id: string) => void;
 
   addToWatchlist: (ticker: string) => void;
   removeFromWatchlist: (ticker: string) => void;
 
-  addAlert: (alert: Omit<Alert, 'id' | 'createdAt' | 'triggered'>) => void;
+  addAlert: (alert: Omit<Alert, "id" | "createdAt" | "triggered">) => void;
   removeAlert: (id: string) => void;
   triggerAlert: (id: string) => void;
 
@@ -86,13 +86,15 @@ export const usePortfolioStore = create<PortfolioState>()(
           transactions: [
             ...state.transactions,
             { ...transaction, id: `txn_${Date.now()}_${Math.random()}` },
-          ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+          ].sort(
+            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+          ),
         })),
 
       updateTransaction: (id, transaction) =>
         set((state) => ({
           transactions: state.transactions.map((txn) =>
-            txn.id === id ? { ...txn, ...transaction } : txn
+            txn.id === id ? { ...txn, ...transaction } : txn,
           ),
         })),
 
@@ -134,23 +136,25 @@ export const usePortfolioStore = create<PortfolioState>()(
       triggerAlert: (id) =>
         set((state) => ({
           alerts: state.alerts.map((alert) =>
-            alert.id === id ? { ...alert, triggered: true } : alert
+            alert.id === id ? { ...alert, triggered: true } : alert,
           ),
         })),
 
       addPortfolioSnapshot: (snapshot) =>
         set((state) => ({
           portfolioHistory: [...state.portfolioHistory, snapshot].sort(
-            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
           ),
         })),
 
       setLastUpdate: (date) => set({ lastUpdate: date }),
 
       importTransactions: (transactions) =>
-        set({ transactions: transactions.sort((a, b) =>
-          new Date(a.date).getTime() - new Date(b.date).getTime()
-        )}),
+        set({
+          transactions: transactions.sort(
+            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+          ),
+        }),
 
       clearAllData: () =>
         set({
@@ -162,8 +166,8 @@ export const usePortfolioStore = create<PortfolioState>()(
         }),
     }),
     {
-      name: 'bundu-family-portfolio',
+      name: "bundu-family-portfolio",
       version: 1,
-    }
-  )
+    },
+  ),
 );

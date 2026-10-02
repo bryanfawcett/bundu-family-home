@@ -1,10 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth/get-user';
-import {
-  devicesDb,
-  findBySelector,
-  type CouchDevice,
-} from '@/lib/db/couchdb';
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth/get-user";
+import { devicesDb, findBySelector, type CouchDevice } from "@/lib/db/couchdb";
 
 /**
  * GET /api/user/devices
@@ -15,8 +11,8 @@ export async function GET() {
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
+        { error: "Authentication required" },
+        { status: 401 },
       );
     }
 
@@ -27,7 +23,10 @@ export async function GET() {
     });
 
     // Sort by lastSeenAt descending
-    devices.sort((a, b) => new Date(b.lastSeenAt).getTime() - new Date(a.lastSeenAt).getTime());
+    devices.sort(
+      (a, b) =>
+        new Date(b.lastSeenAt).getTime() - new Date(a.lastSeenAt).getTime(),
+    );
 
     return NextResponse.json({
       devices: devices.map((d) => ({
@@ -40,10 +39,10 @@ export async function GET() {
       })),
     });
   } catch (error) {
-    console.error('List devices error:', error);
+    console.error("List devices error:", error);
     return NextResponse.json(
-      { error: 'Failed to list devices' },
-      { status: 500 }
+      { error: "Failed to list devices" },
+      { status: 500 },
     );
   }
 }
@@ -57,18 +56,18 @@ export async function DELETE(request: NextRequest) {
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
+        { error: "Authentication required" },
+        { status: 401 },
       );
     }
 
     const { searchParams } = new URL(request.url);
-    const deviceId = searchParams.get('id');
+    const deviceId = searchParams.get("id");
 
     if (!deviceId) {
       return NextResponse.json(
-        { error: 'Device ID is required' },
-        { status: 400 }
+        { error: "Device ID is required" },
+        { status: 400 },
       );
     }
 
@@ -78,24 +77,21 @@ export async function DELETE(request: NextRequest) {
       const device = await db.get(deviceId);
       if (device.userId !== user._id) {
         return NextResponse.json(
-          { error: 'Device not found' },
-          { status: 404 }
+          { error: "Device not found" },
+          { status: 404 },
         );
       }
       await db.destroy(device._id!, device._rev!);
     } catch {
-      return NextResponse.json(
-        { error: 'Device not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Device not found" }, { status: 404 });
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Delete device error:', error);
+    console.error("Delete device error:", error);
     return NextResponse.json(
-      { error: 'Failed to delete device' },
-      { status: 500 }
+      { error: "Failed to delete device" },
+      { status: 500 },
     );
   }
 }
@@ -109,18 +105,18 @@ export async function PATCH(request: NextRequest) {
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
+        { error: "Authentication required" },
+        { status: 401 },
       );
     }
 
     const { searchParams } = new URL(request.url);
-    const deviceId = searchParams.get('id');
+    const deviceId = searchParams.get("id");
 
     if (!deviceId) {
       return NextResponse.json(
-        { error: 'Device ID is required' },
-        { status: 400 }
+        { error: "Device ID is required" },
+        { status: 400 },
       );
     }
 
@@ -129,8 +125,8 @@ export async function PATCH(request: NextRequest) {
 
     if (!name) {
       return NextResponse.json(
-        { error: 'Device name is required' },
-        { status: 400 }
+        { error: "Device name is required" },
+        { status: 400 },
       );
     }
 
@@ -140,8 +136,8 @@ export async function PATCH(request: NextRequest) {
       const device = await db.get(deviceId);
       if (device.userId !== user._id) {
         return NextResponse.json(
-          { error: 'Device not found' },
-          { status: 404 }
+          { error: "Device not found" },
+          { status: 404 },
         );
       }
 
@@ -157,16 +153,13 @@ export async function PATCH(request: NextRequest) {
         },
       });
     } catch {
-      return NextResponse.json(
-        { error: 'Device not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Device not found" }, { status: 404 });
     }
   } catch (error) {
-    console.error('Update device error:', error);
+    console.error("Update device error:", error);
     return NextResponse.json(
-      { error: 'Failed to update device' },
-      { status: 500 }
+      { error: "Failed to update device" },
+      { status: 500 },
     );
   }
 }

@@ -1,23 +1,37 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { X, LogOut, Maximize, Monitor, MapPin, ExternalLink, Tv, Tablet, Smartphone, Trash2, Pencil, Check, Circle } from 'lucide-react';
-import { useSignageStore } from '@/lib/stores/signage-store';
-import { useFullscreen } from '@/lib/hooks/use-fullscreen';
-import { useCalendarList, useUserDevices } from '@/lib/hooks/use-signage-data';
-import { useQueryClient } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
+import { useState } from "react";
+import {
+  X,
+  LogOut,
+  Maximize,
+  Monitor,
+  MapPin,
+  ExternalLink,
+  Tv,
+  Tablet,
+  Smartphone,
+  Trash2,
+  Pencil,
+  Check,
+  Circle,
+} from "lucide-react";
+import { useSignageStore } from "@/lib/stores/signage-store";
+import { useFullscreen } from "@/lib/hooks/use-fullscreen";
+import { useCalendarList, useUserDevices } from "@/lib/hooks/use-signage-data";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 
 const WIDGET_LABELS: Record<string, string> = {
-  weather: 'Weather',
-  stocks: 'Stocks',
-  calendar: 'Calendar',
-  tasks: 'Tasks',
-  photoMeta: 'Photo Metadata',
-  clock: 'Clock',
-  portfolio: 'Portfolio',
-  rates: 'Exchange Rates',
-  news: 'News Headlines',
+  weather: "Weather",
+  stocks: "Stocks",
+  calendar: "Calendar",
+  tasks: "Tasks",
+  photoMeta: "Photo Metadata",
+  clock: "Clock",
+  portfolio: "Portfolio",
+  rates: "Exchange Rates",
+  news: "News Headlines",
 };
 
 interface SettingsOverlayProps {
@@ -25,28 +39,33 @@ interface SettingsOverlayProps {
   isAuthenticated: boolean;
 }
 
-export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayProps) {
+export function SettingsOverlay({
+  onClose,
+  isAuthenticated,
+}: SettingsOverlayProps) {
   const store = useSignageStore();
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   const { data: calendarListData } = useCalendarList(isAuthenticated);
   const { data: devicesData, refetch: refetchDevices } = useUserDevices();
   const queryClient = useQueryClient();
   const [locationInput, setLocationInput] = useState(
-    store.weatherLocation?.name || ''
+    store.weatherLocation?.name || "",
   );
   const [editingDeviceId, setEditingDeviceId] = useState<string | null>(null);
-  const [editingDeviceName, setEditingDeviceName] = useState('');
+  const [editingDeviceName, setEditingDeviceName] = useState("");
 
   const handleDisconnect = async () => {
-    await fetch('/api/auth/google/token', { method: 'DELETE' });
+    await fetch("/api/auth/google/token", { method: "DELETE" });
     window.location.reload();
   };
 
   const handleDeleteDevice = async (deviceId: string) => {
     try {
-      const res = await fetch(`/api/user/devices?id=${deviceId}`, { method: 'DELETE' });
+      const res = await fetch(`/api/user/devices?id=${deviceId}`, {
+        method: "DELETE",
+      });
       if (res.ok) {
-        queryClient.invalidateQueries({ queryKey: ['user', 'devices'] });
+        queryClient.invalidateQueries({ queryKey: ["user", "devices"] });
         refetchDevices();
       }
     } catch {
@@ -61,12 +80,12 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
     }
     try {
       const res = await fetch(`/api/user/devices?id=${deviceId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: editingDeviceName }),
       });
       if (res.ok) {
-        queryClient.invalidateQueries({ queryKey: ['user', 'devices'] });
+        queryClient.invalidateQueries({ queryKey: ["user", "devices"] });
         refetchDevices();
       }
     } catch {
@@ -78,9 +97,12 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
 
   const getDeviceIcon = (type: string) => {
     switch (type) {
-      case 'tv': return Tv;
-      case 'tablet': return Tablet;
-      default: return Smartphone;
+      case "tv":
+        return Tv;
+      case "tablet":
+        return Tablet;
+      default:
+        return Smartphone;
     }
   };
 
@@ -91,14 +113,14 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
     }
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(locationInput)}&format=json&limit=1`
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(locationInput)}&format=json&limit=1`,
       );
       const results = await res.json();
       if (results.length > 0) {
         store.setWeatherLocation({
           lat: parseFloat(results[0].lat),
           lon: parseFloat(results[0].lon),
-          name: results[0].display_name.split(',')[0],
+          name: results[0].display_name.split(",")[0],
         });
       }
     } catch {
@@ -142,16 +164,18 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
 
           {/* Clock Format */}
           <div>
-            <label className="mb-2 block text-sm text-white/70">Clock format</label>
+            <label className="mb-2 block text-sm text-white/70">
+              Clock format
+            </label>
             <div className="flex gap-2">
-              {(['12h', '24h'] as const).map((fmt) => (
+              {(["12h", "24h"] as const).map((fmt) => (
                 <button
                   key={fmt}
                   onClick={() => store.setClockFormat(fmt)}
                   className={`rounded-lg px-4 py-2 text-sm ${
                     store.clockFormat === fmt
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white/10 text-white/50 hover:bg-white/20'
+                      ? "bg-purple-600 text-white"
+                      : "bg-white/10 text-white/50 hover:bg-white/20"
                   }`}
                 >
                   {fmt}
@@ -162,19 +186,21 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
 
           {/* Temperature Unit */}
           <div>
-            <label className="mb-2 block text-sm text-white/70">Temperature</label>
+            <label className="mb-2 block text-sm text-white/70">
+              Temperature
+            </label>
             <div className="flex gap-2">
-              {(['metric', 'imperial'] as const).map((unit) => (
+              {(["metric", "imperial"] as const).map((unit) => (
                 <button
                   key={unit}
                   onClick={() => store.setTemperatureUnit(unit)}
                   className={`rounded-lg px-4 py-2 text-sm ${
                     store.temperatureUnit === unit
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white/10 text-white/50 hover:bg-white/20'
+                      ? "bg-purple-600 text-white"
+                      : "bg-white/10 text-white/50 hover:bg-white/20"
                   }`}
                 >
-                  {unit === 'metric' ? '°C' : '°F'}
+                  {unit === "metric" ? "°C" : "°F"}
                 </button>
               ))}
             </div>
@@ -184,19 +210,25 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
           <div>
             <label className="mb-2 block text-sm text-white/70">Widgets</label>
             <div className="flex flex-col gap-2">
-              {(Object.keys(store.widgetVisibility) as Array<keyof typeof store.widgetVisibility>).map(
-                (widget) => (
-                  <label key={widget} className="flex items-center gap-3 text-sm text-white/80">
-                    <input
-                      type="checkbox"
-                      checked={store.widgetVisibility[widget]}
-                      onChange={() => store.toggleWidget(widget)}
-                      className="rounded accent-purple-500"
-                    />
-                    {WIDGET_LABELS[widget] || widget.charAt(0).toUpperCase() + widget.slice(1)}
-                  </label>
-                )
-              )}
+              {(
+                Object.keys(store.widgetVisibility) as Array<
+                  keyof typeof store.widgetVisibility
+                >
+              ).map((widget) => (
+                <label
+                  key={widget}
+                  className="flex items-center gap-3 text-sm text-white/80"
+                >
+                  <input
+                    type="checkbox"
+                    checked={store.widgetVisibility[widget]}
+                    onChange={() => store.toggleWidget(widget)}
+                    className="rounded accent-purple-500"
+                  />
+                  {WIDGET_LABELS[widget] ||
+                    widget.charAt(0).toUpperCase() + widget.slice(1)}
+                </label>
+              ))}
             </div>
           </div>
 
@@ -211,7 +243,7 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
                 type="text"
                 value={locationInput}
                 onChange={(e) => setLocationInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSetLocation()}
+                onKeyDown={(e) => e.key === "Enter" && handleSetLocation()}
                 placeholder="Enter city name..."
                 className="flex-1 rounded-lg bg-white/10 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:bg-white/15"
               />
@@ -227,22 +259,41 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
           </div>
 
           {/* Calendar Selection (requires auth) */}
-          {isAuthenticated && calendarListData?.calendars && calendarListData.calendars.length > 0 && (
-            <div>
-              <label className="mb-2 block text-sm text-white/70">Calendar</label>
-              <select
-                value={store.selectedCalendarId || 'primary'}
-                onChange={(e) => store.setSelectedCalendarId(e.target.value === 'primary' ? null : e.target.value)}
-                className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-white outline-none focus:bg-white/15"
-              >
-                {calendarListData.calendars.map((cal: { id: string; summary: string; primary: boolean }) => (
-                  <option key={cal.id} value={cal.id} className="bg-slate-900 text-white">
-                    {cal.summary}{cal.primary ? ' (Primary)' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          {isAuthenticated &&
+            calendarListData?.calendars &&
+            calendarListData.calendars.length > 0 && (
+              <div>
+                <label className="mb-2 block text-sm text-white/70">
+                  Calendar
+                </label>
+                <select
+                  value={store.selectedCalendarId || "primary"}
+                  onChange={(e) =>
+                    store.setSelectedCalendarId(
+                      e.target.value === "primary" ? null : e.target.value,
+                    )
+                  }
+                  className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-white outline-none focus:bg-white/15"
+                >
+                  {calendarListData.calendars.map(
+                    (cal: {
+                      id: string;
+                      summary: string;
+                      primary: boolean;
+                    }) => (
+                      <option
+                        key={cal.id}
+                        value={cal.id}
+                        className="bg-slate-900 text-white"
+                      >
+                        {cal.summary}
+                        {cal.primary ? " (Primary)" : ""}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </div>
+            )}
 
           {/* Device Management */}
           {devicesData?.devices && devicesData.devices.length > 0 && (
@@ -267,8 +318,13 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
                             <input
                               type="text"
                               value={editingDeviceName}
-                              onChange={(e) => setEditingDeviceName(e.target.value)}
-                              onKeyDown={(e) => e.key === 'Enter' && handleRenameDevice(device.id)}
+                              onChange={(e) =>
+                                setEditingDeviceName(e.target.value)
+                              }
+                              onKeyDown={(e) =>
+                                e.key === "Enter" &&
+                                handleRenameDevice(device.id)
+                              }
                               className="flex-1 bg-white/10 rounded px-2 py-0.5 text-sm text-white outline-none"
                               autoFocus
                             />
@@ -281,13 +337,15 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
                           </div>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <span className="text-sm text-white truncate">{device.name}</span>
+                            <span className="text-sm text-white truncate">
+                              {device.name}
+                            </span>
                             <span className="flex items-center gap-1">
                               <Circle
-                                className={`h-2 w-2 ${device.isOnline ? 'fill-green-400 text-green-400' : 'fill-gray-50 text-gray-50'}`}
+                                className={`h-2 w-2 ${device.isOnline ? "fill-green-400 text-green-400" : "fill-gray-50 text-gray-50"}`}
                               />
                               <span className="text-xs text-white/40">
-                                {device.isOnline ? 'Online' : 'Offline'}
+                                {device.isOnline ? "Online" : "Offline"}
                               </span>
                             </span>
                           </div>
@@ -325,14 +383,22 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
           )}
 
           {/* Fullscreen */}
-          <Button variant="outline" className="w-full justify-start gap-2" onClick={toggleFullscreen}>
+          <Button
+            variant="outline"
+            className="w-full justify-start gap-2"
+            onClick={toggleFullscreen}
+          >
             <Maximize className="h-4 w-4" />
-            {isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+            {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
           </Button>
 
           {/* Google Account */}
           {isAuthenticated ? (
-            <Button variant="ghost" className="w-full justify-start gap-2 text-red-400 hover:text-red-300 hover:bg-red-500/20" onClick={handleDisconnect}>
+            <Button
+              variant="ghost"
+              className="w-full justify-start gap-2 text-red-400 hover:text-red-300 hover:bg-red-500/20"
+              onClick={handleDisconnect}
+            >
               <LogOut className="h-4 w-4" />
               Disconnect Google Account
             </Button>
@@ -350,13 +416,16 @@ export function SettingsOverlay({ onClose, isAuthenticated }: SettingsOverlayPro
             <div className="text-xs text-white/30">
               <div className="mb-1">Keyboard shortcuts:</div>
               <div>
-                <kbd className="rounded bg-white/10 px-1 font-mono">F</kbd> Fullscreen
+                <kbd className="rounded bg-white/10 px-1 font-mono">F</kbd>{" "}
+                Fullscreen
               </div>
               <div>
-                <kbd className="rounded bg-white/10 px-1 font-mono">S</kbd> Settings
+                <kbd className="rounded bg-white/10 px-1 font-mono">S</kbd>{" "}
+                Settings
               </div>
               <div>
-                <kbd className="rounded bg-white/10 px-1 font-mono">Esc</kbd> Close
+                <kbd className="rounded bg-white/10 px-1 font-mono">Esc</kbd>{" "}
+                Close
               </div>
             </div>
           </div>

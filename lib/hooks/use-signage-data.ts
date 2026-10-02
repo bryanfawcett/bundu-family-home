@@ -1,9 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
-import { SIGNAGE_CONFIG } from '@/lib/config/constants';
-import type { CalendarEvent, GoogleTask, SignagePhoto, NewsHeadline } from '@/lib/types/signage';
-import type { StockQuote } from '@/lib/api/stocks';
-import type { ExchangeRate } from '@/app/api/signage/rates/route';
-import type { Transaction } from '@/lib/stores/portfolio-store';
+import { useQuery } from "@tanstack/react-query";
+import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+import type {
+  CalendarEvent,
+  GoogleTask,
+  SignagePhoto,
+  NewsHeadline,
+} from "@/lib/types/signage";
+import type { StockQuote } from "@/lib/api/stocks";
+import type { ExchangeRate } from "@/app/api/signage/rates/route";
+import type { Transaction } from "@/lib/stores/portfolio-store";
 
 export interface AuthStatus {
   authenticated: boolean;
@@ -16,9 +21,9 @@ export interface AuthStatus {
 
 export function useAuthStatus() {
   return useQuery({
-    queryKey: ['signage', 'auth'],
+    queryKey: ["signage", "auth"],
     queryFn: async (): Promise<AuthStatus> => {
-      const res = await fetch('/api/auth/google/token');
+      const res = await fetch("/api/auth/google/token");
       if (!res.ok) return { authenticated: false, scopes: [] };
       return res.json();
     },
@@ -28,12 +33,12 @@ export function useAuthStatus() {
 }
 
 export function useSignageStocks(symbols?: string[]) {
-  const symbolsParam = symbols?.length ? `?symbols=${symbols.join(',')}` : '';
+  const symbolsParam = symbols?.length ? `?symbols=${symbols.join(",")}` : "";
   return useQuery<{ stocks: StockQuote[] }>({
-    queryKey: ['signage', 'stocks', symbols],
+    queryKey: ["signage", "stocks", symbols],
     queryFn: async () => {
       const res = await fetch(`/api/signage/stocks${symbolsParam}`);
-      if (!res.ok) throw new Error('Failed to fetch stocks');
+      if (!res.ok) throw new Error("Failed to fetch stocks");
       return res.json();
     },
     refetchInterval: SIGNAGE_CONFIG.STOCKS_REFETCH_MS,
@@ -42,12 +47,14 @@ export function useSignageStocks(symbols?: string[]) {
 }
 
 export function useCalendarEvents(calendarId?: string | null) {
-  const params = calendarId ? `?calendarId=${encodeURIComponent(calendarId)}` : '';
+  const params = calendarId
+    ? `?calendarId=${encodeURIComponent(calendarId)}`
+    : "";
   return useQuery<{ events: CalendarEvent[] }>({
-    queryKey: ['signage', 'calendar', calendarId],
+    queryKey: ["signage", "calendar", calendarId],
     queryFn: async () => {
       const res = await fetch(`/api/signage/calendar${params}`);
-      if (!res.ok) throw new Error('Failed to fetch calendar');
+      if (!res.ok) throw new Error("Failed to fetch calendar");
       return res.json();
     },
     refetchInterval: SIGNAGE_CONFIG.CALENDAR_REFETCH_MS,
@@ -56,11 +63,18 @@ export function useCalendarEvents(calendarId?: string | null) {
 }
 
 export function useCalendarList(enabled: boolean) {
-  return useQuery<{ calendars: Array<{ id: string; summary: string; primary: boolean; backgroundColor: string }> }>({
-    queryKey: ['signage', 'calendarList'],
+  return useQuery<{
+    calendars: Array<{
+      id: string;
+      summary: string;
+      primary: boolean;
+      backgroundColor: string;
+    }>;
+  }>({
+    queryKey: ["signage", "calendarList"],
     queryFn: async () => {
-      const res = await fetch('/api/signage/calendar/list');
-      if (!res.ok) throw new Error('Failed to fetch calendar list');
+      const res = await fetch("/api/signage/calendar/list");
+      if (!res.ok) throw new Error("Failed to fetch calendar list");
       return res.json();
     },
     enabled,
@@ -70,10 +84,10 @@ export function useCalendarList(enabled: boolean) {
 
 export function useGoogleTasks() {
   return useQuery<{ tasks: GoogleTask[] }>({
-    queryKey: ['signage', 'tasks'],
+    queryKey: ["signage", "tasks"],
     queryFn: async () => {
-      const res = await fetch('/api/signage/tasks');
-      if (!res.ok) throw new Error('Failed to fetch tasks');
+      const res = await fetch("/api/signage/tasks");
+      if (!res.ok) throw new Error("Failed to fetch tasks");
       return res.json();
     },
     refetchInterval: SIGNAGE_CONFIG.TASKS_REFETCH_MS,
@@ -83,14 +97,17 @@ export function useGoogleTasks() {
 
 export function useGooglePhotos(enabled: boolean) {
   return useQuery<{ photos: SignagePhoto[]; nextPageToken: string | null }>({
-    queryKey: ['signage', 'photos', 'google'],
+    queryKey: ["signage", "photos", "google"],
     queryFn: async () => {
-      const res = await fetch('/api/signage/photos');
-      if (!res.ok) throw new Error('Failed to fetch photos');
+      const res = await fetch("/api/signage/photos");
+      if (!res.ok) throw new Error("Failed to fetch photos");
       const data = await res.json();
       return {
         ...data,
-        photos: data.photos.map((p: SignagePhoto) => ({ ...p, source: 'google' as const })),
+        photos: data.photos.map((p: SignagePhoto) => ({
+          ...p,
+          source: "google" as const,
+        })),
       };
     },
     enabled,
@@ -101,10 +118,10 @@ export function useGooglePhotos(enabled: boolean) {
 
 export function useExchangeRates() {
   return useQuery<{ rates: ExchangeRate[] }>({
-    queryKey: ['signage', 'rates'],
+    queryKey: ["signage", "rates"],
     queryFn: async () => {
-      const res = await fetch('/api/signage/rates');
-      if (!res.ok) throw new Error('Failed to fetch exchange rates');
+      const res = await fetch("/api/signage/rates");
+      if (!res.ok) throw new Error("Failed to fetch exchange rates");
       return res.json();
     },
     refetchInterval: 5 * 60 * 1000, // 5 minutes
@@ -114,10 +131,10 @@ export function useExchangeRates() {
 
 export function useNews() {
   return useQuery<{ headlines: NewsHeadline[] }>({
-    queryKey: ['signage', 'news'],
+    queryKey: ["signage", "news"],
     queryFn: async () => {
-      const res = await fetch('/api/signage/news');
-      if (!res.ok) throw new Error('Failed to fetch news');
+      const res = await fetch("/api/signage/news");
+      if (!res.ok) throw new Error("Failed to fetch news");
       return res.json();
     },
     refetchInterval: 10 * 60 * 1000, // 10 minutes
@@ -127,10 +144,10 @@ export function useNews() {
 
 export function useUnsplashPhotos(enabled: boolean) {
   return useQuery<{ photos: SignagePhoto[]; nextPageToken: string | null }>({
-    queryKey: ['signage', 'photos', 'unsplash'],
+    queryKey: ["signage", "photos", "unsplash"],
     queryFn: async () => {
-      const res = await fetch('/api/signage/photos/unsplash');
-      if (!res.ok) throw new Error('Failed to fetch Unsplash photos');
+      const res = await fetch("/api/signage/photos/unsplash");
+      if (!res.ok) throw new Error("Failed to fetch Unsplash photos");
       return res.json();
     },
     enabled,
@@ -141,15 +158,16 @@ export function useUnsplashPhotos(enabled: boolean) {
 
 export function usePortfolioTransactions() {
   return useQuery<{ transactions: Transaction[] }>({
-    queryKey: ['signage', 'portfolio-transactions'],
+    queryKey: ["signage", "portfolio-transactions"],
     queryFn: async () => {
       // Include deviceId to scope transactions to the device owner
-      const deviceId = typeof window !== 'undefined'
-        ? localStorage.getItem('bundu-device-id')
-        : null;
-      const params = deviceId ? `?deviceId=${deviceId}` : '';
+      const deviceId =
+        typeof window !== "undefined"
+          ? localStorage.getItem("bundu-device-id")
+          : null;
+      const params = deviceId ? `?deviceId=${deviceId}` : "";
       const res = await fetch(`/api/signage/transactions${params}`);
-      if (!res.ok) throw new Error('Failed to fetch portfolio transactions');
+      if (!res.ok) throw new Error("Failed to fetch portfolio transactions");
       return res.json();
     },
     refetchInterval: 10 * 60 * 1000, // 10 minutes
@@ -160,7 +178,7 @@ export function usePortfolioTransactions() {
 export interface UserDevice {
   id: string;
   name: string;
-  type: 'tv' | 'tablet' | 'other';
+  type: "tv" | "tablet" | "other";
   lastSeenAt: string;
   createdAt: string;
   isOnline: boolean;
@@ -168,10 +186,10 @@ export interface UserDevice {
 
 export function useUserDevices() {
   return useQuery<{ devices: UserDevice[] }>({
-    queryKey: ['user', 'devices'],
+    queryKey: ["user", "devices"],
     queryFn: async () => {
-      const res = await fetch('/api/user/devices');
-      if (!res.ok) throw new Error('Failed to fetch devices');
+      const res = await fetch("/api/user/devices");
+      if (!res.ok) throw new Error("Failed to fetch devices");
       return res.json();
     },
     staleTime: 30 * 1000,

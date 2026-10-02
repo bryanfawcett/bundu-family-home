@@ -1,13 +1,13 @@
-import { cookies } from 'next/headers';
-import { validateSession } from './stytch-server';
-import { findUserByStytchId } from '@/lib/db/supabase';
+import { cookies } from "next/headers";
+import { validateSession } from "./stytch-server";
+import { findUserByStytchId } from "@/lib/db/supabase";
 
 export interface CurrentUser {
   _id: string;
   stytchUserId: string;
   email: string;
   name?: string;
-  subscriptionTier: 'free' | 'pro' | 'family';
+  subscriptionTier: "free" | "pro" | "family";
 }
 
 /**
@@ -17,7 +17,7 @@ export interface CurrentUser {
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('stytch_session')?.value;
+    const sessionToken = cookieStore.get("stytch_session")?.value;
 
     if (!sessionToken) {
       return null;
@@ -42,7 +42,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       subscriptionTier: user.subscription_tier,
     };
   } catch (error) {
-    console.error('Get current user error:', error);
+    console.error("Get current user error:", error);
     return null;
   }
 }
@@ -54,7 +54,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
-    throw new Error('Unauthorized');
+    throw new Error("Unauthorized");
   }
   return user;
 }

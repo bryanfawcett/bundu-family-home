@@ -1,42 +1,47 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Newspaper, Clock } from 'lucide-react';
-import { format, formatDistanceToNow, parseISO, differenceInHours } from 'date-fns';
-import { useNews } from '@/lib/hooks/use-signage-data';
+import { useState, useEffect } from "react";
+import { Newspaper, Clock } from "lucide-react";
+import {
+  format,
+  formatDistanceToNow,
+  parseISO,
+  differenceInHours,
+} from "date-fns";
+import { useNews } from "@/lib/hooks/use-signage-data";
 
 function formatPublishedTime(dateStr: string): string {
   try {
     const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return '';
+    if (isNaN(date.getTime())) return "";
     const hoursAgo = differenceInHours(new Date(), date);
     if (hoursAgo < 24) {
       return formatDistanceToNow(date, { addSuffix: true });
     }
-    return format(date, 'MMM d, h:mm a');
+    return format(date, "MMM d, h:mm a");
   } catch {
-    return '';
+    return "";
   }
 }
 
 const REGION_FLAGS: Record<string, string> = {
-  ZW: '🇿🇼',
-  US: '🇺🇸',
-  SG: '🇸🇬',
+  ZW: "🇿🇼",
+  US: "🇺🇸",
+  SG: "🇸🇬",
 };
 
 const REGION_LABELS: Record<string, string> = {
-  ZW: 'Zimbabwe',
-  US: 'USA',
-  SG: 'Singapore',
+  ZW: "Zimbabwe",
+  US: "USA",
+  SG: "Singapore",
 };
 
 export function NewsWidget() {
   const { data } = useNews();
   const headlines = data?.headlines || [];
-  const [activeRegion, setActiveRegion] = useState<'ZW' | 'US' | 'SG'>('ZW');
+  const [activeRegion, setActiveRegion] = useState<"ZW" | "US" | "SG">("ZW");
 
-  const regions: ('ZW' | 'US' | 'SG')[] = ['ZW', 'US', 'SG'];
+  const regions: ("ZW" | "US" | "SG")[] = ["ZW", "US", "SG"];
 
   // Auto-rotate regions every 15s
   useEffect(() => {
@@ -47,10 +52,12 @@ export function NewsWidget() {
       });
     }, 15000);
     return () => clearInterval(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filtered = headlines.filter((h) => h.region === activeRegion).slice(0, 7);
+  const filtered = headlines
+    .filter((h) => h.region === activeRegion)
+    .slice(0, 7);
 
   if (headlines.length === 0) return null;
 
@@ -67,15 +74,15 @@ export function NewsWidget() {
             <span
               key={r}
               className={`text-xl transition-opacity ${
-                activeRegion === r
-                  ? 'text-white/80'
-                  : 'text-white/20'
+                activeRegion === r ? "text-white/80" : "text-white/20"
               }`}
             >
               {REGION_FLAGS[r]}
             </span>
           ))}
-          <span className="text-sm font-semibold text-white/50">{REGION_LABELS[activeRegion]}</span>
+          <span className="text-sm font-semibold text-white/50">
+            {REGION_LABELS[activeRegion]}
+          </span>
         </div>
       </div>
       <div className="flex-1 space-y-2 overflow-hidden">
@@ -89,15 +96,16 @@ export function NewsWidget() {
             </div>
             <div className="mt-1 flex items-center gap-2 text-sm font-medium text-white/40">
               {headline.source && <span>{headline.source}</span>}
-              {headline.publishedAt && (() => {
-                const timeStr = formatPublishedTime(headline.publishedAt);
-                return timeStr ? (
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {timeStr}
-                  </span>
-                ) : null;
-              })()}
+              {headline.publishedAt &&
+                (() => {
+                  const timeStr = formatPublishedTime(headline.publishedAt);
+                  return timeStr ? (
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {timeStr}
+                    </span>
+                  ) : null;
+                })()}
             </div>
           </div>
         ))}

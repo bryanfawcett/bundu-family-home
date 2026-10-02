@@ -1,22 +1,22 @@
-'use client';
+"use client";
 
-import { useStytchMember, useStytchB2BClient } from '@stytch/nextjs/b2b';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useStytchMember, useStytchB2BClient } from "@stytch/nextjs/b2b";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function LoginForm() {
   const { member, isInitialized } = useStytchMember();
   const stytch = useStytchB2BClient();
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (isInitialized && member) {
       // User is already logged in, redirect to home
-      router.push('/');
+      router.push("/");
     }
   }, [member, isInitialized, router]);
 
@@ -25,18 +25,18 @@ export default function LoginForm() {
     if (!email) return;
 
     setIsLoading(true);
-    setError('');
-    setMessage('');
+    setError("");
+    setMessage("");
 
     try {
       await stytch.magicLinks.email.discovery.send({
         email_address: email,
         discovery_redirect_url: `${window.location.origin}/authenticate`,
       });
-      setMessage('Check your email for a magic link to sign in!');
+      setMessage("Check your email for a magic link to sign in!");
     } catch (err) {
-      console.error('Magic link error:', err);
-      setError('Failed to send magic link. Please try again.');
+      console.error("Magic link error:", err);
+      setError("Failed to send magic link. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -103,7 +103,10 @@ export default function LoginForm() {
 
           {/* Email Magic Link */}
           <form onSubmit={handleMagicLink}>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-900">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-900"
+            >
               Email address
             </label>
             <input
@@ -120,7 +123,7 @@ export default function LoginForm() {
               disabled={isLoading || !email}
               className="mt-4 w-full rounded-lg bg-purple-600 px-4 py-3 font-medium text-white transition-colors hover:bg-purple-500 disabled:cursor-not-allowed disabled:bg-purple-300"
             >
-              {isLoading ? 'Sending...' : 'Send Magic Link'}
+              {isLoading ? "Sending..." : "Send Magic Link"}
             </button>
           </form>
 

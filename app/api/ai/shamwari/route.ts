@@ -1,7 +1,7 @@
-import { NextRequest } from 'next/server';
-import { streamShamwariTask, type ShamwariRequest } from '@/lib/api/shamwari';
-import { getCurrentUser } from '@/lib/auth/get-user';
-import { withApiHandler } from '@/lib/api/with-api-handler';
+import { NextRequest } from "next/server";
+import { streamShamwariTask, type ShamwariRequest } from "@/lib/api/shamwari";
+import { getCurrentUser } from "@/lib/auth/get-user";
+import { withApiHandler } from "@/lib/api/with-api-handler";
 
 /**
  * POST /api/ai/shamwari
@@ -14,8 +14,8 @@ import { withApiHandler } from '@/lib/api/with-api-handler';
 export const POST = withApiHandler(async (request: NextRequest) => {
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json(
-      { error: 'Anthropic API key not configured' },
-      { status: 503 }
+      { error: "Anthropic API key not configured" },
+      { status: 503 },
     );
   }
 
@@ -28,7 +28,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   };
 
   if (!prompt) {
-    return Response.json({ error: 'Missing prompt' }, { status: 400 });
+    return Response.json({ error: "Missing prompt" }, { status: 400 });
   }
 
   const shamwariRequest: ShamwariRequest = {
@@ -44,15 +44,17 @@ export const POST = withApiHandler(async (request: NextRequest) => {
       try {
         for await (const event of streamShamwariTask(shamwariRequest)) {
           controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify(event)}\n\n`)
+            encoder.encode(`data: ${JSON.stringify(event)}\n\n`),
           );
         }
-        controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         controller.close();
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Shamwari error';
+        const errorMsg = err instanceof Error ? err.message : "Shamwari error";
         controller.enqueue(
-          encoder.encode(`data: ${JSON.stringify({ type: 'error', content: errorMsg })}\n\n`)
+          encoder.encode(
+            `data: ${JSON.stringify({ type: "error", content: errorMsg })}\n\n`,
+          ),
         );
         controller.close();
       }
@@ -61,9 +63,9 @@ export const POST = withApiHandler(async (request: NextRequest) => {
 
   return new Response(readableStream, {
     headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      Connection: 'keep-alive',
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
     },
   });
 });

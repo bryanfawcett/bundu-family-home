@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 function subscribe(callback: () => void) {
   // No-op: wake lock state is tracked internally
@@ -7,20 +7,25 @@ function subscribe(callback: () => void) {
 }
 
 export function useWakeLock() {
-  const isSupported = typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+  const isSupported =
+    typeof navigator !== "undefined" && "wakeLock" in navigator;
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const activeRef = useRef(false);
 
-  const isActive = useSyncExternalStore(subscribe, () => activeRef.current, () => false);
+  const isActive = useSyncExternalStore(
+    subscribe,
+    () => activeRef.current,
+    () => false,
+  );
 
   useEffect(() => {
     if (!isSupported) return;
 
     async function acquire() {
       try {
-        wakeLockRef.current = await navigator.wakeLock.request('screen');
+        wakeLockRef.current = await navigator.wakeLock.request("screen");
         activeRef.current = true;
-        wakeLockRef.current.addEventListener('release', () => {
+        wakeLockRef.current.addEventListener("release", () => {
           activeRef.current = false;
         });
       } catch {
@@ -31,15 +36,15 @@ export function useWakeLock() {
     acquire();
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === "visible") {
         acquire();
       }
     };
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       wakeLockRef.current?.release();
     };
   }, [isSupported]);

@@ -156,8 +156,7 @@ export const helpSections: HelpSection[] = [
   {
     "@type": "WebPageElement",
     name: "Device Pairing",
-    description:
-      "Connect your TV or tablet to display the signage dashboard.",
+    description: "Connect your TV or tablet to display the signage dashboard.",
     links: [{ href: "/link", label: "Pair a Device" }],
   },
 ];
@@ -450,8 +449,7 @@ export const portfolioSections: PortfolioSection[] = [
       },
       {
         name: "Dividends",
-        description:
-          "Total passive income received from dividend payments",
+        description: "Total passive income received from dividend payments",
       },
     ],
   },

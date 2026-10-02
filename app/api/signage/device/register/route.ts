@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 import {
   devicesDb,
   findOneBySelector,
   generateUniqueDeviceCode,
   type CouchDevice,
-} from '@/lib/db/couchdb';
+} from "@/lib/db/couchdb";
 
 /**
  * POST /api/signage/device/register
@@ -16,8 +16,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     const { deviceId, userAgent } = body;
 
-    const forwarded = request.headers.get('x-forwarded-for');
-    const ipAddress = forwarded ? forwarded.split(',')[0] : request.headers.get('x-real-ip') || 'unknown';
+    const forwarded = request.headers.get("x-forwarded-for");
+    const ipAddress = forwarded
+      ? forwarded.split(",")[0]
+      : request.headers.get("x-real-ip") || "unknown";
     const now = new Date().toISOString();
 
     if (deviceId) {
@@ -43,7 +45,9 @@ export async function POST(request: NextRequest) {
         let pairingExpiresAt = device.pairingExpiresAt;
         if (new Date(device.pairingExpiresAt) < new Date()) {
           deviceCode = await generateUniqueDeviceCode();
-          pairingExpiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+          pairingExpiresAt = new Date(
+            Date.now() + 10 * 60 * 1000,
+          ).toISOString();
         }
 
         const updated = {
@@ -70,13 +74,15 @@ export async function POST(request: NextRequest) {
 
     // Create new device
     const newCode = await generateUniqueDeviceCode();
-    const pairingExpiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const pairingExpiresAt = new Date(
+      Date.now() + 10 * 60 * 1000,
+    ).toISOString();
 
     const newDevice: CouchDevice = {
       userId: null,
       deviceCode: newCode,
-      name: 'Unnamed Device',
-      type: 'tv',
+      name: "Unnamed Device",
+      type: "tv",
       isPaired: false,
       lastSeenAt: now,
       pairingExpiresAt,
@@ -95,10 +101,10 @@ export async function POST(request: NextRequest) {
       expiresAt: pairingExpiresAt,
     });
   } catch (error) {
-    console.error('Device registration error:', error);
+    console.error("Device registration error:", error);
     return NextResponse.json(
-      { error: 'Failed to register device' },
-      { status: 500 }
+      { error: "Failed to register device" },
+      { status: 500 },
     );
   }
 }

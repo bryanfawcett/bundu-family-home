@@ -1,17 +1,23 @@
-'use client';
+"use client";
 
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { useGooglePhotos, useUnsplashPhotos } from '@/lib/hooks/use-signage-data';
-import { useSignageStore } from '@/lib/stores/signage-store';
-import { SIGNAGE_CONFIG } from '@/lib/config/constants';
-import type { SignagePhoto } from '@/lib/types/signage';
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import {
+  useGooglePhotos,
+  useUnsplashPhotos,
+} from "@/lib/hooks/use-signage-data";
+import { useSignageStore } from "@/lib/stores/signage-store";
+import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+import type { SignagePhoto } from "@/lib/types/signage";
 
 interface PhotoSlideshowProps {
   onPhotoChange: (photo: SignagePhoto) => void;
   isAuthenticated: boolean;
 }
 
-export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlideshowProps) {
+export function PhotoSlideshow({
+  onPhotoChange,
+  isAuthenticated,
+}: PhotoSlideshowProps) {
   const { data: googleData } = useGooglePhotos(isAuthenticated);
   const googlePhotos = googleData?.photos || [];
   const { data: unsplashData } = useUnsplashPhotos(googlePhotos.length === 0);
@@ -19,28 +25,25 @@ export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlidesho
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showFirst, setShowFirst] = useState(true);
-  const [firstSrc, setFirstSrc] = useState('');
-  const [secondSrc, setSecondSrc] = useState('');
+  const [firstSrc, setFirstSrc] = useState("");
+  const [secondSrc, setSecondSrc] = useState("");
   const [isTransitioning, setIsTransitioning] = useState(false);
   const preloadRef = useRef<HTMLImageElement | null>(null);
 
   const photos = useMemo(
-    () => googlePhotos.length > 0 ? googlePhotos : (unsplashData?.photos || []),
-    [googlePhotos, unsplashData?.photos]
+    () => (googlePhotos.length > 0 ? googlePhotos : unsplashData?.photos || []),
+    [googlePhotos, unsplashData?.photos],
   );
 
-  const getPhotoUrl = useCallback(
-    (photo: SignagePhoto) => {
-      if (photo.source === 'unsplash') return photo.baseUrl;
-      return `${photo.baseUrl}=${SIGNAGE_CONFIG.PHOTO_RESOLUTION}`;
-    },
-    []
-  );
+  const getPhotoUrl = useCallback((photo: SignagePhoto) => {
+    if (photo.source === "unsplash") return photo.baseUrl;
+    return `${photo.baseUrl}=${SIGNAGE_CONFIG.PHOTO_RESOLUTION}`;
+  }, []);
 
   // Derive the initial photo URL to display before cycling begins
   const initialPhotoUrl = useMemo(
-    () => photos.length > 0 ? getPhotoUrl(photos[0]) : '',
-    [photos, getPhotoUrl]
+    () => (photos.length > 0 ? getPhotoUrl(photos[0]) : ""),
+    [photos, getPhotoUrl],
   );
 
   // The effective first source: use state-managed firstSrc once cycling starts, otherwise derive from data
@@ -62,7 +65,7 @@ export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlidesho
       img.src = getPhotoUrl(nextPhoto);
       preloadRef.current = img;
     },
-    [photos, getPhotoUrl]
+    [photos, getPhotoUrl],
   );
 
   // Cycle photos on interval
@@ -100,7 +103,15 @@ export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlidesho
     }, photoIntervalMs);
 
     return () => clearInterval(timer);
-  }, [photos, currentIndex, showFirst, photoIntervalMs, getPhotoUrl, onPhotoChange, preloadNext]);
+  }, [
+    photos,
+    currentIndex,
+    showFirst,
+    photoIntervalMs,
+    getPhotoUrl,
+    onPhotoChange,
+    preloadNext,
+  ]);
 
   if (photos.length === 0) {
     return (
@@ -141,7 +152,7 @@ export function PhotoSlideshow({ onPhotoChange, isAuthenticated }: PhotoSlidesho
         className="absolute inset-0 z-[2]"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.5) 100%), linear-gradient(to right, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.3) 100%)',
+            "linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.5) 100%), linear-gradient(to right, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.3) 100%)",
         }}
       />
     </div>

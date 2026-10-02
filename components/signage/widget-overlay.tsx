@@ -1,22 +1,20 @@
-'use client';
+"use client";
 
-
-
-import { QRCodeSVG } from 'qrcode.react';
-import { formatDistanceToNow } from 'date-fns';
-import { useSignageStore } from '@/lib/stores/signage-store';
-import { ClockWidget } from './widgets/clock-widget';
-import { WeatherWidget } from './widgets/weather-widget';
-import { StockTickerWidget } from './widgets/stock-ticker-widget';
-import { CalendarWidget } from './widgets/calendar-widget';
-import { TasksWidget } from './widgets/tasks-widget';
-import { NewsWidget } from './widgets/news-widget';
-import { PortfolioSummaryWidget } from './widgets/portfolio-summary-widget';
-import { ExchangeRatesWidget } from './widgets/exchange-rates-widget';
-import { Check } from 'lucide-react';
-import { ComponentErrorBoundary } from '@/components/ui/component-error-boundary';
-import type { SignagePhoto } from '@/lib/types/signage';
-import type { AuthStatus } from '@/lib/hooks/use-signage-data';
+import { QRCodeSVG } from "qrcode.react";
+import { formatDistanceToNow } from "date-fns";
+import { useSignageStore } from "@/lib/stores/signage-store";
+import { ClockWidget } from "./widgets/clock-widget";
+import { WeatherWidget } from "./widgets/weather-widget";
+import { StockTickerWidget } from "./widgets/stock-ticker-widget";
+import { CalendarWidget } from "./widgets/calendar-widget";
+import { TasksWidget } from "./widgets/tasks-widget";
+import { NewsWidget } from "./widgets/news-widget";
+import { PortfolioSummaryWidget } from "./widgets/portfolio-summary-widget";
+import { ExchangeRatesWidget } from "./widgets/exchange-rates-widget";
+import { Check } from "lucide-react";
+import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
+import type { SignagePhoto } from "@/lib/types/signage";
+import type { AuthStatus } from "@/lib/hooks/use-signage-data";
 
 interface WidgetOverlayProps {
   currentPhoto: SignagePhoto | null;
@@ -24,9 +22,12 @@ interface WidgetOverlayProps {
   authStatus?: AuthStatus;
 }
 
-export function WidgetOverlay({ isAuthenticated, authStatus }: WidgetOverlayProps) {
+export function WidgetOverlay({
+  isAuthenticated,
+  authStatus,
+}: WidgetOverlayProps) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden p-8">
@@ -87,7 +88,7 @@ export function WidgetOverlay({ isAuthenticated, authStatus }: WidgetOverlayProp
                   <PortfolioSummaryWidget />
                 </ComponentErrorBoundary>
               )}
-              {(visibility.portfolio && visibility.stocks) && (
+              {visibility.portfolio && visibility.stocks && (
                 <div className="h-6 w-px bg-white/20" />
               )}
               {visibility.stocks && (
@@ -95,9 +96,8 @@ export function WidgetOverlay({ isAuthenticated, authStatus }: WidgetOverlayProp
                   <StockTickerWidget />
                 </ComponentErrorBoundary>
               )}
-              {((visibility.portfolio || visibility.stocks) && visibility.rates) && (
-                <div className="h-6 w-px bg-white/20" />
-              )}
+              {(visibility.portfolio || visibility.stocks) &&
+                visibility.rates && <div className="h-6 w-px bg-white/20" />}
               {visibility.rates && (
                 <ComponentErrorBoundary name="Rates">
                   <ExchangeRatesWidget />
@@ -134,7 +134,7 @@ export function WidgetOverlay({ isAuthenticated, authStatus }: WidgetOverlayProp
                     <div className="text-xs font-medium text-white/40">
                       {authStatus?.authenticatedAt
                         ? `Signed in ${formatDistanceToNow(new Date(authStatus.authenticatedAt), { addSuffix: true })}`
-                        : 'Connected'}
+                        : "Connected"}
                     </div>
                   </div>
                   {origin && (
@@ -161,8 +161,12 @@ export function WidgetOverlay({ isAuthenticated, authStatus }: WidgetOverlayProp
                     />
                   </div>
                   <div className="pr-1">
-                    <div className="text-sm font-semibold text-white/70">Scan to sign in</div>
-                    <div className="text-xs font-medium text-white/30">Calendar &amp; Tasks</div>
+                    <div className="text-sm font-semibold text-white/70">
+                      Scan to sign in
+                    </div>
+                    <div className="text-xs font-medium text-white/30">
+                      Calendar &amp; Tasks
+                    </div>
                   </div>
                 </div>
               ) : null}

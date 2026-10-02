@@ -1,12 +1,18 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { StickyHeader } from '@/components/layout/sticky-header';
-import { HeroSection } from '@/components/layout/hero-section';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { StickyHeader } from "@/components/layout/sticky-header";
+import { HeroSection } from "@/components/layout/hero-section";
 import {
   ArrowLeft,
   MessageCircle,
@@ -16,37 +22,43 @@ import {
   Book,
   Zap,
   type LucideIcon,
-} from 'lucide-react';
-import { useState } from 'react';
-import { supportQuickHelp, contactMethods } from '@/lib/data/content';
-import { siteConfig } from '@/lib/data/site';
+} from "lucide-react";
+import { useState } from "react";
+import { supportQuickHelp, contactMethods } from "@/lib/data/content";
+import { siteConfig } from "@/lib/data/site";
 
 const iconMap: Record<string, LucideIcon> = {
-  Book, HelpCircle, Zap, Mail, MessageCircle,
+  Book,
+  HelpCircle,
+  Zap,
+  Mail,
+  MessageCircle,
 };
 
 const gradientMap: Record<string, string> = {
-  blue: 'var(--gradient-card-blue)',
-  purple: 'var(--gradient-card-purple)',
-  green: 'var(--gradient-card-green)',
+  blue: "var(--gradient-card-blue)",
+  purple: "var(--gradient-card-purple)",
+  green: "var(--gradient-card-green)",
 };
 
 export default function SupportPage() {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
   });
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Support request:', formData);
+    console.log("Support request:", formData);
     setSubmitted(true);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -56,7 +68,10 @@ export default function SupportPage() {
   return (
     <div className="min-h-screen bg-page-light">
       <StickyHeader>
-        <Link href="/help" className="flex items-center gap-2 text-purple-600 hover:text-purple-700">
+        <Link
+          href="/help"
+          className="flex items-center gap-2 text-purple-600 hover:text-purple-700"
+        >
           <ArrowLeft className="h-5 w-5" />
           <span className="font-medium">Back to Help Center</span>
         </Link>
@@ -90,14 +105,18 @@ export default function SupportPage() {
                       <CardContent className="p-6 text-center">
                         <div
                           className="mx-auto mb-4 w-12 h-12 rounded-xl flex items-center justify-center"
-                          style={{ backgroundImage: gradientMap[item.gradientKey] }}
+                          style={{
+                            backgroundImage: gradientMap[item.gradientKey],
+                          }}
                         >
                           <Icon className="h-6 w-6 text-white" />
                         </div>
                         <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors">
                           {item.name}
                         </h3>
-                        <p className="text-sm text-gray-900">{item.description}</p>
+                        <p className="text-sm text-gray-900">
+                          {item.description}
+                        </p>
                       </CardContent>
                     </Card>
                   </Link>
@@ -109,7 +128,9 @@ export default function SupportPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Contact Form */}
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-6">Send Us a Message</h2>
+              <h2 className="text-3xl font-bold text-gray-900 mb-6">
+                Send Us a Message
+              </h2>
 
               {submitted ? (
                 <Card className="border-2 border-green-200 bg-[image:var(--gradient-cta)]">
@@ -121,7 +142,8 @@ export default function SupportPage() {
                       Message Sent!
                     </h3>
                     <p className="text-gray-900 mb-6">
-                      Thank you for contacting us. We&apos;ll get back to you within 24 hours.
+                      Thank you for contacting us. We&apos;ll get back to you
+                      within 24 hours.
                     </p>
                     <Button
                       onClick={() => setSubmitted(false)}
@@ -136,7 +158,10 @@ export default function SupportPage() {
                   <CardContent className="p-6">
                     <form onSubmit={handleSubmit} className="space-y-6">
                       <div>
-                        <label htmlFor="name" className="block text-sm font-medium text-gray-900 mb-2">
+                        <label
+                          htmlFor="name"
+                          className="block text-sm font-medium text-gray-900 mb-2"
+                        >
                           Name *
                         </label>
                         <Input
@@ -151,7 +176,10 @@ export default function SupportPage() {
                       </div>
 
                       <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-gray-900 mb-2">
+                        <label
+                          htmlFor="email"
+                          className="block text-sm font-medium text-gray-900 mb-2"
+                        >
                           Email *
                         </label>
                         <Input
@@ -166,7 +194,10 @@ export default function SupportPage() {
                       </div>
 
                       <div>
-                        <label htmlFor="subject" className="block text-sm font-medium text-gray-900 mb-2">
+                        <label
+                          htmlFor="subject"
+                          className="block text-sm font-medium text-gray-900 mb-2"
+                        >
                           Subject *
                         </label>
                         <Input
@@ -181,7 +212,10 @@ export default function SupportPage() {
                       </div>
 
                       <div>
-                        <label htmlFor="message" className="block text-sm font-medium text-gray-900 mb-2">
+                        <label
+                          htmlFor="message"
+                          className="block text-sm font-medium text-gray-900 mb-2"
+                        >
                           Message *
                         </label>
                         <Textarea
@@ -215,7 +249,9 @@ export default function SupportPage() {
 
             {/* Contact Methods */}
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-6">Other Ways to Reach Us</h2>
+              <h2 className="text-3xl font-bold text-gray-900 mb-6">
+                Other Ways to Reach Us
+              </h2>
 
               <div className="space-y-6 mb-8">
                 {contactMethods.map((method, idx) => {
@@ -228,11 +264,15 @@ export default function SupportPage() {
                             <Icon className="h-6 w-6 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="mb-1">{method.name}</CardTitle>
+                            <CardTitle className="mb-1">
+                              {method.name}
+                            </CardTitle>
                             <CardDescription className="text-base font-medium text-purple-600">
                               {method.description}
                             </CardDescription>
-                            <p className="text-sm text-gray-900 mt-2">{method.detail}</p>
+                            <p className="text-sm text-gray-900 mt-2">
+                              {method.detail}
+                            </p>
                           </div>
                         </div>
                       </CardHeader>
@@ -245,7 +285,9 @@ export default function SupportPage() {
               <Card className="border-2 border-blue-200 bg-[image:var(--gradient-cta)]">
                 <CardHeader>
                   <CardTitle>{siteConfig.legalName}</CardTitle>
-                  <CardDescription>Based in {siteConfig.location} {siteConfig.locationFlag}</CardDescription>
+                  <CardDescription>
+                    Based in {siteConfig.location} {siteConfig.locationFlag}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-900 mb-4">
@@ -253,12 +295,20 @@ export default function SupportPage() {
                   </p>
                   <div className="space-y-2">
                     <div>
-                      <p className="text-sm font-medium text-gray-900">Support Hours</p>
-                      <p className="text-sm text-gray-900">{siteConfig.supportHours}</p>
+                      <p className="text-sm font-medium text-gray-900">
+                        Support Hours
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {siteConfig.supportHours}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-900">Response Time</p>
-                      <p className="text-sm text-gray-900">{siteConfig.responseTime}</p>
+                      <p className="text-sm font-medium text-gray-900">
+                        Response Time
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {siteConfig.responseTime}
+                      </p>
                     </div>
                   </div>
                 </CardContent>

@@ -1,15 +1,18 @@
-'use client';
+"use client";
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { MessageCircle, X, Send, Sparkles, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Holding } from '@/lib/stores/portfolio-store';
-import { PortfolioMetrics, SectorAllocation } from '@/lib/utils/portfolio-calculator';
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { MessageCircle, X, Send, Sparkles, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Holding } from "@/lib/stores/portfolio-store";
+import {
+  PortfolioMetrics,
+  SectorAllocation,
+} from "@/lib/utils/portfolio-calculator";
 
 interface Message {
   id: string;
-  role: 'user' | 'assistant';
+  role: "user" | "assistant";
   content: string;
 }
 
@@ -20,22 +23,26 @@ interface AiAdvisorProps {
 }
 
 const QUICK_QUESTIONS = [
-  'How is my portfolio performing?',
-  'What should I buy or sell?',
-  'Analyze my risk exposure',
-  'Dividend strategy recommendations',
+  "How is my portfolio performing?",
+  "What should I buy or sell?",
+  "Analyze my risk exposure",
+  "Dividend strategy recommendations",
 ];
 
-export function AiAdvisor({ holdings, metrics, sectorAllocation }: AiAdvisorProps) {
+export function AiAdvisor({
+  holdings,
+  metrics,
+  sectorAllocation,
+}: AiAdvisorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
   useEffect(() => {
@@ -53,18 +60,18 @@ export function AiAdvisor({ holdings, metrics, sectorAllocation }: AiAdvisorProp
 
     const userMessage: Message = {
       id: `msg_${Date.now()}`,
-      role: 'user',
+      role: "user",
       content: text.trim(),
     };
 
     const assistantMessage: Message = {
       id: `msg_${Date.now() + 1}`,
-      role: 'assistant',
-      content: '',
+      role: "assistant",
+      content: "",
     };
 
     setMessages((prev) => [...prev, userMessage, assistantMessage]);
-    setInput('');
+    setInput("");
     setIsStreaming(true);
 
     try {
@@ -73,9 +80,9 @@ export function AiAdvisor({ holdings, metrics, sectorAllocation }: AiAdvisorProp
         content: m.content,
       }));
 
-      const response = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text.trim(),
           context: { holdings, metrics, sectorAllocation },
@@ -85,27 +92,27 @@ export function AiAdvisor({ holdings, metrics, sectorAllocation }: AiAdvisorProp
 
       if (!response.ok) {
         const err = await response.json();
-        throw new Error(err.error || 'Failed to get response');
+        throw new Error(err.error || "Failed to get response");
       }
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
 
-      if (!reader) throw new Error('No response stream');
+      if (!reader) throw new Error("No response stream");
 
-      let buffer = '';
+      let buffer = "";
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n\n');
-        buffer = lines.pop() || '';
+        const lines = buffer.split("\n\n");
+        buffer = lines.pop() || "";
 
         for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
+          if (!line.startsWith("data: ")) continue;
           const data = line.slice(6);
-          if (data === '[DONE]') break;
+          if (data === "[DONE]") break;
 
           try {
             const parsed = JSON.parse(data);
@@ -115,8 +122,8 @@ export function AiAdvisor({ holdings, metrics, sectorAllocation }: AiAdvisorProp
                 prev.map((m) =>
                   m.id === assistantMessage.id
                     ? { ...m, content: m.content + parsed.text }
-                    : m
-                )
+                    : m,
+                ),
               );
             }
           } catch {
@@ -126,13 +133,13 @@ export function AiAdvisor({ holdings, metrics, sectorAllocation }: AiAdvisorProp
       }
     } catch (error) {
       const errorMsg =
-        error instanceof Error ? error.message : 'Something went wrong';
+        error instanceof Error ? error.message : "Something went wrong";
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantMessage.id
             ? { ...m, content: `Error: ${errorMsg}` }
-            : m
-        )
+            : m,
+        ),
       );
     } finally {
       setIsStreaming(false);
@@ -194,13 +201,13 @@ export function AiAdvisor({ holdings, metrics, sectorAllocation }: AiAdvisorProp
                 {messages.map((msg) => (
                   <div
                     key={msg.id}
-                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
                       className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
-                        msg.role === 'user'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-700 shadow-sm border border-slate-100'
+                        msg.role === "user"
+                          ? "bg-blue-600 text-white"
+                          : "bg-white text-slate-700 shadow-sm border border-slate-100"
                       }`}
                     >
                       {msg.content || (

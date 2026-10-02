@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 interface WidgetVisibility {
   weather: boolean;
@@ -31,8 +31,8 @@ interface SignageState {
 
   // Display settings
   photoIntervalMs: number;
-  temperatureUnit: 'metric' | 'imperial';
-  clockFormat: '12h' | '24h';
+  temperatureUnit: "metric" | "imperial";
+  clockFormat: "12h" | "24h";
   widgetVisibility: WidgetVisibility;
 
   // Location
@@ -52,8 +52,8 @@ interface SignageState {
   setUserName: (name: string) => void;
   setPhotoInterval: (ms: number) => void;
   setStockSymbols: (symbols: string[]) => void;
-  setTemperatureUnit: (unit: 'metric' | 'imperial') => void;
-  setClockFormat: (format: '12h' | '24h') => void;
+  setTemperatureUnit: (unit: "metric" | "imperial") => void;
+  setClockFormat: (format: "12h" | "24h") => void;
   toggleWidget: (widget: keyof WidgetVisibility) => void;
   setWeatherLocation: (location: WeatherLocation | null) => void;
   setNewsPreferences: (prefs: NewsPreferences) => void;
@@ -61,20 +61,20 @@ interface SignageState {
   resetSettings: () => void;
 }
 
-const DEFAULT_NEWS_SOURCES = ['bbc-news', 'reuters', 'the-verge', 'techcrunch'];
-const DEFAULT_NEWS_CATEGORIES = ['technology', 'business', 'science'];
+const DEFAULT_NEWS_SOURCES = ["bbc-news", "reuters", "the-verge", "techcrunch"];
+const DEFAULT_NEWS_CATEGORIES = ["technology", "business", "science"];
 
 export const useSignageStore = create<SignageState>()(
   persist(
     (set) => ({
       // Onboarding
       onboardingCompleted: false,
-      userName: '',
+      userName: "",
 
       // Display settings
       photoIntervalMs: 20000,
-      temperatureUnit: 'metric',
-      clockFormat: '12h',
+      temperatureUnit: "metric",
+      clockFormat: "12h",
       widgetVisibility: {
         weather: true,
         stocks: true,
@@ -91,7 +91,7 @@ export const useSignageStore = create<SignageState>()(
       weatherLocation: null,
 
       // Stocks
-      stockSymbols: ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
+      stockSymbols: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
 
       // News
       newsPreferences: {
@@ -122,7 +122,7 @@ export const useSignageStore = create<SignageState>()(
       resetSettings: () =>
         set({
           onboardingCompleted: false,
-          userName: '',
+          userName: "",
           weatherLocation: null,
           newsPreferences: {
             sources: DEFAULT_NEWS_SOURCES,
@@ -131,8 +131,8 @@ export const useSignageStore = create<SignageState>()(
         }),
     }),
     {
-      name: 'bundu-signage-settings',
+      name: "bundu-signage-settings",
       version: 5,
-    }
-  )
+    },
+  ),
 );

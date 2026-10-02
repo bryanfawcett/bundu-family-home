@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { API_LIMITS } from '@/lib/config/constants';
-import { withApiHandler } from '@/lib/api/with-api-handler';
-import { validateTicker, validateDateFormat } from '@/lib/types/api';
-import { findStockPrices } from '@/lib/db/supabase';
-import type { ApiResponse, StockPricePoint } from '@/lib/types/api';
+import { NextRequest, NextResponse } from "next/server";
+import { API_LIMITS } from "@/lib/config/constants";
+import { withApiHandler } from "@/lib/api/with-api-handler";
+import { validateTicker, validateDateFormat } from "@/lib/types/api";
+import { findStockPrices } from "@/lib/db/supabase";
+import type { ApiResponse, StockPricePoint } from "@/lib/types/api";
 
 /**
  * GET /api/prices?ticker=AAPL&from=2024-01-01&to=2024-12-31&limit=365
@@ -11,22 +11,22 @@ import type { ApiResponse, StockPricePoint } from '@/lib/types/api';
  */
 export const GET = withApiHandler(async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
-  const ticker = searchParams.get('ticker');
-  const from = searchParams.get('from');
-  const to = searchParams.get('to');
-  const limitParam = searchParams.get('limit');
+  const ticker = searchParams.get("ticker");
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
+  const limitParam = searchParams.get("limit");
 
   if (!ticker) {
     return NextResponse.json(
-      { error: 'Ticker parameter is required' },
-      { status: 400 }
+      { error: "Ticker parameter is required" },
+      { status: 400 },
     );
   }
 
   if (!validateTicker(ticker)) {
     return NextResponse.json(
-      { error: 'Invalid ticker symbol format' },
-      { status: 400 }
+      { error: "Invalid ticker symbol format" },
+      { status: 400 },
     );
   }
 
@@ -35,14 +35,14 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     const parsedLimit = parseInt(limitParam, 10);
     if (isNaN(parsedLimit) || parsedLimit < 1) {
       return NextResponse.json(
-        { error: 'Limit must be a positive integer' },
-        { status: 400 }
+        { error: "Limit must be a positive integer" },
+        { status: 400 },
       );
     }
     if (parsedLimit > API_LIMITS.MAX_PRICE_HISTORY_LIMIT) {
       return NextResponse.json(
         { error: `Limit cannot exceed ${API_LIMITS.MAX_PRICE_HISTORY_LIMIT}` },
-        { status: 400 }
+        { status: 400 },
       );
     }
     limit = parsedLimit;
@@ -50,15 +50,15 @@ export const GET = withApiHandler(async (request: NextRequest) => {
 
   if (from && !validateDateFormat(from)) {
     return NextResponse.json(
-      { error: 'Invalid from date format. Use YYYY-MM-DD' },
-      { status: 400 }
+      { error: "Invalid from date format. Use YYYY-MM-DD" },
+      { status: 400 },
     );
   }
 
   if (to && !validateDateFormat(to)) {
     return NextResponse.json(
-      { error: 'Invalid to date format. Use YYYY-MM-DD' },
-      { status: 400 }
+      { error: "Invalid to date format. Use YYYY-MM-DD" },
+      { status: 400 },
     );
   }
 

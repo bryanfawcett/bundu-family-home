@@ -2,15 +2,19 @@
   "name": "bundu-family",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@9.15.4",
   "scripts": {
     "dev": "next dev -p 3073",
     "build": "next build",
     "start": "next start -p 3073",
-    "lint": "eslint",
+    "lint": "vp lint",
+    "lint:eslint": "eslint",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "db:seed": "tsx scripts/seed-transactions.ts"
+    "db:seed": "tsx scripts/seed-transactions.ts",
+    "check": "vp check",
+    "fmt": "vp fmt"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.2.79",
@@ -35,6 +39,7 @@
     "zustand": "^5.0.10"
   },
   "devDependencies": {
+    "@jest/globals": "^30.2.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -50,6 +55,7 @@
     "shadcn": "3.7.0",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite-plus": "^1.0.0"
   }
 }

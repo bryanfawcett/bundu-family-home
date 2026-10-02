@@ -4,7 +4,8 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Bundu Family App",
-  description: "Portfolio tracking and digital signage platform by Nyuchi Africa",
+  description:
+    "Portfolio tracking and digital signage platform by Nyuchi Africa",
 };
 
 export default function RootLayout({

@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { ComponentErrorBoundary } from '@/components/ui/component-error-boundary';
+import { render, screen, fireEvent } from "@testing-library/react";
+import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
 // Mock the logger
-jest.mock('@/lib/utils/logger', () => ({
+jest.mock("@/lib/utils/logger", () => ({
   logger: {
     error: jest.fn(),
     info: jest.fn(),
@@ -20,57 +20,57 @@ afterAll(() => {
   console.error = originalError;
 });
 
-function ThrowError({ message = 'Test error' }: { message?: string }): null {
+function ThrowError({ message = "Test error" }: { message?: string }): null {
   throw new Error(message);
 }
 
-describe('ComponentErrorBoundary', () => {
-  it('should render children when there is no error', () => {
+describe("ComponentErrorBoundary", () => {
+  it("should render children when there is no error", () => {
     render(
       <ComponentErrorBoundary>
         <div>Working content</div>
-      </ComponentErrorBoundary>
+      </ComponentErrorBoundary>,
     );
 
-    expect(screen.getByText('Working content')).toBeInTheDocument();
+    expect(screen.getByText("Working content")).toBeInTheDocument();
   });
 
-  it('should show inline error message when child throws', () => {
+  it("should show inline error message when child throws", () => {
     render(
       <ComponentErrorBoundary name="TestWidget">
         <ThrowError />
-      </ComponentErrorBoundary>
+      </ComponentErrorBoundary>,
     );
 
-    expect(screen.getByText('TestWidget failed to load')).toBeInTheDocument();
+    expect(screen.getByText("TestWidget failed to load")).toBeInTheDocument();
   });
 
-  it('should show generic message when no name provided', () => {
+  it("should show generic message when no name provided", () => {
     render(
       <ComponentErrorBoundary>
         <ThrowError />
-      </ComponentErrorBoundary>
+      </ComponentErrorBoundary>,
     );
 
-    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
+    expect(screen.getByText("Something went wrong")).toBeInTheDocument();
   });
 
-  it('should show retry button', () => {
+  it("should show retry button", () => {
     render(
       <ComponentErrorBoundary>
         <ThrowError />
-      </ComponentErrorBoundary>
+      </ComponentErrorBoundary>,
     );
 
-    expect(screen.getByText('Retry')).toBeInTheDocument();
+    expect(screen.getByText("Retry")).toBeInTheDocument();
   });
 
-  it('should reset error state on retry', () => {
+  it("should reset error state on retry", () => {
     let shouldThrow = true;
 
     function ConditionalError() {
       if (shouldThrow) {
-        throw new Error('Conditional error');
+        throw new Error("Conditional error");
       }
       return <div>Recovered</div>;
     }
@@ -78,43 +78,43 @@ describe('ComponentErrorBoundary', () => {
     render(
       <ComponentErrorBoundary>
         <ConditionalError />
-      </ComponentErrorBoundary>
+      </ComponentErrorBoundary>,
     );
 
-    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
+    expect(screen.getByText("Something went wrong")).toBeInTheDocument();
 
     // Fix the error condition before retry
     shouldThrow = false;
 
-    fireEvent.click(screen.getByText('Retry'));
+    fireEvent.click(screen.getByText("Retry"));
 
-    expect(screen.getByText('Recovered')).toBeInTheDocument();
+    expect(screen.getByText("Recovered")).toBeInTheDocument();
   });
 
-  it('should render custom fallback when provided', () => {
+  it("should render custom fallback when provided", () => {
     render(
       <ComponentErrorBoundary fallback={<div>Custom fallback</div>}>
         <ThrowError />
-      </ComponentErrorBoundary>
+      </ComponentErrorBoundary>,
     );
 
-    expect(screen.getByText('Custom fallback')).toBeInTheDocument();
+    expect(screen.getByText("Custom fallback")).toBeInTheDocument();
   });
 
-  it('should log errors via structured logger', () => {
+  it("should log errors via structured logger", () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { logger } = require('@/lib/utils/logger');
+    const { logger } = require("@/lib/utils/logger");
 
     render(
       <ComponentErrorBoundary name="LogTest">
         <ThrowError message="logged error" />
-      </ComponentErrorBoundary>
+      </ComponentErrorBoundary>,
     );
 
     expect(logger.error).toHaveBeenCalledWith(
-      'Component error in LogTest',
+      "Component error in LogTest",
       expect.any(Error),
-      expect.any(Object)
+      expect.any(Object),
     );
   });
 });

@@ -1,7 +1,10 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { Holding } from '@/lib/stores/portfolio-store';
-import { PortfolioMetrics, SectorAllocation } from '@/lib/utils/portfolio-calculator';
-import { logger } from '@/lib/utils/logger';
+import Anthropic from "@anthropic-ai/sdk";
+import { Holding } from "@/lib/stores/portfolio-store";
+import {
+  PortfolioMetrics,
+  SectorAllocation,
+} from "@/lib/utils/portfolio-calculator";
+import { logger } from "@/lib/utils/logger";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -21,21 +24,24 @@ function buildPortfolioSummary(context: PortfolioContext): string {
       (h) =>
         `- ${h.ticker}: ${h.quantity.toFixed(2)} shares @ $${h.avgCost.toFixed(2)} avg cost, ` +
         `current $${h.currentPrice.toFixed(2)}, value $${h.marketValue.toFixed(2)}, ` +
-        `return ${h.totalReturnPercent >= 0 ? '+' : ''}${h.totalReturnPercent.toFixed(1)}% ($${h.totalReturn.toFixed(2)}), ` +
-        `dividends $${h.dividends.toFixed(2)}`
+        `return ${h.totalReturnPercent >= 0 ? "+" : ""}${h.totalReturnPercent.toFixed(1)}% ($${h.totalReturn.toFixed(2)}), ` +
+        `dividends $${h.dividends.toFixed(2)}`,
     )
-    .join('\n');
+    .join("\n");
 
   const sectorSummary = sectorAllocation
-    .map((s) => `- ${s.sector}: ${s.percent.toFixed(1)}% ($${s.value.toFixed(2)}) [${s.tickers.join(', ')}]`)
-    .join('\n');
+    .map(
+      (s) =>
+        `- ${s.sector}: ${s.percent.toFixed(1)}% ($${s.value.toFixed(2)}) [${s.tickers.join(", ")}]`,
+    )
+    .join("\n");
 
   return `
 PORTFOLIO SUMMARY:
 Total Value: $${metrics.totalValue.toFixed(2)}
 Total Cost: $${metrics.totalCost.toFixed(2)}
-Total Gain: ${metrics.totalGainPercent >= 0 ? '+' : ''}${metrics.totalGainPercent.toFixed(2)}% ($${metrics.totalGain.toFixed(2)})
-Total Return (incl. dividends): ${metrics.totalReturnPercent >= 0 ? '+' : ''}${metrics.totalReturnPercent.toFixed(2)}% ($${metrics.totalReturn.toFixed(2)})
+Total Gain: ${metrics.totalGainPercent >= 0 ? "+" : ""}${metrics.totalGainPercent.toFixed(2)}% ($${metrics.totalGain.toFixed(2)})
+Total Return (incl. dividends): ${metrics.totalReturnPercent >= 0 ? "+" : ""}${metrics.totalReturnPercent.toFixed(2)}% ($${metrics.totalReturn.toFixed(2)})
 Total Dividends: $${metrics.totalDividends.toFixed(2)}
 Number of Positions: ${holdings.length}
 
@@ -65,26 +71,26 @@ Guidelines:
 export async function generateChatResponse(
   message: string,
   context: PortfolioContext,
-  conversationHistory: Array<{ role: 'user' | 'assistant'; content: string }>
+  conversationHistory: Array<{ role: "user" | "assistant"; content: string }>,
 ) {
   const portfolioSummary = buildPortfolioSummary(context);
 
-  const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [
+  const messages: Array<{ role: "user" | "assistant"; content: string }> = [
     ...conversationHistory,
-    { role: 'user', content: message },
+    { role: "user", content: message },
   ];
 
   return anthropic.messages.stream({
-    model: 'claude-sonnet-4-6',
+    model: "claude-sonnet-4-6",
     max_tokens: 1024,
     system: [
       {
-        type: 'text',
+        type: "text",
         text: SYSTEM_PROMPT,
-        cache_control: { type: 'ephemeral' },
+        cache_control: { type: "ephemeral" },
       },
       {
-        type: 'text',
+        type: "text",
         text: portfolioSummary,
       },
     ],
@@ -96,22 +102,22 @@ export async function generateRecommendations(context: PortfolioContext) {
   const portfolioSummary = buildPortfolioSummary(context);
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+    model: "claude-sonnet-4-6",
     max_tokens: 1024,
     system: [
       {
-        type: 'text',
+        type: "text",
         text: SYSTEM_PROMPT,
-        cache_control: { type: 'ephemeral' },
+        cache_control: { type: "ephemeral" },
       },
       {
-        type: 'text',
+        type: "text",
         text: portfolioSummary,
       },
     ],
     messages: [
       {
-        role: 'user',
+        role: "user",
         content: `Analyze this portfolio and provide 3-5 actionable recommendations. For each recommendation, provide:
 1. A short title (under 10 words)
 2. A brief description (1-2 sentences)
@@ -127,7 +133,8 @@ Return ONLY the JSON array, no other text.`,
     ],
   });
 
-  const text = response.content[0].type === 'text' ? response.content[0].text : '';
+  const text =
+    response.content[0].type === "text" ? response.content[0].text : "";
 
   try {
     // Extract JSON from response (handle markdown code blocks)
@@ -137,7 +144,9 @@ Return ONLY the JSON array, no other text.`,
     }
     return [];
   } catch {
-    logger.error('Failed to parse AI recommendations', undefined, { rawText: text });
+    logger.error("Failed to parse AI recommendations", undefined, {
+      rawText: text,
+    });
     return [];
   }
 }

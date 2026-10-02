@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from "react";
 
 interface GeolocationState {
   lat: number | null;
@@ -8,12 +8,13 @@ interface GeolocationState {
 }
 
 export function useGeolocation(): GeolocationState {
-  const geolocationSupported = typeof navigator !== 'undefined' && 'geolocation' in navigator;
+  const geolocationSupported =
+    typeof navigator !== "undefined" && "geolocation" in navigator;
 
   const [state, setState] = useState<GeolocationState>({
     lat: null,
     lon: null,
-    error: geolocationSupported ? null : 'Geolocation not supported',
+    error: geolocationSupported ? null : "Geolocation not supported",
     loading: geolocationSupported,
   });
 
@@ -44,7 +45,7 @@ export function useGeolocation(): GeolocationState {
         enableHighAccuracy: false,
         timeout: 10000,
         maximumAge: 600000, // Cache for 10 minutes
-      }
+      },
     );
   }, [geolocationSupported]);
 

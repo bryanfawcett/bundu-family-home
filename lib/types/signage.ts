@@ -23,7 +23,7 @@ export interface SignagePhoto {
   filename: string;
   mimeType: string;
   creationTime: string;
-  source?: 'google' | 'unsplash';
+  source?: "google" | "unsplash";
   cameraMake?: string;
   cameraModel?: string;
   focalLength?: number;
@@ -43,7 +43,6 @@ export interface NewsHeadline {
   title: string;
   source: string;
   url: string;
-  region: 'ZW' | 'US' | 'SG';
+  region: "ZW" | "US" | "SG";
   publishedAt: string;
 }
-

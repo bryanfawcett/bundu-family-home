@@ -1,6 +1,6 @@
-import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
-import { validateSessionJWT } from '@/lib/auth/stytch-server';
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { validateSessionJWT } from "@/lib/auth/stytch-server";
 
 export default async function AdminLayout({
   children,
@@ -9,26 +9,22 @@ export default async function AdminLayout({
 }) {
   // Check authentication
   const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get('stytch_session');
+  const sessionCookie = cookieStore.get("stytch_session");
 
   if (!sessionCookie) {
-    redirect('/login?redirect=/admin');
+    redirect("/login?redirect=/admin");
   }
 
   // Validate session and get user info
   const user = await validateSessionJWT(sessionCookie.value);
 
   if (!user) {
-    redirect('/login?redirect=/admin');
+    redirect("/login?redirect=/admin");
   }
 
   // TODO: Check if user has stytch_admin role
   // This will be implemented when we add proper role checking
   // For now, allow all authenticated users to access admin
 
-  return (
-    <div className="flex min-h-screen w-full flex-col">
-      {children}
-    </div>
-  );
+  return <div className="flex min-h-screen w-full flex-col">{children}</div>;
 }

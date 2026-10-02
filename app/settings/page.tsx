@@ -1,20 +1,18 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { useAuth } from '@/lib/auth/use-auth';
+import { useEffect, useState } from "react";
 import {
-  User,
-  Tv,
-  Trash2,
-  Edit2,
-  Check,
-  X,
-  RefreshCw,
-} from 'lucide-react';
-import Link from 'next/link';
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/lib/auth/use-auth";
+import { User, Tv, Trash2, Edit2, Check, X, RefreshCw } from "lucide-react";
+import Link from "next/link";
 
 interface Device {
   id: string;
@@ -30,7 +28,7 @@ export default function SettingsPage() {
   const [devices, setDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editName, setEditName] = useState('');
+  const [editName, setEditName] = useState("");
 
   useEffect(() => {
     if (isInitialized) {
@@ -41,13 +39,13 @@ export default function SettingsPage() {
   const loadDevices = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/user/devices');
+      const response = await fetch("/api/user/devices");
       if (response.ok) {
         const data = await response.json();
         setDevices(data.devices);
       }
     } catch (error) {
-      console.error('Failed to load devices:', error);
+      console.error("Failed to load devices:", error);
     } finally {
       setLoading(false);
     }
@@ -60,42 +58,42 @@ export default function SettingsPage() {
 
   const cancelEdit = () => {
     setEditingId(null);
-    setEditName('');
+    setEditName("");
   };
 
   const saveEdit = async (deviceId: string) => {
     try {
       const response = await fetch(`/api/user/devices?id=${deviceId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: editName }),
       });
 
       if (response.ok) {
         await loadDevices();
         setEditingId(null);
-        setEditName('');
+        setEditName("");
       }
     } catch (error) {
-      console.error('Failed to update device:', error);
+      console.error("Failed to update device:", error);
     }
   };
 
   const deleteDevice = async (deviceId: string) => {
-    if (!confirm('Are you sure you want to remove this device?')) {
+    if (!confirm("Are you sure you want to remove this device?")) {
       return;
     }
 
     try {
       const response = await fetch(`/api/user/devices?id=${deviceId}`, {
-        method: 'DELETE',
+        method: "DELETE",
       });
 
       if (response.ok) {
         await loadDevices();
       }
     } catch (error) {
-      console.error('Failed to delete device:', error);
+      console.error("Failed to delete device:", error);
     }
   };
 
@@ -115,8 +113,8 @@ export default function SettingsPage() {
   }
 
   // B2B Member fields
-  const userEmail = stytchUser.email_address || 'No email';
-  const userName = dbUser?.name || stytchUser.name || userEmail.split('@')[0];
+  const userEmail = stytchUser.email_address || "No email";
+  const userName = dbUser?.name || stytchUser.name || userEmail.split("@")[0];
   const userId = stytchUser.member_id;
 
   return (
@@ -147,21 +145,29 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-900">Email</label>
+                <label className="text-sm font-medium text-gray-900">
+                  Email
+                </label>
                 <p className="text-lg">{userEmail}</p>
               </div>
               {userName && (
                 <div>
-                  <label className="text-sm font-medium text-gray-900">Name</label>
+                  <label className="text-sm font-medium text-gray-900">
+                    Name
+                  </label>
                   <p className="text-lg">{userName}</p>
                 </div>
               )}
               <div>
-                <label className="text-sm font-medium text-gray-900">User ID</label>
+                <label className="text-sm font-medium text-gray-900">
+                  User ID
+                </label>
                 <p className="font-mono text-sm text-gray-900">{userId}</p>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-900">Organization</label>
+                <label className="text-sm font-medium text-gray-900">
+                  Organization
+                </label>
                 <p className="text-lg">Bundu Family</p>
               </div>
             </CardContent>
@@ -186,7 +192,9 @@ export default function SettingsPage() {
                   onClick={loadDevices}
                   disabled={loading}
                 >
-                  <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                  <RefreshCw
+                    className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                  />
                 </Button>
               </div>
             </CardHeader>
@@ -202,20 +210,20 @@ export default function SettingsPage() {
                     No devices connected
                   </p>
                   <p className="mb-4 text-sm text-gray-900">
-                    Open{' '}
+                    Open{" "}
                     <a
                       href="https://home.bundu.family"
                       className="text-purple-600 hover:underline"
                     >
                       home.bundu.family
-                    </a>{' '}
-                    on your TV, then visit{' '}
+                    </a>{" "}
+                    on your TV, then visit{" "}
                     <Link
                       href="/link"
                       className="text-purple-600 hover:underline"
                     >
                       app.bundu.family/link
-                    </Link>{' '}
+                    </Link>{" "}
                     on your phone to pair
                   </p>
                 </div>
@@ -311,13 +319,13 @@ export default function SettingsPage() {
                 <div>
                   <p className="font-medium">Open signage on your TV</p>
                   <p className="text-sm text-gray-900">
-                    Navigate to{' '}
+                    Navigate to{" "}
                     <a
                       href="https://home.bundu.family"
                       className="text-purple-600 hover:underline"
                     >
                       home.bundu.family
-                    </a>{' '}
+                    </a>{" "}
                     on your TV or display to show the pairing screen
                   </p>
                 </div>
@@ -329,13 +337,13 @@ export default function SettingsPage() {
                 <div>
                   <p className="font-medium">Link the device</p>
                   <p className="text-sm text-gray-900">
-                    On your phone, visit{' '}
+                    On your phone, visit{" "}
                     <Link
                       href="/link"
                       className="text-purple-600 hover:underline"
                     >
                       app.bundu.family/link
-                    </Link>{' '}
+                    </Link>{" "}
                     to scan the QR code or enter the 6-digit code shown on TV
                   </p>
                 </div>
@@ -347,7 +355,8 @@ export default function SettingsPage() {
                 <div>
                   <p className="font-medium">Complete setup</p>
                   <p className="text-sm text-gray-900">
-                    Configure your device preferences and it will appear in your connected devices
+                    Configure your device preferences and it will appear in your
+                    connected devices
                   </p>
                 </div>
               </div>

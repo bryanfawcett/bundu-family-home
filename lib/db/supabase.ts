@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from "@supabase/supabase-js";
 
 /**
  * Supabase client for server-side usage.
@@ -21,7 +21,7 @@ export interface DbUser {
   name: string | null;
   phone: string | null;
   avatar_url: string | null;
-  subscription_tier: 'free' | 'pro' | 'family';
+  subscription_tier: "free" | "pro" | "family";
   subscription_expires_at: string | null;
   created_at: string;
   updated_at: string;
@@ -32,7 +32,7 @@ export interface DbTransaction {
   user_id: string;
   ticker: string;
   date: string;
-  type: 'BUY' | 'SELL' | 'DIV' | 'SPLIT';
+  type: "BUY" | "SELL" | "DIV" | "SPLIT";
   quantity: number;
   price: number;
   amount: number;
@@ -63,7 +63,7 @@ export interface DbStockPrice {
 export function getSupabaseServer() {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error(
-      'Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.'
+      "Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
     );
   }
   return createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
@@ -78,7 +78,7 @@ export function getSupabaseServer() {
 export function getSupabaseClient() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     throw new Error(
-      'Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.'
+      "Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.",
     );
   }
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -86,22 +86,27 @@ export function getSupabaseClient() {
 
 // --- User helpers ---
 
-export async function findUserByStytchId(stytchUserId: string): Promise<DbUser | null> {
+export async function findUserByStytchId(
+  stytchUserId: string,
+): Promise<DbUser | null> {
   const supabase = getSupabaseServer();
   const { data, error } = await supabase
-    .from('users')
-    .select('*')
-    .eq('stytch_user_id', stytchUserId)
+    .from("users")
+    .select("*")
+    .eq("stytch_user_id", stytchUserId)
     .single();
   if (error || !data) return null;
   return data as DbUser;
 }
 
-export async function upsertUser(stytchUserId: string, fields: { email: string; name?: string }): Promise<DbUser> {
+export async function upsertUser(
+  stytchUserId: string,
+  fields: { email: string; name?: string },
+): Promise<DbUser> {
   const supabase = getSupabaseServer();
   const now = new Date().toISOString();
   const { data, error } = await supabase
-    .from('users')
+    .from("users")
     .upsert(
       {
         stytch_user_id: stytchUserId,
@@ -109,7 +114,7 @@ export async function upsertUser(stytchUserId: string, fields: { email: string; 
         name: fields.name || null,
         updated_at: now,
       },
-      { onConflict: 'stytch_user_id' }
+      { onConflict: "stytch_user_id" },
     )
     .select()
     .single();
@@ -121,17 +126,17 @@ export async function upsertUser(stytchUserId: string, fields: { email: string; 
 
 export async function findTransactions(
   userId: string,
-  ticker?: string
+  ticker?: string,
 ): Promise<DbTransaction[]> {
   const supabase = getSupabaseServer();
   let query = supabase
-    .from('transactions')
-    .select('*')
-    .eq('user_id', userId)
-    .order('date', { ascending: false });
+    .from("transactions")
+    .select("*")
+    .eq("user_id", userId)
+    .order("date", { ascending: false });
 
   if (ticker) {
-    query = query.eq('ticker', ticker.toUpperCase());
+    query = query.eq("ticker", ticker.toUpperCase());
   }
 
   const { data, error } = await query;
@@ -144,17 +149,17 @@ export async function createTransaction(
   txn: {
     ticker: string;
     date: string;
-    type: 'BUY' | 'SELL' | 'DIV' | 'SPLIT';
+    type: "BUY" | "SELL" | "DIV" | "SPLIT";
     quantity: number;
     price: number;
     amount: number;
     fees?: number;
     notes?: string;
-  }
+  },
 ): Promise<DbTransaction> {
   const supabase = getSupabaseServer();
   const { data, error } = await supabase
-    .from('transactions')
+    .from("transactions")
     .insert({
       user_id: userId,
       ticker: txn.ticker.toUpperCase(),
@@ -172,13 +177,16 @@ export async function createTransaction(
   return data as DbTransaction;
 }
 
-export async function deleteTransaction(id: string, userId: string): Promise<boolean> {
+export async function deleteTransaction(
+  id: string,
+  userId: string,
+): Promise<boolean> {
   const supabase = getSupabaseServer();
   const { error, count } = await supabase
-    .from('transactions')
-    .delete({ count: 'exact' })
-    .eq('id', id)
-    .eq('user_id', userId);
+    .from("transactions")
+    .delete({ count: "exact" })
+    .eq("id", id)
+    .eq("user_id", userId);
   if (error) throw new Error(`Failed to delete transaction: ${error.message}`);
   return (count ?? 0) > 0;
 }
@@ -187,20 +195,20 @@ export async function deleteTransaction(id: string, userId: string): Promise<boo
 
 export async function findStockPrices(
   ticker: string,
-  options?: { from?: string; to?: string; limit?: number }
+  options?: { from?: string; to?: string; limit?: number },
 ): Promise<DbStockPrice[]> {
   const supabase = getSupabaseServer();
   let query = supabase
-    .from('stock_prices')
-    .select('*')
-    .eq('ticker', ticker.toUpperCase())
-    .order('date', { ascending: false });
+    .from("stock_prices")
+    .select("*")
+    .eq("ticker", ticker.toUpperCase())
+    .order("date", { ascending: false });
 
   if (options?.from) {
-    query = query.gte('date', options.from);
+    query = query.gte("date", options.from);
   }
   if (options?.to) {
-    query = query.lte('date', options.to);
+    query = query.lte("date", options.to);
   }
   if (options?.limit) {
     query = query.limit(options.limit);
@@ -221,23 +229,21 @@ export async function upsertStockPrice(
     close: number;
     volume: number;
     vwap?: number;
-  }
+  },
 ): Promise<void> {
   const supabase = getSupabaseServer();
-  const { error } = await supabase
-    .from('stock_prices')
-    .upsert(
-      {
-        ticker: ticker.toUpperCase(),
-        date,
-        open: price.open,
-        high: price.high,
-        low: price.low,
-        close: price.close,
-        volume: price.volume,
-        vwap: price.vwap || null,
-      },
-      { onConflict: 'ticker,date' }
-    );
+  const { error } = await supabase.from("stock_prices").upsert(
+    {
+      ticker: ticker.toUpperCase(),
+      date,
+      open: price.open,
+      high: price.high,
+      low: price.low,
+      close: price.close,
+      volume: price.volume,
+      vwap: price.vwap || null,
+    },
+    { onConflict: "ticker,date" },
+  );
   if (error) throw new Error(`Failed to upsert stock price: ${error.message}`);
 }

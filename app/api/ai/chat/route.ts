@@ -1,12 +1,12 @@
-import { NextRequest } from 'next/server';
-import { generateChatResponse, PortfolioContext } from '@/lib/api/ai';
-import { withApiHandler } from '@/lib/api/with-api-handler';
+import { NextRequest } from "next/server";
+import { generateChatResponse, PortfolioContext } from "@/lib/api/ai";
+import { withApiHandler } from "@/lib/api/with-api-handler";
 
 export const POST = withApiHandler(async (request: NextRequest) => {
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json(
-      { error: 'Anthropic API key not configured' },
-      { status: 503 }
+      { error: "Anthropic API key not configured" },
+      { status: 503 },
     );
   }
 
@@ -14,21 +14,17 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   const { message, context, history } = body as {
     message: string;
     context: PortfolioContext;
-    history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+    history?: Array<{ role: "user" | "assistant"; content: string }>;
   };
 
   if (!message || !context) {
     return Response.json(
-      { error: 'Missing message or context' },
-      { status: 400 }
+      { error: "Missing message or context" },
+      { status: 400 },
     );
   }
 
-  const stream = await generateChatResponse(
-    message,
-    context,
-    history || []
-  );
+  const stream = await generateChatResponse(message, context, history || []);
 
   // Return as streaming response
   const encoder = new TextEncoder();
@@ -37,20 +33,22 @@ export const POST = withApiHandler(async (request: NextRequest) => {
       try {
         for await (const event of stream) {
           if (
-            event.type === 'content_block_delta' &&
-            event.delta.type === 'text_delta'
+            event.type === "content_block_delta" &&
+            event.delta.type === "text_delta"
           ) {
             controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ text: event.delta.text })}\n\n`)
+              encoder.encode(
+                `data: ${JSON.stringify({ text: event.delta.text })}\n\n`,
+              ),
             );
           }
         }
-        controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         controller.close();
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Stream error';
+        const errorMsg = err instanceof Error ? err.message : "Stream error";
         controller.enqueue(
-          encoder.encode(`data: ${JSON.stringify({ error: errorMsg })}\n\n`)
+          encoder.encode(`data: ${JSON.stringify({ error: errorMsg })}\n\n`),
         );
         controller.close();
       }
@@ -59,9 +57,9 @@ export const POST = withApiHandler(async (request: NextRequest) => {
 
   return new Response(readableStream, {
     headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      Connection: 'keep-alive',
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
     },
   });
 });

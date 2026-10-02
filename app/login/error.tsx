@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import { logger } from '@/lib/utils/logger';
+import { useEffect } from "react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { logger } from "@/lib/utils/logger";
 
 export default function LoginError({
   error,
@@ -12,7 +12,7 @@ export default function LoginError({
   reset: () => void;
 }) {
   useEffect(() => {
-    logger.error('Login error', error);
+    logger.error("Login error", error);
   }, [error]);
 
   return (

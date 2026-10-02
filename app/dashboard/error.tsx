@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import { logger } from '@/lib/utils/logger';
+import { useEffect } from "react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { logger } from "@/lib/utils/logger";
 
 export default function DashboardError({
   error,
@@ -12,7 +12,7 @@ export default function DashboardError({
   reset: () => void;
 }) {
   useEffect(() => {
-    logger.error('Dashboard error', error);
+    logger.error("Dashboard error", error);
   }, [error]);
 
   return (
@@ -25,7 +25,7 @@ export default function DashboardError({
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong loading the dashboard. Your data is safe.
         </p>
-        {process.env.NODE_ENV !== 'production' && (
+        {process.env.NODE_ENV !== "production" && (
           <pre className="mt-4 overflow-auto rounded-lg bg-muted p-3 text-xs text-foreground">
             {error.message}
           </pre>

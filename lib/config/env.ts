@@ -68,7 +68,7 @@ export interface EnvConfig {
 export function validateEnv(): EnvConfig {
   const config: EnvConfig = {
     couchdb: {
-      url: process.env.COUCHDB_URL || 'http://localhost:5984',
+      url: process.env.COUCHDB_URL || "http://localhost:5984",
       user: process.env.COUCHDB_USER || null,
       password: process.env.COUCHDB_PASSWORD || null,
       isConfigured: !!process.env.COUCHDB_URL,
@@ -82,21 +82,27 @@ export function validateEnv(): EnvConfig {
         !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     },
     mongodb: {
-      uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/bundu-portfolio',
+      uri:
+        process.env.MONGODB_URI || "mongodb://localhost:27017/bundu-portfolio",
       isConfigured: !!process.env.MONGODB_URI,
     },
     apis: {
       polygon: {
         key: process.env.NEXT_PUBLIC_POLYGON_API_KEY || null,
         isConfigured: !!process.env.NEXT_PUBLIC_POLYGON_API_KEY,
-        isPlaceholder: process.env.NEXT_PUBLIC_POLYGON_API_KEY === 'your_polygon_api_key_here',
+        isPlaceholder:
+          process.env.NEXT_PUBLIC_POLYGON_API_KEY ===
+          "your_polygon_api_key_here",
       },
     },
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || null,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || null,
-      redirectUri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3073/api/auth/google/callback',
-      isConfigured: !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
+      redirectUri:
+        process.env.GOOGLE_REDIRECT_URI ||
+        "http://localhost:3073/api/auth/google/callback",
+      isConfigured:
+        !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
     },
     openWeatherMap: {
       key: process.env.NEXT_PUBLIC_OPENWEATHERMAP_API_KEY || null,
@@ -104,8 +110,8 @@ export function validateEnv(): EnvConfig {
     },
     signage: {
       stockSymbols: process.env.SIGNAGE_STOCK_SYMBOLS
-        ? process.env.SIGNAGE_STOCK_SYMBOLS.split(',').map(s => s.trim())
-        : ['AAPL', 'MSFT', 'GOOG', 'AMZN', 'TSLA'],
+        ? process.env.SIGNAGE_STOCK_SYMBOLS.split(",").map((s) => s.trim())
+        : ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
       photosAlbumId: process.env.SIGNAGE_GOOGLE_PHOTOS_ALBUM_ID || null,
     },
     stytch: {
@@ -130,25 +136,25 @@ export function validateEnv(): EnvConfig {
   // Validation warnings
   if (!config.couchdb.isConfigured) {
     console.info(
-      'ℹ️  COUCHDB_URL not set. Using default: http://localhost:5984'
+      "ℹ️  COUCHDB_URL not set. Using default: http://localhost:5984",
     );
   }
 
   if (!config.supabase.isConfigured) {
     console.warn(
-      '⚠️  Supabase not configured. Financial data features will not work.'
+      "⚠️  Supabase not configured. Financial data features will not work.",
     );
   }
 
   if (config.mongodb.isConfigured) {
     console.info(
-      'ℹ️  MongoDB still configured (legacy). Migration to CouchDB + Supabase in progress.'
+      "ℹ️  MongoDB still configured (legacy). Migration to CouchDB + Supabase in progress.",
     );
   }
 
   if (config.apis.polygon.isPlaceholder) {
     console.warn(
-      '⚠️  Polygon API key is set to placeholder value. Using Yahoo Finance fallback for stock data.'
+      "⚠️  Polygon API key is set to placeholder value. Using Yahoo Finance fallback for stock data.",
     );
   }
 

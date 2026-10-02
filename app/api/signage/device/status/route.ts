@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 import {
   devicesDb,
   signageSettingsDb,
   findOneBySelector,
   generateUniqueDeviceCode,
   type CouchSignageSettings,
-} from '@/lib/db/couchdb';
+} from "@/lib/db/couchdb";
 
 /**
  * GET /api/signage/device/status?deviceId=xxx
@@ -14,12 +14,12 @@ import {
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const deviceId = searchParams.get('deviceId');
+    const deviceId = searchParams.get("deviceId");
 
     if (!deviceId) {
       return NextResponse.json(
-        { error: 'Device ID is required' },
-        { status: 400 }
+        { error: "Device ID is required" },
+        { status: 400 },
       );
     }
 
@@ -29,10 +29,7 @@ export async function GET(request: NextRequest) {
     try {
       device = await db.get(deviceId);
     } catch {
-      return NextResponse.json(
-        { error: 'Device not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Device not found" }, { status: 404 });
     }
 
     // Update last seen
@@ -89,10 +86,10 @@ export async function GET(request: NextRequest) {
         : null,
     });
   } catch (error) {
-    console.error('Device status error:', error);
+    console.error("Device status error:", error);
     return NextResponse.json(
-      { error: 'Failed to get device status' },
-      { status: 500 }
+      { error: "Failed to get device status" },
+      { status: 500 },
     );
   }
 }

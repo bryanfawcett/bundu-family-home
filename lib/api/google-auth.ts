@@ -3,32 +3,35 @@ import {
   findOneBySelector,
   upsertBySelector,
   type CouchGoogleToken,
-} from '@/lib/db/couchdb';
+} from "@/lib/db/couchdb";
 
-const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
-const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const GOOGLE_REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
+const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 
 const SCOPES = [
-  'https://www.googleapis.com/auth/calendar.readonly',
-  'https://www.googleapis.com/auth/tasks.readonly',
-  'https://www.googleapis.com/auth/photoslibrary.readonly',
+  "https://www.googleapis.com/auth/calendar.readonly",
+  "https://www.googleapis.com/auth/tasks.readonly",
+  "https://www.googleapis.com/auth/photoslibrary.readonly",
 ];
 
 function getClientId(): string {
   const id = process.env.GOOGLE_CLIENT_ID;
-  if (!id) throw new Error('GOOGLE_CLIENT_ID is not configured');
+  if (!id) throw new Error("GOOGLE_CLIENT_ID is not configured");
   return id;
 }
 
 function getClientSecret(): string {
   const secret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!secret) throw new Error('GOOGLE_CLIENT_SECRET is not configured');
+  if (!secret) throw new Error("GOOGLE_CLIENT_SECRET is not configured");
   return secret;
 }
 
 function getRedirectUri(): string {
-  return process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3123/api/auth/google/callback';
+  return (
+    process.env.GOOGLE_REDIRECT_URI ||
+    "http://localhost:3123/api/auth/google/callback"
+  );
 }
 
 /**
@@ -38,15 +41,15 @@ export function getAuthUrl(userId?: string): string {
   const params = new URLSearchParams({
     client_id: getClientId(),
     redirect_uri: getRedirectUri(),
-    response_type: 'code',
-    scope: SCOPES.join(' '),
-    access_type: 'offline',
-    prompt: 'consent',
+    response_type: "code",
+    scope: SCOPES.join(" "),
+    access_type: "offline",
+    prompt: "consent",
   });
 
   // Include userId in state for callback to associate token with user
   if (userId) {
-    params.set('state', userId);
+    params.set("state", userId);
   }
 
   return `${GOOGLE_AUTH_URL}?${params.toString()}`;
@@ -57,16 +60,19 @@ export function getAuthUrl(userId?: string): string {
  * @param code OAuth authorization code
  * @param userId User ID to associate token with
  */
-export async function exchangeCode(code: string, userId?: string): Promise<void> {
+export async function exchangeCode(
+  code: string,
+  userId?: string,
+): Promise<void> {
   const response = await fetch(GOOGLE_TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       code,
       client_id: getClientId(),
       client_secret: getClientSecret(),
       redirect_uri: getRedirectUri(),
-      grant_type: 'authorization_code',
+      grant_type: "authorization_code",
     }),
   });
 
@@ -82,9 +88,12 @@ export async function exchangeCode(code: string, userId?: string): Promise<void>
   let userEmail: string | undefined;
   let userPhoto: string | undefined;
   try {
-    const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: { Authorization: `Bearer ${data.access_token}` },
-    });
+    const profileRes = await fetch(
+      "https://www.googleapis.com/oauth2/v2/userinfo",
+      {
+        headers: { Authorization: `Bearer ${data.access_token}` },
+      },
+    );
     if (profileRes.ok) {
       const profile = await profileRes.json();
       userName = profile.name;
@@ -110,15 +119,18 @@ export async function exchangeCode(code: string, userId?: string): Promise<void>
   } as Partial<CouchGoogleToken>);
 }
 
-async function refreshAccessToken(refreshToken: string, userId?: string): Promise<string> {
+async function refreshAccessToken(
+  refreshToken: string,
+  userId?: string,
+): Promise<string> {
   const response = await fetch(GOOGLE_TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: getClientId(),
       client_secret: getClientSecret(),
       refresh_token: refreshToken,
-      grant_type: 'refresh_token',
+      grant_type: "refresh_token",
     }),
   });
 
@@ -135,7 +147,9 @@ async function refreshAccessToken(refreshToken: string, userId?: string): Promis
 
   if (existing) {
     existing.accessToken = data.access_token;
-    existing.expiresAt = new Date(Date.now() + data.expires_in * 1000).toISOString();
+    existing.expiresAt = new Date(
+      Date.now() + data.expires_in * 1000,
+    ).toISOString();
     existing.updatedAt = new Date().toISOString();
     await db.insert(existing);
   }
@@ -153,7 +167,7 @@ export async function getValidToken(userId?: string): Promise<string> {
   const token = await findOneBySelector<CouchGoogleToken>(db, selector);
 
   if (!token) {
-    throw new Error('Not authenticated with Google');
+    throw new Error("Not authenticated with Google");
   }
 
   // Refresh if expiring within 5 minutes
@@ -186,9 +200,12 @@ export async function isAuthenticated(userId?: string): Promise<{
     // Backfill profile data if missing
     if (!token.userName && token.accessToken) {
       try {
-        const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-          headers: { Authorization: `Bearer ${token.accessToken}` },
-        });
+        const profileRes = await fetch(
+          "https://www.googleapis.com/oauth2/v2/userinfo",
+          {
+            headers: { Authorization: `Bearer ${token.accessToken}` },
+          },
+        );
         if (profileRes.ok) {
           const profile = await profileRes.json();
           if (profile.name || profile.email) {
@@ -229,8 +246,8 @@ export async function revokeToken(userId?: string): Promise<void> {
   if (token) {
     try {
       await fetch(`${GOOGLE_REVOKE_URL}?token=${token.accessToken}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
     } catch {
       // Revocation is best-effort

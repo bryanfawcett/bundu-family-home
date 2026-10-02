@@ -1,4 +1,4 @@
-import nano from 'nano';
+import nano from "nano";
 
 /**
  * CouchDB client singleton for server-side usage.
@@ -7,7 +7,7 @@ import nano from 'nano';
  * Local dev: docker run -d -p 5984:5984 -e COUCHDB_USER=admin -e COUCHDB_PASSWORD=password apache/couchdb:3
  */
 
-const COUCHDB_URL = process.env.COUCHDB_URL || 'http://localhost:5984';
+const COUCHDB_URL = process.env.COUCHDB_URL || "http://localhost:5984";
 const COUCHDB_USER = process.env.COUCHDB_USER;
 const COUCHDB_PASSWORD = process.env.COUCHDB_PASSWORD;
 
@@ -38,10 +38,10 @@ const couch = getCouchClient();
 
 // Database names
 const DB_NAMES = {
-  devices: 'mukoko_devices',
-  googleTokens: 'mukoko_google_tokens',
-  signageSettings: 'mukoko_signage_settings',
-  stocks: 'mukoko_stocks',
+  devices: "mukoko_devices",
+  googleTokens: "mukoko_google_tokens",
+  signageSettings: "mukoko_signage_settings",
+  stocks: "mukoko_stocks",
 } as const;
 
 // Track which databases have been initialized
@@ -74,7 +74,7 @@ export interface CouchDevice {
   userId: string | null;
   deviceCode: string;
   name: string;
-  type: 'tv' | 'tablet' | 'other';
+  type: "tv" | "tablet" | "other";
   isPaired: boolean;
   lastSeenAt: string;
   pairingExpiresAt: string;
@@ -106,8 +106,8 @@ export interface CouchSignageSettings {
   onboardingCompleted: boolean;
   userName: string;
   photoIntervalMs: number;
-  temperatureUnit: 'metric' | 'imperial';
-  clockFormat: '12h' | '24h';
+  temperatureUnit: "metric" | "imperial";
+  clockFormat: "12h" | "24h";
   widgetVisibility: {
     weather: boolean;
     stocks: boolean;
@@ -140,7 +140,7 @@ export interface CouchStock {
   description?: string;
   isActive: boolean;
   lastUpdated: string;
-  dataSource: 'polygon' | 'yahoo' | 'manual';
+  dataSource: "polygon" | "yahoo" | "manual";
   fetchEnabled: boolean;
   createdAt: string;
   updatedAt: string;
@@ -149,8 +149,10 @@ export interface CouchStock {
 // --- Database Accessors ---
 
 export const devicesDb = () => getDb<CouchDevice>(DB_NAMES.devices);
-export const googleTokensDb = () => getDb<CouchGoogleToken>(DB_NAMES.googleTokens);
-export const signageSettingsDb = () => getDb<CouchSignageSettings>(DB_NAMES.signageSettings);
+export const googleTokensDb = () =>
+  getDb<CouchGoogleToken>(DB_NAMES.googleTokens);
+export const signageSettingsDb = () =>
+  getDb<CouchSignageSettings>(DB_NAMES.signageSettings);
 export const stocksDb = () => getDb<CouchStock>(DB_NAMES.stocks);
 
 // --- Helper: find by field (CouchDB view alternative using Mango queries) ---
@@ -158,7 +160,10 @@ export const stocksDb = () => getDb<CouchStock>(DB_NAMES.stocks);
 /**
  * Ensure a Mango index exists for a given field.
  */
-async function ensureIndex<T>(db: nano.DocumentScope<T>, fields: string[]): Promise<void> {
+async function ensureIndex<T>(
+  db: nano.DocumentScope<T>,
+  fields: string[],
+): Promise<void> {
   try {
     await db.createIndex({ index: { fields } });
   } catch {
@@ -172,7 +177,7 @@ async function ensureIndex<T>(db: nano.DocumentScope<T>, fields: string[]): Prom
 export async function findBySelector<T>(
   db: nano.DocumentScope<T>,
   selector: Record<string, unknown>,
-  options?: { sort?: Array<Record<string, 'asc' | 'desc'>>; limit?: number }
+  options?: { sort?: Array<Record<string, "asc" | "desc">>; limit?: number },
 ): Promise<T[]> {
   // Ensure indexes for the fields in the selector
   const fields = Object.keys(selector);
@@ -182,7 +187,9 @@ export async function findBySelector<T>(
 
   const result = await db.find({
     selector: selector as nano.MangoSelector,
-    sort: options?.sort as unknown as Array<string | Record<string, 'asc' | 'desc'>>,
+    sort: options?.sort as unknown as Array<
+      string | Record<string, "asc" | "desc">
+    >,
     limit: options?.limit,
   });
   return result.docs as T[];
@@ -193,19 +200,23 @@ export async function findBySelector<T>(
  */
 export async function findOneBySelector<T>(
   db: nano.DocumentScope<T>,
-  selector: Record<string, unknown>
+  selector: Record<string, unknown>,
 ): Promise<(T & { _id: string; _rev: string }) | null> {
   const results = await findBySelector(db, selector, { limit: 1 });
-  return results.length > 0 ? results[0] as T & { _id: string; _rev: string } : null;
+  return results.length > 0
+    ? (results[0] as T & { _id: string; _rev: string })
+    : null;
 }
 
 /**
  * Upsert a document: find by selector, update if exists, create if not.
  */
-export async function upsertBySelector<T extends { _id?: string; _rev?: string }>(
+export async function upsertBySelector<
+  T extends { _id?: string; _rev?: string },
+>(
   db: nano.DocumentScope<T>,
   selector: Record<string, unknown>,
-  data: Partial<T>
+  data: Partial<T>,
 ): Promise<T & { _id: string; _rev: string }> {
   const existing = await findOneBySelector(db, selector);
   const now = new Date().toISOString();
@@ -213,11 +224,17 @@ export async function upsertBySelector<T extends { _id?: string; _rev?: string }
   if (existing) {
     const updated = { ...existing, ...data, updatedAt: now };
     const response = await db.insert(updated as T & nano.MaybeDocument);
-    return { ...updated, _id: response.id, _rev: response.rev } as T & { _id: string; _rev: string };
+    return { ...updated, _id: response.id, _rev: response.rev } as T & {
+      _id: string;
+      _rev: string;
+    };
   } else {
     const newDoc = { ...data, createdAt: now, updatedAt: now } as unknown as T;
     const response = await db.insert(newDoc as T & nano.MaybeDocument);
-    return { ...newDoc, _id: response.id, _rev: response.rev } as T & { _id: string; _rev: string };
+    return { ...newDoc, _id: response.id, _rev: response.rev } as T & {
+      _id: string;
+      _rev: string;
+    };
   }
 }
 
@@ -240,7 +257,9 @@ export async function generateUniqueDeviceCode(): Promise<string> {
 
   while (exists) {
     code = generateDeviceCode();
-    const found = await findOneBySelector<CouchDevice>(db, { deviceCode: code });
+    const found = await findOneBySelector<CouchDevice>(db, {
+      deviceCode: code,
+    });
     exists = !!found;
   }
 

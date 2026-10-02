@@ -1,4 +1,4 @@
-import * as stytch from 'stytch';
+import * as stytch from "stytch";
 
 let client: stytch.Client | null = null;
 
@@ -8,7 +8,7 @@ export function getStytchClient(): stytch.Client {
     const secret = process.env.STYTCH_SECRET;
 
     if (!projectId || !secret) {
-      throw new Error('Stytch credentials not configured');
+      throw new Error("Stytch credentials not configured");
     }
 
     client = new stytch.Client({
@@ -29,7 +29,9 @@ export interface AuthenticatedUser {
 /**
  * Validate a Stytch session token and return user info
  */
-export async function validateSession(sessionToken: string): Promise<AuthenticatedUser | null> {
+export async function validateSession(
+  sessionToken: string,
+): Promise<AuthenticatedUser | null> {
   try {
     const stytchClient = getStytchClient();
     const response = await stytchClient.sessions.authenticate({
@@ -46,9 +48,9 @@ export async function validateSession(sessionToken: string): Promise<Authenticat
 
     return {
       userId: userResponse.user_id,
-      email: userResponse.emails[0]?.email || '',
+      email: userResponse.emails[0]?.email || "",
       name: userResponse.name?.first_name
-        ? `${userResponse.name.first_name} ${userResponse.name.last_name || ''}`.trim()
+        ? `${userResponse.name.first_name} ${userResponse.name.last_name || ""}`.trim()
         : undefined,
     };
   } catch {
@@ -59,7 +61,9 @@ export async function validateSession(sessionToken: string): Promise<Authenticat
 /**
  * Validate a session JWT (for middleware)
  */
-export async function validateSessionJWT(jwt: string): Promise<AuthenticatedUser | null> {
+export async function validateSessionJWT(
+  jwt: string,
+): Promise<AuthenticatedUser | null> {
   try {
     const stytchClient = getStytchClient();
     const response = await stytchClient.sessions.authenticateJwt({
@@ -76,9 +80,9 @@ export async function validateSessionJWT(jwt: string): Promise<AuthenticatedUser
 
     return {
       userId: userResponse.user_id,
-      email: userResponse.emails[0]?.email || '',
+      email: userResponse.emails[0]?.email || "",
       name: userResponse.name?.first_name
-        ? `${userResponse.name.first_name} ${userResponse.name.last_name || ''}`.trim()
+        ? `${userResponse.name.first_name} ${userResponse.name.last_name || ""}`.trim()
         : undefined,
     };
   } catch {

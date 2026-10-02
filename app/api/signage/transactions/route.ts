@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { devicesDb, type CouchDevice } from '@/lib/db/couchdb';
-import { findTransactions } from '@/lib/db/supabase';
-import { legacyTransactions } from '@/data/legacy-transactions';
+import { NextRequest, NextResponse } from "next/server";
+import { devicesDb, type CouchDevice } from "@/lib/db/couchdb";
+import { findTransactions } from "@/lib/db/supabase";
+import { legacyTransactions } from "@/data/legacy-transactions";
 
 /**
  * GET /api/signage/transactions?deviceId=xxx
@@ -10,7 +10,7 @@ import { legacyTransactions } from '@/data/legacy-transactions';
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const deviceId = searchParams.get('deviceId');
+  const deviceId = searchParams.get("deviceId");
 
   try {
     let userId: string | null = null;
@@ -19,7 +19,9 @@ export async function GET(request: NextRequest) {
     if (deviceId) {
       try {
         const db = await devicesDb();
-        const device = await db.get(deviceId) as CouchDevice & { _id: string };
+        const device = (await db.get(deviceId)) as CouchDevice & {
+          _id: string;
+        };
         if (device?.userId && device.isPaired) {
           userId = device.userId;
         }
