@@ -140,10 +140,12 @@ Cloudflare Tunnel. It is kept for reference; Vercel is where the site runs.
 
 ## CI
 
-| Workflow   | Trigger               | What it does                                                                    |
-| ---------- | --------------------- | ------------------------------------------------------------------------------- |
-| `ci.yml`   | Push and PR to `main` | Lint and test on Node 20 / pnpm 9                                               |
-| `lint.yml` | Push and PR           | The org lint gate — actionlint, JSON validity, prettier, markdownlint, yamllint |
+| Workflow | Trigger               | What it does                      |
+| -------- | --------------------- | --------------------------------- |
+| `ci.yml` | Push and PR to `main` | Lint and test on Node 20 / pnpm 9 |
+
+The org lint gate (actionlint, JSON validity, prettier, markdownlint,
+yamllint) is not a workflow in this repo: the org ruleset runs it on every PR.
 
 ## Contributing
 
