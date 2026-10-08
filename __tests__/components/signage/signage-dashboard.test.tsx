@@ -1,57 +1,29 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
 import { ErrorBoundary } from "@/components/error-boundary";
 
-// Mock the hooks
-jest.mock("@/lib/hooks/use-signage-data", () => ({
-  useAuthStatus: () => ({
-    data: { authenticated: false, scopes: [] },
-    isLoading: false,
-  }),
-}));
-
-jest.mock("@/lib/stores/signage-store", () => ({
-  useSignageStore: jest.fn(
-    (selector: ((state: Record<string, unknown>) => unknown) | undefined) => {
-      const mockState = {
-        onboardingCompleted: false,
-        userName: "",
-        photoIntervalMs: 20000,
-        temperatureUnit: "metric",
-        clockFormat: "12h",
-        widgetVisibility: {
-          weather: true,
-          stocks: true,
-          calendar: true,
-          tasks: true,
-          photoMeta: false,
-          clock: true,
-          portfolio: true,
-          rates: true,
-          news: true,
-        },
-        weatherLocation: null,
-        stockSymbols: ["AAPL", "MSFT", "GOOG"],
-        newsPreferences: { sources: [], categories: [] },
-        selectedCalendarId: null,
-        setUserName: jest.fn(),
-        setWeatherLocation: jest.fn(),
-        setNewsPreferences: jest.fn(),
-        setStockSymbols: jest.fn(),
-        setPhotoInterval: jest.fn(),
-        setTemperatureUnit: jest.fn(),
-        setClockFormat: jest.fn(),
-        setSelectedCalendarId: jest.fn(),
-        completeOnboarding: jest.fn(),
-      };
-      if (typeof selector === "function") {
-        return selector(mockState);
-      }
-      return mockState;
+jest.mock("@/lib/stores/signage-store", () => {
+  const mockState = {
+    clockFormat: "12h",
+    widgetVisibility: {
+      weather: true,
+      stocks: true,
+      clock: true,
+      rates: true,
+      news: true,
     },
-  ),
-}));
+    // Location already set, so the dashboard does not auto-detect it
+    weatherLocation: { lat: 1, lon: 1, name: "Harare" },
+    setWeatherLocation: jest.fn(),
+  };
+  const useSignageStore = jest.fn(
+    (selector: ((state: Record<string, unknown>) => unknown) | undefined) =>
+      typeof selector === "function" ? selector(mockState) : mockState,
+  );
+  Object.assign(useSignageStore, { getState: () => mockState });
+  return { useSignageStore };
+});
 
 jest.mock("@/lib/hooks/use-wake-lock", () => ({
   useWakeLock: () => {},
@@ -61,22 +33,13 @@ jest.mock("@/lib/hooks/use-fullscreen", () => ({
   useFullscreen: () => ({ toggle: jest.fn() }),
 }));
 
-jest.mock("@/components/signage/photo-slideshow", () => ({
-  PhotoSlideshow: () => (
-    <div data-testid="photo-slideshow">Photo Slideshow</div>
-  ),
-}));
-
 jest.mock("@/components/signage/widget-overlay", () => ({
   WidgetOverlay: () => <div data-testid="widget-overlay">Widget Overlay</div>,
 }));
 
-jest.mock("@/components/signage/device-pairing", () => ({
-  DevicePairing: () => <div data-testid="device-pairing">Device Pairing</div>,
-}));
-
 describe("SignageDashboard", () => {
   let queryClient: QueryClient;
+  let fetchMock: jest.Mock;
 
   beforeEach(() => {
     queryClient = new QueryClient({
@@ -84,31 +47,32 @@ describe("SignageDashboard", () => {
         queries: { retry: false },
       },
     });
-    // Clear localStorage
     localStorage.clear();
+    fetchMock = jest.fn();
+    global.fetch = fetchMock as unknown as typeof fetch;
   });
 
-  it("should render loading spinner initially", () => {
-    const { container } = render(
-      <QueryClientProvider client={queryClient}>
-        <SignageDashboard />
-      </QueryClientProvider>,
-    );
-
-    // Verify component renders without crashing
-    expect(container).toBeInTheDocument();
-  });
-
-  it("should show device pairing screen when device is not paired", async () => {
+  it("renders the dashboard straight away with local settings", () => {
     render(
       <QueryClientProvider client={queryClient}>
         <SignageDashboard />
       </QueryClientProvider>,
     );
 
-    await waitFor(() => {
-      expect(screen.getByTestId("device-pairing")).toBeInTheDocument();
-    });
+    expect(screen.getByTestId("widget-overlay")).toBeInTheDocument();
+  });
+
+  it("does not call the removed device pairing endpoints", () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SignageDashboard />
+      </QueryClientProvider>,
+    );
+
+    const calledUrls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(calledUrls.some((url) => url.includes("/api/signage/device/"))).toBe(
+      false,
+    );
   });
 
   it("should be wrapped in ErrorBoundary for error protection", () => {
@@ -120,7 +84,6 @@ describe("SignageDashboard", () => {
       </ErrorBoundary>,
     );
 
-    // Verify ErrorBoundary is rendering the content
     expect(container).toBeInTheDocument();
   });
 });

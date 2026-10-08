@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchAllStockPrices } from "@/lib/services/price-fetcher";
+import { isCronAuthorized } from "@/lib/api/cron-auth";
 
 /**
  * GET /api/cron/prices
  *
  * Vercel Cron Job endpoint for fetching stock prices.
- * Replaces the old PM2 price-fetcher background process.
+ * Requires CRON_SECRET (fails closed with 401 when it is unset).
  *
  * Cron schedules (configured in vercel.json):
  *   - Every 5 min during market hours (9:30-16:00 ET, Mon-Fri)
@@ -20,11 +21,8 @@ import { fetchAllStockPrices } from "@/lib/services/price-fetcher";
  *   - (none)         → market hours fetch (checks ET time window)
  */
 export async function GET(request: NextRequest) {
-  // Verify cron secret — Vercel sends it as Authorization: Bearer <secret>
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // Vercel sends the secret as Authorization: Bearer <CRON_SECRET>
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -1,8 +1,7 @@
 # Mukoko Home
 
-> A smart home interface and digital wall for families — photos, calendar,
-> weather, news and a stock portfolio on any TV, with an AI assistant that
-> reads your email and acts on your behalf.
+> A smart home interface and digital wall for families — clock, weather,
+> news, exchange rates and a stock ticker on any TV.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
@@ -18,52 +17,44 @@
 
 ## What it is
 
-Mukoko Home turns a television or a spare display into a family hub. It runs
-three things that share one account and one screen:
+Mukoko Home turns a television or a spare display into a family hub. This
+codebase is legacy and is being rebuilt
+([#24](https://github.com/mukoko-dev/mukoko-home/issues/24)); sign-in moves to
+Mukoko (WorkOS) in the rebuild. Until then there is no sign-in here: the
+retired Stytch, Google OAuth (Photos, Calendar, Tasks) and OpenWeatherMap
+integrations have been removed. The portfolio, device pairing and AI features
+needed a signed-in user, so `/dashboard`, `/settings` and `/setup` show a
+"being rebuilt" page; AI returns via Shamwari in the rebuild.
 
-**The digital wall** (`/signage`) is the product. A display pairs to an account
-with a six-digit code and then shows a rotating Google Photos slideshow with
-calendar events and tasks over it, plus weather, forecast, air quality and
-pollen, multi-region news headlines, exchange rates, a stock ticker and a
-portfolio summary. It is built to be left running, unattended, on a wall.
+**The digital wall** (`/signage`) is the product. It shows the clock, weather
+(the weather.mukoko.com embed), multi-region news headlines, exchange rates and
+a stock ticker. It needs no account or pairing: settings live in the display's
+browser storage. It is built to be left running, unattended, on a wall.
 
-**Shamwari** is the agentic assistant, built on the Claude Agent SDK and served
-from `/api/ai/shamwari` as a Server-Sent Event stream. It is meant for
-interactive agentic work — research, processing email, managing tasks — not
-one-shot completions. There is also a plain chat endpoint and a
-recommendations endpoint for the portfolio.
-
-**The portfolio manager** (`/dashboard`) tracks holdings against live prices,
-records BUY / SELL / DIV / SPLIT transactions, scores sector allocation and
-diversification, draws performance charts with SMA and RSI, and asks Claude for
-recommendations. Prices refresh on Vercel cron jobs rather than on page load.
+Stock price history is kept fresh by Vercel cron jobs (`/api/cron/prices`).
 
 The repository slug, the package name and the README title have disagreed with
 each other for a while. The product is **Mukoko Home**; `package.json` still
-says `bundu-family`, and the `*.bundu.family` domains, the
-`bundu-portfolio.service` unit and the nginx config are the previous name.
+says `bundu-family`, and the `*.bundu.family` domains are the previous name.
 `lib/data/site.ts` is the authority.
 
 ---
 
 ## Architecture
 
-| Concern        | Choice                                                               |
-| -------------- | -------------------------------------------------------------------- |
-| Framework      | Next.js 16.1 App Router, React 19.2, TypeScript strict               |
-| Styling        | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base)      |
-| Client state   | Zustand, persisted                                                   |
-| Server state   | TanStack Query                                                       |
-| Relational     | Supabase / PostgreSQL — identity, wallet, transactions, prices       |
-| Document store | Apache CouchDB via `nano` — devices, Google tokens, signage settings |
-| Auth           | Stytch B2B — magic links and SSO                                     |
-| AI             | Anthropic Claude, plus the Claude Agent SDK for Shamwari             |
-| Charts         | Recharts 3                                                           |
-| Testing        | Jest 30 (jsdom and node) — 7 suites, 72 tests                        |
+| Concern        | Choice                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Framework      | Next.js 16.1 App Router, React 19.2, TypeScript strict          |
+| Styling        | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base) |
+| Client state   | Zustand, persisted                                              |
+| Server state   | TanStack Query                                                  |
+| Relational     | Supabase / PostgreSQL (retiring) — stock price history          |
+| Document store | Apache CouchDB via `nano` — stock metadata                      |
+| Auth           | None until the rebuild (Mukoko / WorkOS, #24)                   |
+| AI             | None until the rebuild (Shamwari)                               |
+| Testing        | Jest 30 (jsdom and node) — 6 suites, 30 tests                   |
 
-Financial data goes through Supabase because it needs ACID guarantees;
-device and signage state goes to CouchDB because it needs to work
-local-first and sync later. MongoDB was the original store and has been
+MongoDB was the original store and has been
 removed — there is no `mongoose` or `mongodb` dependency left, and `lib/db/`
 holds only `couchdb.ts` and `supabase.ts`. Some documentation and
 `.env.example` still carry `MONGODB_URI` as a legacy entry.
@@ -72,22 +63,17 @@ holds only `couchdb.ts` and `supabase.ts`. Some documentation and
 
 ```text
 app/
-  api/              29 routes: signage (15), Google auth (4), AI (3),
-                    portfolio (transactions, prices), user, cron
-  dashboard/        Portfolio (protected)
+  api/              signage (stocks, rates, news, location), prices, cron
   signage/          The digital wall
-  setup/[code]/     Device pairing
-  admin/ settings/  Protected
-  help/ support/ privacy/ login/ authenticate/
+  dashboard/ settings/ setup/  "Being rebuilt" pages
+  help/ support/ privacy/
 components/
-  signage/          Dashboard, widgets, pairing, onboarding, slideshow
-  portfolio/        AI advisor, growth recommendations, stock detail
-  charts/ layout/ ui/
+  signage/          Dashboard, widgets, settings
+  layout/ ui/
 lib/
   db/               couchdb.ts, supabase.ts
-  api/ auth/ config/ data/ hooks/ services/ stores/ types/ utils/
+  api/ config/ data/ hooks/ services/ stores/ types/ utils/
 api/                Vercel Python functions
-deployment/         Legacy Proxmox path — PM2, nginx, systemd
 ```
 
 ---
@@ -102,12 +88,10 @@ pnpm dev
 
 Then open <http://localhost:3073>.
 
-`.env.local` needs, at minimum, Supabase credentials
-(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`) and Stytch credentials
-(`NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN`, `STYTCH_PROJECT_ID`, `STYTCH_SECRET`).
-Google OAuth, CouchDB, weather and Anthropic keys unlock the corresponding
-features. `.env.example` is the full list.
+No environment values are required: the app builds and runs with none set.
+CouchDB, Supabase and the other optional keys unlock the corresponding
+features; `CRON_SECRET` is required for the price cron (it returns 401
+without it). `.env.example` lists the names.
 
 ## Commands
 
@@ -119,7 +103,6 @@ features. `.env.example` is the full list.
 | `pnpm lint`          | ESLint                         |
 | `pnpm test`          | Jest                           |
 | `pnpm test:coverage` | Jest with coverage             |
-| `pnpm db:seed`       | Seed transactions from `data/` |
 
 ## Deployment
 
@@ -133,10 +116,6 @@ fresh.
 | `30 16 * * 1-5`    | `/api/cron/prices?type=eod`       | End of day       |
 | `0 9 * * 1-5`      | `/api/cron/prices?type=premarket` | Pre-market       |
 | `0 10 * * 0,6`     | `/api/cron/prices?type=weekend`   | Weekend catch-up |
-
-`deployment/` still holds the previous self-hosted path — `deploy.sh`, a PM2
-ecosystem file, an nginx site and a systemd unit for a Proxmox box behind a
-Cloudflare Tunnel. It is kept for reference; Vercel is where the site runs.
 
 ## CI
 
