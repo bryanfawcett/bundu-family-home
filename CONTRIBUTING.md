@@ -104,6 +104,16 @@ Layer 5: Pages             -> app/**/page.tsx (thin compositions)
 5. Claude Code will automatically review your PR
 6. Address any review feedback
 
+## Releasing
+
+Releases move `staging` into `main` with a squash-merge.
+
+1. Run the `release-pr` workflow from the Actions tab. It opens `release/<date>` into `main`. The branch is `staging` plus a no-change merge of `main`, so the PR merges without conflicts.
+2. Wait for CI on that PR to go green.
+3. Squash-merge it.
+
+The workflow stops if `main` has any file that `staging` has never had, and lists the paths. Carry those into `staging` first.
+
 ## Testing
 
 - Tests live in `__tests__/` mirroring the source structure
