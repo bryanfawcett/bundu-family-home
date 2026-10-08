@@ -35,3 +35,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Every env file stays out of git except the names-only example.
+.env*
+!.env.example
