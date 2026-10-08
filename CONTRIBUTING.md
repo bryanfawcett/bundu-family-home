@@ -114,6 +114,8 @@ Releases move `staging` into `main` with a squash-merge.
 
 The workflow stops if `main` has any file that `staging` has never had, and lists the paths. Carry those into `staging` first.
 
+Once the release is on `main`, tag it with the `tag-release` workflow (Actions → tag-release → Run workflow). It tags the tip of `main` as the next version (`bump`, default patch, or an explicit `vX.Y.Z`) and publishes the GitHub release, using `RELEASE_BUMP_TOKEN`.
+
 ## Testing
 
 - Tests live in `__tests__/` mirroring the source structure
