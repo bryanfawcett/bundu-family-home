@@ -1,0 +1,28 @@
+---
+/**
+ * The read-only widgets of P1 (mukoko-home#30): clock, weather, forecast,
+ * air quality and headlines. One grid for both shells; `mode` sizes it
+ * for a wall display or for the household dashboard. Data comes from the
+ * BFF's JSON routes in the browser (decision H2), through the one island
+ * script (decision H1).
+ */
+import Clock from "./Clock.astro";
+import CurrentWeather from "./CurrentWeather.astro";
+import Forecast from "./Forecast.astro";
+import AirQuality from "./AirQuality.astro";
+import News from "./News.astro";
+
+interface Props {
+  mode: "wall" | "home";
+  class?: string;
+}
+const { mode, class: extra } = Astro.props;
+---
+
+<div class:list={["widgets", `widgets-${mode}`, extra]} data-widgets={mode}>
+  <Clock />
+  <CurrentWeather />
+  <Forecast />
+  <AirQuality />
+  <News />
+</div>

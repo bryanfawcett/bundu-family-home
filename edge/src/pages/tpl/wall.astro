@@ -1,31 +1,23 @@
 ---
 /**
- * `/wall`: wall mode, for a TV or tablet on the wall. P0 is a placeholder
- * with the one island script (decision H1): it keeps the screen awake and
- * re-reads the BFF's status every `refresh_seconds`. The interval and the
- * route come from data attributes the Worker fills; nothing is inlined.
+ * `/wall`: wall mode, for a TV or tablet on the wall. The P1 read-only
+ * widgets (clock, weather, forecast, air quality, headlines), filled in the
+ * browser from the BFF's JSON routes (decision H2) by the one island
+ * script (decision H1), which also keeps the screen awake. The refresh
+ * interval comes from a data attribute the Worker fills; nothing is inlined.
  */
 import Shell from "../../layouts/Shell.astro";
+import Widgets from "../../components/widgets/Widgets.astro";
 ---
 
-<Shell title="Wall · Mukoko Home" description="Mukoko Home wall mode.">
+<Shell title="Wall · Mukoko Home" description="Mukoko Home wall mode." mode="wall">
   <div
     id="wall"
-    class="container-narrow py-16"
+    class="wall px-6 py-6 lg:px-10"
     data-refresh-seconds="{{refresh_seconds}}"
-    data-status-url="{{status_url}}"
-    data-upstream="unknown"
   >
-    <h1 class="font-serif text-h2 font-bold">Mukoko Home</h1>
-    <p class="mt-4 font-serif text-h1 font-bold" data-clock aria-live="off">
-      --:--
-    </p>
-    <p class="when-ok mt-4 text-body text-muted-foreground">
-      Connected. Widgets arrive in the next release.
-    </p>
-    <p class="when-degraded mt-4 text-body text-muted-foreground">
-      Offline for now. This screen keeps what it last had.
-    </p>
+    <h1 class="sr-only">Mukoko Home wall</h1>
+    <Widgets mode="wall" />
   </div>
-  <script src="../../scripts/wall.ts"></script>
+  <script src="../../scripts/widgets.ts"></script>
 </Shell>

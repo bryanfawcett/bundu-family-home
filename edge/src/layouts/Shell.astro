@@ -27,6 +27,8 @@ interface Props {
   robots?: string;
   /** A static page (404): the header uses real values. */
   isStatic?: boolean;
+  /** Wall mode: type scaled up for reading across a room. */
+  mode?: "page" | "wall";
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   canonical = "{{canonical}}",
   robots = "noindex, nofollow",
   isStatic = false,
+  mode = "page",
 } = Astro.props;
 
 const auth = isStatic ? "out" : "{{auth}}";
@@ -46,7 +49,7 @@ const identityUrl = isStatic
 ---
 
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-mode={mode}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -66,7 +69,12 @@ const identityUrl = isStatic
   <body class="flex min-h-dvh flex-col" data-auth={auth}>
     <MineralStrip />
     <header class="border-b border-border bg-canvas">
-      <div class="container-narrow flex h-16 items-center justify-between">
+      <div
+        class:list={[
+          "flex h-16 items-center justify-between",
+          mode === "wall" ? "px-6 lg:px-10" : "container-narrow",
+        ]}
+      >
         <a
           href="/"
           class="inline-flex items-center gap-2 font-serif text-h5 font-bold text-foreground"

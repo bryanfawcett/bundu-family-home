@@ -1,0 +1,21 @@
+---
+/**
+ * The condition glyph, chosen by CSS from the nearest `data-group` and
+ * `data-day` (set by the island script): the sun or moon for clear skies,
+ * the cloud for everything else. Decorative: the condition is always also
+ * written out. @bundu/ui's Icon set has no rain, storm, fog or snow glyph
+ * yet (a registry gap noted in the PR), so those show the cloud.
+ */
+import Icon from "@bundu/ui/Icon.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<span class:list={["condition-icon inline-flex", extra]} aria-hidden="true">
+  <Icon name="sun" class="icon-sun" />
+  <Icon name="moon" class="icon-moon" />
+  <Icon name="cloud" class="icon-cloud" />
+</span>

@@ -32,14 +32,99 @@
 
 /*
  * Conditional parts. The Worker fills data-auth with "in" or "out", and
- * CSS shows the matching block. In wall mode the island script sets
- * data-upstream to "ok" or "degraded" after each refresh.
+ * CSS shows the matching block.
  */
 [data-auth="in"] .when-out,
-[data-auth="out"] .when-in,
-[data-upstream="ok"] .when-degraded,
-[data-upstream="degraded"] .when-ok,
-[data-upstream="unknown"] .when-ok,
-[data-upstream="unknown"] .when-degraded {
+[data-auth="out"] .when-in {
   display: none;
+}
+
+/*
+ * Widget states (src/components/widgets/Widget.astro). The island script
+ * sets data-state on each widget: loading (skeletons), ready, stale (the
+ * last good answer, with a note) or unavailable (nothing to show yet).
+ */
+.widget:not([data-state="loading"]) .when-loading,
+.widget[data-state="loading"] .when-ready,
+.widget[data-state="unavailable"] .when-ready,
+.widget:not([data-state="stale"]) .when-stale,
+.widget:not([data-state="unavailable"]) .when-unavailable,
+.widget:not([data-empty="true"]) .when-empty {
+  display: none;
+}
+
+/* The condition glyph: the sun or moon when clear, else the cloud. */
+.condition-icon > svg {
+  display: none;
+}
+[data-group="clear"][data-day="true"] .condition-icon > .icon-sun,
+[data-group="clear"][data-day="false"] .condition-icon > .icon-moon,
+[data-group-host]:not([data-group="clear"]) .condition-icon > .icon-cloud {
+  display: inline-block;
+}
+
+/* The AQI level, written out and tinted by the mineral containers. */
+@layer components {
+  .aqi-badge {
+    @apply bg-muted text-foreground;
+  }
+  [data-level="good"] .aqi-badge {
+    @apply bg-malachite-container text-malachite-on-container;
+  }
+  [data-level="moderate"] .aqi-badge {
+    @apply bg-gold-container text-gold-on-container;
+  }
+  [data-level="unhealthy_sensitive"] .aqi-badge,
+  [data-level="unhealthy"] .aqi-badge,
+  [data-level="very_unhealthy"] .aqi-badge,
+  [data-level="hazardous"] .aqi-badge {
+    @apply bg-terracotta-container text-terracotta-on-container;
+  }
+
+  /*
+   * The grid. On the household dashboard: one column, then two. On a wall
+   * the size of a TV (1280px and up): clock and weather across the top, then
+   * the forecast, air quality and headlines. A tablet gets two columns.
+   */
+  .widgets {
+    @apply grid gap-6 md:grid-cols-2;
+  }
+  .widgets-wall {
+    @apply xl:grid-cols-12;
+  }
+  .widgets-wall .widget-clock {
+    @apply xl:col-span-4;
+  }
+  .widgets-wall .widget-weather {
+    @apply xl:col-span-8;
+  }
+  .widgets-wall .widget-forecast {
+    @apply md:col-span-2 xl:col-span-5;
+  }
+  .widgets-wall .widget-air {
+    @apply xl:col-span-3;
+  }
+  .widgets-wall .widget-news {
+    @apply xl:col-span-4;
+  }
+  .widgets-home .widget-weather,
+  .widgets-home .widget-forecast {
+    @apply md:col-span-2;
+  }
+}
+
+/*
+ * A wall fits one screen with no scrolling: four headlines (the list's
+ * <template> is child 1). Unlayered, so it beats the items' `flex`.
+ */
+.widgets-wall .widget-news li:nth-child(n + 6) {
+  display: none;
+}
+
+/* Read across a room: on a wall-sized screen the clock is twice display. */
+@media (min-width: 1024px) {
+  .widgets-wall [data-clock] {
+    font-size: calc(var(--text-display) * 2);
+    line-height: 1;
+  }
 }

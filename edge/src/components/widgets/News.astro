@@ -1,0 +1,20 @@
+---
+/**
+ * Headlines from `/api/news` (the Nyuchi API's news list, read by the BFF
+ * server to server: as the person when signed in, else the public read).
+ * Each links to the article on news.mukoko.com.
+ */
+import Widget from "./Widget.astro";
+---
+
+<Widget name="news" title="Headlines" src="/api/news" rows={5} class="widget-news">
+  <ol class="flex flex-col divide-y divide-border" data-list="data.articles">
+    <template>
+      <li class="flex flex-col gap-1 py-3">
+        <a class="link text-body-lg font-semibold" data-item="headline" data-href="url"></a>
+        <span class="text-body-sm text-muted-foreground" data-item="ago"></span>
+      </li>
+    </template>
+  </ol>
+  <p class="when-empty text-body text-muted-foreground">No headlines right now.</p>
+</Widget>

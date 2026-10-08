@@ -26,6 +26,30 @@ pub enum Route {
     Asset,
 }
 
+/// Which secrets a route reads from the Secrets Store.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SecretUse {
+    /// None: static files, the shells' 404 and the public weather reads,
+    /// which never wait on the store.
+    None,
+    /// The WorkOS key and the session secret: pages and sign-in.
+    Session,
+    /// Those and the Nyuchi API key pair: news (as the person) and health.
+    All,
+}
+
+impl Route {
+    pub fn secret_use(&self) -> SecretUse {
+        match self {
+            Route::Api(Bff::News) | Route::Health => SecretUse::All,
+            Route::Api(_) | Route::ApiNotFound | Route::Hidden | Route::Asset => SecretUse::None,
+            Route::Home | Route::Wall | Route::SignIn { .. } | Route::Callback | Route::SignOut => {
+                SecretUse::Session
+            }
+        }
+    }
+}
+
 fn query(q: &str, key: &str) -> Option<String> {
     url::form_urlencoded::parse(q.trim_start_matches('?').as_bytes())
         .find(|(k, _)| k == key)
@@ -81,10 +105,44 @@ mod tests {
         assert_eq!(route("/api/", ""), Route::ApiNotFound);
         assert_eq!(route("/api/status/x", ""), Route::ApiNotFound);
         assert_eq!(route("/api/weather", ""), Route::ApiNotFound);
+        assert_eq!(
+            route("/api/weather/current", "lat=1&lon=2"),
+            Route::Api(Bff::WeatherCurrent)
+        );
+        assert_eq!(
+            route("/api/weather/forecast", ""),
+            Route::Api(Bff::WeatherForecast)
+        );
+        assert_eq!(
+            route("/api/weather/air-quality", ""),
+            Route::Api(Bff::AirQuality)
+        );
+        assert_eq!(route("/api/news", ""), Route::Api(Bff::News));
         assert_eq!(route("/tpl/home.html", ""), Route::Hidden);
         assert_eq!(route("/tpl", ""), Route::Hidden);
         assert_eq!(route("/_assets/x.css", ""), Route::Asset);
         assert_eq!(route("/favicon.svg", ""), Route::Asset);
         assert_eq!(route("/wall/x", ""), Route::Asset);
+    }
+
+    #[test]
+    fn which_routes_read_secrets() {
+        for p in ["/api/news", "/health"] {
+            assert_eq!(route(p, "").secret_use(), SecretUse::All, "{p}");
+        }
+        for p in ["/", "/wall", "/sign-in", "/auth/callback", "/sign-out"] {
+            assert_eq!(route(p, "").secret_use(), SecretUse::Session, "{p}");
+        }
+        for p in [
+            "/api/status",
+            "/api/weather/current",
+            "/api/weather/forecast",
+            "/api/weather/air-quality",
+            "/api/nothing",
+            "/tpl/home.html",
+            "/_assets/x.js",
+        ] {
+            assert_eq!(route(p, "").secret_use(), SecretUse::None, "{p}");
+        }
     }
 }

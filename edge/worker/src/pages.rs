@@ -37,20 +37,23 @@ fn base(cfg: &Config, session: Option<&Session>, path: &str) -> Vars {
     v
 }
 
-/// `/`: the household dashboard.
+/// `/`: the household dashboard. Its one heading: the product signed out,
+/// the greeting signed in.
 pub fn home(cfg: &Config, session: Option<&Session>) -> Vars {
     let mut v = base(cfg, session, "/");
-    let greeting = v["name"].clone();
-    v.insert("greeting", greeting);
+    let heading = match session {
+        Some(_) => format!("Mhoro, {}", v["name"]),
+        None => "Mukoko Home".to_string(),
+    };
+    v.insert("heading", heading);
     v
 }
 
-/// `/wall`: wall mode. The island script reads `refresh_seconds` and the
-/// status route from `data-*` attributes; nothing is inlined.
+/// `/wall`: wall mode. The island script reads `refresh_seconds` from a
+/// `data-*` attribute; the BFF routes are fixed paths in the shell.
 pub fn wall(cfg: &Config, session: Option<&Session>) -> Vars {
     let mut v = base(cfg, session, "/wall");
     v.insert("refresh_seconds", cfg.wall_refresh_seconds.to_string());
-    v.insert("status_url", "/api/status".into());
     v
 }
 
@@ -82,15 +85,16 @@ mod tests {
         assert_eq!(v["name"], "");
         assert_eq!(v["canonical"], "https://home.mukoko.com/");
         assert_eq!(v["return_to"], "%2F");
+        assert_eq!(v["heading"], "Mukoko Home");
     }
 
     #[test]
     fn signed_in_greets_by_name_or_email() {
         let v = home(&cfg(), Some(&session("Tendai")));
         assert_eq!(v["auth"], "in");
-        assert_eq!(v["greeting"], "Tendai");
+        assert_eq!(v["heading"], "Mhoro, Tendai");
         let v = home(&cfg(), Some(&session("")));
-        assert_eq!(v["greeting"], "tendai@example.com");
+        assert_eq!(v["heading"], "Mhoro, tendai@example.com");
     }
 
     #[test]
@@ -100,7 +104,6 @@ mod tests {
             Some(&session("<b>T</b>")),
         );
         assert_eq!(v["refresh_seconds"], "120");
-        assert_eq!(v["status_url"], "/api/status");
         assert_eq!(v["return_to"], "%2Fwall");
         assert_eq!(
             fill("<p data-r=\"{{refresh_seconds}}\">{{name}}</p>", &v),
