@@ -2,7 +2,7 @@
 
 import { MapPin } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
-import { siteConfig } from "@/lib/data/site";
+import { buildWeatherEmbedUrl } from "@/lib/weather-embed";
 
 export function WeatherWidget() {
   const weatherLocation = useSignageStore((s) => s.weatherLocation);
@@ -23,13 +23,9 @@ export function WeatherWidget() {
     );
   }
 
-  // Use location name slug for the embed URL
-  const locationSlug = weatherLocation.name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-  const embedUrl = `${siteConfig.links.weatherEmbed}/${locationSlug}?type=current&theme=dark`;
+  // Coordinates, not a name slug: the weather embed resolves by lat/lon, and
+  // the stored name is free text that does not map to a weather slug.
+  const embedUrl = buildWeatherEmbedUrl(weatherLocation);
 
   return (
     <div className="overflow-hidden rounded-xl">
