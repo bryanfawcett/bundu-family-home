@@ -108,7 +108,7 @@ Layer 5: Pages             -> app/**/page.tsx (thin compositions)
 
 Releases move `staging` into `main` with a squash-merge.
 
-1. Run the `release-pr` workflow from the Actions tab. It opens `release/<date>` into `main`. The branch is `staging` plus a no-change merge of `main`, so the PR merges without conflicts.
+1. Run the `release-pr` workflow from the Actions tab. It opens `release/<date>` into `main` with `RELEASE_BUMP_TOKEN`, so CI runs on the PR. The branch is `staging` plus a no-change merge of `main`, so the PR merges without conflicts.
 2. Wait for CI on that PR to go green.
 3. Squash-merge it.
 
