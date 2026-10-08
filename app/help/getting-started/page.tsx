@@ -67,8 +67,8 @@ export default function GettingStartedPage() {
               Welcome to {siteConfig.name}
             </h1>
             <p className="text-xl text-gray-900">
-              Everything you need to know to get started with portfolio tracking
-              and digital signage.
+              Everything you need to know to put the digital signage display on
+              your TV.
             </p>
           </div>
 
@@ -77,12 +77,12 @@ export default function GettingStartedPage() {
             <CardHeader>
               <CardTitle className="text-2xl">What You Can Do</CardTitle>
               <CardDescription className="text-base">
-                {siteConfig.name} combines powerful portfolio management with
-                beautiful digital signage.
+                {siteConfig.name} turns any TV into a family dashboard. Accounts
+                and the portfolio are being rebuilt.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {gettingStartedFeatures.map((feature, idx) => {
                   const Icon = iconMap[feature.icon] || TrendingUp;
                   return (

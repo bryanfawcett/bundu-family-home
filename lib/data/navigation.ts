@@ -1,6 +1,6 @@
 /**
  * Navigation configuration using schema.org SiteNavigationElement vocabulary.
- * Single source of truth for all navigation across header, footer, and admin.
+ * Single source of truth for all navigation across header and footer.
  */
 
 export interface NavItem {
@@ -10,7 +10,7 @@ export interface NavItem {
   icon?: string;
   badge?: string;
   requiresAuth?: boolean;
-  group: "main" | "footer" | "admin" | "help";
+  group: "main" | "footer" | "help";
 }
 
 export const navigation: NavItem[] = [
@@ -38,12 +38,6 @@ export const navigation: NavItem[] = [
   // Footer navigation
   {
     "@type": "SiteNavigationElement",
-    label: "About",
-    href: "/about",
-    group: "footer",
-  },
-  {
-    "@type": "SiteNavigationElement",
     label: "Help",
     href: "/help",
     group: "footer",
@@ -56,72 +50,9 @@ export const navigation: NavItem[] = [
   },
   {
     "@type": "SiteNavigationElement",
-    label: "Admin",
-    href: "/admin",
-    group: "footer",
-    requiresAuth: true,
-  },
-  {
-    "@type": "SiteNavigationElement",
     label: "Privacy",
     href: "/privacy",
     group: "footer",
-  },
-
-  // Admin quick actions
-  {
-    "@type": "SiteNavigationElement",
-    label: "User Management",
-    href: "/admin/users",
-    icon: "Users",
-    badge: "Coming Soon",
-    group: "admin",
-    requiresAuth: true,
-  },
-  {
-    "@type": "SiteNavigationElement",
-    label: "System Settings",
-    href: "/admin/settings",
-    icon: "Settings",
-    badge: "Coming Soon",
-    group: "admin",
-    requiresAuth: true,
-  },
-  {
-    "@type": "SiteNavigationElement",
-    label: "Analytics",
-    href: "/admin/analytics",
-    icon: "BarChart3",
-    badge: "Coming Soon",
-    group: "admin",
-    requiresAuth: true,
-  },
-  {
-    "@type": "SiteNavigationElement",
-    label: "Security",
-    href: "/admin/security",
-    icon: "Shield",
-    badge: "Coming Soon",
-    group: "admin",
-    requiresAuth: true,
-  },
-  {
-    "@type": "SiteNavigationElement",
-    label: "Portfolio Management",
-    href: "/admin/portfolio",
-    icon: "Package",
-    badge: "Coming Soon",
-    group: "admin",
-    requiresAuth: true,
-  },
-  {
-    "@type": "SiteNavigationElement",
-    label: "Reports",
-    href: "/admin/reports",
-    icon: "FileText",
-    badge: "Coming Soon",
-    group: "admin",
-    requiresAuth: true,
   },
 ];
 

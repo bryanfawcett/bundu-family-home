@@ -15,6 +15,9 @@ export default defineConfig({
     endOfLine: "lf",
     trailingComma: "all",
     sortPackageJson: false,
+    // The Cloudflare rebuild (mukoko-home#30) has its own Vite+ config and
+    // checks in edge/ (.github/workflows/edge-vite-plus.yml).
+    ignorePatterns: ["edge/**"],
     overrides: [
       {
         files: ["*.md", "*.mdx"],
@@ -25,5 +28,6 @@ export default defineConfig({
   lint: {
     // Without typeCheck, `vp check` is oxlint only and passes type errors.
     options: { typeAware: true, typeCheck: true },
+    ignorePatterns: ["edge/**"],
   },
 });

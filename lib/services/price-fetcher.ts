@@ -4,7 +4,7 @@ import {
   upsertBySelector,
   type CouchStock,
 } from "../db/couchdb";
-import { upsertStockPrice } from "../db/supabase";
+import { isSupabaseConfigured, upsertStockPrice } from "../db/supabase";
 import { getHistoricalPrices, getStockQuote } from "../api/stocks";
 import { PRICE_FETCH_CONFIG } from "../config/constants";
 
@@ -15,6 +15,10 @@ export async function fetchAndStoreHistoricalPrices(
   ticker: string,
   period: "1d" | "5d" | "1mo" | "3mo" | "6mo" | "1y" | "5y" = "1y",
 ): Promise<number> {
+  if (!isSupabaseConfigured()) {
+    console.warn(`Supabase not configured; skipping price fetch for ${ticker}`);
+    return 0;
+  }
   console.log(`Fetching historical prices for ${ticker} (${period})...`);
 
   try {
@@ -65,6 +69,10 @@ export async function fetchAndStoreHistoricalPrices(
 export async function fetchAndStoreCurrentPrice(
   ticker: string,
 ): Promise<boolean> {
+  if (!isSupabaseConfigured()) {
+    console.warn(`Supabase not configured; skipping price fetch for ${ticker}`);
+    return false;
+  }
   try {
     const quote = await getStockQuote(ticker);
 
@@ -100,7 +108,14 @@ export async function fetchAndStoreCurrentPrice(
 export async function fetchAllStockPrices(): Promise<{
   success: number;
   failed: number;
+  skipped?: string;
 }> {
+  if (!isSupabaseConfigured()) {
+    const skipped =
+      "Supabase not configured (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY); skipping price fetch";
+    console.warn(skipped);
+    return { success: 0, failed: 0, skipped };
+  }
   const db = await stocksDb();
   const stocks = await findBySelector<CouchStock>(db, {
     isActive: true,
@@ -178,6 +193,10 @@ export async function initializeStocksFromPortfolio(
 export async function backfillHistoricalData(
   period: "1d" | "5d" | "1mo" | "3mo" | "6mo" | "1y" | "5y" = "1y",
 ): Promise<void> {
+  if (!isSupabaseConfigured()) {
+    console.warn("Supabase not configured; skipping historical backfill");
+    return;
+  }
   const db = await stocksDb();
   const stocks = await findBySelector<CouchStock>(db, {
     isActive: true,

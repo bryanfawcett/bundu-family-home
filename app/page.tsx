@@ -67,29 +67,20 @@ export default function LandingPage() {
             {siteConfig.description}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/login">
+            <Link href="/signage">
               <Button
                 size="lg"
                 className="bg-[image:var(--gradient-brand)] hover:opacity-90 text-lg px-8"
               >
-                Start Free Trial
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/link">
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-lg px-8 border-2"
-              >
                 <Tv className="mr-2 h-5 w-5" />
-                Pair a Device
+                Open the Signage Display
+                <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
           </div>
           <p className="text-sm text-gray-900 mt-6">
-            No credit card required &bull; Free {siteConfig.trial.duration}{" "}
-            trial &bull; Cancel anytime
+            Mukoko Home is being rebuilt. Accounts and the portfolio return with
+            your Mukoko account.
           </p>
         </div>
       </section>
@@ -150,12 +141,12 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
-            <Link href="/login">
+            <Link href="/signage">
               <Button
                 size="lg"
                 className="mt-8 bg-[image:var(--gradient-brand)] hover:opacity-90"
               >
-                Get Started Free
+                Open the Signage Display
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
@@ -251,36 +242,22 @@ export default function LandingPage() {
                 Ready to Get Started?
               </CardTitle>
               <CardDescription className="text-xl text-gray-900">
-                Join families and investors who trust {siteConfig.name} to
-                manage their portfolios and share what matters most.
+                Put {siteConfig.name} on any TV or spare display: clock,
+                weather, news, exchange rates and a stock ticker.
               </CardDescription>
             </CardHeader>
             <CardContent className="pb-12">
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/login">
+                <Link href="/signage">
                   <Button
                     size="lg"
                     className="bg-[image:var(--gradient-brand)] hover:opacity-90 text-lg px-12"
                   >
-                    Start Free Trial
+                    Open the Signage Display
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
                 </Link>
-                <Link href="/link">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="text-lg px-12 border-2"
-                  >
-                    <Tv className="mr-2 h-5 w-5" />
-                    Pair Your TV
-                  </Button>
-                </Link>
               </div>
-              <p className="text-sm text-gray-900 mt-6">
-                Start your {siteConfig.trial.duration} free trial. No credit
-                card required.
-              </p>
             </CardContent>
           </Card>
         </div>

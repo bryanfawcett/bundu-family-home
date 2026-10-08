@@ -1,0 +1,5 @@
+# home.mukoko.com: Mukoko Home. The household dashboard is private; only
+# the home page is for search engines.
+User-agent: *
+Allow: /$
+Disallow: /

@@ -1,22 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import {
   useSignageStocks,
   useExchangeRates,
-  usePortfolioTransactions,
 } from "@/lib/hooks/use-signage-data";
 
 export function StockTickerWidget() {
-  const { data: txData } = usePortfolioTransactions();
-  const transactions = txData?.transactions || [];
-  const portfolioSymbols = useMemo(() => {
-    const symbols = Array.from(new Set(transactions.map((t) => t.ticker)));
-    return symbols.length > 0 ? symbols : undefined;
-  }, [transactions]);
-
-  const { data } = useSignageStocks(portfolioSymbols);
+  // Symbols come from SIGNAGE_STOCK_SYMBOLS on the server (or its defaults)
+  const { data } = useSignageStocks();
   const { data: ratesData } = useExchangeRates();
   const stocks = data?.stocks || [];
 

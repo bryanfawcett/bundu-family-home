@@ -1,0 +1,103 @@
+# The Vite+ checks for edge/ (home.mukoko.com on Cloudflare,
+# mukoko-home#30), as the org's vite-plus / check, test and build run them
+# at a repo root (nyuchi/.github reusable-vite-plus.yml). The org jobs run
+# at this repo's root, where the Next.js app still lives until cutover, so
+# edge/ gets its own copy here. `vite-plus / fmt` already covers edge/'s
+# Markdown and JSON from the root.
+#
+#   check  astro check + vp check (oxfmt, oxlint, type check)
+#   test   cargo test, the build, the guards (no database binding, no
+#          direct AI, no retired dependency) and the end-to-end suite
+#          under wrangler dev (the Worker and a stand-in weather backend)
+#   build  npm run build (astro build, then worker-build)
+name: edge vite-plus
+
+on:
+  pull_request:
+    paths: ["edge/**", ".github/workflows/edge-vite-plus.yml"]
+  push:
+    branches: [main, staging]
+    paths: ["edge/**", ".github/workflows/edge-vite-plus.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-vite-plus-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: edge
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a  # v4.4.0
+        with:
+          package_json_file: edge/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: edge/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: npm run ci:prepare
+      - run: npm run check
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a  # v4.4.0
+        with:
+          package_json_file: edge/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: edge/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d  # stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@63fed3e2fecf6f7b51dc6f043341b79ef82a9ae7  # v2.9.2
+        with:
+          workspaces: edge
+      - run: pnpm install --frozen-lockfile
+      - run: npm test
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a  # v4.4.0
+        with:
+          package_json_file: edge/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: edge/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d  # stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@63fed3e2fecf6f7b51dc6f043341b79ef82a9ae7  # v2.9.2
+        with:
+          workspaces: edge
+      - run: pnpm install --frozen-lockfile
+      - run: npm run build
+      - run: npm run guards

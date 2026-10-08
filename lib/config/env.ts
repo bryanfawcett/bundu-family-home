@@ -13,10 +13,9 @@ export interface EnvConfig {
     password: string | null;
     isConfigured: boolean;
   };
-  // Supabase (relational store — identity, wallet, finance)
+  // Supabase (retiring — historical stock prices)
   supabase: {
     url: string | null;
-    anonKey: string | null;
     serviceRoleKey: string | null;
     isConfigured: boolean;
   };
@@ -32,25 +31,8 @@ export interface EnvConfig {
       isPlaceholder: boolean;
     };
   };
-  google: {
-    clientId: string | null;
-    clientSecret: string | null;
-    redirectUri: string;
-    isConfigured: boolean;
-  };
-  openWeatherMap: {
-    key: string | null;
-    isConfigured: boolean;
-  };
   signage: {
     stockSymbols: string[];
-    photosAlbumId: string | null;
-  };
-  stytch: {
-    publicToken: string | null;
-    secret: string | null;
-    projectId: string | null;
-    isConfigured: boolean;
   };
   cron: {
     secret: string | null;
@@ -75,11 +57,12 @@ export function validateEnv(): EnvConfig {
     },
     supabase: {
       url: process.env.NEXT_PUBLIC_SUPABASE_URL || null,
-      anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || null,
       serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || null,
+      // Same check as isSupabaseConfigured() in lib/db/supabase.ts: the
+      // server client needs the URL and the service role key.
       isConfigured:
         !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
-        !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+        !!process.env.SUPABASE_SERVICE_ROLE_KEY,
     },
     mongodb: {
       uri:
@@ -95,33 +78,10 @@ export function validateEnv(): EnvConfig {
           "your_polygon_api_key_here",
       },
     },
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID || null,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || null,
-      redirectUri:
-        process.env.GOOGLE_REDIRECT_URI ||
-        "http://localhost:3073/api/auth/google/callback",
-      isConfigured:
-        !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
-    },
-    openWeatherMap: {
-      key: process.env.NEXT_PUBLIC_OPENWEATHERMAP_API_KEY || null,
-      isConfigured: !!process.env.NEXT_PUBLIC_OPENWEATHERMAP_API_KEY,
-    },
     signage: {
       stockSymbols: process.env.SIGNAGE_STOCK_SYMBOLS
         ? process.env.SIGNAGE_STOCK_SYMBOLS.split(",").map((s) => s.trim())
         : ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
-      photosAlbumId: process.env.SIGNAGE_GOOGLE_PHOTOS_ALBUM_ID || null,
-    },
-    stytch: {
-      publicToken: process.env.NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN || null,
-      secret: process.env.STYTCH_SECRET || null,
-      projectId: process.env.STYTCH_PROJECT_ID || null,
-      isConfigured:
-        !!process.env.NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN &&
-        !!process.env.STYTCH_SECRET &&
-        !!process.env.STYTCH_PROJECT_ID,
     },
     cron: {
       secret: process.env.CRON_SECRET || null,
@@ -142,7 +102,7 @@ export function validateEnv(): EnvConfig {
 
   if (!config.supabase.isConfigured) {
     console.warn(
-      "⚠️  Supabase not configured. Financial data features will not work.",
+      "⚠️  Supabase not configured. Stock price history will be empty.",
     );
   }
 

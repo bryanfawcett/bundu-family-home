@@ -1,5 +1,8 @@
 import { act } from "@testing-library/react";
-import { useSignageStore } from "@/lib/stores/signage-store";
+import {
+  useSignageStore,
+  migrateSignageSettings,
+} from "@/lib/stores/signage-store";
 
 // Reset store before each test
 beforeEach(() => {
@@ -9,45 +12,7 @@ beforeEach(() => {
 });
 
 describe("Signage Store", () => {
-  describe("onboarding", () => {
-    it("should start with onboarding incomplete", () => {
-      expect(useSignageStore.getState().onboardingCompleted).toBe(false);
-    });
-
-    it("should complete onboarding", () => {
-      act(() => {
-        useSignageStore.getState().completeOnboarding();
-      });
-
-      expect(useSignageStore.getState().onboardingCompleted).toBe(true);
-    });
-  });
-
-  describe("user settings", () => {
-    it("should set user name", () => {
-      act(() => {
-        useSignageStore.getState().setUserName("Test User");
-      });
-
-      expect(useSignageStore.getState().userName).toBe("Test User");
-    });
-
-    it("should set photo interval", () => {
-      act(() => {
-        useSignageStore.getState().setPhotoInterval(30000);
-      });
-
-      expect(useSignageStore.getState().photoIntervalMs).toBe(30000);
-    });
-
-    it("should set temperature unit", () => {
-      act(() => {
-        useSignageStore.getState().setTemperatureUnit("imperial");
-      });
-
-      expect(useSignageStore.getState().temperatureUnit).toBe("imperial");
-    });
-
+  describe("display settings", () => {
     it("should set clock format", () => {
       act(() => {
         useSignageStore.getState().setClockFormat("24h");
@@ -58,8 +23,13 @@ describe("Signage Store", () => {
   });
 
   describe("widget visibility", () => {
+    it("should only have widgets the display still renders", () => {
+      expect(
+        Object.keys(useSignageStore.getState().widgetVisibility).sort(),
+      ).toEqual(["clock", "news", "rates", "stocks", "weather"]);
+    });
+
     it("should toggle a widget off and on", () => {
-      // Weather starts as true
       expect(useSignageStore.getState().widgetVisibility.weather).toBe(true);
 
       act(() => {
@@ -82,8 +52,8 @@ describe("Signage Store", () => {
 
       const vis = useSignageStore.getState().widgetVisibility;
       expect(vis.stocks).toBe(false);
-      expect(vis.weather).toBe(true); // Others unchanged
-      expect(vis.calendar).toBe(true);
+      expect(vis.weather).toBe(true);
+      expect(vis.news).toBe(true);
     });
   });
 
@@ -114,43 +84,10 @@ describe("Signage Store", () => {
     });
   });
 
-  describe("stock symbols", () => {
-    it("should set stock symbols", () => {
-      act(() => {
-        useSignageStore.getState().setStockSymbols(["AAPL", "GOOG"]);
-      });
-
-      expect(useSignageStore.getState().stockSymbols).toEqual(["AAPL", "GOOG"]);
-    });
-  });
-
-  describe("news preferences", () => {
-    it("should set news preferences", () => {
-      const prefs = { sources: ["bbc-news"], categories: ["tech"] };
-
-      act(() => {
-        useSignageStore.getState().setNewsPreferences(prefs);
-      });
-
-      expect(useSignageStore.getState().newsPreferences).toEqual(prefs);
-    });
-  });
-
-  describe("calendar", () => {
-    it("should set selected calendar id", () => {
-      act(() => {
-        useSignageStore.getState().setSelectedCalendarId("cal-123");
-      });
-
-      expect(useSignageStore.getState().selectedCalendarId).toBe("cal-123");
-    });
-  });
-
   describe("resetSettings", () => {
     it("should reset to defaults", () => {
       act(() => {
-        useSignageStore.getState().completeOnboarding();
-        useSignageStore.getState().setUserName("Test");
+        useSignageStore.getState().setClockFormat("24h");
         useSignageStore
           .getState()
           .setWeatherLocation({ lat: 1, lon: 1, name: "Test" });
@@ -161,9 +98,60 @@ describe("Signage Store", () => {
       });
 
       const state = useSignageStore.getState();
-      expect(state.onboardingCompleted).toBe(false);
-      expect(state.userName).toBe("");
+      expect(state.clockFormat).toBe("12h");
       expect(state.weatherLocation).toBeNull();
+    });
+  });
+
+  describe("migrateSignageSettings (v5 to v6)", () => {
+    it("keeps live settings and drops retired ones", () => {
+      const migrated = migrateSignageSettings({
+        onboardingCompleted: true,
+        userName: "Test",
+        photoIntervalMs: 30000,
+        temperatureUnit: "imperial",
+        clockFormat: "24h",
+        selectedCalendarId: "cal-123",
+        stockSymbols: ["AAPL"],
+        weatherLocation: { lat: 1, lon: 2, name: "Harare" },
+        widgetVisibility: {
+          weather: false,
+          stocks: true,
+          calendar: true,
+          tasks: true,
+          photoMeta: false,
+          clock: true,
+          portfolio: true,
+          rates: false,
+          news: true,
+        },
+      });
+
+      expect(migrated).toEqual({
+        clockFormat: "24h",
+        weatherLocation: { lat: 1, lon: 2, name: "Harare" },
+        widgetVisibility: {
+          weather: false,
+          stocks: true,
+          clock: true,
+          rates: false,
+          news: true,
+        },
+      });
+    });
+
+    it("falls back to defaults for missing or invalid state", () => {
+      expect(migrateSignageSettings(undefined)).toEqual({
+        clockFormat: "12h",
+        weatherLocation: null,
+        widgetVisibility: {
+          weather: true,
+          stocks: true,
+          clock: true,
+          rates: true,
+          news: true,
+        },
+      });
     });
   });
 });

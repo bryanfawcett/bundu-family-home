@@ -10,7 +10,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="text-muted-foreground mb-8">
-          Last updated: March 1, 2026
+          Last updated: October 7, 2026
         </p>
 
         <div className="prose prose-gray max-w-none space-y-8">
@@ -34,42 +34,31 @@ export default function PrivacyPolicyPage() {
             <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
               Account Information
             </h3>
-            <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>Email address (for authentication via Stytch)</li>
-              <li>Display name and profile information you provide</li>
-              <li>Organization membership details</li>
-            </ul>
+            <p className="text-foreground leading-relaxed">
+              Sign-in is being rebuilt and will use your Mukoko account. Until
+              then, Mukoko Home does not create accounts or collect account
+              information.
+            </p>
 
             <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
               Portfolio Data
             </h3>
-            <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>
-                Stock transaction records (ticker, date, type, quantity, price)
-              </li>
-              <li>Portfolio preferences and settings</li>
-              <li>Watchlist and alert configurations</li>
-            </ul>
+            <p className="text-foreground leading-relaxed">
+              The portfolio is being rebuilt. Mukoko Home does not currently
+              collect transaction or portfolio data.
+            </p>
 
             <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
               Signage Data
             </h3>
             <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>Device pairing information</li>
-              <li>Widget preferences and display settings</li>
-              <li>Location data (for weather, if you grant permission)</li>
-            </ul>
-
-            <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
-              Third-Party Services
-            </h3>
-            <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>Google OAuth tokens (for Photos, Calendar, Tasks access)</li>
               <li>
-                We store encrypted access and refresh tokens in our database
+                Widget preferences and display settings, kept in your
+                browser&apos;s local storage on the display
               </li>
               <li>
-                We only request the minimum scopes needed for functionality
+                Approximate location from your IP address (for weather), kept on
+                the display
               </li>
             </ul>
           </section>
@@ -79,21 +68,8 @@ export default function PrivacyPolicyPage() {
               3. How We Use Your Information
             </h2>
             <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>
-                To provide and maintain the portfolio tracking and signage
-                services
-              </li>
-              <li>To authenticate your identity and manage your account</li>
-              <li>
-                To generate AI-powered investment insights (anonymized portfolio
-                data sent to Anthropic)
-              </li>
+              <li>To provide and maintain the signage display</li>
               <li>To fetch real-time stock prices and market data</li>
-              <li>
-                To display your Google Photos, Calendar, and Tasks on signage
-                devices
-              </li>
-              <li>To pair and manage your signage display devices</li>
             </ul>
           </section>
 
@@ -102,10 +78,8 @@ export default function PrivacyPolicyPage() {
               4. Data Storage and Security
             </h2>
             <p className="text-foreground leading-relaxed">
-              Your data is stored in MongoDB with encryption at rest. We use
-              HTTPS for all data transmission. Authentication is handled by
-              Stytch B2B with secure, httpOnly session cookies. Google OAuth
-              tokens are stored encrypted and automatically refreshed.
+              Signage settings stay in the display&apos;s browser storage. We
+              use HTTPS for all data transmission.
             </p>
           </section>
 
@@ -118,27 +92,12 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc pl-6 space-y-1 text-foreground">
               <li>
-                <strong>Stytch</strong> - Authentication and session management
-              </li>
-              <li>
-                <strong>Google APIs</strong> - Photos, Calendar, Tasks (with
-                your explicit consent)
-              </li>
-              <li>
                 <strong>Yahoo Finance</strong> - Stock price data (no personal
                 data shared)
               </li>
               <li>
-                <strong>OpenWeatherMap</strong> - Weather data (location-based,
-                if permitted)
-              </li>
-              <li>
-                <strong>Anthropic Claude</strong> - AI recommendations
-                (anonymized portfolio summaries)
-              </li>
-              <li>
-                <strong>Unsplash</strong> - Fallback photos for signage (no
-                personal data shared)
+                <strong>Mukoko Weather</strong> - Weather display
+                (location-based, if permitted)
               </li>
             </ul>
           </section>
@@ -161,24 +120,8 @@ export default function PrivacyPolicyPage() {
             </h2>
             <ul className="list-disc pl-6 space-y-1 text-foreground">
               <li>
-                <strong>Access</strong> - You can view all your data through the
-                application
-              </li>
-              <li>
-                <strong>Correction</strong> - You can edit your transactions and
-                profile at any time
-              </li>
-              <li>
-                <strong>Deletion</strong> - Contact us to request account and
-                data deletion
-              </li>
-              <li>
-                <strong>Portability</strong> - You can export your transaction
-                data
-              </li>
-              <li>
-                <strong>Revocation</strong> - You can disconnect Google services
-                at any time via Settings
+                <strong>Deletion</strong> - Clearing the display&apos;s browser
+                storage removes its settings; contact us about any other data
               </li>
             </ul>
           </section>
@@ -188,12 +131,9 @@ export default function PrivacyPolicyPage() {
               8. Cookies
             </h2>
             <p className="text-foreground leading-relaxed">
-              We use essential cookies only: a{" "}
-              <code className="bg-muted px-1 rounded">stytch_session</code>{" "}
-              cookie for authentication. We do not use tracking cookies,
-              analytics cookies, or advertising cookies. Local storage is used
-              for client-side state persistence (portfolio and signage
-              preferences).
+              We do not set authentication cookies. We do not use tracking
+              cookies, analytics cookies, or advertising cookies. Local storage
+              is used for client-side state persistence (signage preferences).
             </p>
           </section>
 

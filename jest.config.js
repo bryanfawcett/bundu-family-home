@@ -13,6 +13,9 @@ const customJestConfig = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
   },
+  // The Cloudflare rebuild (mukoko-home#30) has its own tests in edge/.
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/edge/"],
+  modulePathIgnorePatterns: ["<rootDir>/edge/"],
   testMatch: [
     "**/__tests__/**/*.(test|spec).[jt]s?(x)",
     "**/?(*.)+(spec|test).[jt]s?(x)",

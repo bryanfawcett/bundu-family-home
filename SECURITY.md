@@ -25,15 +25,13 @@ We will acknowledge your report within **48 hours** and aim to provide a fix wit
 
 ### Authentication
 
-- User authentication via **Stytch B2B** (magic links, SSO)
-- Session management with secure, httpOnly cookies (`stytch_session`)
-- Server-side session validation on all protected routes
+- There is no sign-in in this legacy codebase. Sign-in moves to Mukoko
+  (WorkOS) in the rebuild ([#24](https://github.com/mukoko-dev/mukoko-home/issues/24)).
 
 ### Data Protection
 
 - MongoDB connections use TLS in production
 - Environment variables for all secrets (never committed to source)
-- Google OAuth tokens stored encrypted in MongoDB with automatic refresh
 - API route input validation on all user-facing endpoints
 
 ### Application Security

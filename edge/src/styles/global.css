@@ -1,0 +1,45 @@
+/*
+ * The design system, straight from the package: Mzizi tokens, the @bundu/ui
+ * component classes, the OS colour scheme, and Mukoko's brand overlay
+ * (tanzanite). Nothing here redefines a token (the Mzizi registry rule).
+ */
+@import "tailwindcss";
+@import "@bundu/ui/styles/theme.css";
+@import "@bundu/ui/styles/globals.css";
+@import "@bundu/ui/styles/color-scheme.css";
+@import "@bundu/ui/styles/brand-mukoko.css";
+@source "../../node_modules/@bundu/ui/src";
+
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Inline links: underlined at rest (WCAG 1.4.1). */
+  .link {
+    @apply text-foreground underline underline-offset-4 decoration-border
+           transition-colors hover:decoration-foreground;
+  }
+}
+
+/*
+ * Conditional parts. The Worker fills data-auth with "in" or "out", and
+ * CSS shows the matching block. In wall mode the island script sets
+ * data-upstream to "ok" or "degraded" after each refresh.
+ */
+[data-auth="in"] .when-out,
+[data-auth="out"] .when-in,
+[data-upstream="ok"] .when-degraded,
+[data-upstream="degraded"] .when-ok,
+[data-upstream="unknown"] .when-ok,
+[data-upstream="unknown"] .when-degraded {
+  display: none;
+}

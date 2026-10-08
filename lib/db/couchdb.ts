@@ -38,9 +38,6 @@ const couch = getCouchClient();
 
 // Database names
 const DB_NAMES = {
-  devices: "mukoko_devices",
-  googleTokens: "mukoko_google_tokens",
-  signageSettings: "mukoko_signage_settings",
   stocks: "mukoko_stocks",
 } as const;
 
@@ -68,65 +65,6 @@ async function getDb<T>(name: string): Promise<nano.DocumentScope<T>> {
 
 // --- Document Types ---
 
-export interface CouchDevice {
-  _id?: string;
-  _rev?: string;
-  userId: string | null;
-  deviceCode: string;
-  name: string;
-  type: "tv" | "tablet" | "other";
-  isPaired: boolean;
-  lastSeenAt: string;
-  pairingExpiresAt: string;
-  userAgent?: string;
-  ipAddress?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CouchGoogleToken {
-  _id?: string;
-  _rev?: string;
-  userId: string;
-  accessToken: string;
-  refreshToken: string;
-  expiresAt: string;
-  scopes: string[];
-  userName?: string;
-  userEmail?: string;
-  userPhoto?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CouchSignageSettings {
-  _id?: string;
-  _rev?: string;
-  userId: string;
-  onboardingCompleted: boolean;
-  userName: string;
-  photoIntervalMs: number;
-  temperatureUnit: "metric" | "imperial";
-  clockFormat: "12h" | "24h";
-  widgetVisibility: {
-    weather: boolean;
-    stocks: boolean;
-    calendar: boolean;
-    tasks: boolean;
-    photoMeta: boolean;
-    clock: boolean;
-    portfolio: boolean;
-    rates: boolean;
-    news: boolean;
-  };
-  weatherLocation: { lat: number; lon: number; name: string } | null;
-  stockSymbols: string[];
-  newsPreferences: { sources: string[]; categories: string[] };
-  selectedCalendarId: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface CouchStock {
   _id?: string;
   _rev?: string;
@@ -148,11 +86,6 @@ export interface CouchStock {
 
 // --- Database Accessors ---
 
-export const devicesDb = () => getDb<CouchDevice>(DB_NAMES.devices);
-export const googleTokensDb = () =>
-  getDb<CouchGoogleToken>(DB_NAMES.googleTokens);
-export const signageSettingsDb = () =>
-  getDb<CouchSignageSettings>(DB_NAMES.signageSettings);
 export const stocksDb = () => getDb<CouchStock>(DB_NAMES.stocks);
 
 // --- Helper: find by field (CouchDB view alternative using Mango queries) ---
@@ -236,34 +169,6 @@ export async function upsertBySelector<
       _rev: string;
     };
   }
-}
-
-// --- Device-specific helpers ---
-
-/**
- * Generate a random 6-digit pairing code.
- */
-function generateDeviceCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
-
-/**
- * Generate a unique device code (checks for collisions).
- */
-export async function generateUniqueDeviceCode(): Promise<string> {
-  const db = await devicesDb();
-  let code: string;
-  let exists = true;
-
-  while (exists) {
-    code = generateDeviceCode();
-    const found = await findOneBySelector<CouchDevice>(db, {
-      deviceCode: code,
-    });
-    exists = !!found;
-  }
-
-  return code!;
 }
 
 export default couch;

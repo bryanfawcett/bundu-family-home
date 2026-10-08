@@ -1,0 +1,10 @@
+node_modules/
+
+# Astro, Rust, Wrangler
+dist/
+.astro/
+target/
+worker/build/
+.wrangler/
+.dev.vars
+test-results/

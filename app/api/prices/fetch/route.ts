@@ -4,13 +4,18 @@ import {
   fetchAndStoreHistoricalPrices,
   fetchAllStockPrices,
 } from "@/lib/services/price-fetcher";
+import { isCronAuthorized } from "@/lib/api/cron-auth";
 
 /**
  * POST /api/prices/fetch
- * Manually trigger price fetch
+ * Manually trigger price fetch. Requires Authorization: Bearer <CRON_SECRET>.
  * Body: { ticker?: string, historical?: boolean, period?: string, all?: boolean }
  */
 export async function POST(request: NextRequest) {
+  if (!isCronAuthorized(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
     const { ticker, historical, period = "1y", all } = body;

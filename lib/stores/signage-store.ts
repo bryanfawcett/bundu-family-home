@@ -1,14 +1,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-interface WidgetVisibility {
+export interface WidgetVisibility {
   weather: boolean;
   stocks: boolean;
-  calendar: boolean;
-  tasks: boolean;
-  photoMeta: boolean;
   clock: boolean;
-  portfolio: boolean;
   rates: boolean;
   news: boolean;
 }
@@ -19,95 +15,66 @@ interface WeatherLocation {
   name: string;
 }
 
-interface NewsPreferences {
-  sources: string[];
-  categories: string[];
-}
-
-interface SignageState {
-  // Onboarding
-  onboardingCompleted: boolean;
-  userName: string;
-
-  // Display settings
-  photoIntervalMs: number;
-  temperatureUnit: "metric" | "imperial";
+interface SignageSettings {
   clockFormat: "12h" | "24h";
   widgetVisibility: WidgetVisibility;
-
-  // Location
+  // null until set in settings or auto-detected from IP
   weatherLocation: WeatherLocation | null;
+}
 
-  // Stocks
-  stockSymbols: string[];
-
-  // News
-  newsPreferences: NewsPreferences;
-
-  // Calendar
-  selectedCalendarId: string | null;
-
-  // Actions
-  completeOnboarding: () => void;
-  setUserName: (name: string) => void;
-  setPhotoInterval: (ms: number) => void;
-  setStockSymbols: (symbols: string[]) => void;
-  setTemperatureUnit: (unit: "metric" | "imperial") => void;
+interface SignageState extends SignageSettings {
   setClockFormat: (format: "12h" | "24h") => void;
   toggleWidget: (widget: keyof WidgetVisibility) => void;
   setWeatherLocation: (location: WeatherLocation | null) => void;
-  setNewsPreferences: (prefs: NewsPreferences) => void;
-  setSelectedCalendarId: (id: string | null) => void;
   resetSettings: () => void;
 }
 
-const DEFAULT_NEWS_SOURCES = ["bbc-news", "reuters", "the-verge", "techcrunch"];
-const DEFAULT_NEWS_CATEGORIES = ["technology", "business", "science"];
+const DEFAULT_SETTINGS: SignageSettings = {
+  clockFormat: "12h",
+  widgetVisibility: {
+    weather: true,
+    stocks: true,
+    clock: true,
+    rates: true,
+    news: true,
+  },
+  weatherLocation: null,
+};
+
+/**
+ * v6 drops state that only served retired services or device pairing
+ * (calendar, tasks, photos, portfolio, onboarding, temperature unit, stock
+ * symbols, news preferences). Keep only what the display still reads.
+ */
+export function migrateSignageSettings(persisted: unknown): SignageSettings {
+  const old = (persisted ?? {}) as Partial<{
+    clockFormat: unknown;
+    widgetVisibility: Record<string, unknown>;
+    weatherLocation: unknown;
+  }>;
+  const widgetVisibility = { ...DEFAULT_SETTINGS.widgetVisibility };
+  for (const key of Object.keys(widgetVisibility) as Array<
+    keyof WidgetVisibility
+  >) {
+    const value = old.widgetVisibility?.[key];
+    if (typeof value === "boolean") widgetVisibility[key] = value;
+  }
+  return {
+    clockFormat:
+      old.clockFormat === "24h" || old.clockFormat === "12h"
+        ? old.clockFormat
+        : DEFAULT_SETTINGS.clockFormat,
+    widgetVisibility,
+    weatherLocation:
+      (old.weatherLocation as WeatherLocation | null | undefined) ?? null,
+  };
+}
 
 export const useSignageStore = create<SignageState>()(
   persist(
     (set) => ({
-      // Onboarding
-      onboardingCompleted: false,
-      userName: "",
+      ...DEFAULT_SETTINGS,
 
-      // Display settings
-      photoIntervalMs: 20000,
-      temperatureUnit: "metric",
-      clockFormat: "12h",
-      widgetVisibility: {
-        weather: true,
-        stocks: true,
-        calendar: true,
-        tasks: true,
-        photoMeta: false,
-        clock: true,
-        portfolio: true,
-        rates: true,
-        news: true,
-      },
-
-      // Location - null until set during onboarding
-      weatherLocation: null,
-
-      // Stocks
-      stockSymbols: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
-
-      // News
-      newsPreferences: {
-        sources: DEFAULT_NEWS_SOURCES,
-        categories: DEFAULT_NEWS_CATEGORIES,
-      },
-
-      // Calendar
-      selectedCalendarId: null,
-
-      // Actions
-      completeOnboarding: () => set({ onboardingCompleted: true }),
-      setUserName: (name) => set({ userName: name }),
-      setPhotoInterval: (ms) => set({ photoIntervalMs: ms }),
-      setStockSymbols: (symbols) => set({ stockSymbols: symbols }),
-      setTemperatureUnit: (unit) => set({ temperatureUnit: unit }),
       setClockFormat: (format) => set({ clockFormat: format }),
       toggleWidget: (widget) =>
         set((state) => ({
@@ -117,22 +84,17 @@ export const useSignageStore = create<SignageState>()(
           },
         })),
       setWeatherLocation: (location) => set({ weatherLocation: location }),
-      setNewsPreferences: (prefs) => set({ newsPreferences: prefs }),
-      setSelectedCalendarId: (id) => set({ selectedCalendarId: id }),
-      resetSettings: () =>
-        set({
-          onboardingCompleted: false,
-          userName: "",
-          weatherLocation: null,
-          newsPreferences: {
-            sources: DEFAULT_NEWS_SOURCES,
-            categories: DEFAULT_NEWS_CATEGORIES,
-          },
-        }),
+      resetSettings: () => set({ ...DEFAULT_SETTINGS }),
     }),
     {
       name: "bundu-signage-settings",
-      version: 5,
+      version: 6,
+      migrate: (persisted) => migrateSignageSettings(persisted),
+      partialize: (state) => ({
+        clockFormat: state.clockFormat,
+        widgetVisibility: state.widgetVisibility,
+        weatherLocation: state.weatherLocation,
+      }),
     },
   ),
 );
