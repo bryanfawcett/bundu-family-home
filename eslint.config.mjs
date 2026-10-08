@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Cloudflare rebuild (mukoko-home#30) has its own checks in edge/.
+    "edge/**",
   ]),
 ]);
 

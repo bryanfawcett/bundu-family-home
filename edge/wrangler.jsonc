@@ -1,0 +1,102 @@
+// home.mukoko.com: Mukoko Home on Cloudflare (mukoko-home#30). One Worker:
+// Rust (workers-rs, worker/) answers every request and serves the Astro
+// build (dist/) as static assets. Mirrors mukoko-dev/super-app-web.
+//
+// The backends (decision H3, owner, 2026-10-08):
+//   - weather: the weather backend Workers, through service bindings.
+//     `mukoko-weather-api` fronts forecast, air quality, aviation, places
+//     and Shamwari Weather itself, so one binding covers P0 and P1.
+//   - everything else: the Nyuchi internal API (NYUCHI_API_URL), called
+//     directly server to server with this app's key pair.
+//   - never api.mukoko.com (mukoko-api): that is for external consumers.
+// No database binding of any kind (scripts/check-guards.mjs fails the
+// build if one appears).
+//
+// Configuration is vars, set here; the secrets are never in this file:
+//   vars:    APP_URL, IDENTITY_URL, NYUCHI_API_URL, WORKOS_API_URL,
+//            WORKOS_CLIENT_ID, WALL_REFRESH_SECONDS (optional, 60-3600)
+//   secrets: WORKOS_API_KEY            the WorkOS secret key, for the code
+//                                      exchange
+//            SESSION_SECRET            32+ random bytes; seals the session
+//                                      cookie
+//            NYUCHI_API_CLIENT_ID      this app's internal, identity-scoped
+//            NYUCHI_API_CLIENT_SECRET  Nyuchi API key pair (P1 onwards)
+// Without the WorkOS secrets the app runs signed-out and /sign-in answers
+// 503.
+//
+// `services` is not inherited by an environment, so each env repeats it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mukoko-home",
+  "main": "worker/build/index.js",
+  // Nyuchi Web Services. An account id is not a credential.
+  "account_id": "125a2dfbc21f76a25c980609609e8218",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  "preview_urls": true,
+  "keep_vars": true,
+  "upload_source_maps": true,
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // The Worker routes everything: sign-in, the filled shells, the BFF,
+    // and the security headers on static files.
+    "run_worker_first": true,
+  },
+
+  "services": [{ "binding": "WEATHER_API", "service": "mukoko-weather-api" }],
+
+  "vars": {
+    "APP_URL": "https://home.mukoko.com",
+    "IDENTITY_URL": "https://identity.mukoko.com",
+    "NYUCHI_API_URL": "https://api.nyuchi.com",
+    "WORKOS_API_URL": "https://api.workos.com",
+    // WorkOS "Mukoko Account" → Production (a client id is public). Add
+    // https://home.mukoko.com/auth/callback and the beta callback to its
+    // redirect URIs before the first sign-in (owner step).
+    "WORKOS_CLIENT_ID": "client_01KQBBSMQTSMTBN7HEC9KQBJC0",
+  },
+
+  // The custom domain is NOT set yet: home.mukoko.com is still served by
+  // the Next.js app on Vercel until cutover (P5). The owner adds
+  //   "routes": [{ "pattern": "home.mukoko.com", "custom_domain": true }]
+  // at cutover. Until then production is reachable on its preview URL only.
+
+  "env": {
+    // Beta: the staging branch, at beta.home.mukoko.com. Betas share
+    // production (owner rule): the production Nyuchi API and WorkOS.
+    "beta": {
+      "name": "mukoko-home-beta",
+      "routes": [{ "pattern": "beta.home.mukoko.com", "custom_domain": true }],
+      "services": [
+        { "binding": "WEATHER_API", "service": "mukoko-weather-api" },
+      ],
+      "vars": {
+        "APP_URL": "https://beta.home.mukoko.com",
+        "IDENTITY_URL": "https://identity.mukoko.com",
+        "NYUCHI_API_URL": "https://api.nyuchi.com",
+        "WORKOS_API_URL": "https://api.workos.com",
+        "WORKOS_CLIENT_ID": "client_01KQBBSMQTSMTBN7HEC9KQBJC0",
+      },
+    },
+    // Local development and the end-to-end tests. The e2e suite runs a
+    // stand-in `mukoko-weather-api` (tests/stub-weather-api) next to it.
+    "dev": {
+      "name": "mukoko-home-dev",
+      "routes": [],
+      "services": [
+        { "binding": "WEATHER_API", "service": "mukoko-weather-api" },
+      ],
+      "vars": {
+        "APP_URL": "http://localhost:8787",
+        "IDENTITY_URL": "https://identity.mukoko.com",
+        "NYUCHI_API_URL": "https://api.nyuchi.com",
+        "WORKOS_API_URL": "https://api.workos.com",
+        "WORKOS_CLIENT_ID": "",
+      },
+    },
+  },
+}

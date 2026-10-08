@@ -1,0 +1,40 @@
+---
+/**
+ * `/`: the household dashboard shell. P0 is a placeholder: the signed-out
+ * first paint, and a signed-in greeting. The widgets (weather, forecast,
+ * news, clock) arrive in P1, fetched by the browser from the BFF's JSON
+ * routes (decision H2).
+ */
+import Shell from "../../layouts/Shell.astro";
+---
+
+<Shell
+  title="Mukoko Home"
+  description="Your household's day at a glance: weather, calendar, tasks and news, on any screen."
+  robots="index, follow"
+>
+  <div class="container-narrow py-16">
+    <section class="when-out" aria-labelledby="welcome">
+      <h1 id="welcome" class="font-serif text-h2 font-bold">Mukoko Home</h1>
+      <p class="mt-4 text-body text-muted-foreground">
+        Turn any TV, tablet or screen into your household's hub: the weather,
+        your calendar, tasks and the news, at a glance.
+      </p>
+      <p class="mt-6">
+        <a class="btn-primary" href="/sign-in?return_to={{return_to}}"
+          >Sign in to get started</a
+        >
+      </p>
+    </section>
+    <section class="when-in" aria-labelledby="hello">
+      <h1 id="hello" class="font-serif text-h2 font-bold">
+        Mhoro, {"{{greeting}}"}
+      </h1>
+      <p class="mt-4 text-body text-muted-foreground">
+        Your dashboard is on its way. Weather, the forecast and the news come
+        first.
+      </p>
+      <p class="mt-6"><a class="btn-outline" href="/wall">Open wall mode</a></p>
+    </section>
+  </div>
+</Shell>

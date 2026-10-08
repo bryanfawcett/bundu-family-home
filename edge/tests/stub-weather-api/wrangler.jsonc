@@ -1,0 +1,8 @@
+// A stand-in for mukoko-weather-api, for the end-to-end tests only. It is
+// never deployed. The home Worker's WEATHER_API binding reaches it under
+// `wrangler dev`, as it reaches the real Worker in production.
+{
+  "name": "mukoko-weather-api",
+  "main": "index.js",
+  "compatibility_date": "2026-09-01",
+}

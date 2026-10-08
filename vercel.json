@@ -7,7 +7,7 @@
     "api/*.py": {
       "runtime": "@vercel/python@4.5.0",
       "maxDuration": 30,
-      "excludeFiles": "{.*,.*/**,node_modules/**,app/**,components/**,lib/**,__tests__/**,docs/**,public/**,data/**,scripts/**,deployment/**,*.md,*.ts,*.js,*.mjs,*.json,*.yaml,*.lock,Jenkinsfile,LICENSE}"
+      "excludeFiles": "{.*,.*/**,edge/**,node_modules/**,app/**,components/**,lib/**,__tests__/**,docs/**,public/**,data/**,scripts/**,deployment/**,*.md,*.ts,*.js,*.mjs,*.json,*.yaml,*.lock,Jenkinsfile,LICENSE}"
     }
   },
   "crons": [

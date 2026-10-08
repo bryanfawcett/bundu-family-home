@@ -1,0 +1,27 @@
+[package]
+name = "mukoko-home"
+version = "0.1.0"
+description = "home.mukoko.com: Mukoko Home, the household dashboard and wall display, on workers-rs."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+mukoko-home-core = { path = "../crates/core" }
+mukoko-shell = { path = "../crates/shell" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+aes-gcm = "0.10"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+worker = "0.8"
+getrandom = { version = "0.2", features = ["js"] }
+futures-util = { version = "0.3", default-features = false }

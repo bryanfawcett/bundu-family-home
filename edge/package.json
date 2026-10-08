@@ -1,0 +1,39 @@
+{
+  "name": "mukoko-home-edge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "home.mukoko.com on Cloudflare: Astro shells and a Rust (workers-rs) Worker, mirroring super-app-web.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npm run build && wrangler dev --env dev",
+    "build": "npm run build:site && npm run build:worker",
+    "build:site": "astro build",
+    "build:worker": "bash scripts/build-worker.sh worker",
+    "guards": "node scripts/check-guards.mjs",
+    "test": "npm run test:rust && npm run build && npm run guards && vp test run",
+    "test:rust": "cargo test --workspace",
+    "check": "astro check && vp check",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "ci:prepare": "astro sync",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:beta": "npm run build && wrangler deploy --env beta"
+  },
+  "packageManager": "pnpm@9.15.4",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@fontsource/noto-sans": "^5.3.0",
+    "@fontsource/noto-serif": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.4",
+    "astro": "^7.3.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite-plus": "^1.0.0",
+    "wrangler": "^4.147.0"
+  },
+  "dependencies": {
+    "@bundu/ui": "^0.5.0"
+  }
+}

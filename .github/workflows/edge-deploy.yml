@@ -1,0 +1,83 @@
+# Deploys edge/ (home.mukoko.com on Cloudflare, mukoko-home#30). MANUAL
+# ONLY: it runs when the owner starts it from the Actions tab, never on a
+# push. Pick the environment:
+#
+#   beta        mukoko-home-beta  (beta.home.mukoko.com)
+#   production  mukoko-home       (no custom domain until cutover, P5;
+#                                  home.mukoko.com stays on Vercel)
+#
+# Uses the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. The
+# Worker's own secrets (WORKOS_API_KEY, SESSION_SECRET,
+# NYUCHI_API_CLIENT_ID, NYUCHI_API_CLIENT_SECRET) live on the Workers
+# (`wrangler secret put`), never here. The first deploy of each Worker is
+# by hand (org rule).
+name: edge deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy.
+        type: choice
+        options: [beta, production]
+        default: beta
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: edge
+
+jobs:
+  deploy:
+    name: deploy (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a  # v4.4.0
+        with:
+          package_json_file: edge/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: edge/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d  # stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@63fed3e2fecf6f7b51dc6f043341b79ef82a9ae7  # v2.9.2
+        with:
+          workspaces: edge
+      - run: pnpm install --frozen-lockfile
+      - run: npm run build
+      - run: npm run guards
+      - name: Deploy beta.home.mukoko.com
+        if: inputs.environment == 'beta'
+        run: pnpm exec wrangler deploy --env beta
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy mukoko-home (production)
+        if: inputs.environment == 'production'
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check health (beta)
+        if: inputs.environment == 'beta'
+        working-directory: .
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            if curl -fsS "https://beta.home.mukoko.com/health"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::https://beta.home.mukoko.com/health did not answer"
+          exit 1

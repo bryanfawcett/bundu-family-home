@@ -1,0 +1,10 @@
+[package]
+name = "mukoko-shell"
+version = "0.1.0"
+description = "Filling the Astro-built page shells: {{key}} placeholders, HTML-escaped, in one pass."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]

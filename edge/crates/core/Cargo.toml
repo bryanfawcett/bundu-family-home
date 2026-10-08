@@ -1,0 +1,12 @@
+[package]
+name = "mukoko-home-core"
+version = "0.1.0"
+description = "home.mukoko.com: the route table and the BFF's upstream map. Plain Rust, no Workers."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = "1"
+url = "2"

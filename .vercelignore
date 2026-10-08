@@ -1,0 +1,3 @@
+# The Cloudflare rebuild (mukoko-home#30) deploys separately, with
+# wrangler; the Vercel project builds only the Next.js app.
+/edge
