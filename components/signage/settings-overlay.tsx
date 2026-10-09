@@ -40,6 +40,8 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
           lat: parseFloat(results[0].lat),
           lon: parseFloat(results[0].lon),
           name: results[0].display_name.split(",")[0],
+          // Manual choices are sticky: the display never re-detects over them.
+          source: "manual",
         });
       }
     } catch {

@@ -7,6 +7,8 @@ import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { WidgetOverlay } from "./widget-overlay";
 import { SettingsOverlay } from "./settings-overlay";
+import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
+import { detectSignageLocation } from "@/lib/signage/detect-location";
 
 // Base resolution the UI is designed for
 // Using a higher base to make text larger on all screens
@@ -58,28 +60,25 @@ export function SignageDashboard() {
     };
   }, []);
 
-  // Auto-detect location from IP if not already set
+  // Detect the location (browser geolocation, then IP) unless a manual choice
+  // is saved. Fallback locations are never persisted, so they retry here.
   useEffect(() => {
-    // Check if location is already set
-    const weatherLocation = useSignageStore.getState().weatherLocation;
-    if (weatherLocation) return;
+    if (!shouldRedetect(useSignageStore.getState().weatherLocation)) return;
 
-    // Auto-detect location from IP
-    const detectLocation = async () => {
-      try {
-        const response = await fetch("/api/signage/location");
-        if (response.ok) {
-          const location = await response.json();
-          if (location?.lat && location?.lon && location?.name) {
-            setWeatherLocation(location);
-          }
-        }
-      } catch (error) {
-        console.error("Failed to auto-detect location:", error);
+    let cancelled = false;
+    detectSignageLocation((location) => {
+      if (cancelled) return;
+      // Manual choices win; a coarser result never overwrites a finer one.
+      const current = useSignageStore.getState().weatherLocation;
+      if (shouldReplaceLocation(current, location)) {
+        setWeatherLocation(location);
       }
+    }).catch((error) => {
+      console.error("Failed to auto-detect location:", error);
+    });
+    return () => {
+      cancelled = true;
     };
-
-    detectLocation();
   }, [setWeatherLocation]);
 
   // Auto-refresh the page every 30 minutes to keep data fresh and clear Cloudflare cache

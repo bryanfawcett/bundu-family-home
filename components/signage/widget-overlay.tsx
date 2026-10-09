@@ -15,7 +15,8 @@ export function WidgetOverlay() {
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden p-8">
       {/* Three-column layout */}
       <div className="flex min-h-0 flex-1 gap-6">
-        {/* Left column: Clock/Date + News */}
+        {/* Left column: Clock/Date. The space below is the slot the
+            rebuild's calendar returns to (mukoko-home#24). */}
         <div className="flex w-full sm:w-96 md:w-[28%] shrink-0 flex-col gap-4 overflow-hidden">
           <div className="shrink-0">
             {visibility.clock && (
@@ -24,6 +25,10 @@ export function WidgetOverlay() {
               </ComponentErrorBoundary>
             )}
           </div>
+        </div>
+
+        {/* Center column: News, several headlines rotating ZW / US / SG */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {visibility.news && (
             <div className="min-h-0 flex-1 overflow-hidden">
               <ComponentErrorBoundary name="News">
@@ -32,10 +37,6 @@ export function WidgetOverlay() {
             </div>
           )}
         </div>
-
-        {/* Center column: kept clear (the calendar widget used Google OAuth,
-            which is retired; it returns with the rebuild, mukoko-home#24) */}
-        <div className="min-h-0 min-w-0 flex-1 overflow-hidden" />
 
         {/* Right column: Weather */}
         <div className="flex w-full sm:w-80 md:w-[24%] shrink-0 flex-col gap-4 overflow-hidden">
