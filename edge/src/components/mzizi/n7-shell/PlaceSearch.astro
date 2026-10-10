@@ -1,0 +1,72 @@
+---
+/**
+ * place-search (N7): choose the household's place. Search by name through
+ * the BFF (`/api/places/search`, the weather backend's places; never a
+ * geocoder from the browser), pick a result, or go back to the screen's own
+ * location. Used by the wall's settings and the weather page's place
+ * switcher; `src/scripts/lib/places.ts` wires it, and the choice is kept in
+ * this browser for both.
+ */
+import PillButton from "../n2-primitives/PillButton.astro";
+import AppButton from "@bundu/ui/app/Button.astro";
+import Icon from "@bundu/ui/Icon.astro";
+import Input from "@bundu/ui/Input.astro";
+import Label from "@bundu/ui/Label.astro";
+import WeatherIcon from "../n2-primitives/WeatherIcon.astro";
+
+interface Props {
+  /** Unique per page: the input's id. */
+  id?: string;
+}
+const { id = "place-q" } = Astro.props;
+---
+
+<fieldset
+  class="place-search grid gap-3"
+  data-place-search-root
+  data-slot="place-search"
+  data-portal="https://mzizi.dev/components/place-search"
+>
+      <legend class="mb-1.5 block text-body-sm font-medium text-foreground">Location</legend>
+      <p class="text-body-sm text-foreground">
+        Now: <span class="font-semibold" data-place-current>–</span>
+      </p>
+      <div class="grid gap-1.5">
+        <Label for={id}>Find a place</Label>
+        <div class="flex gap-2">
+          <Input
+            id={id}
+            type="search"
+            autocomplete="off"
+            placeholder="Harare, Bulawayo, Singapore…"
+            data-place-q
+            class="min-w-0 flex-1"
+          />
+          <PillButton variant="outline" data-place-search>
+            <Icon name="search" />
+            Search
+          </PillButton>
+        </div>
+      </div>
+      <p class="text-body-sm text-foreground" data-place-status aria-live="polite"></p>
+      <ul class="grid gap-1" data-place-results>
+        <template>
+          <li>
+            <AppButton variant="ghost" fullWidth class="h-auto items-baseline justify-start whitespace-normal py-2 text-start pointer-coarse:h-auto">
+              <span class="font-semibold" data-item="name"></span>
+              <span class="text-body-sm"
+                ><span data-item="province" data-optional></span>
+                <span data-item="country" data-optional></span></span
+              >
+              <span class="sr-only"
+                >at <span data-item="lat"></span>, <span data-item="lon"></span></span
+              >
+            </AppButton>
+          </li>
+        </template>
+      </ul>
+      <PillButton variant="ghost" class="justify-self-start" data-place-auto>
+        <WeatherIcon name="locate" />
+        Use this screen's location
+      </PillButton>
+</fieldset>

@@ -30,16 +30,1227 @@
   }
 }
 
+/* A button a script shows or hides (PillButton forwards `hidden`) stays
+   hidden over its own inline-flex. */
+[data-slot="button"][hidden] {
+  display: none;
+}
+
 /*
  * Conditional parts. The Worker fills data-auth with "in" or "out", and
- * CSS shows the matching block. In wall mode the island script sets
- * data-upstream to "ok" or "degraded" after each refresh.
+ * CSS shows the matching block.
  */
 [data-auth="in"] .when-out,
-[data-auth="out"] .when-in,
-[data-upstream="ok"] .when-degraded,
-[data-upstream="degraded"] .when-ok,
-[data-upstream="unknown"] .when-ok,
-[data-upstream="unknown"] .when-degraded {
+[data-auth="out"] .when-in {
   display: none;
+}
+
+/*
+ * Widget states (src/components/widgets/Widget.astro). The island script
+ * sets data-state on each widget: loading (skeletons), ready, stale (the
+ * last good answer, with a note) or unavailable (nothing to show yet).
+ */
+.widget:not([data-state="loading"]) .when-loading,
+.widget[data-state="loading"] .when-ready,
+.widget[data-state="unavailable"] .when-ready,
+.widget:not([data-state="stale"]) .when-stale,
+.widget:not([data-state="unavailable"]) .when-unavailable,
+.widget:not([data-empty="true"]) .when-empty {
+  display: none;
+}
+
+/*
+ * The app shell sits beside the vertical mineral ribbon, never under it.
+ * The ribbon's width is not a token in @bundu/ui (a registry gap), so it
+ * is named once here, equal to MineralStrip's own.
+ */
+:root {
+  --mineral-strip-width: 6px;
+}
+html[data-mode="app"] body {
+  padding-inline-start: var(--mineral-strip-width);
+}
+
+/*
+ * The Swarm mark: the light-surface SVG, or the dark one when the OS is
+ * dark (the same rule as @bundu/ui's color-scheme.css).
+ */
+.swarm-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"], .light)) .swarm-light {
+    display: none;
+  }
+  :root:where(:not([data-theme="light"], .light)) .swarm-dark {
+    display: inline;
+  }
+}
+
+/* The condition glyph, by the nearest data-group and data-day. */
+.condition-icon > svg {
+  display: none;
+}
+[data-group="clear"][data-day="true"] .condition-icon > .icon-sun,
+[data-group="clear"][data-day="false"] .condition-icon > .icon-moon,
+[data-group="cloudy"] .condition-icon > .icon-cloud,
+[data-group="fog"] .condition-icon > .icon-fog,
+[data-group="rain"] .condition-icon > .icon-rain,
+[data-group="snow"] .condition-icon > .icon-snow,
+[data-group="storm"] .condition-icon > .icon-storm {
+  display: inline-block;
+}
+
+/* A market change: the trend glyph for its direction, written out beside it. */
+.market-change > svg {
+  display: none;
+}
+.market-change[data-direction="up"] > .trend-up,
+.market-change[data-direction="down"] > .trend-down,
+.market-change[data-direction="flat"] > .trend-flat {
+  display: inline-block;
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-4 focus:z-50
+           focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:text-foreground
+           focus:ring-2 focus:ring-ring;
+  }
+
+  .market-change {
+    @apply inline-flex items-center gap-1 rounded-full bg-muted px-2 text-body-sm font-semibold text-foreground;
+  }
+  .market-change[data-direction="up"] {
+    @apply bg-malachite-container text-malachite-on-container;
+  }
+  .market-change[data-direction="down"] {
+    @apply bg-terracotta-container text-terracotta-on-container;
+  }
+
+  /* The AQI level, written out and tinted by the mineral containers. */
+  .aqi-badge {
+    @apply bg-muted text-foreground;
+  }
+  [data-level="good"] .aqi-badge {
+    @apply bg-malachite-container text-malachite-on-container;
+  }
+  [data-level="moderate"] .aqi-badge {
+    @apply bg-gold-container text-gold-on-container;
+  }
+  [data-level="unhealthy_sensitive"] .aqi-badge,
+  [data-level="unhealthy"] .aqi-badge,
+  [data-level="very_unhealthy"] .aqi-badge,
+  [data-level="hazardous"] .aqi-badge {
+    @apply bg-terracotta-container text-terracotta-on-container;
+  }
+
+  /*
+   * The dashboard's grid: one column on a phone, two on a tablet, three on
+   * a desktop, with the weather across two.
+   */
+  .widgets {
+    @apply grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3;
+  }
+  .widgets-dashboard {
+    @apply grid-flow-row-dense;
+  }
+  .widgets-dashboard .widget-news {
+    @apply xl:row-span-2;
+  }
+  .widgets-dashboard .widget-portfolio {
+    @apply xl:col-span-2;
+  }
+
+  /*
+   * The next days: rows on a phone (day, glyph, words, temperatures), five
+   * tiles side by side from `sm` up. Tile text is `foreground` on `muted`.
+   */
+  .forecast-days {
+    @apply grid gap-2 sm:grid-cols-5 sm:gap-3;
+  }
+  .forecast-day {
+    @apply grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-md bg-muted px-4 py-2
+           sm:flex sm:flex-col sm:gap-2 sm:px-2 sm:py-4 sm:text-center;
+  }
+  .forecast-day-label {
+    @apply sr-only sm:not-sr-only;
+  }
+  .forecast-day-name {
+    @apply truncate;
+  }
+}
+
+/*
+ * ── The wall (/signage) ─────────────────────────────────────────────────
+ *
+ * v2 (design-notes.md): one hero (the time), a strong second (the weather
+ * now), calm supporting rows (the news, the next hours and days, the
+ * markets band), on a sky plate that carries the weather and the time of
+ * day. Every size is in rem and the root follows the screen's shorter side,
+ * so one layout reads at 3 m on 1080p, 4K and a portrait tablet (26px at
+ * 1080p). The sizes past the type scale and the frame's margins are tokens
+ * here, in one place.
+ */
+:root {
+  --wall-scale: clamp(1rem, 2.4vmin, 4rem);
+  --wall-text-clock: 12rem;
+  --wall-text-clock-fit: 25cqi;
+  --wall-text-hero: 5.5rem;
+  --wall-icon-hero: 4.25rem;
+  --wall-icon-small: 1.75rem;
+  /* The overscan-safe frame: 5% top and bottom, 4.5% at the sides. */
+  --wall-safe-y: 5vh;
+  --wall-safe-x: 4.5vw;
+  --wall-gap: --spacing(6);
+  --wall-ticker-duration: 90s;
+  --wall-drift-duration: 240s;
+  /* The sky: how much of the family's mineral is mixed into the page. The
+     plate and the glow together stay under 28% in light (text 8.2:1 or
+     more) and 20% in dark (9.5:1 or more). */
+  --sky-plate: 14%;
+  --sky-glow: 16%;
+  --sky-band: 20%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"], .light)) {
+    --sky-plate: 10%;
+    --sky-glow: 11%;
+    --sky-band: 14%;
+  }
+}
+:root[data-theme="dark"] {
+  --sky-plate: 10%;
+  --sky-glow: 11%;
+  --sky-band: 14%;
+}
+html[data-mode="wall"] {
+  font-size: var(--wall-scale);
+}
+
+/* The sky family → its mineral (mukoko-weather's plate mapping). */
+[data-sky] {
+  --sky: var(--color-cobalt);
+}
+[data-sky="clear-night"],
+[data-sky="cloudy-night"],
+[data-sky="storm"] {
+  --sky: var(--color-tanzanite);
+}
+[data-sky="cloudy-day"] {
+  --sky: var(--color-gold);
+}
+[data-sky="fog"] {
+  --sky: var(--color-terracotta);
+}
+[data-sky="rain"] {
+  --sky: var(--color-malachite);
+}
+
+.sky-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: color-mix(
+    in oklab,
+    var(--sky) var(--sky-plate),
+    var(--background)
+  );
+  transition: background-color 2s var(--ease-soft);
+}
+.sky-glow {
+  position: absolute;
+  inset: -25%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--sky) var(--sky-glow), transparent),
+    transparent
+  );
+  translate: -18% -22%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky-glow {
+    animation: sky-drift var(--wall-drift-duration) var(--ease-soft) infinite
+      alternate;
+  }
+}
+@keyframes sky-drift {
+  from {
+    translate: -18% -22%;
+  }
+  to {
+    translate: 14% 10%;
+  }
+}
+/* The hero glyph and the range bars take the sky's mineral: one accent. */
+.sky-accent {
+  color: var(--sky);
+}
+.sky-fill {
+  background: var(--sky);
+}
+
+.signage {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+}
+.signage[data-idle="true"] {
+  cursor: none;
+}
+/* Burn-in protection: the frame moves to one of nine positions, 3px
+   apart, every three minutes (src/scripts/lib/wall.ts holds the cycle). */
+.signage {
+  --shift-x: 0px;
+  --shift-y: 0px;
+}
+.signage[data-shift="0"] {
+  --shift-x: 0px;
+  --shift-y: 0px;
+}
+.signage[data-shift="1"] {
+  --shift-x: 3px;
+  --shift-y: 0px;
+}
+.signage[data-shift="2"] {
+  --shift-x: 3px;
+  --shift-y: 3px;
+}
+.signage[data-shift="3"] {
+  --shift-x: 0px;
+  --shift-y: 3px;
+}
+.signage[data-shift="4"] {
+  --shift-x: -3px;
+  --shift-y: 3px;
+}
+.signage[data-shift="5"] {
+  --shift-x: -3px;
+  --shift-y: 0px;
+}
+.signage[data-shift="6"] {
+  --shift-x: -3px;
+  --shift-y: -3px;
+}
+.signage[data-shift="7"] {
+  --shift-x: 0px;
+  --shift-y: -3px;
+}
+.signage[data-shift="8"] {
+  --shift-x: 3px;
+  --shift-y: -3px;
+}
+.signage-frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  height: 100%;
+  gap: var(--wall-gap) calc(var(--wall-gap) * 1.5);
+  padding: var(--wall-safe-y) var(--wall-safe-x) 0;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "clock now"
+    "hours outlook"
+    "news outlook"
+    "ticker ticker";
+  translate: var(--shift-x) var(--shift-y);
+  transition: translate 2s var(--ease-soft);
+}
+.signage-clock {
+  grid-area: clock;
+}
+.signage-now {
+  grid-area: now;
+}
+.signage-news {
+  grid-area: news;
+}
+.signage-hours {
+  grid-area: hours;
+}
+.signage-outlook {
+  grid-area: outlook;
+}
+.signage-ticker {
+  grid-area: ticker;
+}
+.signage[data-show-weather="false"]
+  :is(.signage-now, .signage-outlook, .signage-hours),
+.signage[data-show-news="false"] .signage-news,
+.signage[data-show-markets="false"] .signage-ticker {
+  display: none;
+}
+
+/* The eyebrow: a label over a row, small, spaced, uppercase (the mono face
+   comes from the markup). One rule for the wall, the ticker and the plate. */
+:is(.wall-label, .market-ticker-label, .dash-hero-eyebrow) {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.wall-label {
+  margin-bottom: --spacing(2.5);
+}
+
+/* The hero: the greeting, the time and the date on one left edge. */
+.wall-clock {
+  container-type: inline-size;
+  min-width: 0;
+  align-self: start;
+}
+.wall-greeting {
+  margin-bottom: 0;
+}
+.wall-clock-time {
+  margin-top: --spacing(1);
+  font-size: min(var(--wall-text-clock), var(--wall-text-clock-fit));
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.wall-clock-period {
+  margin-inline-start: 0.18em;
+  font-family: var(--font-sans);
+  font-size: 0.26em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.wall-clock-date {
+  margin-top: --spacing(4);
+  font-size: var(--text-h4);
+  line-height: var(--text-h4--line-height);
+}
+
+/* The strong second: the weather now and the next hours. */
+.weather-now {
+  display: grid;
+  gap: --spacing(3);
+  align-content: start;
+  min-width: 0;
+}
+/* Room for the corner's mark and settings button beside the place. */
+.weather-place {
+  padding-inline-end: --spacing(24);
+}
+.weather-place-name {
+  font-size: var(--text-h5);
+  line-height: var(--text-h5--line-height);
+}
+.weather-place-note,
+.weather-note {
+  font-size: var(--text-body-sm);
+}
+.weather-loading {
+  display: grid;
+  gap: --spacing(3);
+}
+.weather-now-body {
+  display: grid;
+  gap: --spacing(4);
+}
+.weather-now-main {
+  display: flex;
+  align-items: center;
+  gap: --spacing(5);
+  min-width: 0;
+}
+.weather-now-icon {
+  font-size: var(--wall-icon-hero);
+}
+.weather-now-temp {
+  font-size: var(--wall-text-hero);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.weather-now-label {
+  min-width: 0;
+  font-size: var(--text-h4);
+  line-height: var(--text-h4--line-height);
+}
+.weather-now-range,
+.weather-unavailable {
+  font-size: var(--text-body-lg);
+}
+.weather-now-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: --spacing(1) --spacing(4.5);
+  font-size: var(--text-body);
+}
+.weather-now-facts > div {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(1.5);
+}
+.weather-now-facts dd {
+  font-weight: 600;
+}
+.hour-strip {
+  min-width: 0;
+}
+.hour-strip-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: --spacing(1);
+}
+.hour-strip-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: --spacing(1);
+}
+.hour-strip-time {
+  font-size: var(--text-body-sm);
+}
+.hour-strip-icon {
+  font-size: var(--wall-icon-small);
+}
+.hour-strip-temp {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+}
+
+/* Supporting: the next days and the air. */
+.weather-outlook {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(5);
+  min-height: 0;
+  min-width: 0;
+}
+.outlook-list {
+  display: grid;
+  gap: --spacing(1.5);
+}
+.outlook-day {
+  display: grid;
+  grid-template-columns: 6.5rem 2.25rem 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: --spacing(3);
+  font-size: var(--text-body-lg);
+}
+.outlook-day-icon {
+  font-size: var(--wall-icon-small);
+}
+.outlook-low {
+  text-align: end;
+}
+.range-track {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  height: 0.4rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+.range-fill {
+  grid-row: 1;
+  border-radius: var(--radius-full);
+}
+.range-fill[data-from="1"] {
+  grid-column-start: 1;
+}
+.range-fill[data-from="2"] {
+  grid-column-start: 2;
+}
+.range-fill[data-from="3"] {
+  grid-column-start: 3;
+}
+.range-fill[data-from="4"] {
+  grid-column-start: 4;
+}
+.range-fill[data-from="5"] {
+  grid-column-start: 5;
+}
+.range-fill[data-from="6"] {
+  grid-column-start: 6;
+}
+.range-fill[data-from="7"] {
+  grid-column-start: 7;
+}
+.range-fill[data-from="8"] {
+  grid-column-start: 8;
+}
+.range-fill[data-from="9"] {
+  grid-column-start: 9;
+}
+.range-fill[data-from="10"] {
+  grid-column-start: 10;
+}
+.range-fill[data-from="11"] {
+  grid-column-start: 11;
+}
+.range-fill[data-from="12"] {
+  grid-column-start: 12;
+}
+.range-fill[data-from="13"] {
+  grid-column-start: 13;
+}
+.range-fill[data-from="14"] {
+  grid-column-start: 14;
+}
+.range-fill[data-from="15"] {
+  grid-column-start: 15;
+}
+.range-fill[data-from="16"] {
+  grid-column-start: 16;
+}
+.range-fill[data-from="17"] {
+  grid-column-start: 17;
+}
+.range-fill[data-from="18"] {
+  grid-column-start: 18;
+}
+.range-fill[data-from="19"] {
+  grid-column-start: 19;
+}
+.range-fill[data-from="20"] {
+  grid-column-start: 20;
+}
+.range-fill[data-to="2"] {
+  grid-column-end: 2;
+}
+.range-fill[data-to="3"] {
+  grid-column-end: 3;
+}
+.range-fill[data-to="4"] {
+  grid-column-end: 4;
+}
+.range-fill[data-to="5"] {
+  grid-column-end: 5;
+}
+.range-fill[data-to="6"] {
+  grid-column-end: 6;
+}
+.range-fill[data-to="7"] {
+  grid-column-end: 7;
+}
+.range-fill[data-to="8"] {
+  grid-column-end: 8;
+}
+.range-fill[data-to="9"] {
+  grid-column-end: 9;
+}
+.range-fill[data-to="10"] {
+  grid-column-end: 10;
+}
+.range-fill[data-to="11"] {
+  grid-column-end: 11;
+}
+.range-fill[data-to="12"] {
+  grid-column-end: 12;
+}
+.range-fill[data-to="13"] {
+  grid-column-end: 13;
+}
+.range-fill[data-to="14"] {
+  grid-column-end: 14;
+}
+.range-fill[data-to="15"] {
+  grid-column-end: 15;
+}
+.range-fill[data-to="16"] {
+  grid-column-end: 16;
+}
+.range-fill[data-to="17"] {
+  grid-column-end: 17;
+}
+.range-fill[data-to="18"] {
+  grid-column-end: 18;
+}
+.range-fill[data-to="19"] {
+  grid-column-end: 19;
+}
+.range-fill[data-to="20"] {
+  grid-column-end: 20;
+}
+.range-fill[data-to="21"] {
+  grid-column-end: 21;
+}
+.outlook-air-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: --spacing(1.5) --spacing(3.5);
+  font-size: var(--text-body-lg);
+}
+.outlook-air-badge {
+  padding: 0.1em 0.7em;
+  border-radius: var(--radius-full);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+/* Supporting: the news. */
+.news-rotator {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(1);
+  min-height: 0;
+  min-width: 0;
+}
+.news-rotator-head {
+  display: flex;
+  align-items: baseline;
+  gap: --spacing(4);
+}
+.news-rotator-title {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(2);
+}
+.news-rotator-region {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(2);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.news-rotator-code {
+  padding: 0.05em 0.6em;
+  border-radius: var(--radius-full);
+  background: var(--color-tanzanite-container);
+  color: var(--color-tanzanite-on-container);
+  font-size: var(--text-body-sm);
+}
+.news-rotator-loading {
+  display: grid;
+  gap: --spacing(3);
+}
+/* A headline that would only half fit wraps into a clipped second column. */
+.news-rotator-list {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: --spacing(2.5) --spacing(12);
+  min-height: 0;
+  overflow: hidden;
+}
+/* One line each: the headline, then its source and age at the line's end. */
+.news-rotator-item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: --spacing(5);
+  padding-bottom: --spacing(2.5);
+  border-bottom: 2px solid
+    color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.news-rotator-headline {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-h5);
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.news-rotator-meta {
+  font-size: var(--text-body-sm);
+  white-space: nowrap;
+}
+.news-rotator-note {
+  margin-top: --spacing(1);
+  font-size: var(--text-body-sm);
+}
+
+/* The markets band: edge to edge, evenly spaced, one quiet line. */
+.market-ticker {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  margin-inline: calc(var(--wall-safe-x) * -1);
+  padding: --spacing(3.5) var(--wall-safe-x)
+    max(--spacing(3.5), calc(var(--wall-safe-y) * 0.6));
+  overflow: hidden;
+  background: color-mix(
+    in oklab,
+    var(--sky) var(--sky-band),
+    var(--background)
+  );
+  border-top: 2px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.market-ticker[data-scroll="false"] .market-ticker-track {
+  justify-content: space-between;
+  width: 100%;
+}
+.market-ticker-track,
+[data-ticker-copy] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: --spacing(12);
+  width: max-content;
+  padding-inline-end: --spacing(12);
+}
+.market-ticker[data-scroll="true"]
+  :is(.market-ticker-track, [data-ticker-copy]) {
+  animation: ticker var(--wall-ticker-duration) linear infinite;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+/*
+ * Reduced motion: no scrolling. When the items do not fit, the band shows
+ * the stocks, then the rates (the script swaps `data-page` every 15 s),
+ * and a line that would only half fit is hidden, never cut off.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .market-ticker[data-scroll="true"]
+    :is(.market-ticker-track, [data-ticker-copy]) {
+    animation: none;
+  }
+  .market-ticker[data-scroll="true"] [data-ticker-copy] {
+    display: none;
+  }
+  .market-ticker[data-scroll="true"] .market-ticker-track {
+    width: 100%;
+    padding-inline-end: 0;
+  }
+  .market-ticker[data-scroll="true"] .market-ticker-group {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .market-ticker[data-scroll="true"] .market-ticker-list {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-height: 2.25rem;
+    overflow: hidden;
+    row-gap: --spacing(4);
+  }
+  .market-ticker[data-scroll="true"][data-page="markets"] [data-widget="rates"],
+  .market-ticker[data-scroll="true"][data-page="rates"]
+    [data-widget="markets"] {
+    display: none;
+  }
+}
+.market-ticker-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: --spacing(6);
+}
+.market-ticker-group + .market-ticker-group {
+  padding-inline-start: --spacing(12);
+  border-inline-start: 2px solid
+    color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.market-ticker-list {
+  display: flex;
+  gap: --spacing(10);
+}
+.market-ticker-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: --spacing(2.5);
+  font-size: var(--text-body-lg);
+  white-space: nowrap;
+}
+.market-ticker-note {
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+
+/* Quiet chrome: the mark and the settings button, top right. */
+.signage-corner {
+  position: absolute;
+  top: var(--wall-safe-y);
+  inset-inline-end: var(--wall-safe-x);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: --spacing(3);
+}
+.signage-mark {
+  width: 2rem;
+  height: 2rem;
+  opacity: 0.75;
+}
+.signage-offline {
+  display: none;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+.signage[data-online="false"] .signage-offline {
+  display: block;
+}
+.signage-settings-button {
+  transition: opacity 400ms;
+}
+.signage[data-idle="true"] .signage-settings-button {
+  opacity: 0;
+}
+
+/*
+ * Night: dark and warm whatever the room's theme (the script sets
+ * data-theme="dark"), the text in kalahari (10.7:1 on the night sky), the
+ * sky lower and still, the frame dimmed, the mark away. Like StandBy and
+ * the Nest Hub's low light.
+ */
+.signage[data-night="true"] {
+  --foreground: var(--color-kalahari);
+  --sky-plate: 6%;
+  --sky-glow: 6%;
+  --sky-band: 3%;
+}
+.signage[data-night="true"] .signage-frame {
+  filter: brightness(0.82);
+}
+.signage[data-night="true"] .sky-glow {
+  animation: none;
+}
+.signage[data-night="true"] .signage-mark {
+  display: none;
+}
+
+/* A tablet on its side, or a TV mounted portrait: one column. */
+@media (orientation: portrait) {
+  :root {
+    --wall-text-clock-fit: 20cqi;
+    --wall-text-hero: 4.75rem;
+    --wall-icon-hero: 3.75rem;
+    --wall-safe-y: 3.5vh;
+  }
+  .signage-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "clock" "now" "hours" "outlook" "news" "ticker";
+    gap: --spacing(6);
+  }
+  .weather-place {
+    padding-inline-end: --spacing(24);
+  }
+  .signage .weather-now-facts {
+    display: none;
+  }
+  .signage .wall-clock-date {
+    margin-top: --spacing(1.5);
+  }
+  /* The days as a row of five, to leave the news its height. */
+  .signage .outlook-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .signage .outlook-day {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: --spacing(1);
+    font-size: var(--text-body);
+  }
+  .signage .outlook-day {
+    grid-template-columns: auto auto;
+    grid-template-areas: "name name" "icon icon" "low high";
+    justify-content: center;
+    column-gap: --spacing(2);
+  }
+  .signage .outlook-day .range-track {
+    display: none;
+  }
+  .signage .outlook-day-name {
+    grid-area: name;
+  }
+  .signage .outlook-day-icon {
+    grid-area: icon;
+  }
+  .signage .outlook-low {
+    grid-area: low;
+  }
+  .signage .outlook-high {
+    grid-area: high;
+  }
+  .signage .outlook-air,
+  .signage .weather-place-note {
+    display: none;
+  }
+  .signage .news-rotator-headline {
+    font-size: var(--text-body-lg);
+  }
+}
+
+/* The two sheets (the wall's settings, the weather page's place switcher):
+   one native <dialog> surface on the card token. */
+:is(.signage-settings, .place-dialog) {
+  max-height: 90dvh;
+  margin: auto;
+  padding: --spacing(6);
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.signage-settings {
+  width: min(52rem, 94vw);
+}
+.place-dialog {
+  width: min(32rem, 94vw);
+}
+:is(.signage-settings, .place-dialog)::backdrop {
+  background: color-mix(in oklab, var(--foreground) 40%, transparent);
+}
+.signage-settings-form {
+  display: grid;
+  gap: --spacing(5) --spacing(10);
+}
+/*
+ * @bundu/ui's Input and NativeSelect draw their edge in `--input`, which is
+ * the card's own white in light mode (a registry gap): on the sheet they
+ * take the border token instead, so each field shows where it is.
+ */
+:is(.signage-settings, .place-search)
+  :is([data-slot="input"], [data-slot="native-select"]) {
+  border-color: var(--border);
+}
+.signage-settings-col {
+  display: grid;
+  gap: --spacing(5);
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 48rem) {
+  .signage-settings-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+  .signage-settings-head,
+  .signage-settings-foot,
+  .signage-settings-form > p {
+    grid-column: 1 / -1;
+  }
+}
+.signage-settings-head,
+.signage-settings-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(3);
+  flex-wrap: wrap;
+}
+.signage-settings-check {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2.5);
+}
+.signage-settings-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--primary);
+}
+
+/*
+ * ── The dashboard (/dashboard, /dashboard/weather) ──────────────────────
+ *
+ * v2: an ambient header plate (the sky plate, as on the wall), then one
+ * card rhythm: the same padding, heading and gap on every card, and a
+ * ready, loading, unavailable and empty state for each.
+ */
+.dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: --spacing(5);
+  min-width: 0;
+}
+/* A stronger plate than the wall's page (a card, not a room), still
+   under the caps: 26% in light, 19% in dark. */
+.dash-hero {
+  --sky-plate: 20%;
+  --sky-glow: 8%;
+  position: relative;
+  min-height: 15rem;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 0 0 1px var(--border);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"], .light)) .dash-hero {
+    --sky-plate: 14%;
+    --sky-glow: 6%;
+  }
+}
+:root[data-theme="dark"] .dash-hero {
+  --sky-plate: 14%;
+  --sky-glow: 6%;
+}
+.dash-hero-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: --spacing(6) --spacing(12);
+  min-height: inherit;
+  padding: --spacing(7) --spacing(8);
+}
+.dash-hero-head {
+  display: grid;
+  gap: --spacing(1.5);
+  min-width: 0;
+}
+.dash-hero-title {
+  font-size: var(--text-h1);
+  line-height: var(--text-h1--line-height);
+  letter-spacing: var(--text-h1--letter-spacing);
+}
+/* The app shell sets headings in the sans; the plate's title is the
+   page's display line and keeps the serif. */
+[data-slot="app-shell"] .dash-hero-title {
+  font-family: var(--font-serif);
+}
+.dash-hero-place {
+  font-size: var(--text-body-lg);
+}
+.dash-hero-weather {
+  display: grid;
+  gap: --spacing(2.5);
+  justify-items: start;
+  min-width: 0;
+}
+.dash-hero-now {
+  display: flex;
+  align-items: center;
+  gap: --spacing(4);
+}
+.dash-hero-icon {
+  font-size: 3.5rem;
+}
+.dash-hero-temp {
+  font-size: var(--text-display);
+  line-height: 1;
+}
+.dash-hero-label {
+  font-size: var(--text-h5);
+}
+.dash-hero-range {
+  font-size: var(--text-body);
+}
+.dash-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: --spacing(2);
+}
+
+@layer components {
+  .widget-card {
+    @apply py-6;
+  }
+  .widget-title {
+    @apply inline-flex items-center gap-2 font-sans text-h6 font-semibold text-foreground;
+  }
+  .widget-title-icon {
+    @apply text-tanzanite;
+  }
+  .widget-state {
+    @apply grid justify-items-start gap-1 rounded-md bg-muted px-4 py-4;
+  }
+  .widget-state-icon {
+    @apply mb-1 text-h5 text-foreground;
+  }
+  .widgets-weather .widget-hourly,
+  .widgets-weather .widget-week {
+    @apply md:col-span-2 xl:col-span-3;
+  }
+  .widgets-weather .widget-week {
+    @apply xl:col-span-2;
+  }
+}
+
+/* The next 24 hours: one even row, scrolling inside its card. */
+.hours-row {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(3.75rem, 1fr);
+  grid-auto-flow: column;
+  gap: --spacing(1);
+  padding-bottom: --spacing(2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+.hours-cell {
+  display: grid;
+  justify-items: center;
+  gap: --spacing(1.5);
+  padding: --spacing(2.5) --spacing(1);
+  border-radius: var(--radius-md);
+  scroll-snap-align: start;
+}
+.hours-cell:first-child {
+  background: var(--muted);
+}
+
+/* The week: rows with a range bar on the week's own scale. */
+.week-list {
+  display: grid;
+  gap: --spacing(1);
+}
+.week-day {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.5rem 1.75rem minmax(0, 1fr) 2.5rem minmax(
+      4rem,
+      2fr
+    ) 2.5rem;
+  align-items: center;
+  gap: --spacing(3);
+  padding-block: --spacing(2);
+  border-bottom: 1px solid var(--border);
+}
+.week-day:last-child {
+  border-bottom: 0;
+}
+.week-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .week-day {
+    grid-template-columns: 5.5rem 1.5rem 2.25rem minmax(3rem, 1fr) 2.25rem;
+  }
+  .week-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.sun-facts {
+  display: grid;
+  gap: --spacing(3);
+}
+.sun-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: --spacing(4);
+  padding-bottom: --spacing(3);
+  border-bottom: 1px solid var(--border);
+}
+.sun-facts > div:last-child {
+  border-bottom: 0;
+}
+.sun-facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(2);
+}
+.sun-facts dd {
+  font-size: var(--text-h5);
+  font-weight: 600;
+}
+.sun-uv-label {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }

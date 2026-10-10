@@ -20,6 +20,13 @@ describe("buildWeatherEmbedUrl", () => {
     expect(url.searchParams.get("theme")).toBe("dark");
   });
 
+  it("accepts a forecast layout", () => {
+    const url = new URL(
+      buildWeatherEmbedUrl({ lat: 1.43, lon: 103.77 }, "5day"),
+    );
+    expect(url.searchParams.get("type")).toBe("5day");
+  });
+
   it("never uses the dead /embed/iframe/<slug> path", () => {
     expect(buildWeatherEmbedUrl({ lat: 0, lon: 0 })).not.toContain(
       "/embed/iframe",

@@ -1,0 +1,35 @@
+---
+/**
+ * weather-icon (N2): one glyph from WEATHER_PATHS, the same markup and
+ * contract as @bundu/ui's Icon (1em, currentColor, decorative unless it has
+ * a title). Upstream as entries in the registry's site-icons.ts.
+ */
+import { WEATHER_PATHS, type WeatherIconName } from "./weather-icons";
+
+interface Props {
+  name: WeatherIconName;
+  title?: string;
+  class?: string;
+}
+const { name, title, class: className } = Astro.props;
+const decorative = !title;
+---
+
+<svg
+  class={["inline-block h-[1em] w-[1em]", className].filter(Boolean).join(" ")}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  data-slot="icon"
+  data-portal="https://mzizi.dev/components/site-icon"
+  data-icon={name}
+  role={decorative ? undefined : "img"}
+  aria-hidden={decorative ? "true" : undefined}
+  aria-label={decorative ? undefined : title}
+>
+  {title && <title>{title}</title>}
+  <path d={WEATHER_PATHS[name]} />
+</svg>

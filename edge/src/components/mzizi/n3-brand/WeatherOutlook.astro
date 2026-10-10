@@ -1,0 +1,75 @@
+---
+/**
+ * weather-outlook (N3): the next five days as rows (the day, the glyph,
+ * the low, a range bar on the week's own scale, the high), and the air
+ * quality as one line under them. From `/api/weather/forecast` and
+ * `/api/weather/air-quality`, both over the WEATHER_API binding. The bar
+ * is drawn from the BFF's `range_from` / `range_to` grid lines through
+ * data attributes, never an inline style.
+ */
+import Skeleton from "@bundu/ui/Skeleton.astro";
+import ConditionIcon from "./ConditionIcon.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<div
+  class:list={["weather-outlook", extra]}
+  data-slot="weather-outlook"
+  data-portal="https://mzizi.dev/components/weather-outlook"
+>
+  <section
+    class="widget outlook-days"
+    data-widget="forecast"
+    data-src="/api/weather/forecast"
+    data-located
+    data-state="loading"
+    aria-busy="true"
+    aria-labelledby="days-heading"
+  >
+    <h2 id="days-heading" class="wall-label font-mono">Next days</h2>
+    <div class="when-loading grid gap-3" role="status">
+      <span class="sr-only">Loading the forecast</span>
+      <Skeleton class="h-6 w-full" />
+      <Skeleton class="h-6 w-full" />
+      <Skeleton class="h-6 w-5/6" />
+    </div>
+    <ol class="when-ready outlook-list" data-list="data.days">
+      <template>
+        <li class="outlook-day" data-group-host>
+          <span class="outlook-day-name font-semibold" data-item="day"></span>
+          <ConditionIcon class="outlook-day-icon" />
+          <span class="sr-only" data-item="label"></span>
+          <span class="outlook-low tabular-nums"><span data-item="low_c"></span>°</span>
+          <span class="range-track" aria-hidden="true">
+            <span class="range-fill sky-fill" data-item-attr="from:range_from to:range_to"></span>
+          </span>
+          <span class="outlook-high tabular-nums font-semibold"><span data-item="high_c"></span>°</span>
+        </li>
+      </template>
+    </ol>
+    <p class="when-unavailable weather-note text-foreground">The forecast is not available right now.</p>
+  </section>
+  <section
+    class="widget outlook-air"
+    data-widget="air-quality"
+    data-src="/api/weather/air-quality"
+    data-located
+    data-state="loading"
+    aria-busy="true"
+    aria-labelledby="air-heading"
+  >
+    <h2 id="air-heading" class="sr-only">Air quality</h2>
+    <p class="when-ready outlook-air-line text-foreground" data-level-host>
+      <span>Air quality</span>
+      <span class="aqi-badge outlook-air-badge tabular-nums"
+        ><span data-field="data.aqi"></span> · <span data-field="data.label"></span></span
+      >
+      <span class="outlook-air-dominant">Mostly <span data-field="data.dominant"></span></span>
+    </p>
+    <p class="when-unavailable weather-note text-foreground">Air quality is not available right now.</p>
+  </section>
+</div>

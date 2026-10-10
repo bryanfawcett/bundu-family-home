@@ -1,0 +1,54 @@
+---
+/**
+ * account-chip (N7): who is signed in, their account link and sign-out,
+ * for AppShell's `account` slot. A <details> disclosure (no script), like
+ * @bundu/ui's AccountMenu, but every value is filled by the server per
+ * request: AccountMenu derives the initials at build time, which on a
+ * server-filled shell would print the placeholder's brace (a registry gap).
+ * Sign-out is a POST form, so no other page can trigger it.
+ */
+import Icon from "@bundu/ui/Icon.astro";
+import AppButton from "@bundu/ui/app/Button.astro";
+
+interface Props {
+  name: string;
+  email: string;
+  initials: string;
+  accountHref: string;
+}
+const { name, email, initials, accountHref } = Astro.props;
+---
+
+<details
+  class="account-chip relative"
+  data-slot="account-chip"
+  data-portal="https://mzizi.dev/components/app-account-menu"
+>
+  <summary
+    class="inline-flex h-8 cursor-pointer list-none items-center gap-2 rounded-full px-1 text-body-sm font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+  >
+    <span
+      class="inline-flex size-6 items-center justify-center rounded-full bg-tanzanite-container text-caption font-semibold text-tanzanite-on-container"
+      aria-hidden="true">{initials}</span
+    >
+    <span class="hidden max-w-40 truncate sm:inline">{name}</span>
+    <span class="sr-only sm:hidden">Your account, {name}</span>
+    <Icon name="chevron-down" class="h-4 w-4 text-foreground" />
+  </summary>
+  <div
+    class="absolute end-0 z-40 mt-2 grid w-64 gap-1 rounded-lg bg-card p-2 text-body-sm text-foreground ring-1 ring-border"
+  >
+    <p class="px-2 pt-1 font-semibold">{name}</p>
+    <p class="truncate px-2 pb-2">{email}</p>
+    <AppButton href={accountHref} variant="ghost" size="sm" fullWidth class="justify-start px-2 pointer-coarse:px-2">
+      <Icon name="user" />
+      Your Mukoko account
+    </AppButton>
+    <form method="post" action="/sign-out">
+      <AppButton type="submit" variant="ghost" size="sm" fullWidth class="justify-start px-2 pointer-coarse:px-2">
+        <Icon name="log-out" />
+        Sign out
+      </AppButton>
+    </form>
+  </div>
+</details>

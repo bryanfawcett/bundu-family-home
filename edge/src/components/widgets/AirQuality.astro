@@ -1,0 +1,40 @@
+---
+/**
+ * Air quality from `/api/weather/air-quality` (the EPA AQI, from
+ * mukoko-weather-api over the WEATHER_API binding). The level is written
+ * out and tinted by the mineral containers (global.css), never by colour
+ * alone; the meter carries the number for assistive technology.
+ */
+import Widget from "./Widget.astro";
+---
+
+<Widget
+  name="air-quality"
+  title="Air quality"
+  src="/api/weather/air-quality"
+  rows={3}
+  class="widget-air"
+  located
+  icon="activity"
+  unavailableTitle="Air quality is not available right now"
+>
+  <div class="flex items-baseline gap-4" data-level-host>
+    <p class="font-serif text-display font-bold tabular-nums text-foreground" data-field="data.aqi"></p>
+    <p class="aqi-badge rounded-full px-3 py-1 text-body-sm font-semibold" data-field="data.label"></p>
+  </div>
+  <meter
+    class="aqi-meter h-3 w-full"
+    min="0"
+    max="500"
+    low="100"
+    high="150"
+    optimum="0"
+    value="0"
+    data-meter="data.aqi"
+    aria-label="Air quality index, out of 500"
+  ></meter>
+  <p class="text-body text-foreground" data-field="data.advice"></p>
+  <p class="text-body-sm text-foreground">
+    Mostly <span data-field="data.dominant"></span>. Updated <time data-field="data.observed"></time>.
+  </p>
+</Widget>

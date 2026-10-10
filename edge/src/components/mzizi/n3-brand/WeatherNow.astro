@@ -1,0 +1,73 @@
+---
+/**
+ * weather-now (N3): the wall's strong second. Where the screen is, the
+ * temperature and the condition in words, how it feels, and the day's
+ * facts (the next hours are the hour-strip, under the clock). From `/api/weather/current` over the WEATHER_API binding; it also
+ * sets the sky family (`data.sky`) the backdrop takes its colour from. The
+ * hero glyph is the area's one accent, in the sky's mineral.
+ */
+import Skeleton from "@bundu/ui/Skeleton.astro";
+import ConditionIcon from "./ConditionIcon.astro";
+import WeatherIcon from "../n2-primitives/WeatherIcon.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<section
+  class:list={["widget weather-now", extra]}
+  data-widget="weather"
+  data-src="/api/weather/current"
+  data-located
+  data-state="loading"
+  aria-busy="true"
+  aria-labelledby="weather-heading"
+  data-slot="weather-now"
+  data-portal="https://mzizi.dev/components/weather-now"
+>
+  <div class="weather-place">
+    <h2 id="weather-heading" class="weather-place-name font-sans font-semibold text-foreground">
+      <span class="sr-only">Weather in </span><span data-place-name>Finding this screen</span>
+    </h2>
+    <p class="weather-place-note text-foreground" data-place-note></p>
+  </div>
+  <div class="when-loading weather-loading" role="status">
+    <span class="sr-only">Loading the weather</span>
+    <Skeleton class="h-24 w-2/3" />
+    <Skeleton class="h-6 w-1/2" />
+  </div>
+  <div class="when-ready weather-now-body">
+    <div class="weather-now-main" data-group-host>
+      <ConditionIcon class="weather-now-icon sky-accent" />
+      <p class="weather-now-temp font-serif font-bold tabular-nums text-foreground">
+        <span data-field="data.temperature_c"></span><span aria-hidden="true">°</span><span class="sr-only"> degrees Celsius</span>
+      </p>
+      <p class="weather-now-label font-sans font-semibold text-foreground" data-field="data.condition.label"></p>
+    </div>
+    <p class="weather-now-range tabular-nums text-foreground">
+      Feels like <span data-field="data.feels_like_c"></span>° · High <span data-field="data.today.high_c"></span>° · Low <span data-field="data.today.low_c"></span>°
+    </p>
+    <dl class="weather-now-facts tabular-nums text-foreground">
+      <div>
+        <dt><WeatherIcon name="wind" /><span class="sr-only">Wind</span></dt>
+        <dd><span data-field="data.wind_kph"></span> km/h <span data-field="data.wind_from"></span></dd>
+      </div>
+      <div>
+        <dt>Humidity</dt>
+        <dd><span data-field="data.humidity_pct"></span>%</dd>
+      </div>
+      <div>
+        <dt>UV</dt>
+        <dd data-field="data.uv_index"></dd>
+      </div>
+      <div>
+        <dt><WeatherIcon name="sunrise" /><span class="sr-only">Sunrise and sunset</span></dt>
+        <dd><time data-field="data.today.sunrise"></time>–<time data-field="data.today.sunset"></time></dd>
+      </div>
+    </dl>
+  </div>
+  <p class="when-stale weather-note text-foreground">Showing the last update. Trying again soon.</p>
+  <p class="when-unavailable weather-unavailable text-foreground">The weather is not available right now. Trying again soon.</p>
+</section>

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchAllStockPrices } from "@/lib/services/price-fetcher";
 import { isCronAuthorized } from "@/lib/api/cron-auth";
+import { env } from "@/lib/config/env";
+import { logger } from "@/lib/utils/logger";
 
 /**
  * GET /api/cron/prices
@@ -27,6 +29,19 @@ export async function GET(request: NextRequest) {
   }
 
   const type = request.nextUrl.searchParams.get("type");
+
+  // The stock list lives in CouchDB. Without COUCHDB_URL the client defaults
+  // to localhost:5984 and every run fails with ECONNREFUSED, so skip cleanly.
+  if (!env.couchdb.isConfigured) {
+    logger.warn("Cron price fetch skipped: COUCHDB_URL is not configured", {
+      route: "/api/cron/prices",
+      type,
+    });
+    return NextResponse.json({
+      skipped: true,
+      message: "skipped: not configured (COUCHDB_URL unset)",
+    });
+  }
 
   try {
     // For the default market-hours cron (no type param), check if we're

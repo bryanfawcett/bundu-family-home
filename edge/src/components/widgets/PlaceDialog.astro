@@ -1,0 +1,25 @@
+---
+/**
+ * The weather page's place switcher: a native <dialog> holding the shared
+ * place search (the same one as the wall's settings). The choice is kept
+ * in this browser, for the dashboard and the wall alike.
+ */
+import PillButton from "../mzizi/n2-primitives/PillButton.astro";
+import Icon from "@bundu/ui/Icon.astro";
+import PlaceSearch from "../mzizi/n7-shell/PlaceSearch.astro";
+---
+
+<dialog class="place-dialog" data-places aria-labelledby="places-heading">
+  <form method="dialog" class="grid gap-5">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="places-heading" class="font-sans text-h5 font-semibold text-foreground">Choose a place</h2>
+      <PillButton variant="ghost" size="icon" type="submit">
+        <Icon name="close" title="Close" />
+      </PillButton>
+    </div>
+    <PlaceSearch id="dash-place-q" />
+    <div class="flex justify-end">
+      <PillButton type="submit">Done</PillButton>
+    </div>
+  </form>
+</dialog>

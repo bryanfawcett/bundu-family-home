@@ -154,4 +154,46 @@ describe("Signage Store", () => {
       });
     });
   });
+
+  describe("location persistence", () => {
+    function persistedLocation() {
+      const raw = localStorage.getItem("bundu-signage-settings");
+      return raw ? JSON.parse(raw).state.weatherLocation : undefined;
+    }
+
+    it("shows a fallback location but never writes it to localStorage", () => {
+      const fallback = {
+        lat: -17.8292,
+        lon: 31.0522,
+        name: "Harare",
+        source: "fallback" as const,
+      };
+      act(() => {
+        useSignageStore.getState().setWeatherLocation(fallback);
+      });
+      expect(useSignageStore.getState().weatherLocation).toEqual(fallback);
+      expect(persistedLocation()).toBeNull();
+    });
+
+    it("persists a detected or manual location", () => {
+      const gps = {
+        lat: 1.43,
+        lon: 103.77,
+        name: "Woodlands",
+        source: "gps" as const,
+      };
+      act(() => {
+        useSignageStore.getState().setWeatherLocation(gps);
+      });
+      expect(persistedLocation()).toEqual(gps);
+    });
+
+    it("migration drops the old saved London fallback", () => {
+      expect(
+        migrateSignageSettings({
+          weatherLocation: { lat: 51.5074, lon: -0.1278, name: "London" },
+        }).weatherLocation,
+      ).toBeNull();
+    });
+  });
 });

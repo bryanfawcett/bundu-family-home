@@ -1,0 +1,31 @@
+---
+/**
+ * `/dashboard/portfolio`: the portfolio's place in the shell. Its
+ * transactions lived in a Supabase project that no longer exists, and the
+ * new home for them (api-gateway#284, G6) is not built, so it says so
+ * plainly instead of showing figures it cannot stand behind.
+ */
+import App from "../../layouts/App.astro";
+import PageHeader from "@bundu/ui/app/PageHeader.astro";
+import PillButton from "../../components/mzizi/n2-primitives/PillButton.astro";
+import EmptyState from "@bundu/ui/app/EmptyState.astro";
+---
+
+<App
+  title="Portfolio · Mukoko Home"
+  description="Your stock portfolio, moving to the new Mukoko platform."
+  current="/dashboard/portfolio"
+>
+  <PageHeader
+    title="Portfolio"
+    description="Holdings, transactions and performance."
+    crumbs={[{ label: "Overview", href: "/dashboard" }, { label: "Portfolio" }]}
+  />
+  <EmptyState
+    title="Portfolio is moving to the new platform"
+    message="Your holdings and transactions come back once the portfolio service is on the Nyuchi platform. Until then nothing is shown here, so no figure on this page is ever out of date or made up."
+    icon="wallet"
+  >
+    <PillButton href="/dashboard" variant="outline">Back to the overview</PillButton>
+  </EmptyState>
+</App>

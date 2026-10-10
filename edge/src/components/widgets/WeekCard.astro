@@ -1,0 +1,37 @@
+---
+/**
+ * The week: seven days from `/api/weather/forecast?days=7` (WEATHER_API),
+ * each with its low, a range bar on the week's own scale (the sky's
+ * mineral), its high and its chance of rain. The bar is drawn from the
+ * BFF's grid lines through data attributes, never an inline style.
+ */
+import Widget from "./Widget.astro";
+import ConditionIcon from "../mzizi/n3-brand/ConditionIcon.astro";
+---
+
+<Widget
+  name="forecast"
+  title="Next 7 days"
+  src="/api/weather/forecast?days=7"
+  rows={5}
+  located
+  icon="calendar"
+  class="widget-week"
+  unavailableTitle="The forecast is not available right now"
+>
+  <ol class="week-list" data-list="data.days" aria-label="Daily forecast">
+    <template>
+      <li class="week-day" data-group-host>
+        <span class="font-semibold" data-item="day"></span>
+        <ConditionIcon class="text-h5" />
+        <span class="week-label text-body-sm" data-item="label"></span>
+        <span class="tabular-nums text-end"><span data-item="low_c"></span>°</span>
+        <span class="range-track" aria-hidden="true">
+          <span class="range-fill sky-fill" data-item-attr="from:range_from to:range_to"></span>
+        </span>
+        <span class="font-semibold tabular-nums"><span data-item="high_c"></span>°</span>
+      </li>
+    </template>
+  </ol>
+  <p class="text-body-sm text-foreground" data-field="data.attribution" data-optional></p>
+</Widget>

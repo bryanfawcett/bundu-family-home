@@ -1,0 +1,99 @@
+---
+/**
+ * The dashboard's ambient header plate: the sky plate (sky-backdrop, tinted
+ * by the weather and day or night, as on the wall) with the page's one
+ * heading, the date, and the weather now for the household's place. From
+ * `/api/weather/current` over the WEATHER_API binding.
+ *
+ * - `overview`: the compact summary, with a link to the weather page.
+ * - `weather`: the weather page's hero: feels like, high and low, wind and
+ *   humidity, the place switcher, and the full mukoko weather page.
+ *
+ * Signed out there is no weather: the plate carries the heading only.
+ */
+import Skeleton from "@bundu/ui/Skeleton.astro";
+import Icon from "@bundu/ui/Icon.astro";
+import PillButton from "../mzizi/n2-primitives/PillButton.astro";
+import SkyBackdrop from "../mzizi/n3-brand/SkyBackdrop.astro";
+import ConditionIcon from "../mzizi/n3-brand/ConditionIcon.astro";
+
+interface Props {
+  heading: string;
+  variant: "overview" | "weather";
+}
+const { heading, variant } = Astro.props;
+---
+
+<section
+  class:list={["widget dash-hero", `dash-hero-${variant}`]}
+  data-widget="weather"
+  data-src="/api/weather/current"
+  data-located
+  data-state="loading"
+  data-sky="clear-day"
+  data-sky-host
+  aria-labelledby="page-heading"
+  aria-busy="true"
+>
+  <SkyBackdrop />
+  <div class="dash-hero-body">
+    <div class="dash-hero-head">
+      <p class="dash-hero-eyebrow font-mono text-foreground" data-today>&nbsp;</p>
+      <h1 id="page-heading" class="dash-hero-title font-serif font-bold text-foreground">{heading}</h1>
+      <p class="dash-hero-place text-foreground">
+        <span data-place-name>Your place</span><span class="when-in"> · </span><span class="when-in" data-place-note></span>
+      </p>
+    </div>
+    <div class="when-in dash-hero-weather">
+      <div class="when-loading grid gap-2" role="status">
+        <span class="sr-only">Loading the weather</span>
+        <Skeleton class="h-16 w-48" />
+        <Skeleton class="h-5 w-40" />
+      </div>
+      <div class="when-ready dash-hero-now" data-group-host>
+        <ConditionIcon class="dash-hero-icon sky-accent" />
+        <div>
+          <p class="dash-hero-temp font-serif font-bold tabular-nums text-foreground">
+            <span data-field="data.temperature_c"></span><span aria-hidden="true">°</span><span class="sr-only"> degrees Celsius</span>
+          </p>
+          <p class="dash-hero-label font-semibold text-foreground" data-field="data.condition.label"></p>
+        </div>
+      </div>
+      <p class="when-ready dash-hero-range tabular-nums text-foreground">
+        Feels like <span data-field="data.feels_like_c"></span>° · High <span data-field="data.today.high_c"></span>° · Low <span data-field="data.today.low_c"></span>°{
+          variant === "weather" && (
+            <>
+              {" "}· Wind <span data-field="data.wind_kph"></span> km/h <span data-field="data.wind_from"></span> · Humidity <span data-field="data.humidity_pct"></span>%
+            </>
+          )
+        }
+      </p>
+      <p class="when-unavailable dash-hero-range text-foreground">The weather is not available right now. It tries again on its own.</p>
+      <p class="when-stale dash-hero-range text-foreground">Showing the last update.</p>
+      <div class="dash-hero-actions">
+        {
+          variant === "overview" ? (
+            <PillButton href="/dashboard/weather">
+              The full forecast <Icon name="arrow-right" />
+            </PillButton>
+          ) : (
+            <>
+              <PillButton data-open-places aria-haspopup="dialog">
+                <Icon name="map-pin" /> Change place
+              </PillButton>
+              <PillButton
+                href="https://weather.mukoko.com"
+                variant="outline"
+                rel="noopener"
+                data-weather-link
+                hidden
+              >
+                On mukoko weather <Icon name="external" />
+              </PillButton>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>

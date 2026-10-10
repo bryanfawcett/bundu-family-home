@@ -8,9 +8,9 @@
 #
 # Uses the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. The
 # Worker's own secrets (WORKOS_API_KEY, SESSION_SECRET,
-# NYUCHI_API_CLIENT_ID, NYUCHI_API_CLIENT_SECRET) live on the Workers
-# (`wrangler secret put`), never here. The first deploy of each Worker is
-# by hand (org rule).
+# NYUCHI_API_CLIENT_ID, NYUCHI_API_CLIENT_SECRET) come from the account's
+# Secrets Store through `secrets_store_secrets` bindings (edge/README.md),
+# never here. The first deploy of each Worker is by hand (org rule).
 name: edge deploy
 
 on:

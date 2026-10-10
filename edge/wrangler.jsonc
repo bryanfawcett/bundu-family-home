@@ -12,19 +12,26 @@
 // No database binding of any kind (scripts/check-guards.mjs fails the
 // build if one appears).
 //
-// Configuration is vars, set here; the secrets are never in this file:
+// Configuration is vars, set here. The secrets come from the account's
+// Cloudflare Secrets Store (`secrets_store_secrets`), never per-Worker
+// secrets and never this file (owner, 2026-10-08). Binding → secret name:
+//   WORKOS_API_KEY            → MUKOKO_HOME_WORKOS_API_KEY  (the WorkOS
+//                               secret key, for the code exchange)
+//   SESSION_SECRET            → MUKOKO_HOME_SESSION_SECRET  (32+ random
+//                               bytes; seals the session cookie)
+//   NYUCHI_API_CLIENT_ID      → MUKOKO_HOME_NYUCHI_API_CLIENT_ID      (this
+//   NYUCHI_API_CLIENT_SECRET  → MUKOKO_HOME_NYUCHI_API_CLIENT_SECRET   app's
+//                               internal, identity-scoped key pair)
+// The owner creates each one in the store (Dashboard → Secrets Store, or
+// `wrangler secrets-store secret create <store-id> --name <name> --scopes
+// workers --remote`, which prompts for the value). Without the WorkOS ones
+// the app runs signed-out and /sign-in answers 503; without the key pair,
+// news is the public read.
 //   vars:    APP_URL, IDENTITY_URL, NYUCHI_API_URL, WORKOS_API_URL,
 //            WORKOS_CLIENT_ID, WALL_REFRESH_SECONDS (optional, 60-3600)
-//   secrets: WORKOS_API_KEY            the WorkOS secret key, for the code
-//                                      exchange
-//            SESSION_SECRET            32+ random bytes; seals the session
-//                                      cookie
-//            NYUCHI_API_CLIENT_ID      this app's internal, identity-scoped
-//            NYUCHI_API_CLIENT_SECRET  Nyuchi API key pair (P1 onwards)
-// Without the WorkOS secrets the app runs signed-out and /sign-in answers
-// 503.
 //
-// `services` is not inherited by an environment, so each env repeats it.
+// Bindings (`services`, `secrets_store_secrets`) are not inherited by an
+// environment, so each env repeats them.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mukoko-home",
@@ -48,6 +55,30 @@
   },
 
   "services": [{ "binding": "WEATHER_API", "service": "mukoko-weather-api" }],
+
+  // The account's default Secrets Store (store id, not a credential).
+  "secrets_store_secrets": [
+    {
+      "binding": "WORKOS_API_KEY",
+      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+      "secret_name": "MUKOKO_HOME_WORKOS_API_KEY",
+    },
+    {
+      "binding": "SESSION_SECRET",
+      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+      "secret_name": "MUKOKO_HOME_SESSION_SECRET",
+    },
+    {
+      "binding": "NYUCHI_API_CLIENT_ID",
+      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+      "secret_name": "MUKOKO_HOME_NYUCHI_API_CLIENT_ID",
+    },
+    {
+      "binding": "NYUCHI_API_CLIENT_SECRET",
+      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+      "secret_name": "MUKOKO_HOME_NYUCHI_API_CLIENT_SECRET",
+    },
+  ],
 
   "vars": {
     "APP_URL": "https://home.mukoko.com",
@@ -74,6 +105,28 @@
       "services": [
         { "binding": "WEATHER_API", "service": "mukoko-weather-api" },
       ],
+      "secrets_store_secrets": [
+        {
+          "binding": "WORKOS_API_KEY",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_WORKOS_API_KEY",
+        },
+        {
+          "binding": "SESSION_SECRET",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_SESSION_SECRET",
+        },
+        {
+          "binding": "NYUCHI_API_CLIENT_ID",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_NYUCHI_API_CLIENT_ID",
+        },
+        {
+          "binding": "NYUCHI_API_CLIENT_SECRET",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_NYUCHI_API_CLIENT_SECRET",
+        },
+      ],
       "vars": {
         "APP_URL": "https://beta.home.mukoko.com",
         "IDENTITY_URL": "https://identity.mukoko.com",
@@ -83,12 +136,38 @@
       },
     },
     // Local development and the end-to-end tests. The e2e suite runs a
-    // stand-in `mukoko-weather-api` (tests/stub-weather-api) next to it.
+    // stand-in `mukoko-weather-api` (tests/stub-weather-api) and a stand-in
+    // Nyuchi API (tests/stub-nyuchi-api) next to it. `wrangler dev` reads
+    // these store bindings from a LOCAL store (the e2e suite seeds it with
+    // `wrangler secrets-store secret create … --persist-to`), never the
+    // account's.
     "dev": {
       "name": "mukoko-home-dev",
       "routes": [],
       "services": [
         { "binding": "WEATHER_API", "service": "mukoko-weather-api" },
+      ],
+      "secrets_store_secrets": [
+        {
+          "binding": "WORKOS_API_KEY",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_WORKOS_API_KEY",
+        },
+        {
+          "binding": "SESSION_SECRET",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_SESSION_SECRET",
+        },
+        {
+          "binding": "NYUCHI_API_CLIENT_ID",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_NYUCHI_API_CLIENT_ID",
+        },
+        {
+          "binding": "NYUCHI_API_CLIENT_SECRET",
+          "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+          "secret_name": "MUKOKO_HOME_NYUCHI_API_CLIENT_SECRET",
+        },
       ],
       "vars": {
         "APP_URL": "http://localhost:8787",

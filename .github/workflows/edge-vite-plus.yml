@@ -7,8 +7,9 @@
 #
 #   check  astro check + vp check (oxfmt, oxlint, type check)
 #   test   cargo test, the build, the guards (no database binding, no
-#          direct AI, no retired dependency) and the end-to-end suite
-#          under wrangler dev (the Worker and a stand-in weather backend)
+#          direct AI, no retired dependency, no direct provider call) and
+#          the end-to-end suite under wrangler dev (the Worker and stand-in
+#          backends), with the layout checks in a headless Chromium
 #   build  npm run build (astro build, then worker-build)
 name: edge vite-plus
 
@@ -74,6 +75,10 @@ jobs:
         with:
           workspaces: edge
       - run: pnpm install --frozen-lockfile
+      # The layout checks (tests/e2e.test.ts) run in a headless Chromium,
+      # the build that matches the pinned playwright-core.
+      - name: Install Chromium for the layout checks
+        run: pnpm exec playwright-core install --with-deps chromium-headless-shell
       - run: npm test
 
   build:

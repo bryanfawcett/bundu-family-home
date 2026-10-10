@@ -1,0 +1,26 @@
+---
+/**
+ * sky-backdrop (N3): the ambient plate behind a wall or a hero. The colour
+ * is the sky family's mineral (mukoko-weather's plate mapping: clear-day
+ * cobalt, clear and cloudy night tanzanite, cloudy-day gold, fog
+ * terracotta, rain malachite, storm tanzanite, snow cobalt), mixed into the
+ * theme's own background so text keeps its AAA contrast: at most 28% in
+ * light and 20% in dark (global.css, `--sky-*`). One soft glow of the same
+ * mineral drifts over minutes, and only without prefers-reduced-motion.
+ * The nearest `[data-sky]` sets the family; decorative, so hidden from
+ * assistive technology.
+ */
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<div
+  class:list={["sky-backdrop", extra]}
+  aria-hidden="true"
+  data-slot="sky-backdrop"
+  data-portal="https://mzizi.dev/components/sky-backdrop"
+>
+  <span class="sky-glow"></span>
+</div>

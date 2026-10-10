@@ -25,14 +25,18 @@ export function WeatherWidget() {
 
   // Coordinates, not a name slug: the weather embed resolves by lat/lon, and
   // the stored name is free text that does not map to a weather slug.
-  const embedUrl = buildWeatherEmbedUrl(weatherLocation);
+  // The 5-day layout fills the column under the clock height instead of a
+  // compact card floating in empty space.
+  const embedUrl = buildWeatherEmbedUrl(weatherLocation, "5day");
 
   return (
     <div className="overflow-hidden rounded-xl">
       <iframe
         src={embedUrl}
         title={`${weatherLocation.name} Weather`}
-        className="h-[280px] w-full border-0"
+        // The embed's 5-day card is ~314px tall at this column width (wrapped
+        // condition names add a line), so give it room without a scrollbar.
+        className="h-[340px] w-full border-0"
         loading="lazy"
       />
     </div>

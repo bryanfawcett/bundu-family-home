@@ -1,8 +1,9 @@
 # One workspace, three crates (mirrors mukoko-dev/super-app-web):
 #
-#   crates/core   the route table and the BFF's upstream map: which paths
-#                 this app answers and which mukoko-api route each BFF route
-#                 calls. Plain Rust, no Workers.
+#   crates/core   the route table and the BFF: which paths this app answers,
+#                 which backend each BFF route calls (the weather Workers by
+#                 binding, the Nyuchi API by HTTPS) and what the widgets
+#                 show. Plain Rust, no Workers.
 #   crates/shell  fills the Astro shells' {{placeholders}}, HTML-escaped, in
 #                 one pass. Copied from super-app-web (decision H4).
 #   worker        home.mukoko.com (workers-rs): sign-in, the session, the

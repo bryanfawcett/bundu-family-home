@@ -1,0 +1,46 @@
+---
+/**
+ * The wall's frame: metadata and fonts, the vertical seven-mineral ribbon,
+ * and one full-screen <main>. No header and no footer: a wall is ambient,
+ * read from across a room. The root type size follows the screen (the
+ * `--wall-scale` token in global.css), so every rem on the wall grows with
+ * it: the same layout reads at 3 m on 1080p and on 4K.
+ */
+import "@fontsource/noto-sans/latin-400.css";
+import "@fontsource/noto-sans/latin-ext-400.css";
+import "@fontsource/noto-sans/latin-600.css";
+import "@fontsource/noto-sans/latin-ext-600.css";
+import "@fontsource/noto-serif/latin-700.css";
+import "@fontsource/noto-serif/latin-ext-700.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "../styles/global.css";
+import MineralStrip from "@bundu/ui/MineralStrip.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-GB" data-mode="wall">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="{{canonical}}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#4B0082" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:site_name" content="Mukoko Home" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body data-auth="{{auth}}">
+    <MineralStrip />
+    <slot />
+  </body>
+</html>

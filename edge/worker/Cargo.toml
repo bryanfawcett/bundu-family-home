@@ -24,4 +24,4 @@ getrandom = "0.2"
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 worker = "0.8"
 getrandom = { version = "0.2", features = ["js"] }
-futures-util = { version = "0.3", default-features = false }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }

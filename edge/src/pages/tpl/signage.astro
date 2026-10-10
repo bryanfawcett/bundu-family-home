@@ -1,0 +1,58 @@
+---
+/**
+ * `/signage`: the wall, for a TV or a tablet across the room. One hero
+ * (the time), a strong second (the weather now), and calm supporting rows
+ * (the news, the next hours and days, the markets band), on a sky plate
+ * that carries the weather and the time of day. No placeholder boxes: the
+ * calendar and photos join when they are connected. Filled in the browser
+ * from the BFF (decision H2) by the one island script (H1), which also
+ * runs the burn-in shift and night mode.
+ */
+import Wall from "../../layouts/Wall.astro";
+import Mark from "../../components/Mark.astro";
+import PillButton from "../../components/mzizi/n2-primitives/PillButton.astro";
+import Icon from "@bundu/ui/Icon.astro";
+import SkyBackdrop from "../../components/mzizi/n3-brand/SkyBackdrop.astro";
+import WallClock from "../../components/mzizi/n3-brand/WallClock.astro";
+import WeatherNow from "../../components/mzizi/n3-brand/WeatherNow.astro";
+import HourStrip from "../../components/mzizi/n3-brand/HourStrip.astro";
+import WeatherOutlook from "../../components/mzizi/n3-brand/WeatherOutlook.astro";
+import NewsRotator from "../../components/mzizi/n3-brand/NewsRotator.astro";
+import MarketTicker from "../../components/mzizi/n3-brand/MarketTicker.astro";
+import SignageSettings from "../../components/mzizi/n7-shell/SignageSettings.astro";
+---
+
+<Wall title="Signage · Mukoko Home" description="Mukoko Home on the wall: the time, the weather, the news and the markets.">
+  <main
+    id="main"
+    class="signage"
+    data-signage
+    data-refresh-seconds="{{refresh_seconds}}"
+    data-name="{{name}}"
+    data-idle="false"
+    data-online="true"
+    data-sky="clear-day"
+    data-night="false"
+    data-shift="0"
+  >
+    <SkyBackdrop />
+    <div class="signage-frame">
+      <h1 class="sr-only">Mukoko Home signage</h1>
+      <WallClock class="signage-clock" />
+      <WeatherNow class="signage-now" />
+      <HourStrip class="signage-hours" />
+      <NewsRotator class="signage-news" />
+      <WeatherOutlook class="signage-outlook" />
+      <MarketTicker class="signage-ticker" />
+      <div class="signage-corner">
+        <p class="signage-offline text-foreground" role="status">Offline: showing the last update</p>
+        <Mark class="signage-mark" />
+        <PillButton variant="ghost" size="icon" class="signage-settings-button" data-open-settings>
+          <Icon name="sliders" title="Display settings (S)" />
+        </PillButton>
+      </div>
+    </div>
+    <SignageSettings />
+  </main>
+  <script src="../../scripts/signage.ts"></script>
+</Wall>

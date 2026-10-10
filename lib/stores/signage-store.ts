@@ -1,5 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  persistableLocation,
+  type SignageLocation,
+} from "@/lib/signage/location";
 
 export interface WidgetVisibility {
   weather: boolean;
@@ -9,16 +13,12 @@ export interface WidgetVisibility {
   news: boolean;
 }
 
-interface WeatherLocation {
-  lat: number;
-  lon: number;
-  name: string;
-}
+type WeatherLocation = SignageLocation;
 
 interface SignageSettings {
   clockFormat: "12h" | "24h";
   widgetVisibility: WidgetVisibility;
-  // null until set in settings or auto-detected from IP
+  // null until set in settings or auto-detected (GPS, then IP)
   weatherLocation: WeatherLocation | null;
 }
 
@@ -65,8 +65,11 @@ export function migrateSignageSettings(persisted: unknown): SignageSettings {
         ? old.clockFormat
         : DEFAULT_SETTINGS.clockFormat,
     widgetVisibility,
-    weatherLocation:
+    // A saved fallback (or the old hard-coded London one) is dropped so the
+    // display detects its real location again.
+    weatherLocation: persistableLocation(
       (old.weatherLocation as WeatherLocation | null | undefined) ?? null,
+    ),
   };
 }
 
@@ -88,12 +91,14 @@ export const useSignageStore = create<SignageState>()(
     }),
     {
       name: "bundu-signage-settings",
-      version: 6,
+      // v7: run the migration once more to drop a saved London fallback.
+      version: 7,
       migrate: (persisted) => migrateSignageSettings(persisted),
       partialize: (state) => ({
         clockFormat: state.clockFormat,
         widgetVisibility: state.widgetVisibility,
-        weatherLocation: state.weatherLocation,
+        // Never persist a fallback: it would stick and hide the real location.
+        weatherLocation: persistableLocation(state.weatherLocation),
       }),
     },
   ),

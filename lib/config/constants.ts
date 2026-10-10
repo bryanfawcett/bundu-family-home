@@ -23,4 +23,11 @@ export const SIGNAGE_CONFIG = {
   STOCKS_REFETCH_MS: 60 * 1000,
   CURSOR_HIDE_MS: 3000,
   DEFAULT_STOCK_SYMBOLS: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
+  /** Headlines shown per news region in the centre column. */
+  NEWS_HEADLINES_SHOWN: 5,
+  /** Browser geolocation: answer timeout and how old a cached fix may be. */
+  GPS_TIMEOUT_MS: 15_000,
+  GPS_MAX_AGE_MS: 10 * 60 * 1000,
+  /** Reverse-geocode (place name) request timeout. */
+  REVERSE_GEOCODE_TIMEOUT_MS: 5_000,
 } as const;

@@ -1,0 +1,138 @@
+---
+/**
+ * The signed-in app's frame: @bundu/ui's AppShell (the Mzizi `app-shell`,
+ * N7) with the SideNav, a top-bar action to the wall, the account chip and
+ * the footer, under the vertical mineral ribbon. Mukoko's mineral,
+ * tanzanite, is the accent. The values are `{{placeholders}}` the Worker
+ * fills per request; signed out, the page shows its own sign-in state and
+ * the account chip gives way to a sign-in button.
+ */
+import "@fontsource/noto-sans/latin-400.css";
+import "@fontsource/noto-sans/latin-ext-400.css";
+import "@fontsource/noto-sans/latin-600.css";
+import "@fontsource/noto-sans/latin-ext-600.css";
+import "@fontsource/noto-serif/latin-700.css";
+import "@fontsource/noto-serif/latin-ext-700.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "../styles/global.css";
+import AppShell from "@bundu/ui/app/AppShell.astro";
+import PillButton from "../components/mzizi/n2-primitives/PillButton.astro";
+import SideNav from "@bundu/ui/app/SideNav.astro";
+import TopBarAction from "@bundu/ui/app/TopBarAction.astro";
+import MineralStrip from "@bundu/ui/MineralStrip.astro";
+import AccountChip from "../components/mzizi/n7-shell/AccountChip.astro";
+import Mark from "../components/Mark.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The current section's href, for the nav's aria-current. */
+  current: string;
+}
+const { title, description, current } = Astro.props;
+
+const groups = [
+  {
+    items: [
+      {
+        href: "/dashboard",
+        label: "Overview",
+        icon: "home" as const,
+        description: "Your household's day: weather, news and markets",
+      },
+      {
+        href: "/dashboard/weather",
+        label: "Weather",
+        icon: "sun" as const,
+        description: "Your place, hour by hour and for the week",
+      },
+      {
+        href: "/dashboard/portfolio",
+        label: "Portfolio",
+        icon: "wallet" as const,
+        description: "Holdings and transactions, moving to the new platform",
+      },
+    ],
+  },
+  {
+    label: "Displays",
+    items: [
+      {
+        href: "/signage",
+        label: "Signage",
+        icon: "layers" as const,
+        description: "The wall display for a TV or tablet",
+      },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en-GB" data-mode="app">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="{{canonical}}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#4B0082" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:site_name" content="Mukoko Home" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body data-auth="{{auth}}">
+    <a href="#main" class="skip-link">Skip to the content</a>
+    <MineralStrip />
+    <AppShell
+      navLabel="Navigation"
+      sidebarLabel="Mukoko Home"
+      accent="tanzanite"
+      id="home"
+      footerLinks={[
+        { label: "Privacy", href: "https://mukoko.com/legal/privacy" },
+        { label: "Terms", href: "https://mukoko.com/legal/terms" },
+        { label: "Help", href: "https://mukoko.com/help" },
+      ]}
+    >
+      <a
+        slot="workspace"
+        href="/dashboard"
+        class="inline-flex h-11 items-center gap-2 px-2 font-serif text-h6 font-bold text-foreground"
+      >
+        <Mark />
+        <span data-nav-text>mukoko home</span>
+      </a>
+      <SideNav slot="nav" groups={groups} current={current} label="Sections" idPrefix="home-nav" />
+      <a
+        slot="brand"
+        href="/dashboard"
+        class="inline-flex items-center gap-2 font-serif text-h6 font-bold text-foreground"
+      >
+        <Mark />
+        mukoko home
+      </a>
+      <Fragment slot="actions">
+        <TopBarAction label="Open signage" icon="layers" href="/signage" />
+      </Fragment>
+      <Fragment slot="account">
+        <div class="when-in">
+          <AccountChip
+            name="{{name}}"
+            email="{{email}}"
+            initials="{{initials}}"
+            accountHref="{{identity_url}}"
+          />
+        </div>
+        <PillButton href="/sign-in?return_to={{return_to}}" size="sm" class="when-out">Sign in</PillButton>
+      </Fragment>
+      <slot />
+      <p slot="footer" class="inline-flex items-center gap-2">
+        <Mark /> mukoko home · a Nyuchi Africa product
+      </p>
+    </AppShell>
+  </body>
+</html>

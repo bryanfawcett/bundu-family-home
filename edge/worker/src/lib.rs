@@ -2,12 +2,15 @@
 //!
 //! Every module but `entry` is plain Rust with no Workers dependency, tested
 //! natively with `cargo test`. `entry` is the thin wasm fetch handler: it
-//! reads the request, talks to WorkOS, the backend service bindings and the
-//! static assets, and hands the results to these modules.
+//! reads the request and the Secrets Store bindings, talks to WorkOS, the
+//! weather Workers (service bindings), the Nyuchi API and the static
+//! assets, and hands the results to these modules.
 
 pub mod auth;
 pub mod config;
+pub mod nyuchi;
 pub mod pages;
+pub mod secrets;
 pub mod session;
 
 #[cfg(target_arch = "wasm32")]

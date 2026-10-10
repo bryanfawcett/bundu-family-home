@@ -1,0 +1,8 @@
+// A stand-in for the Nyuchi internal API, for the end-to-end tests only.
+// It is never deployed. The home Worker reaches it through NYUCHI_API_URL,
+// over HTTP, as it reaches api.nyuchi.com in production.
+{
+  "name": "mukoko-home-e2e-nyuchi-api",
+  "main": "index.js",
+  "compatibility_date": "2026-09-01",
+}

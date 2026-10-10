@@ -1,7 +1,9 @@
 ---
 /**
- * The page shell: metadata and fonts, the mineral strip, a header with the
- * account action, and <main>.
+ * The page shell for `/` and the 404: metadata and fonts, the vertical
+ * mineral ribbon, a header with the account action, and <main>. The
+ * dashboard uses the app shell (App.astro) and the wall its own frame
+ * (Wall.astro).
  *
  * On the `/tpl/` shells the values are `{{placeholders}}` the Worker fills;
  * on static pages (404) they are real values, and the header shows the
@@ -18,6 +20,7 @@ import "@fontsource/noto-serif/latin-700.css";
 import "@fontsource/noto-serif/latin-ext-700.css";
 import "../styles/global.css";
 import MineralStrip from "@bundu/ui/MineralStrip.astro";
+import PillButton from "../components/mzizi/n2-primitives/PillButton.astro";
 import Mark from "../components/Mark.astro";
 
 interface Props {
@@ -46,7 +49,7 @@ const identityUrl = isStatic
 ---
 
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-mode="page">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -66,25 +69,27 @@ const identityUrl = isStatic
   <body class="flex min-h-dvh flex-col" data-auth={auth}>
     <MineralStrip />
     <header class="border-b border-border bg-canvas">
-      <div class="container-narrow flex h-16 items-center justify-between">
+      <div
+        class="container-narrow flex h-16 items-center justify-between"
+      >
         <a
           href="/"
           class="inline-flex items-center gap-2 font-serif text-h5 font-bold text-foreground"
         >
           <Mark />
-          Mukoko Home
+          mukoko home
         </a>
         <div class="flex items-center gap-2">
-          <a class="when-out btn-primary" href={`/sign-in?return_to=${returnTo}`}
-            >Sign in</a
+          <PillButton href={`/sign-in?return_to=${returnTo}`} size="sm" class="when-out"
+            >Sign in</PillButton
           >
           <span
-            class="when-in hidden text-body-sm text-muted-foreground sm:inline"
+            class="when-in hidden text-body-sm text-foreground sm:inline"
             >{name}</span
           >
-          <a class="when-in btn-ghost" href={identityUrl}>Your account</a>
+          <PillButton href={identityUrl} variant="ghost" size="sm" class="when-in">Your account</PillButton>
           <form class="when-in" method="post" action="/sign-out">
-            <button type="submit" class="btn-outline">Sign out</button>
+            <PillButton type="submit" variant="outline" size="sm">Sign out</PillButton>
           </form>
         </div>
       </div>

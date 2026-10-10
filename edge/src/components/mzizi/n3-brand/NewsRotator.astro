@@ -1,0 +1,54 @@
+---
+/**
+ * news-rotator (N3): three to five headlines from one region at a time
+ * (Zimbabwe, the United States, Singapore), rotating every 15 s with the
+ * region's name, as the legacy wall did. From `/api/news` (the Nyuchi API,
+ * grouped by each article's country in the BFF). A headline that would only
+ * half fit is hidden, never cut off: the list wraps into a clipped second
+ * column. A wall is read, not clicked, so headlines are text, not links.
+ */
+import Skeleton from "@bundu/ui/Skeleton.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<section
+  class:list={["widget news-rotator", extra]}
+  data-widget="news"
+  data-src="/api/news?regions=1"
+  data-state="loading"
+  aria-busy="true"
+  aria-labelledby="news-heading"
+  data-slot="news-rotator"
+  data-portal="https://mzizi.dev/components/news-rotator"
+>
+  <div class="news-rotator-head">
+    <h2 id="news-heading" class="wall-label news-rotator-title font-mono text-foreground">News</h2>
+    <p class="when-ready news-rotator-region text-foreground" aria-live="polite">
+      <span class="news-rotator-code font-mono" data-region-code></span>
+      <span data-region-label></span>
+    </p>
+  </div>
+  <div class="when-loading news-rotator-loading" role="status">
+    <span class="sr-only">Loading the news</span>
+    <Skeleton class="h-8 w-full" />
+    <Skeleton class="h-8 w-5/6" />
+    <Skeleton class="h-8 w-4/6" />
+  </div>
+  <ol class="when-ready news-rotator-list" data-region-list>
+    <template>
+      <li class="news-rotator-item">
+        <p class="news-rotator-headline font-sans font-semibold text-foreground" data-item="headline"></p>
+        <p class="news-rotator-meta text-foreground">
+          <span data-item="source" data-optional></span><span data-item-when="source"> · </span><span data-item="ago"></span>
+        </p>
+      </li>
+    </template>
+  </ol>
+  <p class="when-empty news-rotator-note text-foreground">No headlines right now.</p>
+  <p class="when-stale news-rotator-note text-foreground">Showing the last update.</p>
+  <p class="when-unavailable news-rotator-note text-foreground">The news is not available right now. Trying again soon.</p>
+</section>

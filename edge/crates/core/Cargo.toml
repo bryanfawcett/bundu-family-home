@@ -1,7 +1,7 @@
 [package]
 name = "mukoko-home-core"
 version = "0.1.0"
-description = "home.mukoko.com: the route table and the BFF's upstream map. Plain Rust, no Workers."
+description = "home.mukoko.com: the route table, the BFF's upstream map and the widgets' shaping. Plain Rust, no Workers."
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

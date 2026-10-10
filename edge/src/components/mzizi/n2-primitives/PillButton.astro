@@ -1,0 +1,65 @@
+---
+/**
+ * PillButton (N2): the one button in this app. It is @bundu/ui's Dashboard
+ * Standard recipe (`appButtonVariants`: dense 32/36/40px with a fine
+ * pointer, 44–48px on touch) in the doctrine's pill shape, plus a square
+ * `icon` size the recipe lacks. An <a> when `href` is set, otherwise a
+ * <button>.
+ *
+ * Unlike the registry's Button.astro and app/Button.astro, it forwards
+ * every other attribute (data-*, aria-*, hidden, rel, target) to the
+ * element, so a script can hook the button itself rather than a
+ * `display: contents` wrapper (Mzizi gap 4 in the PR; upstream it).
+ */
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@bundu/ui/lib/utils";
+import { appButtonVariants } from "@bundu/ui/ui/variants";
+
+type Variant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "destructive"
+  | "destructive-outline";
+
+type Props = Omit<HTMLAttributes<"a"> & HTMLAttributes<"button">, "class" | "type"> & {
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  variant?: Variant;
+  size?: "sm" | "md" | "lg" | "icon";
+  fullWidth?: boolean;
+  disabled?: boolean;
+  class?: string;
+};
+
+const {
+  href,
+  type = "button",
+  variant,
+  size = "md",
+  fullWidth,
+  disabled,
+  class: extra,
+  ...rest
+} = Astro.props;
+
+const classes = cn(
+  appButtonVariants({ variant, size: size === "icon" ? "md" : size, fullWidth }),
+  "rounded-full",
+  size === "icon" && "size-9 p-0 pointer-coarse:size-12 pointer-coarse:p-0",
+  extra,
+);
+---
+
+{
+  href ? (
+    <a href={href} class={classes} data-slot="button" data-portal="https://mzizi.dev/components/button" {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={classes} disabled={disabled} data-slot="button" data-portal="https://mzizi.dev/components/button" {...rest}>
+      <slot />
+    </button>
+  )
+}

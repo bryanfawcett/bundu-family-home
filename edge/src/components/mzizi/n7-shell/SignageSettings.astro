@@ -1,0 +1,125 @@
+---
+/**
+ * signage-settings (N7): the wall's settings sheet, opened with S (or the
+ * settings button on a touch screen) and closed with Escape: a native
+ * <dialog>, so focus is trapped and returned by the browser. The clock
+ * format, the place (searched through the BFF, never a geocoder from the
+ * browser), the currency, what shows, and fullscreen. Every choice is kept
+ * in this browser by the island script; a detected place never is.
+ *
+ * Built from @bundu/ui primitives: SegmentedControl, Label, Input,
+ * NativeSelect and Button.
+ */
+import PillButton from "../n2-primitives/PillButton.astro";
+import Icon from "@bundu/ui/Icon.astro";
+import Label from "@bundu/ui/Label.astro";
+import NativeSelect from "@bundu/ui/NativeSelect.astro";
+import SegmentedControl from "@bundu/ui/SegmentedControl.astro";
+import WeatherIcon from "../n2-primitives/WeatherIcon.astro";
+import PlaceSearch from "./PlaceSearch.astro";
+
+const currencies: [string, string][] = [
+  ["", "Follow the location"],
+  ["USD", "US dollar (USD)"],
+  ["ZWG", "Zimbabwe Gold (ZWG)"],
+  ["SGD", "Singapore dollar (SGD)"],
+  ["ZAR", "South African rand (ZAR)"],
+  ["GBP", "Pound sterling (GBP)"],
+  ["EUR", "Euro (EUR)"],
+  ["CNY", "Chinese yuan (CNY)"],
+  ["BWP", "Botswana pula (BWP)"],
+  ["ZMW", "Zambian kwacha (ZMW)"],
+  ["KES", "Kenyan shilling (KES)"],
+];
+const parts: [string, string][] = [
+  ["weather", "Weather"],
+  ["news", "News"],
+  ["markets", "Markets"],
+];
+---
+
+<dialog
+  class="signage-settings"
+  data-settings
+  aria-labelledby="settings-heading"
+  data-slot="signage-settings"
+  data-portal="https://mzizi.dev/components/signage-settings"
+>
+  <form method="dialog" class="signage-settings-form">
+    <div class="signage-settings-head">
+      <h2 id="settings-heading" class="font-sans text-h4 font-semibold text-foreground">
+        Display settings
+      </h2>
+      <PillButton variant="ghost" size="icon" type="submit" class="shrink-0">
+        <Icon name="close" title="Close settings" />
+      </PillButton>
+    </div>
+
+    <div class="signage-settings-col">
+    <SegmentedControl
+      name="clock"
+      legend="Clock"
+      options={[
+        ["12h", "12-hour"],
+        ["24h", "24-hour"],
+      ]}
+      value="12h"
+      size="sm"
+    />
+    <SegmentedControl
+      name="night"
+      legend="Night mode"
+      options={[
+        ["auto", "After sunset"],
+        ["schedule", "22:00–06:00"],
+        ["off", "Off"],
+      ]}
+      value="auto"
+      size="sm"
+    />
+
+    <div class="grid gap-1.5">
+      <Label for="currency">Prices in</Label>
+      <NativeSelect
+        id="currency"
+        name="currency"
+        options={currencies}
+        value=""
+        size="sm"
+      />
+    </div>
+
+    <fieldset class="grid gap-2">
+      <legend class="mb-1.5 block text-body-sm font-medium text-foreground">Show</legend>
+      {
+        parts.map(([key, label]) => (
+          <label class="signage-settings-check">
+            <input type="checkbox" name={`show-${key}`} checked />
+            <span>{label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+
+    </div>
+    <div class="signage-settings-col">
+    <PlaceSearch />
+
+    </div>
+    <p class="signage-settings-coming text-body-sm text-foreground">
+      <Icon name="calendar" />
+      Calendar and photos come to the wall once they are connected to your
+      household.
+    </p>
+    <div class="signage-settings-foot">
+      <PillButton variant="outline" data-fullscreen>
+        <WeatherIcon name="maximize" />
+        Full screen
+      </PillButton>
+      <PillButton type="submit">Done</PillButton>
+    </div>
+    <p class="text-caption text-foreground">
+      Keys: <kbd class="font-mono">S</kbd> settings, <kbd class="font-mono">F</kbd> full screen, <kbd class="font-mono">Esc</kbd> close.
+    </p>
+  </form>
+</dialog>
