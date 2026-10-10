@@ -1,0 +1,16 @@
+---
+/**
+ * The portfolio's honest state on the overview: it needs the Nyuchi
+ * platform's portfolio service (api-gateway#284, G6), so there is no data
+ * to show, and none is made up. Static: no route, no script.
+ */
+import Widget from "./Widget.astro";
+---
+
+<Widget name="portfolio" title="Portfolio" icon="wallet" class="widget-portfolio">
+  <p class="text-body text-foreground">
+    Portfolio is moving to the new platform. Your holdings come back here once
+    it is ready; nothing is shown until then.
+  </p>
+  <p><a class="link" href="/dashboard/portfolio">About the move</a></p>
+</Widget>

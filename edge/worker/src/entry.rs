@@ -154,7 +154,10 @@ fn secure(mut r: Response) -> Response {
     // Wall mode keeps the screen on (the Screen Wake Lock API).
     let _ = h.set(
         "permissions-policy",
-        "camera=(), microphone=(), geolocation=(), interest-cohort=(), screen-wake-lock=(self)",
+        // Signage asks this origin's browser where it is (then falls back to
+        // the request's own location) and may go fullscreen.
+        "camera=(), microphone=(), geolocation=(self), fullscreen=(self), interest-cohort=(), \
+         screen-wake-lock=(self)",
     );
     let _ = h.set(
         "strict-transport-security",
@@ -625,23 +628,42 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
             }
         }
 
-        Route::Home | Route::Wall => {
+        Route::WallMoved => {
+            let to = match url.query() {
+                Some(q) if !q.is_empty() => format!("/signage?{q}"),
+                _ => "/signage".to_string(),
+            };
+            redirect(&to, 301, &[])
+        }
+
+        Route::Home | Route::Signage | Route::Dashboard | Route::Weather | Route::Portfolio => {
             let (s, cookies) =
                 current_session(&req, &cfg, sealer.as_ref(), client_secret.as_deref()).await?;
             let (shell, vars) = match r {
                 Route::Home => (pages::HOME, pages::home(&cfg, s.as_ref())),
-                _ => (pages::WALL, pages::wall(&cfg, s.as_ref())),
+                Route::Signage => (pages::SIGNAGE, pages::signage(&cfg, s.as_ref())),
+                Route::Dashboard => (pages::DASHBOARD, pages::app(&cfg, s.as_ref(), "/dashboard")),
+                Route::Weather => (
+                    pages::WEATHER,
+                    pages::app(&cfg, s.as_ref(), "/dashboard/weather"),
+                ),
+                _ => (
+                    pages::PORTFOLIO,
+                    pages::app(&cfg, s.as_ref(), "/dashboard/portfolio"),
+                ),
             };
             page(&env, &cfg, &origin, shell, &vars, &cookies).await
         }
 
         Route::Api(b) => {
             let cf = req.cf();
-            let point = location::resolve(
-                url.query().unwrap_or(""),
+            let query = url.query().unwrap_or("");
+            let point = location::resolve_in(
+                query,
                 cf.and_then(|c| c.coordinates())
                     .map(|(lat, lon)| (f64::from(lat), f64::from(lon))),
                 cf.and_then(|c| c.city()),
+                cf.and_then(|c| c.country()).as_deref(),
             );
             // The request's own zone, only for the request's own location.
             let own = matches!(&point, Ok(p) if p.source == location::PointSource::Request);
@@ -675,6 +697,7 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
             let (env_r, cfg_r) = (&env, &cfg);
             let ctx = Ctx {
                 point,
+                query,
                 zone: zone.as_ref().map(|z| z as &dyn Zone),
                 now: now() as i64,
             };

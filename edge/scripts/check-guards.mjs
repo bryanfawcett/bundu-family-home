@@ -14,6 +14,12 @@
 //    URL and no AI token name in wrangler.jsonc, the Worker's source or
 //    the bundles. Shamwari reaches home through the backend only.
 //    (worker/tests/no_direct_ai.rs holds the Rust side to the same rule.)
+// 5. No direct provider call (owner: the frontend talks only to its own
+//    Worker; the Worker reaches data through the weather Workers or the
+//    Nyuchi API): no market-data, FX, geocoding, IP-lookup or weather
+//    provider host in the Astro source, the Worker, the crates or the
+//    bundles. The legacy app's Yahoo, Polygon, Frankfurter, Nominatim,
+//    ipapi and OpenWeatherMap calls stay in the legacy app.
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -150,6 +156,30 @@ for (const f of sources) {
   for (const re of AI_PATTERNS) {
     const m = text.match(re);
     if (m) problems.push(`${f}: "${m[0]}": AI must come through the backend`);
+  }
+}
+
+// Assembled so this file does not match its own check.
+const PROVIDERS = [
+  ["finance", "yahoo", "com"],
+  ["api", "polygon", "io"],
+  ["frankfurter", "dev"],
+  ["frankfurter", "app"],
+  ["nominatim", "openstreetmap", "org"],
+  ["ipapi", "co"],
+  ["api", "openweathermap", "org"],
+  ["api", "tomorrow", "io"],
+  ["api", "open-meteo", "com"],
+].map((parts) => new RegExp(parts.join("\\."), "i"));
+for (const f of sources) {
+  const text = readFileSync(f, "utf8");
+  for (const re of PROVIDERS) {
+    const m = text.match(re);
+    if (m) {
+      problems.push(
+        `${f}: "${m[0]}": data comes through the Worker's backends, never a provider`,
+      );
+    }
   }
 }
 

@@ -1,0 +1,47 @@
+---
+/**
+ * `/dashboard/weather`: the household's weather, its own page in the app
+ * shell (owner, P2: "The weather dashboard needs to be its own thing"). The
+ * ambient condition plate (now, feels like, high and low), the next 24
+ * hours on the location's clock, the week, the air, and the sun and UV,
+ * all over the WEATHER_API binding; a place switcher (the wall's place
+ * search) and the full mukoko weather page for the place.
+ */
+import App from "../../layouts/App.astro";
+import PillButton from "../../components/mzizi/n2-primitives/PillButton.astro";
+import EmptyState from "@bundu/ui/app/EmptyState.astro";
+import DashHero from "../../components/widgets/DashHero.astro";
+import HoursCard from "../../components/widgets/HoursCard.astro";
+import WeekCard from "../../components/widgets/WeekCard.astro";
+import AirQuality from "../../components/widgets/AirQuality.astro";
+import SunCard from "../../components/widgets/SunCard.astro";
+import PlaceDialog from "../../components/widgets/PlaceDialog.astro";
+---
+
+<App
+  title="Weather · Mukoko Home"
+  description="Your household's weather: now, the next 24 hours, the week and the air."
+  current="/dashboard/weather"
+>
+  <div class="dash" data-widgets="weather">
+    <DashHero heading="Weather" variant="weather" />
+    <div class="when-out">
+      <EmptyState
+        title="Sign in to see your household's weather"
+        message="The weather for your place, hour by hour and for the week, with the air quality. The wall display works without signing in."
+        icon="sun"
+      >
+        <PillButton href="/signage" variant="outline">Open the wall display</PillButton>
+        <PillButton href="/sign-in?return_to={{return_to}}">Sign in</PillButton>
+      </EmptyState>
+    </div>
+    <div class="when-in widgets widgets-weather">
+      <HoursCard />
+      <WeekCard />
+      <AirQuality />
+      <SunCard />
+    </div>
+    <PlaceDialog />
+  </div>
+  <script src="../../scripts/dashboard.ts"></script>
+</App>

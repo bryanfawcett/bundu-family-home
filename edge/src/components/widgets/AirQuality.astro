@@ -14,6 +14,9 @@ import Widget from "./Widget.astro";
   src="/api/weather/air-quality"
   rows={3}
   class="widget-air"
+  located
+  icon="activity"
+  unavailableTitle="Air quality is not available right now"
 >
   <div class="flex items-baseline gap-4" data-level-host>
     <p class="font-serif text-display font-bold tabular-nums text-foreground" data-field="data.aqi"></p>
@@ -31,7 +34,7 @@ import Widget from "./Widget.astro";
     aria-label="Air quality index, out of 500"
   ></meter>
   <p class="text-body text-foreground" data-field="data.advice"></p>
-  <p class="text-body-sm text-muted-foreground">
+  <p class="text-body-sm text-foreground">
     Mostly <span data-field="data.dominant"></span>. Updated <time data-field="data.observed"></time>.
   </p>
 </Widget>

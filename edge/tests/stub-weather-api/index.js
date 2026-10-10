@@ -8,6 +8,8 @@
 //   slow    every route answers after 8 s (past the BFF's 5 s timeout)
 //   garbage every route answers 200 with HTML
 //   offset  as ok, and /v1/weather carries utc_offset_seconds (UTC+3)
+// /v1/geo names a point (the nearest place, as mukoko-weather-places
+// does) and /v1/search finds places by name, for the signage's location.
 let mode = "ok";
 let last = null;
 
@@ -53,17 +55,18 @@ function weather() {
   return body;
 }
 
-function forecast() {
+function forecast(u) {
   const now = Date.now() + 2 * HOUR;
-  const codes = [1, 3, 61, 95, 0, 2];
+  const n = Math.min(Number(u.searchParams.get("days")) || 6, 8);
+  const codes = [1, 3, 61, 95, 0, 2, 45, 71].slice(0, n);
   return {
     location: { slug: "harare", name: "Harare", lat: -17.83, lon: 31.05 },
     data: codes.map((code, i) => ({
       date: new Date(now + i * 24 * HOUR).toISOString().slice(0, 10),
       description: "stub",
       weather_code: code,
-      high: 29 + i,
-      low: 14 + i,
+      high: [29, 26, 24, 27, 31, 30, 25, 22][i],
+      low: [14, 15, 13, 16, 17, 15, 12, 11][i],
       precipitation_probability: i * 15,
     })),
     source: "open-meteo",
@@ -81,6 +84,62 @@ const airQuality = () => ({
   source: "open-meteo",
   fetchedAt: iso(Date.now()),
 });
+
+const PLACES = [
+  {
+    name: "Harare",
+    province: "Harare",
+    country: "ZW",
+    lat: -17.83,
+    lon: 31.05,
+  },
+  {
+    name: "Borrowdale",
+    province: "Harare",
+    country: "ZW",
+    lat: -17.75,
+    lon: 31.1,
+  },
+  {
+    name: "Bulawayo",
+    province: "Bulawayo",
+    country: "ZW",
+    lat: -20.15,
+    lon: 28.58,
+  },
+  {
+    name: "Singapore",
+    province: "Singapore",
+    country: "SG",
+    lat: 1.29,
+    lon: 103.85,
+  },
+];
+
+function geo(u) {
+  const lat = Number(u.searchParams.get("lat"));
+  const lon = Number(u.searchParams.get("lon"));
+  const d = (p) => (p.lat - lat) ** 2 + (p.lon - lon) ** 2;
+  const nearest = [...PLACES].sort((a, b) => d(a) - d(b))[0];
+  return {
+    nearest: { slug: nearest.name.toLowerCase(), ...nearest, source: "seed" },
+    isNew: false,
+  };
+}
+
+function search(u) {
+  const q = (u.searchParams.get("q") ?? "").toLowerCase();
+  const locations = PLACES.filter((p) => p.name.toLowerCase().includes(q)).map(
+    (p) => ({
+      slug: p.name.toLowerCase(),
+      ...p,
+      elevation: 1490,
+      tags: [],
+      source: "seed",
+    }),
+  );
+  return { locations, total: locations.length, source: "places" };
+}
 
 export default {
   async fetch(req) {
@@ -102,8 +161,10 @@ export default {
         version: "stub",
       }),
       "/v1/weather": weather,
-      "/v1/forecast": forecast,
+      "/v1/forecast": () => forecast(u),
       "/v1/air-quality": airQuality,
+      "/v1/geo": () => geo(u),
+      "/v1/search": () => search(u),
     };
     const route = routes[u.pathname];
     if (!route) return Response.json({ detail: "Not found" }, { status: 404 });

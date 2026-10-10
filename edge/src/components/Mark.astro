@@ -1,9 +1,18 @@
 ---
 /**
- * The Mukoko mark as the marketing site draws it: a tanzanite dot before
- * the wordmark. Decorative; the wordmark is the accessible name.
+ * The Mukoko mark, the Swarm: the official seven-mineral Seed-of-Life SVGs
+ * from the Mzizi mukoko-design kit (public/brand/), never redrawn. Both
+ * colourways are in the page and CSS shows the one for the surface, so it
+ * needs no script. Full palette, so never below 32px (the kit's rule).
+ * Decorative: the wordmark beside it is the accessible name.
  */
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
 ---
 
-<span aria-hidden="true" class="inline-block size-2.5 rounded-full bg-tanzanite"
-></span>
+<span class:list={["swarm-mark inline-flex size-8 shrink-0", extra]} aria-hidden="true" data-slot="brand-mark">
+  <img class="swarm-light size-full" src="/brand/mukoko-mark-full-light.svg" alt="" width="32" height="32" />
+  <img class="swarm-dark size-full" src="/brand/mukoko-mark-full-dark.svg" alt="" width="32" height="32" />
+</span>

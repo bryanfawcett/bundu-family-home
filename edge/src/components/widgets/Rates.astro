@@ -1,0 +1,37 @@
+---
+/**
+ * Exchange rates against the US dollar, gold and silver, from
+ * `/api/markets/rates` (the Nyuchi API's market data, G5).
+ */
+import Widget from "./Widget.astro";
+import WeatherIcon from "../mzizi/n2-primitives/WeatherIcon.astro";
+---
+
+<Widget
+  name="rates"
+  title="Rates and metals"
+  src="/api/markets/rates"
+  rows={4}
+  icon="globe"
+  class="widget-rates"
+  unavailableTitle="Exchange rates are on their way"
+  unavailableMessage="They come from the Nyuchi market-data service, which is not live yet."
+>
+  <ul class="flex flex-col divide-y divide-border" data-list="data.items">
+    <template>
+      <li class="flex items-baseline justify-between gap-4 py-2">
+        <span class="font-semibold" data-item="label"></span>
+        <span class="flex shrink-0 items-baseline gap-3 tabular-nums">
+          <span data-item="value_text"></span>
+          <span class="market-change" data-item-attr="direction:change.direction" data-item-when="change.text">
+            <WeatherIcon name="trend-up" class="trend-up" />
+            <WeatherIcon name="trend-down" class="trend-down" />
+            <WeatherIcon name="trend-flat" class="trend-flat" />
+            <span aria-hidden="true" data-item="change.text"></span>
+            <span class="sr-only" data-item="change.spoken"></span>
+          </span>
+        </span>
+      </li>
+    </template>
+  </ul>
+</Widget>

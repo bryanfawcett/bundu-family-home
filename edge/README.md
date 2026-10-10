@@ -12,19 +12,21 @@ root's ESLint, Jest, TypeScript, Vite+ and Vercel configs ignore `edge/`.
 
 ## Layout
 
-| Path                      | What it is                                                                        |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| `src/`                    | Astro: `pages/404.astro`, the shells in `pages/tpl/`, the layout, the styles      |
-| `src/components/widgets/` | the P1 widgets (clock, weather, forecast, air quality, headlines), on @bundu/ui   |
-| `src/scripts/widgets.ts`  | the one island script (H1): fills the widgets, refresh, the screen wake lock      |
-| `crates/core/`            | plain Rust: the route table, the BFF, the widgets' shaping, local time; native    |
-| `crates/shell/`           | fills the shells' `{{placeholders}}`, HTML-escaped (copied from super-app-web)    |
-| `worker/`                 | the workers-rs Worker: WorkOS sign-in, the session, the shells, the BFF           |
-| `scripts/`                | `build-worker.sh` (worker-build) and `check-guards.mjs` (the guards)              |
-| `tests/e2e.test.ts`       | the Worker under `wrangler dev`, with stand-in backends and a local Secrets Store |
-| `tests/stub-weather-api`  | a stand-in `mukoko-weather-api` (never deployed)                                  |
-| `tests/stub-nyuchi-api`   | a stand-in Nyuchi API (never deployed)                                            |
-| `wrangler.jsonc`          | the Worker: ASSETS with `run_worker_first`, the bindings, beta and dev envs       |
+| Path                      | What it is                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `src/`                    | Astro: `pages/404.astro`, the shells in `pages/tpl/`, the layout, the styles          |
+| `src/components/widgets/` | the dashboard's widgets (weather, forecast, air quality, news, markets), on @bundu/ui |
+| `src/components/mzizi/`   | local components the Mzizi registry lacks, by node, to upstream (see its README)      |
+| `src/layouts/`            | `Shell` (`/`, 404), `App` (the @bundu/ui app shell), `Wall` (the signage frame)       |
+| `src/scripts/`            | one island per page (H1): `dashboard.ts`, `signage.ts`; shared code in `lib/`         |
+| `crates/core/`            | plain Rust: the route table, the BFF, the widgets' shaping, local time; native        |
+| `crates/shell/`           | fills the shells' `{{placeholders}}`, HTML-escaped (copied from super-app-web)        |
+| `worker/`                 | the workers-rs Worker: WorkOS sign-in, the session, the shells, the BFF               |
+| `scripts/`                | `build-worker.sh` (worker-build) and `check-guards.mjs` (the guards)                  |
+| `tests/e2e.test.ts`       | the Worker under `wrangler dev`, with stand-in backends and a local Secrets Store     |
+| `tests/stub-weather-api`  | a stand-in `mukoko-weather-api` (never deployed)                                      |
+| `tests/stub-nyuchi-api`   | a stand-in Nyuchi API (never deployed)                                                |
+| `wrangler.jsonc`          | the Worker: ASSETS with `run_worker_first`, the bindings, beta and dev envs           |
 
 ## How it reaches its data
 
@@ -55,24 +57,31 @@ npm run dev            # build, then wrangler dev --env dev
 
 ## Routes
 
-| Route                        | What it does                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------- |
-| `/`                          | the dashboard shell: the welcome signed out; the greeting and widgets signed in |
-| `/wall`                      | wall mode: the widgets, sized for a TV or a tablet, with the screen kept awake  |
-| `/health`                    | status, version, whether auth, the key pair and bindings are set                |
-| `/sign-in`, `/auth/callback` | WorkOS AuthKit, as super-app-web                                                |
-| `/sign-out`                  | POST from this origin only                                                      |
-| `/api/status`                | the weather backend's health through `WEATHER_API`                              |
+| Route                        | What it does                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| `/`                          | the front door: the welcome signed out; the way to the dashboard signed in   |
+| `/signage`                   | the wall, for a TV or a tablet (signed in or not); see "The wall" below      |
+| `/wall`                      | 301 to `/signage` (P1's path)                                                |
+| `/dashboard`                 | the app shell's overview: weather, news, markets; a sign-in state signed out |
+| `/dashboard/portfolio`       | the portfolio's honest "moving to the new platform" state (it needs G6)      |
+| `/health`                    | status, version, whether auth, the key pair and bindings are set             |
+| `/sign-in`, `/auth/callback` | WorkOS AuthKit, as super-app-web                                             |
+| `/sign-out`                  | POST from this origin only                                                   |
+| `/api/status`                | the weather backend's health through `WEATHER_API`                           |
 
 The BFF's widget routes (P1). Each takes an optional `?lat=&lon=`; without
 it the location is the request's own (`request.cf`), else Harare.
 
-| Route                      | Backend                                                           | Browser cache |
-| -------------------------- | ----------------------------------------------------------------- | ------------- |
-| `/api/weather/current`     | `WEATHER_API` → `GET /v1/weather`                                 | 5 min         |
-| `/api/weather/forecast`    | `WEATHER_API` → `GET /v1/forecast?days=6`                         | 15 min        |
-| `/api/weather/air-quality` | `WEATHER_API` → `GET /v1/air-quality`                             | 30 min        |
-| `/api/news`                | Nyuchi API `GET /v1/news/articles` (as the person when signed in) | 10 min        |
+| Route                      | Backend                                                                            | Browser cache |
+| -------------------------- | ---------------------------------------------------------------------------------- | ------------- |
+| `/api/weather/current`     | `WEATHER_API` → `GET /v1/weather`                                                  | 5 min         |
+| `/api/weather/forecast`    | `WEATHER_API` → `GET /v1/forecast?days=6`                                          | 15 min        |
+| `/api/weather/air-quality` | `WEATHER_API` → `GET /v1/air-quality`                                              | 30 min        |
+| `/api/news`                | Nyuchi API `GET /v1/news/articles` (as the person when signed in)                  | 10 min        |
+| `/api/location`            | none (`request.cf`, else Harare); with `?lat=&lon=`, `WEATHER_API` → `GET /v1/geo` | 10 min        |
+| `/api/places/search?q=`    | `WEATHER_API` → `GET /v1/search`                                                   | 1 h           |
+| `/api/markets/quotes`      | Nyuchi API `GET /v1/markets/quotes` (G5; `?symbols=&currency=&country=`)           | 5 min         |
+| `/api/markets/rates`       | Nyuchi API `GET /v1/markets/fx?base=USD` (G5: SGD, CNY, ZWG, gold, silver)         | 15 min        |
 
 Each answers small, display-ready JSON: `{status, widget, location, time,
 data}`. Every time is already on the location's clock: the payload's
@@ -83,6 +92,32 @@ answers `"status": "degraded"` (200, `no-store`), never a 5xx, when its
 backend fails, is slow or answers nonsense, and the wall keeps showing its
 last good answer from the browser's storage. Good answers are `private`, so
 no shared cache serves one location's weather to another.
+
+The market routes read the contract proposed for the Nyuchi API's market
+data (api-gateway#284, G5), documented in `crates/core/src/markets.rs`.
+Until it exists they answer `degraded` and the screens say prices are not
+available yet. No provider (Yahoo, Polygon, Frankfurter) is called from
+this app, and the guards fail the build on a provider host.
+
+## The wall (`/signage`)
+
+- **Where it is:** a place chosen in settings (kept in the browser); else
+  the browser's geolocation when it may ask, named through `/api/location`;
+  meanwhile, and when it may not, the request's own location; else Harare,
+  shown but never kept.
+- **What it shows:** the clock and date (12 or 24 hours; the time sizes to
+  its column, so it always fits), the weather and five days, three to five
+  headlines rotating Zimbabwe, the United States and Singapore with the
+  region's name, a place held for the calendar and photos, and the markets
+  ticker (stocks in the household's currency, rates, gold and silver).
+- **Keys:** S opens the settings (clock, place search, currency, what
+  shows, full screen), F toggles full screen, Escape closes. A touch screen
+  has a settings button in the corner.
+- **On the wall:** the screen is kept awake, the pointer hides when idle,
+  and each part keeps its last good answer when the network goes.
+- **Reading distance:** the root type size follows the screen's shorter
+  side (`--wall-scale`), so one layout reads at 3 m on 1080p, 4K and a
+  portrait tablet. The layout checks in `tests/e2e.test.ts` measure it.
 
 ## Deploying
 

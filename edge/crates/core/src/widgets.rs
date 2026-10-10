@@ -32,6 +32,17 @@ pub fn condition(code: i64) -> (&'static str, &'static str) {
     }
 }
 
+/// The WHO UV index band, in words.
+pub fn uv_words(uv: f64) -> &'static str {
+    match uv {
+        x if x < 3.0 => "Low",
+        x if x < 6.0 => "Moderate",
+        x if x < 8.0 => "High",
+        x if x < 11.0 => "Very high",
+        _ => "Extreme",
+    }
+}
+
 /// Degrees → one of 8 compass points.
 pub fn compass(deg: f64) -> &'static str {
     const P: [&str; 8] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -80,9 +91,58 @@ pub fn offset_for(body: &Value, p: &Point, zone: Option<&dyn Zone>, now: i64) ->
     time::choose_offset(body["utc_offset_seconds"].as_i64(), zone, p.lon, now)
 }
 
+/// How many hours the current-conditions answer carries: the wall's strip.
+pub const NEXT_HOURS: usize = 8;
+/// How many hours the weather page's strip shows.
+pub const DAY_HOURS: usize = 24;
+
+/// The sky family a condition and day or night belong to: the key the
+/// ambient plate is tinted by (mukoko-weather's plate families).
+pub fn sky(group: &str, is_day: Option<bool>) -> &'static str {
+    let day = is_day != Some(false);
+    match (group, day) {
+        ("clear", true) => "clear-day",
+        ("clear", false) => "clear-night",
+        ("cloudy", true) => "cloudy-day",
+        ("cloudy", false) => "cloudy-night",
+        ("fog", _) => "fog",
+        ("rain", _) => "rain",
+        ("snow", _) => "snow",
+        ("storm", _) => "storm",
+        (_, true) => "cloudy-day",
+        (_, false) => "cloudy-night",
+    }
+}
+
 /// `GET /v1/weather` (full WeatherData) → the current-conditions widget:
 /// now, today's high and low with sunrise and sunset, and the next hours.
 pub fn current(body: &Value, provider: Option<&str>, o: Offset, now: i64) -> Option<Value> {
+    current_hours(body, provider, o, now, NEXT_HOURS)
+}
+
+/// `GET /v1/weather` → the weather page's hourly strip: the next 24 hours
+/// from now, on the location's clock, with today's sunrise and sunset.
+pub fn hourly(body: &Value, o: Offset, now: i64) -> Option<Value> {
+    let v = current_hours(body, None, o, now, DAY_HOURS)?;
+    let hours = v["next_hours"].clone();
+    if hours.as_array().is_none_or(Vec::is_empty) {
+        return None;
+    }
+    Some(json!({
+        "hours": hours,
+        "sunrise": v["today"]["sunrise"],
+        "sunset": v["today"]["sunset"],
+        "uv_index": v["uv_index"],
+    }))
+}
+
+fn current_hours(
+    body: &Value,
+    provider: Option<&str>,
+    o: Offset,
+    now: i64,
+    hours: usize,
+) -> Option<Value> {
     let c = &body["current"];
     let temp = num(&c["temperature_2m"])?;
     let code = num(&c["weather_code"]).map(|x| x as i64).unwrap_or(-1);
@@ -114,7 +174,7 @@ pub fn current(body: &Value, provider: Option<&str>, o: Offset, now: i64) -> Opt
     let (rise, set) = (second_of_day(day("sunrise")), second_of_day(day("sunset")));
     let clock = |v: &Value| v.as_str().and_then(|t| time::clock(t, o.seconds));
 
-    // The next six hours from now.
+    // The next `hours` hours from now, the current hour first.
     let mut next = Vec::new();
     if let Some(times) = hourly["time"].as_array() {
         for (i, t) in times.iter().enumerate() {
@@ -143,7 +203,7 @@ pub fn current(body: &Value, provider: Option<&str>, o: Offset, now: i64) -> Opt
                 "group": hg,
                 "precipitation_probability": round(num(at(hourly, "precipitation_probability", i))),
             }));
-            if next.len() == 6 {
+            if next.len() == hours {
                 break;
             }
         }
@@ -163,6 +223,7 @@ pub fn current(body: &Value, provider: Option<&str>, o: Offset, now: i64) -> Opt
         "wind_kph": round(wind),
         "wind_from": dir.map(compass),
         "uv_index": round1(num(&c["uv_index"])),
+        "uv_label": num(&c["uv_index"]).map(uv_words),
         "today": {
             "high_c": round(num(day("temperature_2m_max"))),
             "low_c": round(num(day("temperature_2m_min"))),
@@ -170,13 +231,22 @@ pub fn current(body: &Value, provider: Option<&str>, o: Offset, now: i64) -> Opt
             "sunset": clock(day("sunset")),
         },
         "next_hours": next,
+        "sky": sky(group, is_day),
         "provider": if estimate { "estimate" } else { provider.unwrap_or("unknown") },
         "estimate": estimate,
     }))
 }
 
+/// How many days the forecast shows unless asked (`?days=`, 1 to 7).
+pub const FORECAST_DAYS: usize = 5;
+
 /// `GET /v1/forecast` (the daily contract) → the forecast widget.
 pub fn forecast(body: &Value, o: Offset, now: i64) -> Option<Value> {
+    forecast_days(body, o, now, FORECAST_DAYS)
+}
+
+/// [`forecast`], `n` days from today.
+pub fn forecast_days(body: &Value, o: Offset, now: i64, n: usize) -> Option<Value> {
     let rows = body["data"].as_array()?;
     let today = time::date_of(now + i64::from(o.seconds));
     let tomorrow = time::date_of(now + i64::from(o.seconds) + 86_400);
@@ -208,8 +278,9 @@ pub fn forecast(body: &Value, o: Offset, now: i64) -> Option<Value> {
                 "precipitation_probability": round(num(&r["precipitation_probability"])),
             }))
         })
-        .take(5)
+        .take(n)
         .collect();
+    let days = with_ranges(days);
     if days.is_empty() {
         return None;
     }
@@ -219,6 +290,34 @@ pub fn forecast(body: &Value, o: Offset, now: i64) -> Option<Value> {
         "attribution": body["attribution"].as_str(),
         "place": body["location"]["name"].as_str(),
     }))
+}
+
+/// How many steps a forecast range bar has: its grid lines are 1 to
+/// `RANGE_STEPS + 1`, so CSS draws it from attributes, never a style.
+pub const RANGE_STEPS: i64 = 20;
+
+/// Each day's low-to-high span on the shown days' own scale, as grid lines
+/// (`range_from` < `range_to`, both 1 to 21), like a weather app's bars.
+fn with_ranges(mut days: Vec<Value>) -> Vec<Value> {
+    let lows: Vec<f64> = days.iter().filter_map(|d| d["low_c"].as_f64()).collect();
+    let highs: Vec<f64> = days.iter().filter_map(|d| d["high_c"].as_f64()).collect();
+    let (Some(min), Some(max)) = (
+        lows.iter().chain(&highs).copied().reduce(f64::min),
+        lows.iter().chain(&highs).copied().reduce(f64::max),
+    ) else {
+        return days;
+    };
+    let span = (max - min).max(1.0);
+    let line = |t: f64| 1 + (((t - min) / span) * RANGE_STEPS as f64).round() as i64;
+    for d in &mut days {
+        if let (Some(lo), Some(hi)) = (d["low_c"].as_f64(), d["high_c"].as_f64()) {
+            let from = line(lo.min(hi)).clamp(1, RANGE_STEPS);
+            let to = line(lo.max(hi)).clamp(from + 1, RANGE_STEPS + 1);
+            d["range_from"] = json!(from);
+            d["range_to"] = json!(to);
+        }
+    }
+    days
 }
 
 /// The EPA category's words and the advice line for it.
@@ -292,15 +391,45 @@ fn first_text<'a>(v: &'a Value, keys: &[&str]) -> Option<&'a str> {
     })
 }
 
-/// How many headlines the widget shows.
+/// How many headlines the dashboard's widget shows.
 pub const NEWS_LIMIT: usize = 6;
+/// How many headlines a signage region shows (3 to 5, owner, P2).
+pub const REGION_HEADLINES: usize = 5;
+/// How many articles the BFF reads, so each region has a chance of five.
+pub const NEWS_FETCH: usize = 60;
 
-/// `GET /v1/news/articles` → the headlines widget. Each links to the
-/// article on news.mukoko.com; times are on the location's clock (the
-/// Nyuchi API writes UTC, with or without a zone).
+/// The regions the signage rotates through, in order, with their names.
+/// The Nyuchi API has no region filter yet (api-gateway#284, G8), so the
+/// BFF groups the latest articles by each article's own country.
+pub const NEWS_REGIONS: [(&str, &str); 3] = [
+    ("ZW", "Zimbabwe"),
+    ("US", "United States"),
+    ("SG", "Singapore"),
+];
+
+/// An article's country (ISO 3166-1 alpha-2), from the platform's
+/// `bundu.countryCode` or the Schema.org location fields.
+fn article_country(a: &Value) -> Option<String> {
+    let raw = a["bundu"]["countryCode"]
+        .as_str()
+        .or_else(|| a["countryCode"].as_str())
+        .or_else(|| a["country"].as_str())
+        .or_else(|| a["contentLocation"]["address"]["addressCountry"].as_str())?;
+    crate::location::country_code(Some(raw))
+}
+
+/// `GET /v1/news/articles` → the headlines. Each links to the article on
+/// news.mukoko.com; times are on the location's clock (the Nyuchi API
+/// writes UTC, with or without a zone).
+///
+/// `articles` is the latest few, for the dashboard. `regions` is the
+/// signage's rotation: Zimbabwe, the United States and Singapore, each with
+/// up to five headlines and only when it has one. When no article says
+/// where it is from, one group, "Mukoko News", rather than a region label
+/// the articles do not support.
 pub fn news(body: &Value, o: Offset, now: i64) -> Option<Value> {
     let rows = body["data"].as_array().or_else(|| body.as_array())?;
-    let articles: Vec<Value> = rows
+    let shaped: Vec<(Option<String>, Value)> = rows
         .iter()
         .filter_map(|a| {
             let id = first_text(a, &["_id", "id"]).filter(|i| safe_id(i))?;
@@ -319,6 +448,12 @@ pub fn news(body: &Value, o: Offset, now: i64) -> Option<Value> {
                     _ => format!("{} d ago", mins / 1_440),
                 }
             });
+            let source = a["publisher"]["name"]
+                .as_str()
+                .or_else(|| a["mediaOrganizationName"].as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(|s| s.chars().take(60).collect::<String>());
             let mut m = Map::new();
             m.insert("id".into(), json!(id));
             m.insert("headline".into(), json!(headline));
@@ -339,11 +474,88 @@ pub fn news(body: &Value, o: Offset, now: i64) -> Option<Value> {
                 }),
             );
             m.insert("ago".into(), ago.map_or(Value::Null, Value::from));
-            Some(Value::Object(m))
+            m.insert("source".into(), source.map_or(Value::Null, Value::from));
+            Some((article_country(a), Value::Object(m)))
         })
-        .take(NEWS_LIMIT)
         .collect();
-    Some(json!({ "articles": articles }))
+    let articles: Vec<&Value> = shaped.iter().map(|(_, a)| a).take(NEWS_LIMIT).collect();
+    let mut regions: Vec<Value> = NEWS_REGIONS
+        .iter()
+        .filter_map(|(code, label)| {
+            let items: Vec<&Value> = shaped
+                .iter()
+                .filter(|(c, _)| c.as_deref() == Some(*code))
+                .map(|(_, a)| a)
+                .take(REGION_HEADLINES)
+                .collect();
+            (!items.is_empty()).then(|| json!({ "code": code, "label": label, "articles": items }))
+        })
+        .collect();
+    if regions.is_empty() && !shaped.is_empty() {
+        let items: Vec<&Value> = shaped
+            .iter()
+            .map(|(_, a)| a)
+            .take(REGION_HEADLINES)
+            .collect();
+        regions.push(json!({ "code": null, "label": "Mukoko News", "articles": items }));
+    }
+    Some(json!({ "articles": articles, "regions": regions }))
+}
+
+/// The full mukoko weather page for a place, from its slug, when the slug
+/// is one a URL path can carry as it is (`{name}--{geohash}` and seed slugs).
+fn weather_url(place: &Value) -> Value {
+    let slug = place["slug"].as_str().unwrap_or("");
+    let ok = !slug.is_empty()
+        && slug.len() <= 100
+        && slug
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    if ok {
+        json!(format!("https://weather.mukoko.com/{slug}"))
+    } else {
+        Value::Null
+    }
+}
+
+/// `GET /v1/geo?lat=&lon=` (mukoko-weather-places, through
+/// mukoko-weather-api) → the name of a point: the nearest known place
+/// within 150 km. `None` when the backend names nothing.
+pub fn place_name(body: &Value) -> Option<Value> {
+    let n = &body["nearest"];
+    let name = first_text(n, &["name"])?;
+    Some(json!({
+        "name": name.chars().take(80).collect::<String>(),
+        "province": first_text(n, &["province"]),
+        "country": crate::location::country_code(n["country"].as_str()),
+        "weather_url": weather_url(n),
+    }))
+}
+
+/// `GET /v1/search?q=` → the places a person can pick for the signage's
+/// manual location: up to five, each with its point.
+pub fn places(body: &Value) -> Option<Value> {
+    let rows = body["locations"].as_array()?;
+    let found: Vec<Value> = rows
+        .iter()
+        .filter_map(|r| {
+            let name = first_text(r, &["name"])?;
+            let (lat, lon) = (num(&r["lat"])?, num(&r["lon"])?);
+            if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+                return None;
+            }
+            Some(json!({
+                "name": name.chars().take(80).collect::<String>(),
+                "province": first_text(r, &["province"]),
+                "country": crate::location::country_code(r["country"].as_str()),
+                "weather_url": weather_url(r),
+                "lat": (lat * 100.0).round() / 100.0,
+                "lon": (lon * 100.0).round() / 100.0,
+            }))
+        })
+        .take(5)
+        .collect();
+    Some(json!({ "places": found }))
 }
 
 #[cfg(test)]
@@ -538,6 +750,205 @@ mod tests {
     }
 
     #[test]
+    fn news_by_region_for_the_signage() {
+        let mut rows = vec![];
+        for (i, c) in ["ZW", "US", "zw", "SG", "ZW", "ZW", "ZW", "ZW", "GB"]
+            .iter()
+            .enumerate()
+        {
+            rows.push(json!({"_id": format!("a{i}"), "headline": format!("H{i}"),
+                             "bundu": {"countryCode": c}, "publisher": {"name": "The Herald"}}));
+        }
+        let v = news(&json!({"data": rows}), harare(), noon()).unwrap();
+        let r = v["regions"].as_array().unwrap();
+        assert_eq!(r.len(), 3);
+        assert_eq!(r[0]["code"], "ZW");
+        assert_eq!(r[0]["label"], "Zimbabwe");
+        assert_eq!(r[0]["articles"].as_array().unwrap().len(), REGION_HEADLINES);
+        assert_eq!(r[1]["code"], "US");
+        assert_eq!(r[2]["label"], "Singapore");
+        assert_eq!(r[0]["articles"][0]["source"], "The Herald");
+        assert_eq!(v["articles"].as_array().unwrap().len(), NEWS_LIMIT);
+
+        // No article says where it is from: one honest group.
+        let v = news(
+            &json!({"data": [{"_id": "x", "headline": "Hello"}]}),
+            harare(),
+            noon(),
+        )
+        .unwrap();
+        assert_eq!(v["regions"][0]["code"], Value::Null);
+        assert_eq!(v["regions"][0]["label"], "Mukoko News");
+        // Nothing at all: no groups.
+        let v = news(&json!({"data": []}), harare(), noon()).unwrap();
+        assert_eq!(v["regions"], json!([]));
+    }
+
+    #[test]
+    fn place_names_and_search() {
+        let v = place_name(
+            &json!({"nearest": {"name": "Borrowdale", "province": "Harare",
+                                               "country": "ZW", "lat": -17.75, "lon": 31.1}}),
+        )
+        .unwrap();
+        assert_eq!(v["name"], "Borrowdale");
+        assert_eq!(v["country"], "ZW");
+        assert_eq!(place_name(&json!({"detail": "x"})), None);
+        let v = places(&json!({"locations": [
+            {"name": "Bulawayo", "province": "Bulawayo", "country": "ZW", "lat": -20.1534, "lon": 28.5876},
+            {"name": "Nowhere", "lat": 200, "lon": 0},
+            {"name": "Singapore", "country": "SG", "lat": 1.29, "lon": 103.85},
+        ]}))
+        .unwrap();
+        let p = v["places"].as_array().unwrap();
+        assert_eq!(p.len(), 2);
+        assert_eq!(p[0]["lat"], -20.15);
+        assert_eq!(p[1]["province"], Value::Null);
+        assert_eq!(places(&json!({})), None);
+    }
+
+    #[test]
+    fn eight_hours_for_the_wall_in_the_location_zone() {
+        // Singapore, UTC+8; Tomorrow.io-style instants in UTC. 12:00Z is
+        // 20:00 there, so the strip starts at 20:00 and crosses midnight.
+        let sg = Offset {
+            seconds: 28_800,
+            source: OffsetSource::Payload,
+        };
+        let times: Vec<String> = (0..30)
+            .map(|h| {
+                let t = noon() + (h - 2) * 3_600;
+                time::iso_instant(t)
+            })
+            .collect();
+        let body = json!({
+            "current": {"time": times[2], "temperature_2m": 28.0, "weather_code": 0, "is_day": 0},
+            "hourly": {"time": times, "temperature_2m": vec![27.0; 30], "weather_code": vec![1; 30]},
+            "daily": {"time": ["2026-10-08"], "sunrise": ["2026-10-08T07:00:00+08:00"],
+                      "sunset": ["2026-10-08T19:05:00+08:00"]},
+        });
+        let v = current(&body, None, sg, noon()).unwrap();
+        let h = v["next_hours"].as_array().unwrap();
+        assert_eq!(h.len(), NEXT_HOURS);
+        assert_eq!(
+            h[0]["time"], "20:00",
+            "the current hour first, on the location's clock"
+        );
+        assert_eq!(h[4]["time"], "00:00", "across the location's midnight");
+        assert_eq!(h[7]["time"], "03:00");
+        assert_eq!(v["sky"], "clear-night");
+        let d = hourly(&body, sg, noon()).unwrap();
+        assert_eq!(d["hours"].as_array().unwrap().len(), DAY_HOURS);
+        assert_eq!(d["hours"][23]["time"], "19:00");
+        // Too few hours left in the payload: what there is, never padding.
+        let mut short = body.clone();
+        short["hourly"]["time"] = json!(&body["hourly"]["time"].as_array().unwrap()[..5]);
+        assert_eq!(
+            hourly(&short, sg, noon()).unwrap()["hours"]
+                .as_array()
+                .unwrap()
+                .len(),
+            3
+        );
+        short["hourly"]["time"] = json!([]);
+        assert_eq!(hourly(&short, sg, noon()), None);
+    }
+
+    #[test]
+    fn sky_families_follow_mukoko_weathers_plates() {
+        assert_eq!(sky("clear", Some(true)), "clear-day");
+        assert_eq!(sky("clear", Some(false)), "clear-night");
+        assert_eq!(sky("clear", None), "clear-day");
+        assert_eq!(sky("cloudy", Some(false)), "cloudy-night");
+        assert_eq!(sky("storm", Some(true)), "storm");
+        assert_eq!(sky("rain", Some(false)), "rain");
+        assert_eq!(sky("unknown", Some(false)), "cloudy-night");
+    }
+
+    #[test]
+    fn a_week_when_asked() {
+        let rows: Vec<Value> = (0..8)
+            .map(|i| json!({"date": format!("2026-10-{:02}", 8 + i), "weather_code": 0, "high": 30, "low": 15}))
+            .collect();
+        let body = json!({"data": rows});
+        assert_eq!(
+            forecast(&body, harare(), noon()).unwrap()["days"]
+                .as_array()
+                .unwrap()
+                .len(),
+            5
+        );
+        assert_eq!(
+            forecast_days(&body, harare(), noon(), 7).unwrap()["days"]
+                .as_array()
+                .unwrap()
+                .len(),
+            7
+        );
+    }
+
+    #[test]
+    fn weather_page_links_only_for_safe_slugs() {
+        let v = place_name(&json!({"nearest": {"name": "Harare", "slug": "harare"}})).unwrap();
+        assert_eq!(v["weather_url"], "https://weather.mukoko.com/harare");
+        let v = place_name(&json!({"nearest": {"name": "Spot", "slug": "west-paddock--ksy4dd7"}}))
+            .unwrap();
+        assert_eq!(
+            v["weather_url"],
+            "https://weather.mukoko.com/west-paddock--ksy4dd7"
+        );
+        for bad in ["../x", "Harare", "a/b", "", "x?y=1"] {
+            let v = place_name(&json!({"nearest": {"name": "X", "slug": bad}})).unwrap();
+            assert_eq!(v["weather_url"], Value::Null, "{bad}");
+        }
+    }
+
+    #[test]
+    fn forecast_range_bars_on_the_weeks_scale() {
+        let body = json!({"data": [
+            {"date": "2026-10-08", "weather_code": 0, "high": 30, "low": 10},
+            {"date": "2026-10-09", "weather_code": 0, "high": 20, "low": 15},
+            {"date": "2026-10-10", "weather_code": 0, "high": 22, "low": 22},
+            {"date": "2026-10-11", "weather_code": 0, "high": null, "low": 12},
+        ]});
+        let v = forecast(&body, harare(), noon()).unwrap();
+        let d = v["days"].as_array().unwrap();
+        assert_eq!(
+            (d[0]["range_from"].clone(), d[0]["range_to"].clone()),
+            (json!(1), json!(21))
+        );
+        assert_eq!(
+            (d[1]["range_from"].clone(), d[1]["range_to"].clone()),
+            (json!(6), json!(11))
+        );
+        // A day with one temperature still draws a step.
+        assert_eq!(
+            (d[2]["range_from"].clone(), d[2]["range_to"].clone()),
+            (json!(13), json!(14))
+        );
+        assert_eq!(d[3]["range_from"], Value::Null);
+        for x in d.iter().filter(|x| x["range_from"].is_i64()) {
+            let (f, t) = (
+                x["range_from"].as_i64().unwrap(),
+                x["range_to"].as_i64().unwrap(),
+            );
+            assert!((1..=RANGE_STEPS).contains(&f) && f < t && t <= RANGE_STEPS + 1);
+        }
+    }
+
+    #[test]
+    fn uv_bands() {
+        assert_eq!(uv_words(0.0), "Low");
+        assert_eq!(uv_words(2.99), "Low");
+        assert_eq!(uv_words(3.0), "Moderate");
+        assert_eq!(uv_words(7.9), "High");
+        assert_eq!(uv_words(8.26), "Very high");
+        assert_eq!(uv_words(11.0), "Extreme");
+        let v = current(&open_meteo(), None, harare(), noon()).unwrap();
+        assert_eq!(v["uv_label"], "Very high");
+    }
+
+    #[test]
     fn helpers() {
         assert_eq!(compass(0.0), "N");
         assert_eq!(compass(359.0), "N");
@@ -549,6 +960,7 @@ mod tests {
             lon: 31.05,
             source: PointSource::Default,
             city: None,
+            country: None,
         };
         assert_eq!(location_block(&p)["source"], "default");
         assert_eq!(time_block(harare())["label"], "UTC+2");

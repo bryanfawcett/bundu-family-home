@@ -19,7 +19,8 @@
 //! The I/O is a closure ([`run`]): the Worker passes the real binding and
 //! fetch, the tests pass a stub.
 
-use crate::location::{BadPoint, Point};
+use crate::location::{BadPoint, Point, PointSource};
+use crate::markets;
 use crate::time::{Offset, Zone};
 use crate::widgets;
 use serde_json::{Value, json};
@@ -65,21 +66,58 @@ pub enum Bff {
     Status,
     /// `GET /api/weather/current[?lat=&lon=]`
     WeatherCurrent,
-    /// `GET /api/weather/forecast[?lat=&lon=]`
+    /// `GET /api/weather/forecast[?lat=&lon=&days=]`
     WeatherForecast,
+    /// `GET /api/weather/hourly[?lat=&lon=]`: the next 24 hours, for the
+    /// weather page (the same `/v1/weather` read as current conditions).
+    WeatherHourly,
     /// `GET /api/weather/air-quality[?lat=&lon=]`
     AirQuality,
     /// `GET /api/news`
     News,
+    /// `GET /api/location[?lat=&lon=]`: where the screen is. With a point
+    /// (the browser's own geolocation), its name from the weather backend's
+    /// places; without one, the request's own (`request.cf`), else Harare.
+    Location,
+    /// `GET /api/places/search?q=`: places to pick for a manual location.
+    PlaceSearch,
+    /// `GET /api/markets/quotes[?symbols=&currency=]`: stock quotes, in the
+    /// household's currency (the Nyuchi API, G5).
+    MarketQuotes,
+    /// `GET /api/markets/rates`: exchange rates, gold and silver (the
+    /// Nyuchi API, G5).
+    MarketRates,
+}
+
+fn query_param(q: &str, key: &str) -> Option<String> {
+    url::form_urlencoded::parse(q.trim_start_matches('?').as_bytes())
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v.into_owned())
+}
+
+/// How many days a forecast request asks for (`?days=`, 1 to 7).
+fn forecast_days(q: &str) -> Result<usize, &'static str> {
+    match query_param(q, "days").filter(|d| !d.trim().is_empty()) {
+        None => Ok(widgets::FORECAST_DAYS),
+        Some(d) => match d.trim().parse::<usize>() {
+            Ok(n) if (1..=7).contains(&n) => Ok(n),
+            _ => Err("`days` must be a whole number from 1 to 7."),
+        },
+    }
 }
 
 impl Bff {
-    pub const ALL: [Bff; 5] = [
+    pub const ALL: [Bff; 10] = [
         Bff::Status,
         Bff::WeatherCurrent,
         Bff::WeatherForecast,
+        Bff::WeatherHourly,
         Bff::AirQuality,
         Bff::News,
+        Bff::Location,
+        Bff::PlaceSearch,
+        Bff::MarketQuotes,
+        Bff::MarketRates,
     ];
 
     pub fn path(self) -> &'static str {
@@ -87,8 +125,13 @@ impl Bff {
             Bff::Status => "/api/status",
             Bff::WeatherCurrent => "/api/weather/current",
             Bff::WeatherForecast => "/api/weather/forecast",
+            Bff::WeatherHourly => "/api/weather/hourly",
             Bff::AirQuality => "/api/weather/air-quality",
             Bff::News => "/api/news",
+            Bff::Location => "/api/location",
+            Bff::PlaceSearch => "/api/places/search",
+            Bff::MarketQuotes => "/api/markets/quotes",
+            Bff::MarketRates => "/api/markets/rates",
         }
     }
 
@@ -102,8 +145,13 @@ impl Bff {
             Bff::Status => "status",
             Bff::WeatherCurrent => "weather",
             Bff::WeatherForecast => "forecast",
+            Bff::WeatherHourly => "hourly",
             Bff::AirQuality => "air-quality",
             Bff::News => "news",
+            Bff::Location => "location",
+            Bff::PlaceSearch => "places",
+            Bff::MarketQuotes => "markets",
+            Bff::MarketRates => "rates",
         }
     }
 
@@ -111,7 +159,11 @@ impl Bff {
     pub fn located(self) -> bool {
         matches!(
             self,
-            Bff::WeatherCurrent | Bff::WeatherForecast | Bff::AirQuality
+            Bff::WeatherCurrent
+                | Bff::WeatherForecast
+                | Bff::WeatherHourly
+                | Bff::AirQuality
+                | Bff::Location
         )
     }
 
@@ -123,34 +175,102 @@ impl Bff {
             Bff::Status => 0,
             Bff::WeatherCurrent => 300,
             Bff::WeatherForecast => 900,
+            Bff::WeatherHourly => 900,
             Bff::AirQuality => 1_800,
             Bff::News => 600,
+            Bff::Location => 600,
+            Bff::PlaceSearch => 3_600,
+            Bff::MarketQuotes => 300,
+            Bff::MarketRates => 900,
         }
     }
 
-    /// What this route asks its backend for, at `p`.
-    pub fn upstream(self, p: &Point) -> Upstream {
+    /// What this route asks its backend for, at `p`, with the request's
+    /// query `q`. `Ok(None)`: the route answers without a backend (the
+    /// request's own location). `Err`: the query is refused (a 400).
+    pub fn upstream_for(self, p: &Point, q: &str) -> Result<Option<Upstream>, &'static str> {
         let at = format!("lat={}&lon={}", p.lat, p.lon);
         let (target, path, person) = match self {
-            Bff::Status => (Target::WeatherApi, "/health".to_string(), false),
-            Bff::WeatherCurrent => (Target::WeatherApi, format!("/v1/weather?{at}"), false),
-            Bff::WeatherForecast => (
-                Target::WeatherApi,
-                format!("/v1/forecast?{at}&days=6"),
+            Bff::Location if p.source != PointSource::Query => return Ok(None),
+            Bff::Location => (Target::WeatherApi, format!("/v1/geo?{at}"), false),
+            Bff::PlaceSearch => {
+                let text = query_param(q, "q").map(|t| t.trim().to_string());
+                let Some(text) = text.filter(|t| (2..=80).contains(&t.chars().count())) else {
+                    return Err("Send a place name of 2 to 80 characters as `q`.");
+                };
+                let enc: String = url::form_urlencoded::byte_serialize(text.as_bytes()).collect();
+                (
+                    Target::WeatherApi,
+                    format!("/v1/search?q={enc}&limit=5"),
+                    false,
+                )
+            }
+            Bff::MarketQuotes => {
+                let symbols = markets::symbols(query_param(q, "symbols").as_deref())?;
+                let currency = match query_param(q, "currency").filter(|c| !c.trim().is_empty()) {
+                    Some(c) => markets::currency_code(&c)
+                        .ok_or("`currency` must be a three-letter ISO 4217 code.")?,
+                    // The screen's chosen place (`country=`), else the
+                    // request's own country.
+                    None => {
+                        let hint = query_param(q, "country");
+                        let country = crate::location::country_code(hint.as_deref())
+                            .or_else(|| p.country.clone());
+                        markets::currency_for(country.as_deref()).to_string()
+                    }
+                };
+                (
+                    Target::NyuchiApi,
+                    format!(
+                        "/v1/markets/quotes?symbols={}&currency={currency}",
+                        symbols.join(",")
+                    ),
+                    false,
+                )
+            }
+            Bff::MarketRates => (
+                Target::NyuchiApi,
+                format!(
+                    "/v1/markets/fx?base=USD&symbols={}",
+                    markets::FX_SYMBOLS.join(",")
+                ),
                 false,
             ),
+            Bff::Status => (Target::WeatherApi, "/health".to_string(), false),
+            Bff::WeatherCurrent => (Target::WeatherApi, format!("/v1/weather?{at}"), false),
+            Bff::WeatherForecast => {
+                let n = forecast_days(q)?;
+                // One more than shown: the backend's first day may be
+                // yesterday on the location's calendar.
+                (
+                    Target::WeatherApi,
+                    format!("/v1/forecast?{at}&days={}", n + 1),
+                    false,
+                )
+            }
+            Bff::WeatherHourly => (Target::WeatherApi, format!("/v1/weather?{at}"), false),
             Bff::AirQuality => (Target::WeatherApi, format!("/v1/air-quality?{at}"), false),
-            Bff::News => (
-                Target::NyuchiApi,
-                format!("/v1/news/articles?limit={}", widgets::NEWS_LIMIT * 2),
-                true,
-            ),
+            // The wall's region rotation reads enough to give each region a
+            // chance of five (`?regions=1`); the dashboard reads its six.
+            Bff::News => {
+                let regions = query_param(q, "regions").is_some_and(|v| v == "1");
+                let limit = if regions {
+                    widgets::NEWS_FETCH
+                } else {
+                    widgets::NEWS_LIMIT * 2
+                };
+                (
+                    Target::NyuchiApi,
+                    format!("/v1/news/articles?limit={limit}"),
+                    true,
+                )
+            }
         };
-        Upstream {
+        Ok(Some(Upstream {
             target,
             path,
             person,
-        }
+        }))
     }
 }
 
@@ -243,6 +363,9 @@ impl Reply {
 pub struct Ctx<'a> {
     /// The point, or why the request's `?lat=&lon=` was refused.
     pub point: Result<Point, BadPoint>,
+    /// The request's query string, for the routes that read more than a
+    /// point (place search, market symbols and currency).
+    pub query: &'a str,
     /// The request's time zone, for a point that is the request's own.
     pub zone: Option<&'a dyn Zone>,
     /// Unix seconds.
@@ -280,7 +403,25 @@ where
         // Routes with no location ignore the query.
         Err(_) => crate::location::resolve("", None, None).expect("the default point"),
     };
-    let up = bff.upstream(&point);
+    let up = match bff.upstream_for(&point, ctx.query) {
+        Ok(u) => u,
+        Err(why) => return Reply::uncached(400, json!({ "status": "error", "detail": why })),
+    };
+    let located = bff.located().then(|| widgets::location_block(&point));
+    let Some(up) = up else {
+        // The request's own location, or the default: nothing to call.
+        let offset = crate::time::choose_offset(None, ctx.zone, point.lon, ctx.now);
+        return Reply::ok(
+            bff,
+            json!({
+                "status": "ok",
+                "widget": bff.widget(),
+                "location": located,
+                "time": widgets::time_block(offset),
+                "data": own_location(&point),
+            }),
+        );
+    };
     let target = up.target;
     let outcome = call(up).await;
 
@@ -306,12 +447,23 @@ where
     };
     let data = body.and_then(|b| match bff {
         Bff::WeatherCurrent => widgets::current(b, provider, offset, ctx.now),
-        Bff::WeatherForecast => widgets::forecast(b, offset, ctx.now),
+        Bff::WeatherForecast => {
+            let n = forecast_days(ctx.query).unwrap_or(widgets::FORECAST_DAYS);
+            widgets::forecast_days(b, offset, ctx.now, n)
+        }
+        Bff::WeatherHourly => widgets::hourly(b, offset, ctx.now),
         Bff::AirQuality => widgets::air_quality(b, offset),
         Bff::News => widgets::news(b, offset, ctx.now),
+        Bff::Location => widgets::place_name(b).map(|mut v| {
+            v["source"] = json!(point.source.as_str());
+            v["default"] = json!(false);
+            v
+        }),
+        Bff::PlaceSearch => widgets::places(b),
+        Bff::MarketQuotes => markets::quotes(b),
+        Bff::MarketRates => markets::rates(b),
         Bff::Status => None,
     });
-    let located = bff.located().then(|| widgets::location_block(&point));
     match data {
         Some(d) => Reply::ok(
             bff,
@@ -335,6 +487,27 @@ where
                 "data": null,
             }),
         ),
+    }
+}
+
+/// The request's own location (`request.cf`), or Harare when nothing is
+/// known: `default` says so, so the screen shows it and never saves it.
+fn own_location(p: &Point) -> Value {
+    match p.source {
+        PointSource::Default => json!({
+            "name": "Harare",
+            "province": "Harare",
+            "country": p.country.as_deref().unwrap_or("ZW"),
+            "source": "default",
+            "default": true,
+        }),
+        _ => json!({
+            "name": p.city,
+            "province": null,
+            "country": p.country,
+            "source": p.source.as_str(),
+            "default": false,
+        }),
     }
 }
 
@@ -409,9 +582,10 @@ mod tests {
         days_from_civil(2026, 10, 8) * 86_400 + 12 * 3_600
     }
 
-    fn ctx(q: &str) -> Ctx<'static> {
+    fn ctx(q: &'static str) -> Ctx<'static> {
         Ctx {
             point: resolve(q, None, None),
+            query: q,
             zone: None,
             now: noon(),
         }
@@ -529,6 +703,7 @@ mod tests {
         let zone = FixedZone(3_600);
         let c = Ctx {
             point: resolve("", Some((-17.83, 31.05)), Some("Harare".into())),
+            query: "",
             zone: Some(&zone),
             now: noon(),
         };
@@ -591,6 +766,13 @@ mod tests {
             seen[0].url("https://api.nyuchi.com/"),
             "https://api.nyuchi.com/v1/news/articles?limit=12"
         );
+        // The wall's rotation reads enough for every region.
+        let (_, seen) = call(
+            Bff::News,
+            ctx("regions=1"),
+            Outcome::json(200, json!({"data": []})),
+        );
+        assert_eq!(seen[0].path, "/v1/news/articles?limit=60");
         assert_eq!(r.body["data"]["articles"][0]["headline"], "Hello");
         assert_eq!(r.body["location"], Value::Null, "news is not located");
         assert_eq!(
@@ -648,6 +830,225 @@ mod tests {
     }
 
     #[test]
+    fn location_is_the_request_own_without_a_backend_call() {
+        let c = Ctx {
+            point: crate::location::resolve_in(
+                "",
+                Some((1.35, 103.82)),
+                Some("Singapore".into()),
+                Some("SG"),
+            ),
+            query: "",
+            zone: None,
+            now: noon(),
+        };
+        let (r, seen) = call(Bff::Location, c, Outcome::Unreachable);
+        assert!(seen.is_empty(), "the request's own point needs no call");
+        assert_eq!(r.status, 200);
+        assert_eq!(r.body["data"]["name"], "Singapore");
+        assert_eq!(r.body["data"]["country"], "SG");
+        assert_eq!(r.body["data"]["source"], "request");
+        assert_eq!(r.body["data"]["default"], false);
+        assert_eq!(r.body["location"]["lat"], 1.35);
+
+        // Nothing known: Harare, flagged as the default (never saved).
+        let (r, seen) = call(Bff::Location, ctx(""), Outcome::Unreachable);
+        assert!(seen.is_empty());
+        assert_eq!(r.body["data"]["name"], "Harare");
+        assert_eq!(r.body["data"]["default"], true);
+        assert_eq!(r.body["data"]["source"], "default");
+    }
+
+    #[test]
+    fn location_names_a_browser_point_through_the_weather_backend() {
+        let (r, seen) = call(
+            Bff::Location,
+            ctx("lat=-17.7512&lon=31.0912"),
+            Outcome::json(
+                200,
+                json!({"nearest": {"name": "Borrowdale", "province": "Harare", "country": "ZW"}}),
+            ),
+        );
+        assert_eq!(seen[0].target, Target::WeatherApi);
+        assert_eq!(seen[0].path, "/v1/geo?lat=-17.75&lon=31.09");
+        assert_eq!(r.body["data"]["name"], "Borrowdale");
+        assert_eq!(r.body["data"]["source"], "query");
+        // Unnamed: degraded, so the screen keeps the point and says "your location".
+        for (o, _) in failures() {
+            let (r, _) = call(Bff::Location, ctx("lat=1&lon=2"), o);
+            assert_eq!(r.status, 200);
+            assert_eq!(r.body["status"], "degraded");
+            assert_eq!(r.body["location"]["lat"], 1.0);
+        }
+        let (r, seen) = call(Bff::Location, ctx("lat=95&lon=2"), Outcome::Unreachable);
+        assert_eq!(r.status, 400);
+        assert!(seen.is_empty());
+    }
+
+    #[test]
+    fn place_search() {
+        let (r, seen) = call(
+            Bff::PlaceSearch,
+            ctx("q=Bula%20wayo"),
+            Outcome::json(
+                200,
+                json!({"locations": [{"name": "Bulawayo", "lat": -20.15, "lon": 28.58, "country": "ZW"}]}),
+            ),
+        );
+        assert_eq!(seen[0].path, "/v1/search?q=Bula+wayo&limit=5");
+        assert_eq!(seen[0].target.binding(), Some("WEATHER_API"));
+        assert_eq!(r.body["data"]["places"][0]["name"], "Bulawayo");
+        assert_eq!(r.body["location"], Value::Null, "a search is not located");
+        for q in ["", "q=", "q=a", "q=%20%20"] {
+            let (r, seen) = call(Bff::PlaceSearch, ctx(q), Outcome::Unreachable);
+            assert_eq!(r.status, 400, "{q}");
+            assert!(seen.is_empty());
+        }
+        let long = Box::leak(format!("q={}", "a".repeat(81)).into_boxed_str());
+        assert_eq!(
+            call(Bff::PlaceSearch, ctx(long), Outcome::Unreachable)
+                .0
+                .status,
+            400
+        );
+    }
+
+    #[test]
+    fn market_quotes_on_the_nyuchi_api_in_the_household_currency() {
+        let quotes = || {
+            Outcome::json(
+                200,
+                json!({"data": [{"symbol": "AAPL", "price": 301.2, "currency": "SGD", "changePercent": 1.2}]}),
+            )
+        };
+        let c = Ctx {
+            point: crate::location::resolve_in("", Some((1.35, 103.82)), None, Some("SG")),
+            query: "",
+            zone: None,
+            now: noon(),
+        };
+        let (r, seen) = call(Bff::MarketQuotes, c, quotes());
+        assert_eq!(seen[0].target, Target::NyuchiApi);
+        assert!(!seen[0].person, "market data is a public read");
+        assert_eq!(
+            seen[0].path,
+            "/v1/markets/quotes?symbols=AAPL,MSFT,GOOG,AMZN,TSLA&currency=SGD"
+        );
+        assert_eq!(r.body["data"]["items"][0]["price_text"], "SGD 301.20");
+        assert_eq!(
+            r.cache_control,
+            "private, max-age=300, stale-while-revalidate=600"
+        );
+        // The screen's own choice wins; unknown country is USD.
+        let (_, seen) = call(
+            Bff::MarketQuotes,
+            ctx("symbols=brk.b,aapl&currency=zar"),
+            quotes(),
+        );
+        assert_eq!(
+            seen[0].path,
+            "/v1/markets/quotes?symbols=BRK.B,AAPL&currency=ZAR"
+        );
+        let (_, seen) = call(Bff::MarketQuotes, ctx(""), quotes());
+        assert!(seen[0].path.ends_with("&currency=USD"));
+        let (_, seen) = call(Bff::MarketQuotes, ctx("country=za"), quotes());
+        assert!(
+            seen[0].path.ends_with("&currency=ZAR"),
+            "the chosen place's country"
+        );
+        for bad in [
+            "currency=S$",
+            "symbols=%3Cx%3E",
+            "symbols=A,B,C,D,E,F,G,H,I,J,K",
+        ] {
+            let (r, seen) = call(Bff::MarketQuotes, ctx(bad), quotes());
+            assert_eq!(r.status, 400, "{bad}");
+            assert!(seen.is_empty());
+        }
+    }
+
+    #[test]
+    fn market_rates_and_their_fallbacks() {
+        let (r, seen) = call(
+            Bff::MarketRates,
+            ctx(""),
+            Outcome::json(
+                200,
+                json!({"base": "USD", "data": [{"symbol": "XAU", "rate": 0.000415}]}),
+            ),
+        );
+        assert_eq!(
+            seen[0].path,
+            "/v1/markets/fx?base=USD&symbols=SGD,CNY,ZWG,XAU,XAG"
+        );
+        assert_eq!(
+            seen[0].url("https://api.nyuchi.com"),
+            "https://api.nyuchi.com/v1/markets/fx?base=USD&symbols=SGD,CNY,ZWG,XAU,XAG"
+        );
+        assert_eq!(r.body["data"]["items"][0]["label"], "Gold");
+        // Until G5 ships the API answers 404: degraded, never a 5xx, never cached.
+        for bff in [Bff::MarketQuotes, Bff::MarketRates, Bff::PlaceSearch] {
+            let q = if bff == Bff::PlaceSearch {
+                "q=Harare"
+            } else {
+                ""
+            };
+            let (r, _) = call(
+                bff,
+                ctx(q),
+                Outcome::json(404, json!({"detail": "Not Found"})),
+            );
+            assert_eq!(r.status, 200, "{bff:?}");
+            assert_eq!(r.body["status"], "degraded");
+            assert_eq!(r.body["reason"], "upstream HTTP 404");
+            assert_eq!(r.cache_control, "private, no-store");
+            for (o, why) in failures() {
+                let (r, _) = call(bff, ctx(q), o);
+                assert_eq!(r.body["status"], "degraded", "{bff:?} {why}");
+            }
+        }
+    }
+
+    #[test]
+    fn hourly_and_a_week_over_the_binding() {
+        let (r, seen) = call(
+            Bff::WeatherHourly,
+            ctx(HARARE),
+            Outcome::json(200, weather_body()),
+        );
+        assert_eq!(seen[0].path, "/v1/weather?lat=-17.83&lon=31.05");
+        assert_eq!(seen[0].target.binding(), Some("WEATHER_API"));
+        assert_eq!(r.body["widget"], "hourly");
+        assert_eq!(r.body["status"], "ok");
+        assert_eq!(r.body["data"]["hours"][0]["temperature_c"], 28);
+        assert_eq!(
+            r.cache_control,
+            "private, max-age=900, stale-while-revalidate=1800"
+        );
+        let (_, seen) = call(
+            Bff::WeatherForecast,
+            ctx("lat=-17.83&lon=31.05&days=7"),
+            Outcome::Unreachable,
+        );
+        assert_eq!(seen[0].path, "/v1/forecast?lat=-17.83&lon=31.05&days=8");
+        for bad in ["days=0", "days=8", "days=x"] {
+            let q = Box::leak(format!("{HARARE}&{bad}").into_boxed_str());
+            let (r, seen) = call(Bff::WeatherForecast, ctx(q), Outcome::Unreachable);
+            assert_eq!(r.status, 400, "{bad}");
+            assert!(seen.is_empty());
+        }
+        for (o, why) in failures() {
+            let (r, _) = call(Bff::WeatherHourly, ctx(HARARE), o);
+            assert_eq!(r.body["status"], "degraded", "{why}");
+        }
+    }
+
+    /// A route's upstream with no query (none for those that need one).
+    fn plain(b: Bff, p: &Point) -> Option<Upstream> {
+        b.upstream_for(p, "").ok().flatten()
+    }
+
+    #[test]
     fn paths() {
         for b in Bff::ALL {
             assert_eq!(Bff::from_path(b.path()), Some(b));
@@ -660,8 +1061,15 @@ mod tests {
     #[test]
     fn no_route_calls_api_mukoko_com_or_ai() {
         let p = resolve("", None, None).unwrap();
-        for b in Bff::ALL {
-            let u = b.upstream(&p);
+        let q = resolve("lat=1&lon=2", None, None).unwrap();
+        let routes = Bff::ALL.into_iter().flat_map(|b| {
+            [
+                plain(b, &p),
+                plain(b, &q),
+                b.upstream_for(&p, "q=Harare").ok().flatten(),
+            ]
+        });
+        for u in routes.flatten() {
             let url = u.url("https://api.nyuchi.com");
             assert!(!url.contains("api.mukoko.com"), "{url}");
             let first = u.path.trim_start_matches("/v1").split(['/', '?']).nth(1);

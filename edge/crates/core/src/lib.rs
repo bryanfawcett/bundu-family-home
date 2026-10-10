@@ -14,6 +14,7 @@
 
 pub mod bff;
 pub mod location;
+pub mod markets;
 pub mod route;
 pub mod time;
 pub mod widgets;

@@ -35,6 +35,16 @@ pub struct Point {
     pub source: PointSource,
     /// The request's city, when the point is the request's own.
     pub city: Option<String>,
+    /// The request's country (ISO 3166-1 alpha-2), when the point is the
+    /// request's own.
+    pub country: Option<String>,
+}
+
+/// An ISO 3166-1 alpha-2 code, upper-cased, or nothing. Cloudflare sends
+/// `XX` and `T1` (Tor) for unknown countries: neither is a place.
+pub fn country_code(raw: Option<&str>) -> Option<String> {
+    let c = raw?.trim().to_ascii_uppercase();
+    (c.len() == 2 && c.bytes().all(|b| b.is_ascii_uppercase()) && c != "XX").then_some(c)
 }
 
 /// Coordinates rounded to two places (about 1 km): enough for weather, and
@@ -61,6 +71,16 @@ pub fn resolve(
     cf: Option<(f64, f64)>,
     city: Option<String>,
 ) -> Result<Point, BadPoint> {
+    resolve_in(query, cf, city, None)
+}
+
+/// [`resolve`], with the request's country as well.
+pub fn resolve_in(
+    query: &str,
+    cf: Option<(f64, f64)>,
+    city: Option<String>,
+    country: Option<&str>,
+) -> Result<Point, BadPoint> {
     let get = |k: &str| {
         url::form_urlencoded::parse(query.trim_start_matches('?').as_bytes())
             .find(|(n, _)| n == k)
@@ -81,6 +101,7 @@ pub fn resolve(
                 lon: round2(lon),
                 source: PointSource::Query,
                 city: None,
+                country: None,
             });
         }
         _ => return Err(BadPoint("Send both `lat` and `lon`, or neither.")),
@@ -93,6 +114,7 @@ pub fn resolve(
             city: city
                 .map(|c| c.trim().chars().take(80).collect::<String>())
                 .filter(|c| !c.is_empty()),
+            country: country_code(country),
         });
     }
     Ok(Point {
@@ -100,6 +122,9 @@ pub fn resolve(
         lon: DEFAULT_POINT.1,
         source: PointSource::Default,
         city: None,
+        // The coordinates are unknown, but a known country still sets the
+        // household's currency.
+        country: country_code(country),
     })
 }
 
@@ -140,6 +165,28 @@ mod tests {
             resolve("", Some((0.0, 0.0)), None).unwrap().source,
             PointSource::Default
         );
+    }
+
+    #[test]
+    fn carries_the_request_country_only_for_its_own_point() {
+        let p = resolve_in(
+            "",
+            Some((1.35, 103.82)),
+            Some("Singapore".into()),
+            Some("sg"),
+        )
+        .unwrap();
+        assert_eq!(p.country.as_deref(), Some("SG"));
+        let p = resolve_in("lat=1&lon=1", Some((1.35, 103.82)), None, Some("SG")).unwrap();
+        assert_eq!(p.country, None, "a query point is not the request's");
+        let p = resolve_in("", None, None, Some("SG")).unwrap();
+        assert_eq!(
+            (p.source, p.country.as_deref()),
+            (PointSource::Default, Some("SG"))
+        );
+        for bad in ["XX", "T1", "", "SGP", "s"] {
+            assert_eq!(country_code(Some(bad)), None, "{bad}");
+        }
     }
 
     #[test]

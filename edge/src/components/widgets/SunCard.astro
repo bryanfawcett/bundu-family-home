@@ -1,0 +1,35 @@
+---
+/**
+ * Sun and UV from `/api/weather/current` (WEATHER_API): today's sunrise and
+ * sunset on the location's clock, and the UV index with its WHO band in
+ * words.
+ */
+import Widget from "./Widget.astro";
+import WeatherIcon from "../mzizi/n2-primitives/WeatherIcon.astro";
+---
+
+<Widget
+  name="sun"
+  title="Sun and UV"
+  src="/api/weather/current"
+  rows={3}
+  located
+  icon="sun"
+  class="widget-sun"
+  unavailableTitle="Sun times are not available right now"
+>
+  <dl class="sun-facts">
+    <div>
+      <dt><WeatherIcon name="sunrise" /> Sunrise</dt>
+      <dd class="tabular-nums"><time data-field="data.today.sunrise"></time></dd>
+    </div>
+    <div>
+      <dt><WeatherIcon name="sunset" /> Sunset</dt>
+      <dd class="tabular-nums"><time data-field="data.today.sunset"></time></dd>
+    </div>
+    <div>
+      <dt>UV index</dt>
+      <dd class="tabular-nums"><span data-field="data.uv_index"></span> <span class="sun-uv-label" data-field="data.uv_label"></span></dd>
+    </div>
+  </dl>
+</Widget>

@@ -1,0 +1,82 @@
+---
+/**
+ * market-ticker (N3): stock quotes in the household's currency, then
+ * exchange rates, gold and silver, in one quiet band. From
+ * `/api/markets/quotes` and `/api/markets/rates` (the Nyuchi API's market
+ * data, G5; no provider is ever called from this app). Each change is
+ * written out ("+1.2%", and "up 1.2%" for screen readers) with a trend
+ * glyph, never shown by colour alone. The band scrolls slowly only when its
+ * items do not fit, and never under prefers-reduced-motion.
+ */
+import WeatherIcon from "../n2-primitives/WeatherIcon.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<div
+  class:list={["market-ticker", extra]}
+  data-ticker
+  data-scroll="false"
+  data-slot="market-ticker"
+  data-portal="https://mzizi.dev/components/market-ticker"
+>
+  <div class="market-ticker-track" data-ticker-track>
+    <section
+      class="widget market-ticker-group"
+      data-widget="markets"
+      data-src="/api/markets/quotes"
+      data-state="loading"
+      aria-busy="true"
+      aria-labelledby="markets-heading"
+    >
+      <h2 id="markets-heading" class="market-ticker-label font-mono">Markets</h2>
+      <ul class="when-ready market-ticker-list" data-list="data.items">
+        <template>
+          <li class="market-ticker-item">
+            <span class="font-semibold" data-item="symbol"></span>
+            <span class="tabular-nums" data-item="price_text"></span>
+            <span class="market-change tabular-nums" data-item-attr="direction:change.direction">
+              <WeatherIcon name="trend-up" class="trend-up" />
+              <WeatherIcon name="trend-down" class="trend-down" />
+              <WeatherIcon name="trend-flat" class="trend-flat" />
+              <span aria-hidden="true" data-item="change.text"></span>
+              <span class="sr-only" data-item="change.spoken"></span>
+            </span>
+          </li>
+        </template>
+      </ul>
+      <p class="when-loading market-ticker-note">Loading…</p>
+      <p class="when-unavailable market-ticker-note">Stock prices are not available yet.</p>
+    </section>
+    <section
+      class="widget market-ticker-group"
+      data-widget="rates"
+      data-src="/api/markets/rates"
+      data-state="loading"
+      aria-busy="true"
+      aria-labelledby="rates-heading"
+    >
+      <h2 id="rates-heading" class="market-ticker-label font-mono">Rates</h2>
+      <ul class="when-ready market-ticker-list" data-list="data.items">
+        <template>
+          <li class="market-ticker-item">
+            <span class="font-semibold" data-item="label"></span>
+            <span class="tabular-nums" data-item="value_text"></span>
+            <span class="market-change tabular-nums" data-item-attr="direction:change.direction" data-item-when="change.text">
+              <WeatherIcon name="trend-up" class="trend-up" />
+              <WeatherIcon name="trend-down" class="trend-down" />
+              <WeatherIcon name="trend-flat" class="trend-flat" />
+              <span aria-hidden="true" data-item="change.text"></span>
+              <span class="sr-only" data-item="change.spoken"></span>
+            </span>
+          </li>
+        </template>
+      </ul>
+      <p class="when-loading market-ticker-note">Loading…</p>
+      <p class="when-unavailable market-ticker-note">Rates are not available yet.</p>
+    </section>
+  </div>
+</div>

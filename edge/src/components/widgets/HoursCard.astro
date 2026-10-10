@@ -1,0 +1,35 @@
+---
+/**
+ * The next 24 hours, on the location's clock, from `/api/weather/hourly`
+ * (WEATHER_API → `/v1/weather`). One even row that scrolls inside the card
+ * on a narrow screen, never the page.
+ */
+import Widget from "./Widget.astro";
+import ConditionIcon from "../mzizi/n3-brand/ConditionIcon.astro";
+---
+
+<Widget
+  name="hourly"
+  title="Next 24 hours"
+  src="/api/weather/hourly"
+  rows={2}
+  located
+  icon="history"
+  class="widget-hourly"
+  unavailableTitle="The hourly forecast is not available right now"
+>
+  <ol class="hours-row" data-list="data.hours" aria-label="Hour by hour">
+    <template>
+      <li class="hours-cell" data-group-host>
+        <time class="text-body-sm tabular-nums" data-item="time"></time>
+        <ConditionIcon class="text-h4" />
+        <span class="sr-only" data-item="label"></span>
+        <span class="font-semibold tabular-nums"><span data-item="temperature_c"></span>°</span>
+        <span class="hours-rain text-caption tabular-nums" data-item-when="precipitation_probability"
+          ><span data-item="precipitation_probability"></span>%</span
+        >
+      </li>
+    </template>
+  </ol>
+  <p class="text-body-sm text-foreground">Times in <span data-field="time.label"></span><span data-when="time.approximate"> (approximate)</span>. Rain chance under each hour.</p>
+</Widget>

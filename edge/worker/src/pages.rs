@@ -10,7 +10,10 @@ use mukoko_shell::Vars;
 
 /// The shells this Worker fills, by asset path.
 pub const HOME: &str = "/tpl/home.html";
-pub const WALL: &str = "/tpl/wall.html";
+pub const SIGNAGE: &str = "/tpl/signage.html";
+pub const DASHBOARD: &str = "/tpl/dashboard.html";
+pub const PORTFOLIO: &str = "/tpl/portfolio.html";
+pub const WEATHER: &str = "/tpl/weather.html";
 
 /// Values every page shares: the header's signed-in state.
 fn base(cfg: &Config, session: Option<&Session>, path: &str) -> Vars {
@@ -37,23 +40,54 @@ fn base(cfg: &Config, session: Option<&Session>, path: &str) -> Vars {
     v
 }
 
-/// `/`: the household dashboard. Its one heading: the product signed out,
-/// the greeting signed in.
+/// The greeting signed in, else `signed_out`: one rule for every page.
+fn heading(v: &mut Vars, session: Option<&Session>, signed_out: &str) {
+    let h = match session {
+        Some(_) => format!("Mhoro, {}", v["name"]),
+        None => signed_out.to_string(),
+    };
+    v.insert("heading", h);
+}
+
+/// `/`: the front door. Its one heading: the product signed out, the
+/// greeting signed in.
 pub fn home(cfg: &Config, session: Option<&Session>) -> Vars {
     let mut v = base(cfg, session, "/");
-    let heading = match session {
-        Some(_) => format!("Mhoro, {}", v["name"]),
-        None => "Mukoko Home".to_string(),
-    };
-    v.insert("heading", heading);
+    heading(&mut v, session, "Mukoko Home");
     v
 }
 
-/// `/wall`: wall mode. The island script reads `refresh_seconds` from a
-/// `data-*` attribute; the BFF routes are fixed paths in the shell.
-pub fn wall(cfg: &Config, session: Option<&Session>) -> Vars {
-    let mut v = base(cfg, session, "/wall");
+/// `/signage`: wall mode. The island script reads `refresh_seconds` from
+/// a `data-*` attribute; the BFF routes are fixed paths in the shell.
+pub fn signage(cfg: &Config, session: Option<&Session>) -> Vars {
+    let mut v = base(cfg, session, "/signage");
     v.insert("refresh_seconds", cfg.wall_refresh_seconds.to_string());
+    v
+}
+
+/// Up to two initials for the account chip, from the name or the email.
+pub fn initials(name: &str) -> String {
+    let s: String = name
+        .split(|c: char| c.is_whitespace() || c == '@' || c == '.')
+        .filter(|w| !w.is_empty())
+        .take(2)
+        .filter_map(|w| w.chars().next())
+        .flat_map(char::to_uppercase)
+        .collect();
+    if s.is_empty() { "?".into() } else { s }
+}
+
+/// The app shell's pages (`/dashboard`, `/dashboard/weather`,
+/// `/dashboard/portfolio`): the
+/// greeting and the account chip.
+pub fn app(cfg: &Config, session: Option<&Session>, path: &str) -> Vars {
+    let mut v = base(cfg, session, path);
+    heading(&mut v, session, "Your household");
+    v.insert("initials", initials(&v["name"]));
+    v.insert(
+        "email",
+        session.map(|s| s.email.clone()).unwrap_or_default(),
+    );
     v
 }
 
@@ -98,13 +132,29 @@ mod tests {
     }
 
     #[test]
+    fn app_pages_greet_and_carry_initials() {
+        let v = app(&cfg(), Some(&session("Tendai Moyo")), "/dashboard");
+        assert_eq!(v["heading"], "Mhoro, Tendai Moyo");
+        assert_eq!(v["initials"], "TM");
+        assert_eq!(v["email"], "tendai@example.com");
+        assert_eq!(v["return_to"], "%2Fdashboard");
+        let v = app(&cfg(), None, "/dashboard/portfolio");
+        assert_eq!(v["auth"], "out");
+        assert_eq!(v["heading"], "Your household");
+        assert_eq!(v["initials"], "?");
+        assert_eq!(v["return_to"], "%2Fdashboard%2Fportfolio");
+        assert_eq!(initials("tendai@example.com"), "TE");
+        assert_eq!(initials("  "), "?");
+    }
+
+    #[test]
     fn wall_values_and_escaping() {
-        let v = wall(
+        let v = signage(
             &cfg().with_wall_refresh(Some("120")),
             Some(&session("<b>T</b>")),
         );
         assert_eq!(v["refresh_seconds"], "120");
-        assert_eq!(v["return_to"], "%2Fwall");
+        assert_eq!(v["return_to"], "%2Fsignage");
         assert_eq!(
             fill("<p data-r=\"{{refresh_seconds}}\">{{name}}</p>", &v),
             "<p data-r=\"120\">&lt;b&gt;T&lt;/b&gt;</p>"

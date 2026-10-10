@@ -1,0 +1,47 @@
+---
+/**
+ * hour-strip (N3): the next eight hours as one even row (the time, the
+ * glyph, the temperature), on the location's clock. From
+ * `/api/weather/current` over the WEATHER_API binding: the same read as
+ * the weather now, so the browser's cache answers the second one. Glyphs
+ * are the text colour; the hero keeps the area's accent.
+ */
+import Skeleton from "@bundu/ui/Skeleton.astro";
+import ConditionIcon from "./ConditionIcon.astro";
+
+interface Props {
+  class?: string;
+  /** How many hours the layout gives the strip (the answer carries 8). */
+  hours?: number;
+}
+const { class: extra } = Astro.props;
+---
+
+<section
+  class:list={["widget hour-strip", extra]}
+  data-widget="hours"
+  data-src="/api/weather/current"
+  data-located
+  data-state="loading"
+  aria-busy="true"
+  aria-labelledby="hours-heading"
+  data-slot="hour-strip"
+  data-portal="https://mzizi.dev/components/hour-strip"
+>
+  <h2 id="hours-heading" class="sr-only">Next hours</h2>
+  <div class="when-loading" role="status">
+    <span class="sr-only">Loading the next hours</span>
+    <Skeleton class="h-16 w-full" />
+  </div>
+  <ol class="when-ready hour-strip-list" data-list="data.next_hours">
+    <template>
+      <li class="hour-strip-item" data-group-host>
+        <time class="hour-strip-time tabular-nums" data-item="time"></time>
+        <ConditionIcon class="hour-strip-icon" />
+        <span class="sr-only" data-item="label"></span>
+        <span class="hour-strip-temp tabular-nums"><span data-item="temperature_c"></span>°</span>
+      </li>
+    </template>
+  </ol>
+  <p class="when-unavailable weather-note text-foreground">The next hours are not available right now.</p>
+</section>

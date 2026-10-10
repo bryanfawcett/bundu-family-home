@@ -11,6 +11,7 @@
  */
 import Card from "@bundu/ui/Card.astro";
 import Skeleton from "@bundu/ui/Skeleton.astro";
+import Icon, { type IconName } from "@bundu/ui/Icon.astro";
 
 interface Props {
   /** The widget name, as the BFF answers it. */
@@ -20,9 +21,29 @@ interface Props {
   src?: string;
   /** How many skeleton rows to show while loading. */
   rows?: number;
+  /** The route takes a point: the script adds the chosen place's. */
+  located?: boolean;
+  /** The heading's glyph: the card's one accent. */
+  icon?: IconName;
+  /** The unavailable state: what is missing, and what happens next. */
+  unavailableTitle?: string;
+  unavailableMessage?: string;
+  /** The empty state's words (a list answered with nothing). */
+  emptyMessage?: string;
   class?: string;
 }
-const { name, title, src, rows = 3, class: extra } = Astro.props;
+const {
+  name,
+  title,
+  src,
+  rows = 3,
+  located = false,
+  icon,
+  unavailableTitle = `${title} is not available right now`,
+  unavailableMessage = "This card tries again on its own every few minutes.",
+  emptyMessage,
+  class: extra,
+} = Astro.props;
 const headingId = `widget-${name}`;
 ---
 
@@ -30,13 +51,15 @@ const headingId = `widget-${name}`;
   class:list={["widget min-w-0", extra]}
   data-widget={name}
   data-src={src}
+  data-located={located ? "" : undefined}
   data-state={src ? "loading" : "ready"}
   aria-labelledby={headingId}
   aria-busy={src ? "true" : undefined}
 >
-  <Card class="h-full gap-4 px-6">
-    <div class="flex items-baseline justify-between gap-3">
-      <h2 id={headingId} class="font-sans text-h6 font-semibold text-foreground">
+  <Card class="widget-card h-full gap-4 px-6">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id={headingId} class="widget-title">
+        {icon && <Icon name={icon} class="widget-title-icon" />}
         {title}
       </h2>
       <slot name="meta" />
@@ -57,12 +80,19 @@ const headingId = `widget-${name}`;
     {
       src && (
         <>
-          <p class="when-stale text-body-sm text-muted-foreground">
+          <p class="when-stale text-body-sm text-foreground">
             Showing the last update. Trying again soon.
           </p>
-          <p class="when-unavailable text-body text-muted-foreground">
-            Not available right now. Trying again soon.
-          </p>
+          <div class="when-unavailable widget-state">
+            <span class="widget-state-icon" aria-hidden="true"><Icon name="info" /></span>
+            <p class="font-semibold text-foreground">{unavailableTitle}</p>
+            <p class="text-body-sm text-foreground">{unavailableMessage}</p>
+          </div>
+          {emptyMessage && (
+            <div class="when-empty widget-state">
+              <p class="text-body-sm text-foreground">{emptyMessage}</p>
+            </div>
+          )}
         </>
       )
     }

@@ -1,0 +1,45 @@
+---
+/**
+ * `/dashboard`: the household overview in the Mzizi app shell. An ambient
+ * header plate (the greeting, the date and a compact weather summary that
+ * leads to the weather page), then the news, the markets and the
+ * portfolio's honest state, in one card rhythm. Filled in the browser from
+ * the BFF (decision H2) by the app's one island script (H1). Signed out:
+ * what the page is for and the way in.
+ */
+import App from "../../layouts/App.astro";
+import PillButton from "../../components/mzizi/n2-primitives/PillButton.astro";
+import EmptyState from "@bundu/ui/app/EmptyState.astro";
+import DashHero from "../../components/widgets/DashHero.astro";
+import News from "../../components/widgets/News.astro";
+import Markets from "../../components/widgets/Markets.astro";
+import Rates from "../../components/widgets/Rates.astro";
+import PortfolioMoving from "../../components/widgets/PortfolioMoving.astro";
+---
+
+<App
+  title="Dashboard · Mukoko Home"
+  description="Your household's day at a glance: weather, news and markets."
+  current="/dashboard"
+>
+  <div class="dash" data-widgets="dashboard">
+    <DashHero heading="{{heading}}" variant="overview" />
+    <div class="when-out">
+      <EmptyState
+        title="Sign in to see your household's day"
+        message="The weather where you are, the news and the markets, on one page. The wall display works without signing in."
+        icon="home"
+      >
+        <PillButton href="/signage" variant="outline">Open the wall display</PillButton>
+        <PillButton href="/sign-in?return_to={{return_to}}">Sign in</PillButton>
+      </EmptyState>
+    </div>
+    <div class="when-in widgets widgets-dashboard">
+      <News />
+      <Markets />
+      <Rates />
+      <PortfolioMoving />
+    </div>
+  </div>
+  <script src="../../scripts/dashboard.ts"></script>
+</App>

@@ -1,39 +1,37 @@
 ---
 /**
- * `/`: the household dashboard shell. One heading, filled by Rust: the
- * welcome signed out, the greeting signed in (decision H2). Signed in, the
- * P1 read-only widgets,
- * filled in the browser from the BFF by the one island script (H1), which
- * does nothing for a signed-out visitor.
+ * `/`: Mukoko Home's front door. One heading, filled by Rust: the welcome
+ * signed out, the greeting signed in (decision H2). Signed in, the way to
+ * the dashboard and the wall; signed out, what it is and the way in. No
+ * script: nothing here is live.
  */
+import PillButton from "../../components/mzizi/n2-primitives/PillButton.astro";
 import Shell from "../../layouts/Shell.astro";
-import Widgets from "../../components/widgets/Widgets.astro";
 ---
 
 <Shell
   title="Mukoko Home"
-  description="Your household's day at a glance: weather, calendar, tasks and news, on any screen."
+  description="Your household's day at a glance: weather, news and markets, on any screen."
   robots="index, follow"
 >
-  <div class="container-custom py-12">
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <h1 id="hello" class="font-serif text-h2 font-bold">{"{{heading}}"}</h1>
-      <a class="when-in btn-outline" href="/wall">Open wall mode</a>
-    </div>
-    <section class="when-out container-narrow" aria-labelledby="hello">
-      <p class="text-body text-muted-foreground">
-        Turn any TV, tablet or screen into your household's hub: the weather,
-        your calendar, tasks and the news, at a glance.
+  <div class="container-narrow py-16">
+    <h1 id="hello" class="font-serif text-h1 font-bold">{"{{heading}}"}</h1>
+    <section class="when-out mt-6" aria-labelledby="hello">
+      <p class="text-body-lg text-foreground">
+        Turn any TV, tablet or screen into your household's hub: the time, the
+        weather, the news and the markets, at a glance.
       </p>
-      <p class="mt-6">
-        <a class="btn-primary" href="/sign-in?return_to={{return_to}}"
-          >Sign in to get started</a
-        >
+      <p class="mt-8 flex flex-wrap gap-3">
+        <PillButton href="/sign-in?return_to={{return_to}}" size="lg">Sign in to get started</PillButton>
+        <PillButton href="/signage" variant="outline" size="lg">Open the wall display</PillButton>
       </p>
     </section>
-    <div class="when-in">
-      <Widgets mode="home" />
-    </div>
+    <section class="when-in mt-6" aria-labelledby="hello">
+      <p class="text-body-lg text-foreground">Where to?</p>
+      <p class="mt-8 flex flex-wrap gap-3">
+        <PillButton href="/dashboard" size="lg">Open your dashboard</PillButton>
+        <PillButton href="/signage" variant="outline" size="lg">Open the wall display</PillButton>
+      </p>
+    </section>
   </div>
-  <script src="../../scripts/widgets.ts"></script>
 </Shell>

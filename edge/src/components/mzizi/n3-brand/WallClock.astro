@@ -1,0 +1,33 @@
+---
+/**
+ * wall-clock (N3): the wall's hero. A greeting by the time of day, the
+ * time, and the date, on one left edge. The time sizes itself to its
+ * column (container query units, capped by `--wall-text-clock`), so a
+ * two-digit hour with "PM" never wraps and never clips (a browser test
+ * measures it). The island script ticks it on the minute, in 12 or 24
+ * hours.
+ */
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<section
+  class:list={["wall-clock", extra]}
+  aria-labelledby="wall-clock-heading"
+  data-wall-clock
+  data-slot="wall-clock"
+  data-portal="https://mzizi.dev/components/wall-clock"
+>
+  <h2 id="wall-clock-heading" class="sr-only">Time and date</h2>
+  <p class="wall-label wall-greeting font-mono text-foreground" data-greeting>&nbsp;</p>
+  <p class="wall-clock-time font-serif font-bold tabular-nums text-foreground">
+    <time data-clock
+      ><span data-clock-hm>--:--</span><span
+        class="wall-clock-period"
+        data-clock-ampm></span></time
+    >
+  </p>
+  <p class="wall-clock-date font-sans text-foreground" data-date>&nbsp;</p>
+</section>

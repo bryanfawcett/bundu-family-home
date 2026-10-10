@@ -1,0 +1,42 @@
+---
+/**
+ * Stock quotes from `/api/markets/quotes` (the Nyuchi API's market data,
+ * G5, read server to server by the BFF), in the household's currency. Each
+ * change is written out, never shown by colour alone. Until the market
+ * data service exists the widget says so instead of showing old prices.
+ */
+import Widget from "./Widget.astro";
+import WeatherIcon from "../mzizi/n2-primitives/WeatherIcon.astro";
+---
+
+<Widget
+  name="markets"
+  title="Markets"
+  src="/api/markets/quotes"
+  rows={4}
+  icon="chart"
+  class="widget-markets"
+  unavailableTitle="Market prices are on their way"
+  unavailableMessage="They come from the Nyuchi market-data service, which is not live yet. Nothing is shown until it is, so no price here is ever stale."
+>
+  <ul class="flex flex-col divide-y divide-border" data-list="data.items">
+    <template>
+      <li class="flex items-baseline justify-between gap-4 py-2">
+        <span class="min-w-0">
+          <span class="font-semibold" data-item="symbol"></span>
+          <span class="block truncate text-body-sm text-foreground" data-item="name" data-optional></span>
+        </span>
+        <span class="flex shrink-0 items-baseline gap-3 tabular-nums">
+          <span data-item="price_text"></span>
+          <span class="market-change" data-item-attr="direction:change.direction">
+            <WeatherIcon name="trend-up" class="trend-up" />
+            <WeatherIcon name="trend-down" class="trend-down" />
+            <WeatherIcon name="trend-flat" class="trend-flat" />
+            <span aria-hidden="true" data-item="change.text"></span>
+            <span class="sr-only" data-item="change.spoken"></span>
+          </span>
+        </span>
+      </li>
+    </template>
+  </ul>
+</Widget>

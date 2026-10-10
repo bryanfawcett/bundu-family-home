@@ -1,0 +1,31 @@
+---
+/**
+ * condition-icon (N3): the glyph for a weather condition, chosen by CSS
+ * from the nearest `data-group` (clear, cloudy, fog, rain, snow, storm) and
+ * `data-day` (set by the island script from the BFF's answer): the sun or
+ * the moon when clear, else the condition's own glyph. Decorative: the
+ * condition is always also written out next to it.
+ */
+import Icon from "@bundu/ui/Icon.astro";
+import WeatherIcon from "../n2-primitives/WeatherIcon.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: extra } = Astro.props;
+---
+
+<span
+  class:list={["condition-icon inline-flex", extra]}
+  aria-hidden="true"
+  data-slot="condition-icon"
+  data-portal="https://mzizi.dev/components/condition-icon"
+>
+  <Icon name="sun" class="icon-sun" />
+  <Icon name="moon" class="icon-moon" />
+  <Icon name="cloud" class="icon-cloud" />
+  <WeatherIcon name="fog" class="icon-fog" />
+  <WeatherIcon name="rain" class="icon-rain" />
+  <WeatherIcon name="snow" class="icon-snow" />
+  <WeatherIcon name="storm" class="icon-storm" />
+</span>
