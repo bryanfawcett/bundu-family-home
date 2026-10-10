@@ -1185,8 +1185,14 @@ describe("accessibility", () => {
       // A wall is ambient: no header, but one labelled <main>.
       if (shell !== "/signage") expect(html).toContain("<header");
       // Every link has text, and every image has alt text.
+      // The text between the tags, read by splitting on them (not by
+      // stripping them out of a string, which is not a sanitiser).
       for (const [, inner] of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
-        expect(inner.replace(/<[^>]+>/g, "").trim().length).toBeGreaterThan(0);
+        const text = inner
+          .split(/<[^>]*>/)
+          .join("")
+          .trim();
+        expect(text.length).toBeGreaterThan(0);
       }
       for (const [img] of html.matchAll(/<img\b[^>]*>/g))
         expect(img).toMatch(/\salt=/);
