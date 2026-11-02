@@ -1,0 +1,75 @@
+# Mukoko Home: one Worker (workers-rs) that serves the Astro build
+# (../web/dist) through the static assets binding and answers the /api/*
+# BFF. Design: mukoko-dev/mukoko-home#24.
+#
+# No routes and no custom domain: home.mukoko.com still points at the
+# legacy Next.js app on Vercel. Cutover (a route or custom domain for
+# home.mukoko.com) is the owner's step.
+#
+# Secrets live ONLY in the Cloudflare Secrets Store (see
+# [[secrets_store_secrets]] below); never in this file, never as plain
+# Worker secrets.
+
+name = "mukoko-home"
+main = "build/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+keep_vars = true
+upload_source_maps = true
+
+[observability]
+enabled = true
+
+[build]
+command = "bash build.sh"
+
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+# The Worker answers every request: the BFF, and the security headers and
+# CSP on the static pages.
+run_worker_first = true
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
+
+[vars]
+NYUCHI_API_URL = "https://api.nyuchi.com"
+ID_WORKER_URL = "https://id-worker.mukoko.com"
+# Where a phone approves a screen. Empty: this Worker's own /link (so a
+# workers.dev preview sends phones to itself). After cutover, set it to
+# https://home.mukoko.com/link (or https://mukoko.com/link once the
+# marketing site redirects it; open decision 1 on #24).
+VERIFICATION_URL = ""
+# The "Sign in with Nyuchi" app id (nya_..., public, no secret) registered
+# with POST /v1/auth-apps, with this Worker's origins as redirect_uris.
+# Empty: /auth/signin answers 503. Owner step.
+SIGNIN_CLIENT_ID = ""
+
+# HOME_COOKIE_KEY: 32+ random bytes that seal every cookie (AES-256-GCM).
+# OWNER: replace store_id with the account's Secrets Store id
+# (`npx wrangler secrets-store store list --remote`) and create the secret:
+#   openssl rand -base64 48 | npx wrangler secrets-store secret create <store_id> \
+#     --name mukoko-home-cookie-key --scopes workers --remote
+[[secrets_store_secrets]]
+binding = "HOME_COOKIE_KEY"
+store_id = "OWNER_SET_SECRETS_STORE_ID"
+secret_name = "mukoko-home-cookie-key"
+
+# Local development against the mock upstream (tests/mock-upstream.mjs, port 18790):
+#   node tests/mock-upstream.mjs &
+#   npx wrangler dev --env dev
+# The dev secret lives in wrangler's LOCAL Secrets Store only (no --remote).
+[env.dev]
+name = "mukoko-home-dev"
+workers_dev = false
+
+[env.dev.vars]
+NYUCHI_API_URL = "http://127.0.0.1:18790"
+ID_WORKER_URL = "http://127.0.0.1:18790"
+VERIFICATION_URL = ""
+SIGNIN_CLIENT_ID = "nya_local_mock"
+
+[[env.dev.secrets_store_secrets]]
+binding = "HOME_COOKIE_KEY"
+store_id = "local-dev-store"
+secret_name = "mukoko-home-cookie-key"
