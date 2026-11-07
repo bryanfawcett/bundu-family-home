@@ -49,8 +49,9 @@ jobs:
           BRANCH="release/$DATE"
           git fetch --quiet origin main staging
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-            echo "::error::$BRANCH already exists on origin. Merge or close its PR, then re-run."
-            exit 1
+            # A second release on the same day (or one cut again after a closed PR)
+            # gets its own branch instead of failing.
+            BRANCH="release/$DATE-$(date -u +%H%M)"
           fi
           git checkout -b "$BRANCH" origin/staging
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
@@ -101,6 +102,8 @@ jobs:
           set -euo pipefail
           BODY="$RUNNER_TEMP/release-body.md"
           {
+            echo "No issue: routine staging → main release."
+            echo
             echo "Release of \`staging\` to \`main\`. Commits in this release:"
             echo
             git log --oneline origin/main..HEAD | sed 's/^/- /'
