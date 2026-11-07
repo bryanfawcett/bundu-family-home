@@ -25,7 +25,9 @@ export default defineConfig({
     assets: "_assets",
   },
   vite: {
-    plugins: [tailwindcss()],
+    // @tailwindcss/vite types its plugin against the real `vite`; here `vite` is
+    // vite-plus's alias, so the two Plugin types never unify (TS2321/TS2322).
+    plugins: [/** @type {any} */ (tailwindcss())],
     build: { assetsInlineLimit: 0 },
   },
   devToolbar: { enabled: false },
