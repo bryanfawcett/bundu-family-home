@@ -17,7 +17,7 @@ on:
   pull_request:
     paths: ["edge/**", ".github/workflows/edge-vite-plus.yml"]
   push:
-    branches: [main, staging]
+    branches: [main]
     paths: ["edge/**", ".github/workflows/edge-vite-plus.yml"]
 
 permissions:
