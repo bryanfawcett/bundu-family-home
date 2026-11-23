@@ -62,8 +62,6 @@
       "js-yaml@<3.15.2": "3.15.2",
       "js-yaml@>=4.0.0 <4.3.2": "4.3.2",
       "minimatch@<3.1.4": "3.1.4",
-      "minimatch@>=9.0.0 <9.0.9": "9.0.9",
-      "minimatch@>=10.0.0 <10.2.3": "10.2.3",
       "nanoid@<3.3.20": "3.3.20",
       "next@<16.3.8": "16.3.8",
       "path-to-regexp@>=8.0.0 <8.4.0": "8.4.0",
@@ -75,7 +73,9 @@
       "source-map-js@<1.2.2": "1.2.2",
       "undici@>=6.0.0 <6.29.0": "6.29.0",
       "ws@>=8.0.0 <8.21.0": "8.21.0",
-      "@next/eslint-plugin-next>fast-glob": "npm:tinyglobby@^0.2.15"
+      "@next/eslint-plugin-next>fast-glob": "npm:tinyglobby@^0.2.15",
+      "minimatch@>=7.0.0 <11.0.1": "^11.0.1",
+      "glob@>=9.0.0 <14.0.2": "^14.0.2"
     }
   }
 }
