@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@radix-ui/react-tooltip": "^1.4.1",
-    "@supabase/supabase-js": "^2.119.0",
-    "@tanstack/react-query": "^5.107.1",
+    "@supabase/supabase-js": "^2.119.2",
+    "@tanstack/react-query": "^5.108.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
@@ -28,7 +28,7 @@
     "qrcode.react": "4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -46,7 +46,7 @@
     "jest-environment-jsdom": "^30.5.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite-plus": "^1.6.0"
+    "vite-plus": "^1.7.0"
   },
   "pnpm": {
     "overrides": {
