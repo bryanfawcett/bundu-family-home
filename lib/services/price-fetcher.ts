@@ -99,11 +99,7 @@ export async function fetchAndStoreCurrentPrice(
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
-    console.error(
-      "Error fetching current price for %s:",
-      ticker,
-      errorMessage,
-    );
+    console.error("Error fetching current price for %s:", ticker, errorMessage);
     return false;
   }
 }
