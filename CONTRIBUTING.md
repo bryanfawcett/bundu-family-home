@@ -106,15 +106,10 @@ Layer 5: Pages             -> app/**/page.tsx (thin compositions)
 
 ## Releasing
 
-Releases move `staging` into `main` with a squash-merge.
-
-1. Run the `release-pr` workflow from the Actions tab. It opens `release/<date>` into `main` with `RELEASE_BUMP_TOKEN`, so CI runs on the PR. The branch is `staging` plus a no-change merge of `main`, so the PR merges without conflicts.
-2. Wait for CI on that PR to go green.
-3. Squash-merge it.
-
-The workflow stops if `main` has any file that `staging` has never had, and lists the paths. Carry those into `staging` first.
-
-Once the release is on `main`, tag it with the `tag-release` workflow (Actions → tag-release → Run workflow). It tags the tip of `main` as the next version (`bump`, default patch, or an explicit `vX.Y.Z`) and publishes the GitHub release, using `RELEASE_BUMP_TOKEN`.
+Every merge to `main` is a release. The `Release` workflow tags the merged
+commit from the PR title (`feat:` is a minor, anything else a patch) and
+publishes the GitHub release. A major is only ever made by hand: run
+`Release` from the Actions tab with `bump: major`.
 
 ## Testing
 
