@@ -271,7 +271,9 @@ function noPlaceholders(html: string) {
  * system component bundles (AppShell's collapse toggle, Label's guard).
  */
 function onlyBundledScripts(html: string): string[] {
-  const tags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)];
+  const tags = [
+    ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi),
+  ];
   for (const [, attrs, body] of tags) {
     expect(attrs).toMatch(/\ssrc="\/_assets\/[^"]+\.js"/);
     expect(body.trim()).toBe("");
