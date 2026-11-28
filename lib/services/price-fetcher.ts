@@ -47,7 +47,9 @@ export async function fetchAndStoreHistoricalPrices(
         const errorMessage =
           error instanceof Error ? error.message : "Unknown error";
         console.error(
-          `Error saving price for ${ticker} on ${priceData.date}:`,
+          "Error saving price for %s on %s:",
+          ticker,
+          priceData.date,
           errorMessage,
         );
       }
@@ -58,7 +60,7 @@ export async function fetchAndStoreHistoricalPrices(
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
-    console.error(`Error fetching prices for ${ticker}:`, errorMessage);
+    console.error("Error fetching prices for %s:", ticker, errorMessage);
     return 0;
   }
 }
@@ -97,7 +99,11 @@ export async function fetchAndStoreCurrentPrice(
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
-    console.error(`Error fetching current price for ${ticker}:`, errorMessage);
+    console.error(
+      "Error fetching current price for %s:",
+      ticker,
+      errorMessage,
+    );
     return false;
   }
 }
