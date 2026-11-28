@@ -62,14 +62,15 @@ function parseRssItems(
   return items;
 }
 
+// &amp; is decoded last so "&amp;lt;" decodes once, not twice.
 function decodeHtmlEntities(text: string): string {
   return text
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&#x27;/g, "'");
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&");
 }
 
 export async function GET() {

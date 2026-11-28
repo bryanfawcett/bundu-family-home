@@ -15,6 +15,15 @@
 const POLYGON_API_KEY = process.env.NEXT_PUBLIC_POLYGON_API_KEY || "";
 const USE_POLYGON = false; // Disabled - using Yahoo Finance for all data
 
+// Ticker symbols are interpolated into upstream URL paths and query strings, so
+// accept only the characters real symbols use (letters, digits, . - ^ =) and
+// percent-encode them. Anything else is rejected before a request is built.
+const SYMBOL_PATTERN = /^[A-Za-z0-9.^=-]{1,20}$/;
+
+function isValidSymbol(symbol: string): boolean {
+  return SYMBOL_PATTERN.test(symbol);
+}
+
 export interface StockQuote {
   symbol: string;
   price: number;
@@ -67,7 +76,7 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
   try {
     // Get previous close for comparison
     const prevResponse = await fetch(
-      `https://api.polygon.io/v2/aggs/ticker/${symbol}/prev?adjusted=true&apiKey=${POLYGON_API_KEY}`,
+      `https://api.polygon.io/v2/aggs/ticker/${encodeURIComponent(symbol)}/prev?adjusted=true&apiKey=${POLYGON_API_KEY}`,
       { next: { revalidate: 60 } },
     );
 
@@ -77,7 +86,7 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
 
     // Get current snapshot
     const response = await fetch(
-      `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers/${symbol}?apiKey=${POLYGON_API_KEY}`,
+      `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers/${encodeURIComponent(symbol)}?apiKey=${POLYGON_API_KEY}`,
       { next: { revalidate: 60 } },
     );
 
@@ -104,7 +113,7 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
       open: ticker.day?.o,
     };
   } catch (error) {
-    console.error(`Error fetching ${symbol} from Polygon:`, error);
+    console.error("Error fetching %s from Polygon:", symbol, error);
     return null;
   }
 }
@@ -113,7 +122,7 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
 async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
   try {
     const response = await fetch(
-      `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=1d&interval=1m&indicators=quote&includeTimestamps=true`,
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1m&indicators=quote&includeTimestamps=true`,
       { next: { revalidate: 60 } }, // Cache for 1 minute
     );
 
@@ -140,7 +149,7 @@ async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
       open: quote.open[latestIndex],
     };
   } catch (error) {
-    console.error(`Error fetching ${symbol} from Yahoo:`, error);
+    console.error("Error fetching %s from Yahoo:", symbol, error);
     return null;
   }
 }
@@ -148,6 +157,7 @@ async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
 export async function getStockQuote(
   symbol: string,
 ): Promise<StockQuote | null> {
+  if (!isValidSymbol(symbol)) return null;
   // Try Polygon.io first if API key is available
   if (USE_POLYGON) {
     const polygonQuote = await fetchPolygonQuote(symbol);
@@ -214,7 +224,7 @@ async function fetchPolygonHistorical(
     const toStr = to.toISOString().split("T")[0];
 
     const response = await fetch(
-      `https://api.polygon.io/v2/aggs/ticker/${symbol}/range/1/day/${fromStr}/${toStr}?adjusted=true&sort=asc&apiKey=${POLYGON_API_KEY}`,
+      `https://api.polygon.io/v2/aggs/ticker/${encodeURIComponent(symbol)}/range/1/day/${fromStr}/${toStr}?adjusted=true&sort=asc&apiKey=${POLYGON_API_KEY}`,
       { next: { revalidate: 3600 } },
     );
 
@@ -235,7 +245,8 @@ async function fetchPolygonHistorical(
     }));
   } catch (error) {
     console.error(
-      `Error fetching historical data from Polygon for ${symbol}:`,
+      "Error fetching historical data from Polygon for %s:",
+      symbol,
       error,
     );
     return [];
@@ -248,7 +259,7 @@ async function fetchYahooHistorical(
 ): Promise<HistoricalPrice[]> {
   try {
     const response = await fetch(
-      `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=${period}&interval=1d&indicators=quote`,
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${period}&interval=1d&indicators=quote`,
       { next: { revalidate: 3600 } }, // Cache for 1 hour
     );
 
@@ -271,7 +282,8 @@ async function fetchYahooHistorical(
       .filter((item: HistoricalPrice) => item.close > 0);
   } catch (error) {
     console.error(
-      `Error fetching historical data from Yahoo for ${symbol}:`,
+      "Error fetching historical data from Yahoo for %s:",
+      symbol,
       error,
     );
     return [];
@@ -282,6 +294,7 @@ export async function getHistoricalPrices(
   symbol: string,
   period: "1d" | "5d" | "1mo" | "3mo" | "6mo" | "1y" | "5y" = "1y",
 ): Promise<HistoricalPrice[]> {
+  if (!isValidSymbol(symbol)) return [];
   // Try Polygon.io first if API key is available
   if (USE_POLYGON) {
     const polygonData = await fetchPolygonHistorical(symbol, period);
@@ -299,7 +312,7 @@ async function fetchPolygonProfile(
 
   try {
     const response = await fetch(
-      `https://api.polygon.io/v3/reference/tickers/${symbol}?apiKey=${POLYGON_API_KEY}`,
+      `https://api.polygon.io/v3/reference/tickers/${encodeURIComponent(symbol)}?apiKey=${POLYGON_API_KEY}`,
       { next: { revalidate: 86400 } },
     );
 
@@ -321,7 +334,7 @@ async function fetchPolygonProfile(
       marketCap: result.market_cap,
     };
   } catch (error) {
-    console.error(`Error fetching profile from Polygon for ${symbol}:`, error);
+    console.error("Error fetching profile from Polygon for %s:", symbol, error);
     return null;
   }
 }
@@ -329,7 +342,7 @@ async function fetchPolygonProfile(
 async function fetchYahooProfile(symbol: string): Promise<StockProfile | null> {
   try {
     const response = await fetch(
-      `https://query2.finance.yahoo.com/v1/finance/search?q=${symbol}&quotesCount=1&newsCount=0`,
+      `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&quotesCount=1&newsCount=0`,
       { next: { revalidate: 86400 } }, // Cache for 24 hours
     );
 
@@ -348,7 +361,7 @@ async function fetchYahooProfile(symbol: string): Promise<StockProfile | null> {
       type: quote.quoteType || "EQUITY",
     };
   } catch (error) {
-    console.error(`Error fetching profile from Yahoo for ${symbol}:`, error);
+    console.error("Error fetching profile from Yahoo for %s:", symbol, error);
     return null;
   }
 }
@@ -356,6 +369,7 @@ async function fetchYahooProfile(symbol: string): Promise<StockProfile | null> {
 export async function getStockProfile(
   symbol: string,
 ): Promise<StockProfile | null> {
+  if (!isValidSymbol(symbol)) return null;
   // Try Polygon.io first if API key is available
   if (USE_POLYGON) {
     const polygonProfile = await fetchPolygonProfile(symbol);
