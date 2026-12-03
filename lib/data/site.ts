@@ -38,7 +38,7 @@ export const siteConfig = {
     },
   },
   links: {
-    website: "https://nyuchi.africa",
+    website: "https://nyuchi.com",
     home: "https://home.mukoko.com",
     weatherEmbed: "https://weather.mukoko.com/embed/widget",
   },
