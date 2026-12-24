@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Trash, Upload } from "@/components/ui/icons";
-import { ReadingPage, Section } from "@/components/layout/reading-page";
+import { ReadingPage } from "@/components/layout/reading-page";
 import {
   familyThemeId,
   LIMITS,
@@ -16,6 +16,7 @@ import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { ThemeCards } from "@/components/signage/theme-cards";
 import { DEFAULT_THEME } from "@/lib/themes";
+import { SettingsCard } from "@/components/ui/settings-parts";
 import { BUTTON } from "@/components/ui/styles";
 
 type Outcome =
@@ -79,6 +80,7 @@ export function ThemeManager() {
   return (
     <ReadingPage
       title="Themes"
+      className="space-y-5"
       intro={
         <p>
           {phoneApp
@@ -97,11 +99,10 @@ export function ThemeManager() {
         </section>
       )}
 
-      <Section title="Add your own">
-        <p>
-          Add a theme you made, then choose it on any of your screens. Only your
-          family can see it.
-        </p>
+      <SettingsCard
+        title="Add your own"
+        description="Add a theme you made, then choose it on any of your screens. Only your family can see it."
+      >
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
@@ -131,14 +132,14 @@ export function ThemeManager() {
             input.value = "";
           }}
         />
-        <div role="status">
+        <div role="status" className="empty:hidden">
           {outcome && outcome.kind !== "working" && (
             <Result outcome={outcome} />
           )}
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section title="Themes you have">
+      <SettingsCard title="Themes you have">
         {isError ? (
           <div className="space-y-4">
             <p>Your themes can&apos;t be shown right now.</p>
@@ -155,13 +156,13 @@ export function ThemeManager() {
         ) : themes.length === 0 ? (
           <p>None yet. The first one you add will show here.</p>
         ) : (
-          <ul className="space-y-4">
+          <ul className="divide-y divide-border">
             {themes.map((saved) => (
               <ThemeRow key={saved.id} saved={saved} onRemoved={refresh} />
             ))}
           </ul>
         )}
-      </Section>
+      </SettingsCard>
     </ReadingPage>
   );
 }
@@ -239,8 +240,8 @@ function ThemeRow({
   };
 
   return (
-    <li className="space-y-4 rounded-[14px] border border-border bg-card p-5">
-      <h3 className="break-words text-xl font-semibold">{theme.name}</h3>
+    <li className="space-y-4 py-5 first:pt-0 last:pb-0">
+      <h3 className="break-words font-semibold">{theme.name}</h3>
       {asking ? (
         <div className="space-y-4">
           <p>
@@ -292,7 +293,9 @@ function ThemeRow({
           </button>
         </div>
       )}
-      <div role="status">{problem}</div>
+      <div role="status" className="empty:hidden">
+        {problem}
+      </div>
     </li>
   );
 }

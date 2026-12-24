@@ -4,6 +4,18 @@
 
 ### Added
 
+- Photos in the family chat. Parents can send them, and children once a parent allows
+  it. The device makes a photo smaller and leaves out where it was taken. Only the
+  family can open it, and removing it deletes it.
+- Press a chat message to answer it, react to it or remove it. An answer shows the
+  message it is about, and reactions show on the TV as well.
+- The chat says who is writing, and who has seen your newest message.
+- Report a message, on the board too. It disappears for whoever reported it, and the
+  family's parents are asked to look at it. Whoever wrote the message isn't told, also
+  when that is a parent.
+- Search, first in the header and in the sidebar. It finds people, messages, notices,
+  settings, themes and guides, and looks only on the device: nothing typed is sent
+  anywhere. It says when older messages aren't covered.
 - Profile in the phone and tablet app shows where to write to us, and has a button to ask
   us to delete your account.
 - End-to-end encryption for the family chat, switched off for every family while it is
@@ -179,6 +191,17 @@
 
 ### Changed
 
+- A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
+  one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
+  pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows
+  the dog alone, and round icons on Android keep the dog inside the circle.
+- Every page now has the same design: the same title, width, cards, rows, switches and
+  buttons as Settings. People, joining, waiting for a parent, starting a call, share
+  prices, themes and Help each had their own. Help is one short list, and a TV's family
+  page is dark like its other pages.
+- A TV opens with a floating bar: Home, Family, Call, Themes and Profile, with Home
+  chosen. Left of it a sidebar slides in with everything else, and right or Back closes
+  it. The bar fades after ten seconds, and any button brings it back.
 - Bundu Family's main colour is baobab, the brown of the tree's bark, instead of purple:
   buttons, tabs, your own messages, the header and the ring around what you chose. Dark
   screens use its lighter tone, so it can be read, and seen across a room. The themes

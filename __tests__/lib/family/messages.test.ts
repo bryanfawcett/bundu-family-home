@@ -3,10 +3,24 @@ import { NextRequest } from "next/server";
 import { POST as join } from "@/app/api/family/join/route";
 import { PUT as setMember } from "@/app/api/family/members/route";
 import { DELETE, GET, POST } from "@/app/api/family/messages/route";
+import {
+  DELETE as takeBack,
+  PUT as react,
+} from "@/app/api/family/reactions/route";
+import {
+  DELETE as leaveReport,
+  POST as report,
+} from "@/app/api/family/reports/route";
+import {
+  GET as openPhoto,
+  POST as sendPhoto,
+} from "@/app/api/family/photos/route";
+import { POST as markSeen } from "@/app/api/family/seen/route";
 import type { FamilySession } from "@/lib/auth/workos";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import type { FamilyRoom } from "@/worker/family-room";
-import { env, resetRooms, sockets } from "../../cloudflare-workers";
+import { env, photos, resetRooms, sockets } from "../../cloudflare-workers";
+import { PHOTO } from "../../jpeg";
 import {
   accounts,
   clashOnce,
@@ -94,7 +108,10 @@ it("shares a message with the family and with no other family", async () => {
 });
 
 it("lets nobody in without a sign-in", async () => {
-  for (const handler of [GET, POST, DELETE, join, setMember]) {
+  const all = [GET, POST, DELETE, join, setMember];
+  const more = [react, takeBack, report, leaveReport, markSeen];
+  const pictures = [openPhoto, sendPhoto];
+  for (const handler of [...all, ...more, ...pictures]) {
     expect((await call(handler, "nobody")).status).toBe(401);
   }
 });
@@ -333,5 +350,301 @@ describe("turning writing off", () => {
       "Mum",
       "Tari",
     ]);
+  });
+});
+
+describe("answering a message", () => {
+  it("keeps which message a reply answers, not what that one says", async () => {
+    await write("parent", "Braai on Saturday?");
+    const [asked] = (await view("child")).chat;
+    const answer = { kind: "chat", text: "Yes!", replyTo: asked.id };
+    expect((await call(POST, "child", "", answer)).status).toBe(201);
+    const [, reply] = (await view("parent")).chat;
+    expect(reply).toMatchObject({ text: "Yes!", replyTo: asked.id });
+    for (const replyTo of ["", 5, "x".repeat(101)]) {
+      const wrong = { ...answer, replyTo };
+      expect((await call(POST, "child", "", wrong)).status).toBe(400);
+    }
+  });
+
+  it("keeps one reaction from each person, who can take it back", async () => {
+    await write("parent", "hello");
+    const reactions = async () => (await view("parent")).chat[0].reactions;
+    const messageId = (await view("child")).chat[0].id;
+    for (const key of ["👍", "❤️"]) {
+      const response = await call(react, "child", "", { messageId, key });
+      expect(response.status).toBe(200);
+    }
+    expect(await reactions()).toEqual([{ by: "child", key: "❤️" }]);
+    expect(
+      (await call(react, "child", "", { messageId, key: "" })).status,
+    ).toBe(400);
+    await call(takeBack, "child", `?messageId=${messageId}`);
+    expect(await reactions()).toEqual([]);
+
+    await call(setMember, "parent", "", { id: "child", canWrite: false });
+    const refused = await call(react, "child", "", { messageId, key: "👍" });
+    expect(refused.status).toBe(403);
+  });
+
+  it("tells the others how far someone has read, without a reload", async () => {
+    const screen = (userId: string, wantsNews: boolean) => ({
+      send: jest.fn(),
+      deserializeAttachment: () => ({ userId, wantsNews, typedAt: 0 }),
+    });
+    const [phone, tv] = [screen("parent", true), screen("parent", false)];
+    await write("parent", "hello");
+    const messageId = (await view("child")).chat[0].id;
+    sockets.set("org_a", [phone, tv]);
+    expect((await call(markSeen, "child", "", { messageId })).status).toBe(200);
+    const seen = { by: "child", messageId };
+    expect(phone.send.mock.calls).toEqual([[JSON.stringify({ seen })]]);
+    expect(tv.send).not.toHaveBeenCalled();
+    expect((await view("parent")).seen).toEqual([seen]);
+    // A TV that nobody gave a name on hasn't read for anyone.
+    expect((await call(markSeen, "newcomer", "", { messageId })).status).toBe(
+      403,
+    );
+  });
+});
+
+describe("reporting a message", () => {
+  const send = (who: string, id: string, kind = "chat") =>
+    call(report, who, "", { kind, id });
+
+  it.each(["chat", "notice"] as const)(
+    "hides a %s for who reported it, and asks a parent to look",
+    async (kind) => {
+      const read = async (who: string) => {
+        const room = await view(who);
+        return kind === "chat" ? room.chat : room.notices;
+      };
+      await enter("newcomer");
+      await write("newcomer", "something unkind", kind);
+      const [{ id }] = await read("child");
+      expect((await send("child", id, kind)).status).toBe(201);
+      expect(await read("child")).toEqual([]);
+      expect(await read("newcomer")).toHaveLength(1);
+      // Neither who wrote it nor who reported it is told of the report.
+      expect((await view("newcomer")).reports).toEqual([]);
+      expect((await view("child")).reports).toEqual([]);
+      expect((await view("parent")).reports).toEqual([
+        { kind, messageId: id, author: "newcomer", by: ["Tari"] },
+      ]);
+
+      expect((await call(leaveReport, "child", `?id=${id}`)).status).toBe(403);
+      await call(leaveReport, "parent", `?id=${id}`);
+      expect((await view("parent")).reports).toEqual([]);
+      expect(await read("child")).toEqual([]);
+      expect(await read("newcomer")).toHaveLength(1);
+    },
+  );
+
+  it("never shows a parent a report about their own message", async () => {
+    await write("parent", "hello");
+    const { id } = (await view("child")).chat[0];
+    await send("child", id);
+    expect((await view("parent")).reports).toEqual([]);
+  });
+
+  it("stays when the writer removes the message, not when a parent does", async () => {
+    await enter("newcomer");
+    for (const remover of ["newcomer", "parent"]) {
+      await write("newcomer", "something unkind");
+      const { id } = (await view("child")).chat[0];
+      await send("child", id);
+      await call(DELETE, remover, `?kind=chat&id=${id}`);
+    }
+    // The first one: a parent may still want to talk about it.
+    expect((await view("parent")).reports).toHaveLength(1);
+  });
+
+  it("takes no report of their own message, or of one that isn't there", async () => {
+    await write("child", "mine");
+    const { id } = (await view("child")).chat[0];
+    expect((await send("child", id)).status).toBe(403);
+    expect((await send("stranger", id)).status).toBe(403);
+    expect((await send("parent", "nothing")).status).toBe(403);
+    expect((await send("parent", id, "other")).status).toBe(400);
+  });
+});
+
+describe("typing", () => {
+  const typist = (userId: string, wantsNews = true) => {
+    let screen = { userId, wantsNews, typedAt: 0 };
+    return {
+      send: jest.fn(),
+      deserializeAttachment: () => screen,
+      serializeAttachment: (next: typeof screen) => {
+        screen = next;
+      },
+    };
+  };
+
+  it("tells the others who is writing, now and then", async () => {
+    const [child, parent, tv] = [
+      typist("child"),
+      typist("parent"),
+      typist("parent", false),
+    ];
+    sockets.set("org_a", [child, parent, tv]);
+    const room = env.FAMILY_ROOM.getByName("org_a") as FamilyRoom;
+    const type = (from: typeof child, message = "typing") =>
+      room.webSocketMessage(from as never, message);
+    type(child, "anything else");
+    type(child);
+    type(child);
+    expect(parent.send.mock.calls).toEqual([['{"typing":"child"}']]);
+    expect(child.send).not.toHaveBeenCalled();
+    expect(tv.send).not.toHaveBeenCalled();
+
+    later();
+    await call(setMember, "parent", "", { id: "child", canWrite: false });
+    parent.send.mockClear();
+    type(child);
+    expect(parent.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("photos", () => {
+  const send = (who: string, file = PHOTO, text = "", replyTo?: string) => {
+    const body = new FormData();
+    body.set("photo", new Blob([file]), "photo.jpg");
+    body.set("text", text);
+    if (replyTo) body.set("replyTo", replyTo);
+    return sendPhoto(
+      new NextRequest("https://home.example/api/family/photos", {
+        method: "POST",
+        headers: { cookie: `family_access=${who}` },
+        body,
+      }),
+    );
+  };
+  const open = (who: string, id: string) => call(openPhoto, who, `?id=${id}`);
+  const allow = (who: string, id: string, canSendPhotos: boolean) =>
+    call(setMember, who, "", { id, canSendPhotos });
+  const room = () => env.FAMILY_ROOM.getByName("org_a") as FamilyRoom;
+  const newest = async (who: string) => (await view(who)).chat.at(-1);
+
+  it("shares one with the family, and with nobody else", async () => {
+    await write("child", "Show me");
+    const asked = await newest("child");
+    expect((await send("parent", PHOTO, " Our dog ", asked?.id)).status).toBe(
+      201,
+    );
+    const message = await newest("child");
+    expect(message).toMatchObject({
+      text: "Our dog",
+      replyTo: asked?.id,
+      photo: { width: 3, height: 2 },
+    });
+    const id = message?.photo?.id ?? "";
+    // Where it is kept is for the server only.
+    expect(JSON.stringify(await view("child"))).not.toContain(`org_a/${id}`);
+
+    const shown = await open("child", id);
+    expect(shown.headers.get("content-type")).toBe("image/jpeg");
+    expect(shown.headers.get("cache-control")).toBe("private, no-cache");
+    const bytes = new Uint8Array(await shown.arrayBuffer());
+    expect(String.fromCharCode(...bytes)).not.toContain("GPS");
+
+    expect((await open("stranger", id)).status).toBe(404);
+    expect((await open("child", "")).status).toBe(404);
+  });
+
+  it("takes no photos in a chat that is locked between devices", async () => {
+    process.env.SEALED_CHAT_ORGANIZATION_IDS = "org_a";
+    try {
+      expect((await view("parent")).me.canSendPhotos).toBe(false);
+      expect((await send("parent")).status).toBe(403);
+      expect(photos.size).toBe(0);
+    } finally {
+      delete process.env.SEALED_CHAT_ORGANIZATION_IDS;
+    }
+  });
+
+  it("doesn't send the same photo to a device twice", async () => {
+    await send("parent");
+    const id = (await newest("child"))?.photo?.id ?? "";
+    const etag = (await open("child", id)).headers.get("etag") ?? "";
+    const again = await openPhoto(
+      new NextRequest(`https://home.example/api/family/photos?id=${id}`, {
+        headers: { cookie: "family_access=child", "if-none-match": etag },
+      }),
+    );
+    expect(again.status).toBe(304);
+  });
+
+  it("lets a child send them only once a parent allows it", async () => {
+    expect((await view("parent")).me.canSendPhotos).toBe(true);
+    expect((await view("child")).me.canSendPhotos).toBe(false);
+    expect((await send("child")).status).toBe(403);
+    expect((await allow("child", "child", true)).status).toBe(403);
+    expect(photos.size).toBe(0);
+
+    expect((await allow("parent", "nobody", true)).status).toBe(403);
+    expect((await allow("parent", "child", true)).status).toBe(200);
+    expect((await view("child")).me.canSendPhotos).toBe(true);
+    expect((await send("child")).status).toBe(201);
+
+    await call(setMember, "parent", "", { id: "child", canWrite: false });
+    expect((await view("child")).me.canSendPhotos).toBe(false);
+    expect((await send("child")).status).toBe(403);
+    await call(setMember, "parent", "", { id: "child", canWrite: true });
+    await allow("parent", "child", false);
+    expect((await send("child")).status).toBe(403);
+  });
+
+  it("takes only a real picture of a fair size", async () => {
+    const page = new TextEncoder().encode("<script>alert(1)</script>");
+    expect((await send("parent", page)).status).toBe(400);
+    const large = new Uint8Array(5 * 1024 * 1024 + 1);
+    expect((await send("parent", large)).status).toBe(413);
+    expect((await send("parent", new Uint8Array(9_000_000))).status).toBe(413);
+    expect((await call(sendPhoto, "parent", "", {})).status).toBe(400);
+    expect((await send("parent", PHOTO, "a".repeat(2001))).status).toBe(400);
+    expect(photos.size).toBe(0);
+    expect((await view("parent")).chat).toEqual([]);
+  });
+
+  it("deletes the file when the message is removed", async () => {
+    await send("parent");
+    const message = await newest("parent");
+    const id = message?.photo?.id ?? "";
+    // A child can't remove someone else's.
+    await call(DELETE, "child", `?kind=chat&id=${message?.id}`);
+    expect((await open("parent", id)).status).toBe(200);
+
+    await call(DELETE, "parent", `?kind=chat&id=${message?.id}`);
+    expect((await open("parent", id)).status).toBe(404);
+    const stuck = jest
+      .spyOn(env.PHOTOS, "delete")
+      .mockRejectedValueOnce(new Error("busy"));
+    await expect(room().alarm()).rejects.toThrow("busy");
+    stuck.mockRestore();
+    expect(photos.size).toBe(1);
+    await room().alarm();
+    expect(photos.size).toBe(0);
+  });
+
+  it("hides one from whoever reports it", async () => {
+    await send("parent");
+    const message = await newest("child");
+    const id = message?.photo?.id ?? "";
+    await call(report, "child", "", { kind: "chat", id: message?.id });
+    expect((await open("child", id)).status).toBe(404);
+    expect((await open("parent", id)).status).toBe(200);
+  });
+
+  it("leaves no file behind when the message can't be sent", async () => {
+    const quiet = jest.spyOn(console, "error").mockImplementation();
+    const full = jest.spyOn(room(), "addPhoto").mockImplementation(() => {
+      throw new Error("no room");
+    });
+    expect((await send("parent")).status).toBe(500);
+    full.mockRestore();
+    quiet.mockRestore();
+    expect(photos.size).toBe(0);
+    expect((await view("parent")).chat).toEqual([]);
   });
 });

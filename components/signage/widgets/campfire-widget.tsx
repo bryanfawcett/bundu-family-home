@@ -2,6 +2,7 @@
 
 import { isToday } from "date-fns";
 import { Flame, Pin, Edit, Video } from "@/components/ui/icons";
+import { Reactions } from "@/components/family/reactions";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { useOnCall } from "@/lib/calls/use-on-call";
 import { useFamilyRoom } from "@/lib/family/use-family-room";
@@ -63,7 +64,13 @@ function Circle({ people }: { people: FamilyRoomView["circle"] }) {
   );
 }
 
-function Message({ message }: { message: FamilyMessage }) {
+function Message({
+  message,
+  circle,
+}: {
+  message: FamilyMessage;
+  circle: FamilyRoomView["circle"];
+}) {
   return (
     <li className="w-full text-xl leading-snug [overflow-wrap:anywhere]">
       <span className="font-semibold text-white">{message.author.name}</span>{" "}
@@ -73,6 +80,7 @@ function Message({ message }: { message: FamilyMessage }) {
         </time>
       </span>
       <p className="line-clamp-3 text-white/90">{message.text}</p>
+      <Reactions message={message} circle={circle} className="gap-x-3" />
     </li>
   );
 }
@@ -113,7 +121,11 @@ function TvCampfire({ room }: { room: FamilyRoomView }) {
           // second column, out of sight.
           <ul className="flex min-h-0 w-full min-w-0 flex-1 flex-col-reverse flex-wrap gap-3 self-stretch overflow-hidden">
             {messages.map((message) => (
-              <Message key={message.id} message={message} />
+              <Message
+                key={message.id}
+                message={message}
+                circle={room.circle}
+              />
             ))}
           </ul>
         )}
@@ -196,18 +208,19 @@ function WebCampfire({ room }: { room: FamilyRoomView }) {
           {rows.length > 0 ? (
             // From the bottom up, and only whole messages, as on a TV.
             <ul className="flex min-w-0 flex-1 flex-col-reverse flex-wrap gap-[7px] overflow-hidden">
-              {rows.map(({ id, author, dateCreated, text }) => (
-                <li key={id} className="w-full">
+              {rows.map((message) => (
+                <li key={message.id} className="w-full">
                   <p className="line-clamp-3 [overflow-wrap:anywhere]">
-                    <span className="font-semibold">{author.name}</span>{" "}
-                    <span className="text-white/90">{text}</span>{" "}
+                    <span className="font-semibold">{message.author.name}</span>{" "}
+                    <span className="text-white/90">{message.text}</span>{" "}
                     <time
-                      dateTime={dateCreated}
+                      dateTime={message.dateCreated}
                       className="whitespace-nowrap text-sm text-display-muted"
                     >
-                      {sent(dateCreated)}
+                      {sent(message.dateCreated)}
                     </time>
                   </p>
+                  <Reactions message={message} circle={room.circle} />
                 </li>
               ))}
             </ul>

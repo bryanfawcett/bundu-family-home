@@ -1,5 +1,14 @@
-import type { Icon } from "@/components/ui/icons";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+"use client";
+
+import { ChevronRight, type Icon } from "@/components/ui/icons";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+} from "react";
 import { BUTTON, INPUT, RING } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +17,9 @@ import { cn } from "@/lib/utils";
 export { BUTTON, INPUT };
 
 const ROW = `flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2 text-left font-medium hover:bg-muted ${RING}`;
+
+/** True where a section has a title of its own above its cards. */
+export const InSection = createContext(false);
 
 export function SettingsCard({
   title,
@@ -22,6 +34,7 @@ export function SettingsCard({
   takesFocus?: boolean;
   children?: ReactNode;
 }) {
+  const Heading = useContext(InSection) ? "h3" : "h2";
   const id = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -37,14 +50,14 @@ export function SettingsCard({
     >
       {title && (
         <div className="space-y-1">
-          <h3
+          <Heading
             ref={titleRef}
             id={id}
             tabIndex={takesFocus ? -1 : undefined}
-            className="text-xl font-semibold outline-none"
+            className="text-[1.18em] font-semibold leading-snug outline-none"
           >
             {title}
-          </h3>
+          </Heading>
           {description && (
             <p className="text-muted-foreground">{description}</p>
           )}
@@ -124,39 +137,53 @@ export function ToggleRow({
   );
 }
 
-export function ActionRow({
+/**
+ * A row that opens a page or does something, shaped like Mzizi's
+ * SettingsLinkRow so that it can be swapped once that is released.
+ */
+export function SettingsLinkRow({
   icon: Icon,
   label,
-  destructive,
+  value,
+  tone,
   ...target
 }: {
   icon: Icon;
   label: string;
-  destructive?: boolean;
+  /** What it leads to or stands on now, under the label. */
+  value?: string;
+  tone?: "danger";
 } & (
-  | { href: string; onSelect?: never }
-  | { onSelect: () => void; href?: never }
+  | { href: string; onClick?: never }
+  | { onClick: () => void; href?: never }
 )) {
-  const className = cn(ROW, destructive && "text-destructive");
-  const content = (
-    <>
-      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      {label}
-    </>
-  );
+  const row = {
+    "data-remote-row": true,
+    className: cn(ROW, tone && "text-destructive"),
+    children: (
+      <>
+        <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block">{label}</span>
+          {value && (
+            <span className="block font-normal leading-normal text-muted-foreground">
+              {value}
+            </span>
+          )}
+        </span>
+        {target.href && !tone && (
+          <ChevronRight
+            className="h-5 w-5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+        )}
+      </>
+    ),
+  };
   return target.href ? (
-    <a href={target.href} data-remote-row className={className}>
-      {content}
-    </a>
+    <a href={target.href} {...row} />
   ) : (
-    <button
-      type="button"
-      data-remote-row
-      onClick={target.onSelect}
-      className={className}
-    >
-      {content}
-    </button>
+    <button type="button" onClick={target.onClick} {...row} />
   );
 }
 

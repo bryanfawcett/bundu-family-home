@@ -17,8 +17,9 @@ import {
   VideoOff,
   type Icon,
 } from "@/components/ui/icons";
-import { BOTTOM_NAV_CLEARANCE } from "@/components/ui/mzizi-bottom-nav";
-import { AppHeader, AppNav } from "@/components/layout/app-nav";
+import { ReadingPage } from "@/components/layout/reading-page";
+import { SettingsCard } from "@/components/ui/settings-parts";
+import { BUTTON, INPUT } from "@/components/ui/styles";
 import type { Joining } from "@/lib/calls/client";
 import { CALL_PROBLEMS } from "@/lib/calls/problems";
 import { MAX_NAME_LENGTH } from "@/lib/calls/protocol";
@@ -29,7 +30,6 @@ import { CallGrid } from "./call-grid";
 
 const FOCUS =
   "outline-none focus-visible:ring-4 focus-visible:ring-display-ring focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950";
-const PRIMARY = `min-h-14 whitespace-nowrap rounded-full bg-stone-50 px-4 text-lg font-semibold text-stone-950 disabled:opacity-50 ${FOCUS}`;
 
 const MICROPHONE = { echoCancellation: true, noiseSuppression: true };
 /** Enough for a tile on a TV. More would only cost data and battery. */
@@ -171,17 +171,14 @@ function Lobby({
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-stone-950 text-stone-50">
-      <AppHeader dark />
-      <main
-        id="main-content"
-        className={cn(
-          "flex flex-1 items-center justify-center px-6 py-8",
-          BOTTOM_NAV_CLEARANCE,
-        )}
-      >
-        <div className="grid w-full max-w-4xl items-center gap-8 md:grid-cols-2">
-          <div className="aspect-video overflow-hidden rounded-2xl bg-stone-800">
+    <ReadingPage
+      title="Family call"
+      className="space-y-5"
+      intro={notice && <p role="alert">{notice}</p>}
+    >
+      <SettingsCard>
+        <div className="space-y-5 py-3">
+          <div className="aspect-video overflow-hidden rounded-[14px] bg-muted">
             {media ? (
               <video
                 ref={videoRef}
@@ -192,74 +189,65 @@ function Lobby({
                 className="h-full w-full -scale-x-100 object-cover"
               />
             ) : (
-              <div className="flex h-full items-center justify-center p-6 text-center text-lg">
+              <div className="flex h-full items-center justify-center p-5 text-center">
                 Nobody can see or hear you yet.
               </div>
             )}
           </div>
-          <div className="flex flex-col gap-5">
-            <h1 className="text-4xl leading-tight">Family call</h1>
-            {notice && (
-              <p role="alert" className="text-lg">
-                {notice}
-              </p>
-            )}
-            <label className="block text-lg">
-              Your name
-              <input
-                autoComplete="given-name"
-                maxLength={MAX_NAME_LENGTH}
-                value={name}
-                onChange={(event) => setTypedName(event.target.value)}
-                className={`mt-2 block min-h-14 w-full rounded-2xl bg-stone-800 px-5 text-lg ${FOCUS}`}
-              />
-            </label>
-            {media ? (
+          <label className="block font-medium">
+            Your name
+            <input
+              autoComplete="given-name"
+              maxLength={MAX_NAME_LENGTH}
+              value={name}
+              onChange={(event) => setTypedName(event.target.value)}
+              className={`${INPUT} mt-2 w-full`}
+            />
+          </label>
+          {media ? (
+            <button
+              type="button"
+              onClick={() => join(media)}
+              disabled={!name.trim()}
+              className={`${BUTTON.primary} w-full`}
+            >
+              Join the call
+            </button>
+          ) : (
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => join(media)}
-                disabled={!name.trim()}
-                className={PRIMARY}
+                onClick={() => start(false)}
+                disabled={asking || !name.trim()}
+                className={`${BUTTON.primary} flex-1 whitespace-nowrap`}
               >
-                Join the call
+                <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Voice call
               </button>
-            ) : (
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => start(false)}
-                  disabled={asking || !name.trim()}
-                  className={`flex flex-1 items-center justify-center gap-2 ${PRIMARY}`}
-                >
-                  <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  Voice call
-                </button>
-                <button
-                  type="button"
-                  onClick={() => start(true)}
-                  disabled={asking || !name.trim()}
-                  className={`flex flex-1 items-center justify-center gap-2 ${PRIMARY}`}
-                >
-                  <Video className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  Video call
-                </button>
-              </div>
-            )}
-            {problem && (
-              <p role="alert" className="text-lg">
-                {problem}
-              </p>
-            )}
-            <p className="text-base text-stone-300">
-              It is the same call either way, and you can turn your camera on or
-              off at any time. Only your family can join. Calls are never
-              recorded.
+              <button
+                type="button"
+                onClick={() => start(true)}
+                disabled={asking || !name.trim()}
+                className={`${BUTTON.primary} flex-1 whitespace-nowrap`}
+              >
+                <Video className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Video call
+              </button>
+            </div>
+          )}
+          {problem && (
+            <p role="alert" className="text-destructive">
+              {problem}
             </p>
-          </div>
+          )}
+          <p className="text-muted-foreground">
+            It is the same call either way, and you can turn your camera on or
+            off at any time. Only your family can join. Calls are never
+            recorded.
+          </p>
         </div>
-      </main>
-      <AppNav dark />
-    </div>
+      </SettingsCard>
+    </ReadingPage>
   );
 }
 
