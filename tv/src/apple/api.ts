@@ -1,6 +1,9 @@
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import { pictureUrl, type SavedTheme } from "../../../lib/family-themes/theme";
-import { approximate } from "../../../lib/signage/location";
+import {
+  approximate,
+  shouldReplaceLocation,
+} from "../../../lib/signage/location";
 import { HOME_ORIGIN } from "../home";
 import { openRoom } from "../seal";
 import { LOCKED_SAMPLE, SAMPLE_PERSON, withZoe } from "../seal/sample";
@@ -59,6 +62,7 @@ export async function pollSignIn(): Promise<string> {
 export async function signOut() {
   if (sample.SAMPLE) return sample.sampleSignOut();
   await home("/api/auth/sign-out", "POST");
+  lastPlace = null;
 }
 
 /** The device's own time zone, which can put a guess of its place right. */
@@ -67,15 +71,28 @@ const timeZone = () => {
   return zone ? `?tz=${encodeURIComponent(zone)}` : "";
 };
 
+/** Only while the app is open, and only for whoever is signed in. */
+let lastPlace: Place | null = null;
+
 /** Where the TV is. It also tells whether the TV is signed in, and renews that. */
 export async function fetchPlace(): Promise<Place> {
   if (sample.SAMPLE) {
     if (sample.sampleSignedIn()) return sample.samplePlace;
     throw new SignedOutError();
   }
-  const place: unknown = await home(`/api/signage/location${timeZone()}`);
+  let place: unknown;
+  try {
+    place = await home(`/api/signage/location${timeZone()}`);
+  } catch (error) {
+    if (error instanceof SignedOutError) lastPlace = null;
+    throw error;
+  }
   if (!isPlace(place)) throw new Error("The family home sent no place");
-  return place;
+  // A home that is known outlasts a moment when the profile can't be read.
+  if (!place.unsure || shouldReplaceLocation(lastPlace, place)) {
+    lastPlace = place;
+  }
+  return lastPlace ?? place;
 }
 
 export interface Headline {
@@ -150,6 +167,17 @@ export type Town = Pick<Place, "lat" | "lon" | "name">;
 export async function fetchTowns(): Promise<Town[]> {
   if (sample.SAMPLE) return sample.sampleTowns;
   return home(`/api/signage/towns${timeZone()}`);
+}
+
+export interface OwnPlaces {
+  home: Town | null;
+  work: Town | null;
+}
+
+/** The home and work in the profile of whoever is signed in here. */
+export async function fetchOwnPlaces(): Promise<OwnPlaces> {
+  if (sample.SAMPLE) return sample.sampleOwnPlaces;
+  return home("/api/signage/own-places");
 }
 
 /** Suburbs and towns by that name, as the site finds them. */

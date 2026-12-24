@@ -77,10 +77,8 @@ function WeatherSettings({
   place,
   onChange,
 }: ChangeProps & { place: Place }) {
-  const { towns, words, setWords, found, status, ...finder } = usePlaceChoice(
-    place,
-    onChange,
-  );
+  const { towns, ownPlaces, words, setWords, found, status, ...finder } =
+    usePlaceChoice(place, onChange, true);
   const [focused, setFocused] = useState(false);
 
   return (
@@ -115,6 +113,15 @@ function WeatherSettings({
             </PillButton>
           </View>
         ))}
+        {ownPlaces.length > 0 && (
+          <View style={styles.own}>
+            {ownPlaces.map(({ name, choose }) => (
+              <PillButton key={name} onPress={choose}>
+                {name}
+              </PillButton>
+            ))}
+          </View>
+        )}
         {preferences.place && (
           <View style={styles.found}>
             <PillButton onPress={finder.follow}>
@@ -256,6 +263,7 @@ export function SettingsScreen({
 const styles = StyleSheet.create({
   text: { color: mzizi.text, fontSize: 30, lineHeight: 45 },
   place: { flexDirection: "row", alignItems: "center", gap: 16 },
+  own: { flexDirection: "row", gap: 16, marginTop: 8 },
   input: {
     flex: 1,
     height: 88,

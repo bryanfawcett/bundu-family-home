@@ -76,10 +76,11 @@ theme() {
   press back select
 }
 # Picks a made-up town, counted from the first one. The sun is in a different
-# place over each. "Find my place for me" is above the towns after the first pick.
+# place over each. "Home" and "Work" are above the towns, and
+# after the first pick "Find my place for me" is too.
 above=()
 town() {
-  press up right select down down right down ${above[@]+"${above[@]}"} "$@" select
+  press up right select down down right down down ${above[@]+"${above[@]}"} "$@" select
   picture 03-settings-town
   press back select
   above=(down)

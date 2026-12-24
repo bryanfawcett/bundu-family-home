@@ -4,6 +4,11 @@
 
 ### Added
 
+- The weather and the light in the themes follow the home address in your profile: on a
+  TV you signed in, and on a phone, tablet or computer that isn't using its own position.
+  Settings offers Home and Work too. A place picked by hand still wins, and a TV whose
+  clock is set for another part of the world isn't taken to be at home. Only a position
+  to about a kilometre is used, never the address (`/api/signage/own-places`).
 - An adult can save a home and a work address on the website's Profile page. Only they can
   see it.
 - A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a

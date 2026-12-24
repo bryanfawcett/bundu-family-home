@@ -48,6 +48,8 @@ sleep 2
 picture iphone-4-refused
 # The bar at the bottom has a Profile too.
 agent click 'role=button label="Profile"' --settle
-agent click "Place for the weather" --settle
+# Its name ends with the place it shows now.
+agent find "Place for the weather" click
+sleep 2
 agent wait text "Allow location in settings" 10000
 picture iphone-5-refused-in-settings

@@ -156,6 +156,14 @@ export default function PrivacyPolicyPage() {
           choose a different place in settings at any time.
         </p>
         <p>
+          If your profile has a home or work address, the app shows the weather
+          there: at home on a TV you signed in, and on a phone, tablet or
+          computer that isn&apos;t using its own position. It gets the position
+          to about a kilometre, never the address itself, and only for the
+          person who is signed in. The screen says &quot;Home&quot; or
+          &quot;Work&quot;, not where that is.
+        </p>
+        <p>
           The place stays on that TV, phone or tablet. We don&apos;t save it
           with your family, and the rest of the family can&apos;t see it.
         </p>
