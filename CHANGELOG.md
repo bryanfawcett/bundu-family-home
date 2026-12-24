@@ -4,6 +4,20 @@
 
 ### Added
 
+- The themes follow the sun where each screen is: dawn, day, dusk and night, each
+  painted for every theme, with stars, fireflies, birds and lamps to match. The
+  scene fades from one to the next. Uploaded themes can do the same with `when`.
+- Pick the place for the weather and the sun from a list of the biggest towns in the
+  country, with the remote alone. Typing a name offers every match, and "Find my
+  place for me" looks again.
+- Northern Christmas, New Year's and the family's own uploaded themes on Apple TV.
+  Settings there show every theme as a picture card, with a mark on the one in use.
+- Settings on Apple TV follow Mzizi's standard settings page, with the same sections
+  as the website.
+- The family campfire on Apple TV: who is around it, and the latest chat and notices
+  as they arrive. People write on a phone or tablet. It has a switch in settings.
+- Themes are picture cards in settings instead of buttons. Each shows the theme, with
+  a mark on the one in use. Uploaded themes show their own sky and biggest pictures.
 - A family chat and message board at `/family`. Messages arrive on every screen at
   once. People write on a phone or tablet, where the page can be added to the home
   screen, and the TV shows the messages with a code to scan. Links are never
@@ -35,8 +49,7 @@
   on in the TV apps and off in a browser, with a switch in settings. Android TVs that
   let people choose a screen saver can also pick it from their own list.
 - An Apple TV app, in `tv/`. Apple TV has no web view, so it has its own screens for
-  signing in, the time, weather, news and settings, with the Mzizi and African
-  Christmas themes. Family calls, quests, the other themes, uploaded themes, share
+  signing in, the time, weather, news and settings. Family calls, quests, share
   prices and exchange rates are not in it yet.
 - The Google TV and Apple TV apps report their own crashes to Sentry too, under the
   same rules as the website, plus the model of the TV and its software version.
@@ -100,6 +113,14 @@
 
 ### Changed
 
+- A device's place is rounded to about a kilometre before it is kept or looked up.
+  Places saved earlier are rounded too. When an internet guess disagrees with the
+  device's clock, the scene follows the clock.
+- Phones, tablets and computers sign in on WorkOS's own page and come straight back
+  to where they were. The QR code and short code are for TVs only. Signing out in a
+  browser also signs out of WorkOS, so the next person on a shared tablet is asked
+  who they are. Devices already signed in stay signed in.
+- The home screen icon on phones and tablets is the family's baobab, like the TV app.
 - A merged change to the TV app releases it by itself: it gets a version, notes on
   GitHub, and new builds for the Google TV and Apple TV testers.
 - Share prices and exchange rates have left the family's display. They have their

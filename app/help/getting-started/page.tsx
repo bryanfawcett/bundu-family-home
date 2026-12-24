@@ -88,11 +88,16 @@ export default function GettingStartedGuide() {
             Open <strong>home.bundu.family</strong> in the browser.
           </li>
           <li>
-            Press <strong>Sign in on this device</strong>, and sign in with your
-            family account.
+            Press <strong>Sign in</strong>, and sign in with the email address
+            your family added.
           </li>
-          <li>Go back to the first page. Your family home opens.</li>
+          <li>You come straight back, and your family home opens.</li>
         </ol>
+        <p>
+          You only see a QR code on a TV. If you share a tablet or computer,
+          press Sign out in settings when you are done, so the next person signs
+          in as themselves.
+        </p>
       </Section>
 
       <Section title="Find your way with the remote">
@@ -129,7 +134,8 @@ export default function GettingStartedGuide() {
             <Link href="/help/themes" className={LINK}>
               make your own
             </Link>
-            .
+            . The scenes follow the sun where the screen is: sunrise, daylight,
+            sunset and night.
           </li>
           <li>
             <strong>Clock format</strong> is 12 or 24 hours.
@@ -140,8 +146,9 @@ export default function GettingStartedGuide() {
             children.
           </li>
           <li>
-            <strong>Weather location</strong> is found for you. If it shows the
-            wrong place, type your town and choose Set.
+            <strong>Your place</strong>, under Weather, is found for you. On a
+            TV it is a guess from the internet connection, so it can be another
+            town. Pick yours from the list with the remote, or type it.
           </li>
           <li>
             <strong>Screen saver</strong> plays a moving scene with the time

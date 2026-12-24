@@ -126,7 +126,22 @@ describe("persistableLocation", () => {
       name: "London",
       source: "manual" as const,
     };
-    expect(persistableLocation(manualLondon)).toEqual(manualLondon);
+    expect(persistableLocation(manualLondon)).toEqual({
+      ...manualLondon,
+      lat: 51.51,
+      lon: -0.13,
+    });
+  });
+
+  it("rounds an exact place saved by an earlier version", () => {
+    expect(
+      persistableLocation({
+        lat: 1.42987,
+        lon: 103.77413,
+        name: "Woodlands",
+        source: "gps",
+      }),
+    ).toEqual({ lat: 1.43, lon: 103.77, name: "Woodlands", source: "gps" });
   });
 
   it("passes null through", () => {

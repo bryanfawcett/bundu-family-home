@@ -55,15 +55,17 @@ export default function PrivacyPolicyPage() {
         <Section title="What we keep">
           <ul className={LIST}>
             <li>
-              <strong>Your account.</strong> You sign in on your phone. Your
-              name, email address, the family you belong to and a record of your
-              sign-ins are kept by WorkOS, the company that runs sign-in for us.
-              We use them only to let the right people in.
+              <strong>Your account.</strong> You sign in on WorkOS&apos;s page,
+              on your phone, tablet or computer. Your name, email address, the
+              family you belong to and a record of your sign-ins are kept by
+              WorkOS, the company that runs sign-in for us. We use them only to
+              let the right people in.
             </li>
             <li>
-              <strong>Your sign-in on the TV.</strong> The TV keeps two cookies
-              that hold your account number and your family&apos;s, so you
-              don&apos;t have to sign in again. They are not used to follow you.
+              <strong>Your sign-in.</strong> Each TV, phone, tablet or computer
+              keeps two cookies that hold your account number and your
+              family&apos;s, so you don&apos;t have to sign in again. They are
+              not used to follow you.
             </li>
             <li>
               <strong>Your settings.</strong> The theme, the clock format, what
@@ -119,11 +121,24 @@ export default function PrivacyPolicyPage() {
         <Section title="Location">
           <p>
             The app works out the area you are in, usually your city, from your
-            internet address. It uses this for the weather and nothing else. The
-            TV app never asks for your exact location. If you open the display
-            in a web browser, the browser may ask to share a more exact
-            location, and you can say no. You can type a different place in
-            settings at any time.
+            internet address. It uses this for the weather, and for sunrise and
+            sunset in the themes, and nothing else. The TV app never asks for
+            your location. If you open the display in a web browser, the browser
+            may ask to share it, and you can say no. If you say yes, the app
+            rounds it to about a kilometre before it keeps it or sends it
+            anywhere. You can choose a different place in settings at any time.
+          </p>
+          <p>
+            The place stays on that TV, phone or tablet. We don&apos;t save it
+            with your family, and the rest of the family can&apos;t see it.
+          </p>
+          <p>
+            The list of towns in settings comes from{" "}
+            <a href="https://www.geonames.org" className="underline">
+              GeoNames
+            </a>{" "}
+            (CC BY 4.0). It is part of the app, so opening it tells GeoNames
+            nothing.
           </p>
         </Section>
 
@@ -151,9 +166,9 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>OpenStreetMap</strong> receives the name of a place you
-              type in settings, to find it on the map. If you share an exact
-              location from a web browser, it receives that, to find the name of
-              the place.
+              type in settings, to find it on the map. If you share your
+              location from a web browser, it receives the rounded one, to find
+              the name of the place.
             </li>
           </ul>
           <p>
@@ -176,9 +191,9 @@ export default function PrivacyPolicyPage() {
         <Section title="How long we keep it, and how to delete it">
           <ul className={LIST}>
             <li>
-              Signing out in settings removes your sign-in from the TV. Removing
-              the app, or clearing its data in the TV&apos;s settings, removes
-              everything on it.
+              Signing out in settings removes your sign-in from that device.
+              Removing the app, or clearing its data in the TV&apos;s settings,
+              removes everything on it.
             </li>
             <li>
               Messages stay until someone removes them. You can remove your own

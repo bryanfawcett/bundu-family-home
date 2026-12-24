@@ -117,12 +117,14 @@ describe("using the display with a remote", () => {
 
   it("says so when a place can't be found", async () => {
     const realFetch = global.fetch;
-    global.fetch = jest.fn().mockResolvedValue({ json: async () => [] });
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => [] });
     openSettings();
     goInto("Weather");
-    const box = screen.getByLabelText("Weather location");
+    const box = screen.getByLabelText("Type a town or city");
     fireEvent.change(box, { target: { value: "Nowhere at all" } });
-    fireEvent.click(screen.getByRole("button", { name: "Set" }));
+    fireEvent.click(screen.getByRole("button", { name: "Find" }));
     expect(await screen.findByText(/no place found/i)).toBeVisible();
     global.fetch = realFetch;
   });
@@ -130,7 +132,7 @@ describe("using the display with a remote", () => {
   it("does not take letters typed into the weather box as shortcuts", () => {
     openSettings();
     goInto("Weather");
-    const box = screen.getByLabelText("Weather location");
+    const box = screen.getByLabelText("Type a town or city");
     fireEvent.keyDown(box, { key: "s" });
     expect(screen.getByRole("dialog")).toBeVisible();
     fireEvent.keyDown(box, { key: "Escape" });

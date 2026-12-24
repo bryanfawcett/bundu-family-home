@@ -29,11 +29,11 @@ import {
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
+import { ThemeCards } from "./theme-cards";
+import { WeatherSettings } from "./weather-settings";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { signOut } from "@/lib/auth/sign-out";
-import { familyThemeId } from "@/lib/family-themes/theme";
 import { useFamilyThemes } from "@/lib/hooks/use-family-themes";
-import { THEMES, type ThemeId } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -113,13 +113,6 @@ function ThemeSettings({ tvApp }: { tvApp: boolean }) {
   const theme = useSignageStore((s) => s.theme);
   const setTheme = useSignageStore((s) => s.setTheme);
   const { data: uploaded = [] } = useFamilyThemes();
-  const themes: { id: ThemeId; name: string }[] = [
-    ...THEMES,
-    ...uploaded.map(({ id, theme: { name } }) => ({
-      id: familyThemeId(id),
-      name,
-    })),
-  ];
   return (
     <SettingsCard
       title="Theme"
@@ -130,7 +123,7 @@ function ThemeSettings({ tvApp }: { tvApp: boolean }) {
           : "Changes how the family home looks on this screen."
       }
     >
-      <ChoicePills options={themes} value={theme} onChange={setTheme} />
+      <ThemeCards uploaded={uploaded} value={theme} onChange={setTheme} />
       {!tvApp && (
         <SettingsRows>
           <ActionRow icon={Palette} label="Add your own theme" href="/themes" />
@@ -199,77 +192,6 @@ function DisplaySettings({ tvApp }: { tvApp: boolean }) {
         </SettingsRows>
       </SettingsCard>
     </>
-  );
-}
-
-function WeatherSettings() {
-  const location = useSignageStore((s) => s.weatherLocation);
-  const setLocation = useSignageStore((s) => s.setWeatherLocation);
-  const [place, setPlace] = useState(location?.name || "");
-  const [status, setStatus] = useState("");
-
-  const findPlace = async () => {
-    setStatus("");
-    if (!place.trim()) {
-      setLocation(null);
-      return;
-    }
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=json&limit=1`,
-      );
-      const results = await res.json();
-      if (results.length > 0) {
-        setLocation({
-          lat: parseFloat(results[0].lat),
-          lon: parseFloat(results[0].lon),
-          name: results[0].display_name.split(",")[0],
-          // Manual choices are sticky: the display never re-detects over them.
-          source: "manual",
-        });
-      } else {
-        setStatus("No place found with that name.");
-      }
-    } catch {
-      setStatus("Couldn't look that up. Try again.");
-    }
-  };
-
-  return (
-    <SettingsCard
-      title="Weather"
-      description={
-        location
-          ? `Now showing the weather for ${location.name}.`
-          : "Your place is found for you, or you can type it."
-      }
-    >
-      <form
-        className="space-y-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void findPlace();
-        }}
-      >
-        <label htmlFor="weather-location" className="block font-medium">
-          Weather location
-        </label>
-        <div data-remote-row className="flex gap-3">
-          <input
-            id="weather-location"
-            type="text"
-            value={place}
-            onChange={(e) => setPlace(e.target.value)}
-            placeholder="Town or city"
-            className={cn(INPUT, "flex-1")}
-          />
-          <button type="submit" className={BUTTON.primary}>
-            Set
-          </button>
-        </div>
-        <div role="status">{status}</div>
-      </form>
-    </SettingsCard>
   );
 }
 

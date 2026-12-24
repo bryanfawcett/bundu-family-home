@@ -95,7 +95,16 @@ export function persistableLocation(
 ): SignageLocation | null {
   if (!location || location.source === "fallback") return null;
   if (isLegacyFallback(location)) return null;
-  return location;
+  return approximate(location);
+}
+
+/**
+ * Two decimals is about a kilometre: enough for the weather and the sunset, and
+ * not enough to find a child's home.
+ */
+export function approximate(location: SignageLocation): SignageLocation {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return { ...location, lat: round(location.lat), lon: round(location.lon) };
 }
 
 function parseCoordinate(
@@ -126,5 +135,5 @@ export function locationFromGeo(geo: RequestGeo | undefined): SignageLocation {
 
   const name =
     [geo?.city, geo?.country].filter(Boolean).join(", ") || "Your location";
-  return { lat, lon, name, source: "ip" };
+  return approximate({ lat, lon, name, source: "ip" });
 }

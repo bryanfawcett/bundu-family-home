@@ -36,12 +36,12 @@ export function ClockWidget() {
           {timeStr}
         </span>
         {ampm && (
-          <span className="text-[min(3.75rem,9cqi)] font-medium text-white/70">
+          <span className="text-[min(3.75rem,9cqi)] font-medium text-white/80">
             {ampm}
           </span>
         )}
       </div>
-      <div className="mt-4 text-[min(3rem,11cqi)] font-medium leading-tight text-white/70">
+      <div className="mt-4 text-[min(3rem,11cqi)] font-medium leading-tight text-white/80">
         {dateStr}
       </div>
       {DateNote && (

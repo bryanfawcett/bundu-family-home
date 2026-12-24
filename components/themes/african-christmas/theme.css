@@ -2,7 +2,8 @@
  * African Christmas (lib/themes.ts). It only sets values under its own name, so
  * the normal look never changes. Colours are Mzizi's, named after their token.
  */
-[data-theme="african-christmas"] {
+[data-theme="african-christmas"],
+[data-theme="african-christmas"] [data-light="dusk"] {
   --color-display-panel: rgba(26, 0, 51, 0.88); /* tanzanite container, dark */
   --color-display-muted: #dfc8f2; /* dusk text, dark */
   --color-display-accent: #ffd740; /* gold, dark */
@@ -20,6 +21,45 @@
   --leaf-bright: #2cb42b; /* fern, dark */
   --lilac: #ba87e2; /* dusk, dark */
   --protea: #932464; /* protea light, dark */
+}
+
+/* By day everything dark is cobalt, so words still read over a bright sky */
+[data-theme="african-christmas"][data-light="day"],
+[data-theme="african-christmas"] [data-light="day"] {
+  --color-display-panel: rgba(0, 31, 63, 0.88); /* cobalt container, dark */
+  --color-display-muted: #b3e5fc; /* on cobalt container, dark */
+
+  --night: #002966; /* on cobalt container, light */
+  --sky: linear-gradient(
+    to bottom,
+    #0047ab 0%,
+    #00b0ff 40%,
+    #b3e5fc 60%,
+    #175e17 72%
+  ); /* cobalt light, cobalt dark, then on cobalt container dark */
+}
+[data-theme="african-christmas"][data-light="dawn"],
+[data-theme="african-christmas"] [data-light="dawn"] {
+  --color-display-panel: rgba(13, 20, 66, 0.88); /* sodalite container, dark */
+  --color-display-muted: #c5cae9; /* on sodalite container, dark */
+
+  --night: #0d1442; /* sodalite container, dark */
+  --sky: linear-gradient(
+    to bottom,
+    #283593 0%,
+    #ba87e2 35%,
+    #ffd3c2 55%,
+    #1a0033 72%
+  ); /* sodalite light, dusk dark, then on copper container dark */
+}
+[data-theme="african-christmas"][data-light="night"],
+[data-theme="african-christmas"] [data-light="night"] {
+  --sky: linear-gradient(
+    to bottom,
+    #1a0033 0%,
+    #283593 50%,
+    #1a0033 72%
+  ); /* tanzanite container dark, and sodalite light */
 }
 
 .scene .walker {

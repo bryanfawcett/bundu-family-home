@@ -1,5 +1,7 @@
 import { useId } from "react";
 import { ORNAMENT_SLOTS } from "@/lib/christmas";
+import { useLight } from "@/lib/hooks/use-light";
+import { themePicture } from "@/lib/theme-light";
 import { cn } from "@/lib/utils";
 
 /**
@@ -102,6 +104,7 @@ export function Baobab({ ornaments, className }: BaobabProps) {
   const hung = Math.min(ornaments, ORNAMENT_SLOTS);
   const complete = hung === ORNAMENT_SLOTS;
   const id = useId();
+  const light = useLight() ?? "night";
 
   return (
     <div
@@ -114,7 +117,7 @@ export function Baobab({ ornaments, className }: BaobabProps) {
           key={name}
           className={cn("tree-layer", motion)}
           style={{
-            backgroundImage: `url(/themes/african-christmas/${name}.webp)`,
+            backgroundImage: `url(${themePicture("african-christmas", light, name)})`,
           }}
         />
       ))}
