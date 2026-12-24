@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import BookOpen from "lucide-react-native/icons/book-open";
 import type { FamilyRoomView } from "../../../lib/family/messages";
-import type { FamilyStatus } from "../../../lib/family/status";
+import type { FamilyStatus } from "../../../lib/family/status-type";
 import { useColours } from "./look";
 import { ActionRow, Card, openSite, Words } from "./parts";
 

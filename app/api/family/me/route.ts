@@ -4,7 +4,7 @@ import { readAccount } from "@/lib/auth/account-security";
 import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
 import { reply } from "@/lib/family/session";
-import type { FamilyStatus } from "@/lib/family/status";
+import type { FamilyStatus } from "@/lib/family/status-type";
 import { logger } from "@/lib/utils/logger";
 
 /**

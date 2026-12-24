@@ -4,6 +4,8 @@
 
 ### Added
 
+- Every pull request also checks the TV, phone and tablet apps on their own, the way
+  their release does.
 - An app for Android phones and tablets, iPhone and iPad, in the same project and
   store listings as the TV apps. It has the family home, chat, board, people, themes
   and settings on its own screens, in the same sections as the website. Calls and

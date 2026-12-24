@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { openBrowserAsync } from "expo-web-browser";
 import type { FamilyRoomView } from "../../../lib/family/messages";
-import type { FamilyStatus } from "../../../lib/family/status";
+import type { FamilyStatus } from "../../../lib/family/status-type";
 import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE, sampleSignOut } from "../apple/sample";

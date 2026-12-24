@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { FamilyMessages } from "@/components/family/family-messages";
 import type { FamilyRoomView } from "@/lib/family/messages";
-import type { FamilyStatus } from "@/lib/family/status";
+import type { FamilyStatus } from "@/lib/family/status-type";
 
 type TvWindow = { ReactNativeWebView?: { postMessage: jest.Mock } };
 

@@ -3,7 +3,7 @@ import type {
   FamilyRoomView,
   MessageKind,
 } from "../../../lib/family/messages";
-import type { FamilyStatus } from "../../../lib/family/status";
+import type { FamilyStatus } from "../../../lib/family/status-type";
 import { sampleRoom } from "../apple/sample";
 
 /** The made-up family of the `sample` build. Writing works, on this phone only. */
