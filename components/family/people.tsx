@@ -11,8 +11,9 @@ import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import { Devices } from "./devices";
 import { FamilyStatusCards } from "./family-status";
+import { Reported } from "./reported";
 
-/** Who is in the family. A parent can also turn someone's writing off or on. */
+/** Who is in the family. A parent also sets who may write and send photos. */
 export function People({
   room,
   onBack,
@@ -25,30 +26,56 @@ export function People({
       title="People"
       back={{ label: "Chat and board", onSelect: onBack }}
     >
-      {room.me.isGuardian && <Writing room={room} />}
+      <Reported room={room} />
+      {room.me.isGuardian && (
+        <>
+          <Allowed what="canWrite" room={room} />
+          {typeof room.sealedFor !== "string" && (
+            <Allowed what="canSendPhotos" room={room} />
+          )}
+        </>
+      )}
       <Devices room={room} />
       <FamilyStatusCards room={room} />
     </PageBody>
   );
 }
 
-function Writing({ room }: { room: FamilyRoomView }) {
+const SWITCHES = {
+  canWrite: {
+    title: "Who can write",
+    about:
+      "Someone you turn off can still read. You can remove anyone's message: press it, then press Remove.",
+  },
+  canSendPhotos: {
+    title: "Who can send photos",
+    about:
+      "It starts off for everyone but parents. Only your family can see the photos, and removing one deletes it.",
+  },
+} as const;
+
+/** What a parent may turn off or on for each of the others. */
+function Allowed({
+  what,
+  room,
+}: {
+  what: keyof typeof SWITCHES;
+  room: FamilyRoomView;
+}) {
   const act = useFamilyAction();
   const [problem, setProblem] = useState("");
+  const { title, about } = SWITCHES[what];
   const others = room.members.filter(({ id }) => id !== room.me.id);
 
-  const change = (body: object) => {
+  const change = (id: string, isOn: boolean) => {
     setProblem("");
-    act("PUT", "members", body).catch((error: Error) =>
+    act("PUT", "members", { id, [what]: isOn }).catch((error: Error) =>
       setProblem(error.message),
     );
   };
 
   return (
-    <SettingsCard
-      title="Who can write"
-      description="Someone you turn off can still read. You can remove anyone's message: press it, then press Remove."
-    >
+    <SettingsCard title={title} description={about}>
       <div role="alert" className="text-destructive empty:hidden">
         {problem}
       </div>
@@ -59,12 +86,12 @@ function Writing({ room }: { room: FamilyRoomView }) {
         </p>
       ) : (
         <SettingsRows>
-          {others.map(({ id, name, canWrite }) => (
+          {others.map((member) => (
             <ToggleRow
-              key={id}
-              label={name}
-              checked={canWrite}
-              onChange={() => change({ id, canWrite: !canWrite })}
+              key={member.id}
+              label={member.name}
+              checked={!!member[what]}
+              onChange={() => change(member.id, !member[what])}
             />
           ))}
         </SettingsRows>

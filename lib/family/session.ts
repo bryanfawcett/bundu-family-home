@@ -12,7 +12,14 @@ import {
   takePlace,
   type UnsignedMessage,
 } from "./campfire";
-import type { FamilyRoomView, MessageKind } from "./messages";
+import { cleanJpeg } from "./jpeg";
+import {
+  MAX_CHAT,
+  PHOTO_TEXT,
+  type FamilyRoomView,
+  type LiveNews,
+  type MessageKind,
+} from "./messages";
 import { isSealedFamily } from "./sealed/server";
 import type { RoomState } from "@/worker/family-room";
 
@@ -116,9 +123,10 @@ export class Family {
     const place = await this.campfire?.membership();
     const { me } = this;
     if (!place?.joined) return outsider(waiting);
-    const [chat, notices] = await Promise.all([
+    const [chat, notices, seen] = await Promise.all([
       this.lit.chat(chatLimit + 1),
       this.lit.notices(),
+      this.lit.seen(),
     ]);
     const { members } = this.state;
     const names = new Map(members.map(({ id, name }) => [id, name]));
@@ -126,6 +134,19 @@ export class Family {
       ...message,
       author: { id: authorId, name: names.get(authorId) ?? "Someone" },
     });
+    const { reports } = this.state;
+    const shown = ({ id }: UnsignedMessage) => !this.isReported(id);
+    const isGuardian = !!me && place.isKeeper;
+    const photos = new Map(
+      this.state.photos.map(({ messageId, id, width, height }) => [
+        messageId,
+        { id, width, height },
+      ]),
+    );
+    const withPhoto = (message: UnsignedMessage) => {
+      const photo = photos.get(message.id);
+      return photo ? { ...message, photo } : message;
+    };
     return {
       sealedFor: isSealedFamily(this.organizationId)
         ? ((await this.room.personOf(this.userId)) ?? "")
@@ -134,17 +155,47 @@ export class Family {
         id: me?.id ?? "",
         joined: !!me,
         isWaiting: false,
-        isGuardian: !!me && place.isKeeper,
+        isGuardian,
         canWrite: !!me?.canWrite,
+        canSendPhotos:
+          !isSealedFamily(this.organizationId) &&
+          !!me?.canWrite &&
+          (isGuardian || me.canSendPhotos),
       },
-      chat: chat.slice(0, chatLimit).reverse().map(sign),
+      chat: chat
+        .slice(0, chatLimit)
+        .filter(shown)
+        .reverse()
+        .map(withPhoto)
+        .map(sign),
       hasEarlierChat: chat.length > chatLimit,
-      notices: notices.map(sign),
+      notices: notices.filter(shown).map(sign),
       circle: members.map(({ id, name }) => ({ id, name })),
-      members:
-        me && place.isKeeper
-          ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
-          : [],
+      members: isGuardian
+        ? members.map(({ id, name, canWrite, canSendPhotos }) => ({
+            id,
+            name,
+            canWrite,
+            canSendPhotos,
+          }))
+        : [],
+      seen,
+      // A parent isn't told who reported what they wrote themselves.
+      reports: isGuardian
+        ? [
+            ...Map.groupBy(
+              reports.filter(
+                ({ settled, authorId }) => !settled && authorId !== me.id,
+              ),
+              ({ messageId }) => messageId,
+            ).values(),
+          ].map((same) => ({
+            kind: same[0].kind,
+            messageId: same[0].messageId,
+            author: names.get(same[0].authorId) ?? "Someone",
+            by: same.map(({ by }) => names.get(by) ?? "Someone"),
+          }))
+        : [],
     };
   }
 
@@ -180,19 +231,140 @@ export class Family {
     return { person, isKeeper };
   }
 
-  async post(kind: MessageKind, text: string) {
+  private get writer() {
     if (!this.me?.canWrite) throw new RefusedError("Writing is off");
-    await this.lit.say(kind, text);
+    return this.lit;
   }
 
-  remove(kind: MessageKind, messageId: string) {
-    return this.lit.takeDown(kind, messageId);
+  async post(kind: MessageKind, text: string, replyTo?: string) {
+    await this.writer.say(kind, text, replyTo);
+  }
+
+  /**
+   * Sends a photo to the chat. Returns false when it isn't a picture. Only the
+   * family's own room knows where it is kept, and no link leads there.
+   */
+  async sendPhoto(
+    file: Uint8Array,
+    caption: string | null,
+    replyTo?: string,
+  ): Promise<boolean> {
+    // Photos are not sealed yet, so a sealed chat can't have any.
+    if (isSealedFamily(this.organizationId)) {
+      throw new RefusedError("Photos are off");
+    }
+    const { writer } = this;
+    if (!this.me?.canSendPhotos && !(await writer.membership()).isKeeper) {
+      throw new RefusedError("Photos are off");
+    }
+    const photo = cleanJpeg(file);
+    if (!photo) return false;
+    const id = crypto.randomUUID();
+    const key = `${this.session.organizationId}/${id}`;
+    await env.PHOTOS.put(key, photo.bytes, {
+      httpMetadata: { contentType: "image/jpeg" },
+    });
+    let messageId: string | undefined;
+    try {
+      messageId = await writer.say("chat", caption ?? PHOTO_TEXT, replyTo);
+      const { width, height } = photo;
+      await this.room.addPhoto({ id, messageId, key, width, height });
+    } catch (error) {
+      // No photo may be left behind that nobody can see or remove.
+      await env.PHOTOS.delete(key);
+      if (messageId) await writer.takeDown("chat", messageId);
+      throw error;
+    }
+    return true;
+  }
+
+  /** A photo's bytes, for someone who is in the family at this moment. */
+  async photo(id: string) {
+    const found = this.state.photos.find((photo) => photo.id === id);
+    if (!found || this.isReported(found.messageId)) return null;
+    if (!(await this.lit.membership()).joined) return null;
+    return env.PHOTOS.get(found.key);
+  }
+
+  /** Whether this person reported it, and so doesn't see it any more. */
+  private isReported = (messageId: string) =>
+    this.state.reports.some(
+      (report) => report.messageId === messageId && report.by === this.me?.id,
+    );
+
+  /** Their one reaction to a chat message. Null takes it back. */
+  async react(messageId: string, key: string | null) {
+    await this.writer.react(messageId, key);
+  }
+
+  /** They have had this chat message, and all before it, on their screen. */
+  async seen(messageId: string) {
+    if (!this.me) throw new RefusedError("They gave no name");
+    await this.lit.markSeen(messageId);
+    await this.tell({ seen: { by: this.me.id, messageId } });
+  }
+
+  async remove(kind: MessageKind, messageId: string) {
+    const reported = this.state.reports.some(
+      (report) => report.messageId === messageId && !report.settled,
+    );
+    await this.lit.takeDown(kind, messageId);
+    if (kind === "chat") await this.room.removePhoto(messageId);
+    // Once a parent has taken it down, there is nothing left to look at. One
+    // that its writer removes stays on the parents' list.
+    if (reported && (await this.lit.membership()).isKeeper) {
+      await this.room.settleReport(messageId);
+    }
+  }
+
+  /**
+   * Hides a message for this person and asks the parents to look at it. Only
+   * who, which message and whose it is are kept, never what it says.
+   */
+  async report(kind: MessageKind, messageId: string) {
+    if (!this.me) throw new RefusedError("They gave no name");
+    const messages = await (kind === "chat"
+      ? this.lit.chat(MAX_CHAT)
+      : this.lit.notices());
+    const message = messages.find(({ id }) => id === messageId);
+    if (!message || message.authorId === this.me.id) {
+      throw new RefusedError("Not a message to report");
+    }
+    await this.room.report(kind, messageId, message.authorId, this.me.id);
+  }
+
+  /** A parent has looked at it and leaves it where it is. */
+  async settleReport(messageId: string) {
+    await this.checkIsParent();
+    await this.room.settleReport(messageId);
   }
 
   async setCanWrite(memberId: string, canWrite: boolean) {
+    await this.checkIsParent();
+    if (!(await this.room.setCanWrite(memberId, canWrite))) {
+      throw new RefusedError("Not in this family");
+    }
+  }
+
+  /** A parent lets someone send photos, or stops it. */
+  async setCanSendPhotos(memberId: string, canSendPhotos: boolean) {
+    await this.checkIsParent();
+    if (!(await this.room.setCanSendPhotos(memberId, canSendPhotos))) {
+      throw new RefusedError("Not in this family");
+    }
+  }
+
+  private async checkIsParent() {
     const { isKeeper } = await this.lit.membership();
-    if (!isKeeper || !(await this.room.setCanWrite(memberId, canWrite))) {
-      throw new RefusedError("Only a parent of theirs can do this");
+    if (!isKeeper) throw new RefusedError("Only a parent can do this");
+  }
+
+  private async tell(news: LiveNews) {
+    try {
+      await this.room.tell(news);
+    } catch (error) {
+      // Screens find out for themselves when they next load the room.
+      logger.error("Could not pass on a family's news", error);
     }
   }
 

@@ -9,15 +9,24 @@ import {
 } from "@/lib/family/messages";
 import { ThisDevice } from "./devices";
 import { messageTime } from "./message-item";
+import { MessagePhoto } from "./photo";
+import { Reactions } from "./reactions";
+
+/** A TV is in everyone's sight, so it shows a photo for only this long. */
+const PHOTO_SHOWS_MS = 24 * 60 * 60_000;
+const isRecent = ({ dateCreated }: FamilyMessage) =>
+  Date.now() - new Date(dateCreated).getTime() < PHOTO_SHOWS_MS;
 
 function List({
   title,
   empty,
   messages,
+  circle,
 }: {
   title: string;
   empty: string;
   messages: FamilyMessage[];
+  circle: FamilyRoomView["circle"];
 }) {
   return (
     <section className="min-w-0 flex-1 space-y-[2vmin]">
@@ -35,9 +44,16 @@ function List({
               </span>
               <time dateTime={message.dateCreated}>{messageTime(message)}</time>
             </div>
+            {isRecent(message) && (
+              <MessagePhoto
+                message={message}
+                className="my-[1vmin] max-h-[45vmin] rounded-xl"
+              />
+            )}
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
               {message.text}
             </p>
+            <Reactions message={message} circle={circle} className="gap-x-3" />
           </li>
         ))}
       </ul>
@@ -98,11 +114,13 @@ export function TvMessages({
               title="Board"
               empty="Nothing on the board yet."
               messages={room.notices}
+              circle={room.circle}
             />
             <List
               title="Chat"
               empty="No messages yet."
               messages={[...room.chat].reverse()}
+              circle={room.circle}
             />
           </div>
         )}

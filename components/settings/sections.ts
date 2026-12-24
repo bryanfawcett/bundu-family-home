@@ -24,6 +24,10 @@ export type SettingsSection =
 export type SignInSection = "two-step" | "passkeys";
 export type AnySection = SettingsSection | SignInSection;
 
+/** Settings, open at one of its sections. */
+export const settingsPath = (section: SettingsSection) =>
+  `${DISPLAY_PATH}?settings=${section}`;
+
 const SCREEN: PageSection<SettingsSection>[] = [
   { id: "theme", label: "Theme", icon: Palette },
   { id: "display", label: "Display", icon: Monitor },
@@ -61,7 +65,7 @@ export function browserGroups(
   const settings = (section: PageSection<SettingsSection>) =>
     on === "settings"
       ? section
-      : { ...section, href: `${DISPLAY_PATH}?settings=${section.id}` };
+      : { ...section, href: settingsPath(section.id) };
   const signIn = {
     label: "Your sign-in",
     sections: SIGN_IN.map((section) => ({
