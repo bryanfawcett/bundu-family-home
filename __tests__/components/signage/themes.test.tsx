@@ -65,6 +65,36 @@ it("remembers the theme, and drops one it doesn't have", async () => {
   expect(knownTheme(undefined)).toBe("mzizi");
 });
 
+it.each(["african-christmas", "new-year"] as const)(
+  "has every picture %s asks for",
+  (theme) => {
+    // All the fireworks go up in the first hour of the year.
+    jest.setSystemTime(new Date(2027, 0, 1, 0, 30));
+    act(() => useSignageStore.getState().setTheme(theme));
+    const { container } = render(<SignageDashboard />);
+    const pictures = container.innerHTML.match(/\/themes\/[\w/-]+\.webp/g)!;
+    expect(pictures.length).toBeGreaterThan(20);
+    for (const picture of new Set(pictures)) {
+      expect(existsSync(join(process.cwd(), "public", picture))).toBe(true);
+    }
+  },
+);
+
+it("counts down to midnight, then wishes everyone a happy New Year", () => {
+  jest.setSystemTime(new Date(2026, 11, 31, 23, 59, 58));
+  act(() => useSignageStore.getState().setTheme("new-year"));
+  render(<SignageDashboard />);
+  // Upright and wide screens each have their own place for the countdown.
+  expect(screen.getAllByText("1 sleep to 2027")).toHaveLength(2);
+  expect(screen.getAllByText("2")).toHaveLength(2);
+  expect(screen.getAllByTestId("firework")).toHaveLength(2);
+  act(() => jest.advanceTimersByTime(3000));
+  expect(screen.getAllByText("Happy New Year")).toHaveLength(2);
+  expect(screen.getAllByText("Goredzva rakanaka")).toHaveLength(2);
+  expect(screen.queryByText("1 sleep to 2027")).toBeNull();
+  expect(screen.getAllByTestId("firework").length).toBeGreaterThan(2);
+});
+
 describe("African Christmas", () => {
   beforeEach(() =>
     act(() => useSignageStore.getState().setTheme("african-christmas")),
@@ -86,15 +116,6 @@ describe("African Christmas", () => {
     ).toBeVisible();
     press("ArrowDown");
     expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
-  });
-
-  it("has every picture the scene asks for", () => {
-    const { container } = render(<SignageDashboard />);
-    const pictures = container.innerHTML.match(/\/themes\/[\w/-]+\.webp/g)!;
-    expect(pictures.length).toBeGreaterThan(20);
-    for (const picture of new Set(pictures)) {
-      expect(existsSync(join(process.cwd(), "public", picture))).toBe(true);
-    }
   });
 
   it("gives OK back to settings when nobody has pressed a key", () => {

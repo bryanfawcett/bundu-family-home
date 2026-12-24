@@ -8,6 +8,11 @@ import {
   ChristmasTree,
 } from "./african-christmas/christmas-tree";
 import { SavannaScene } from "./african-christmas/savanna-scene";
+import {
+  NewYearCountdown,
+  NewYearCountdownOnPhone,
+} from "./new-year/countdown";
+import { FallsScene } from "./new-year/falls-scene";
 
 interface ThemeParts {
   /** Fills the screen behind the widgets. */
@@ -36,5 +41,10 @@ export const THEME_PARTS: Record<ThemeId, ThemeParts> = {
     DateNote: ChristmasCountdown,
     UnderClock: ChristmasQuests,
     Picture: ChristmasTree,
+  },
+  "new-year": {
+    Backdrop: FallsScene,
+    UnderClock: NewYearCountdownOnPhone,
+    Picture: NewYearCountdown,
   },
 };

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { place, sceneParts, type StripPosition } from "../scene";
 
 /**
  * The backdrop: a stormy December dusk on the Zambezi. Elephants and giraffes
@@ -9,52 +10,7 @@ import type { CSSProperties } from "react";
  * how the pictures were made, and theme.css holds the movement.
  */
 
-const picture = (name: string) => `url(/themes/african-christmas/${name}.webp)`;
-
-const place = (x: number, y: number, width: number, height: number) => ({
-  left: `${x / 19.2}%`,
-  top: `${y / 10.8}%`,
-  width: `${width / 19.2}%`,
-  height: `${height / 10.8}%`,
-});
-
-const size = (width: number, height: number) => ({
-  width: `calc(var(--w) * ${width / 19.2})`,
-  height: `calc(var(--w) * ${height / 19.2})`,
-});
-
-type Box = [x: number, y: number, width: number, height: number];
-
-function Layer({
-  name,
-  box = [0, 0, 1920, 1080],
-  motion,
-  style,
-}: {
-  name: string;
-  box?: Box;
-  motion?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <span
-      className={motion}
-      style={{ ...place(...box), backgroundImage: picture(name), ...style }}
-    />
-  );
-}
-
-interface SpriteProps {
-  name: "elephant" | "giraffe" | "egret";
-  /** Position inside the group, in painting pixels. */
-  x: number;
-  y?: number;
-  scale?: number;
-  /** Seconds for one full stride or wing beat. */
-  beat: number;
-  /** Where in the beat this one starts, so that a group never marches. */
-  offset: number;
-}
+const { picture, Layer, Puffs, Strip } = sceneParts("african-christmas");
 
 const FRAMES = {
   elephant: { count: 16, width: 240, height: 156 },
@@ -62,28 +18,11 @@ const FRAMES = {
   egret: { count: 10, width: 96, height: 80 },
 };
 
-function Sprite({ name, x, y = 0, scale = 1, beat, offset }: SpriteProps) {
-  const { count, width, height } = FRAMES[name];
-  return (
-    <span
-      className="sprite"
-      style={{
-        ...size(width * scale, height * scale),
-        left: `calc(var(--w) * ${x / 19.2})`,
-        bottom: `calc(var(--w) * ${y / 19.2})`,
-      }}
-    >
-      <span
-        style={{
-          width: `${count * 100}%`,
-          backgroundImage: picture(name),
-          animationDuration: `${beat}s`,
-          animationDelay: `${-offset * beat}s`,
-          animationTimingFunction: `steps(${count})`,
-        }}
-      />
-    </span>
-  );
+function Sprite({
+  name,
+  ...position
+}: StripPosition & { name: keyof typeof FRAMES }) {
+  return <Strip name={name} {...FRAMES[name]} {...position} />;
 }
 
 /** A group that walks across, left to right, then leaves the scene a while. */
@@ -117,35 +56,6 @@ function Walkers({
       {children}
     </span>
   );
-}
-
-/** Rising mist or smoke: a few puffs that follow each other. */
-function Puffs({
-  box: [x, y, width],
-  count,
-  seconds,
-  thick,
-}: {
-  box: [x: number, y: number, width: number];
-  count: number;
-  seconds: number;
-  thick: number;
-}) {
-  return Array.from({ length: count }, (_, i) => (
-    <Layer
-      key={i}
-      name="spray"
-      box={[x + ((i * 37) % 23), y - width, width, width]}
-      motion="puff"
-      style={
-        {
-          "--thick": thick,
-          animationDuration: `${seconds}s`,
-          animationDelay: `${(-i * seconds) / count}s`,
-        } as CSSProperties
-      }
-    />
-  ));
 }
 
 const EGRETS = [
@@ -183,7 +93,13 @@ export function SavannaScene() {
         <span className="flash" style={place(1383, 153, 494, 454)}>
           <span style={{ backgroundImage: picture("flash") }} />
         </span>
-        <Puffs box={[690, 668, 190]} count={5} seconds={24} thick={0.95} />
+        <Puffs
+          name="spray"
+          box={[690, 668, 190]}
+          count={5}
+          seconds={24}
+          thick={0.95}
+        />
         <Layer name="eagle" box={[1130, 190, 84, 35]} motion="eagle" />
         <span className="flock" style={{ ...place(0, 150, 210, 160) }}>
           {EGRETS.map(([x, y, scale], i) => (
@@ -221,7 +137,13 @@ export function SavannaScene() {
           <Sprite name="giraffe" x={0} scale={0.66} beat={2.3} offset={0.55} />
         </Walkers>
         <Layer name="village" box={[1390, 680, 441, 211]} />
-        <Puffs box={[1608, 712, 60]} count={3} seconds={11} thick={0.7} />
+        <Puffs
+          name="spray"
+          box={[1608, 712, 60]}
+          count={3}
+          seconds={11}
+          thick={0.7}
+        />
         <Walkers ground={872} seconds={128} start={44} rest={36}>
           <Sprite name="elephant" x={400} beat={2.5} offset={0} />
           <Sprite
