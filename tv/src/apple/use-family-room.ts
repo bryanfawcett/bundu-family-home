@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { HOME_ORIGIN } from "../home";
+import { LIVE_PATH } from "../../../lib/family/messages";
+import { openLiveSocket } from "../live-socket";
 import { fetchFamilyRoom } from "./api";
 import type { FamilyRoom } from "./family";
 import { SAMPLE } from "./sample";
 
-const LIVE_URL = `${HOME_ORIGIN.replace(/^http/, "ws")}/api/family/live`;
 /** Catches anything a live connection missed without noticing. */
 const BACKSTOP_MS = 60_000;
 const MAX_RECONNECT_MS = 60_000;
@@ -40,23 +40,19 @@ export function useFamilyRoom(
     };
     const connect = () => {
       if (stopped || SAMPLE) return;
-      // The site only answers its own pages, which a browser vouches for.
-      // @ts-expect-error React Native's types leave out these options.
-      socket = new WebSocket(LIVE_URL, null, {
-        headers: { origin: HOME_ORIGIN },
-      }) as WebSocket;
-      socket.onopen = () => {
+      socket = openLiveSocket(LIVE_PATH);
+      socket.addEventListener("open", () => {
         delay = 1000;
         void look();
-      };
-      socket.onmessage = () => void look();
-      socket.onclose = () => {
+      });
+      socket.addEventListener("message", () => void look());
+      socket.addEventListener("close", () => {
         if (stopped) return;
         // Looking first also renews an expired sign-in, which the live
         // connection can't do for itself.
         timer = setTimeout(() => void look().then(connect), delay);
         delay = Math.min(delay * 2, MAX_RECONNECT_MS);
-      };
+      });
     };
 
     void look().then(connect);
