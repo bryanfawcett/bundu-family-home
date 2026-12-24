@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  AppState,
   BackHandler,
   Linking,
   Pressable,
@@ -17,7 +18,6 @@ import {
 } from "react-native";
 import { RTCView } from "react-native-webrtc";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import Camera from "lucide-react-native/icons/camera";
 import CameraOff from "lucide-react-native/icons/camera-off";
 import Mic from "lucide-react-native/icons/mic";
@@ -42,8 +42,8 @@ import { readCaller, saveCaller } from "./storage";
 
 /** The family call, as on the website (components/calls/phone-call.tsx). */
 
-const AWAKE = "call";
 const GAP = 8;
+const CAMERA_WAIT = 5_000;
 /** The red of the website's Leave button. */
 const LEAVE = "#b91c1c";
 
@@ -61,9 +61,11 @@ interface Caller {
 function Picture({
   media,
   mirrored,
+  onSeen,
 }: {
   media: MediaStream;
   mirrored?: boolean;
+  onSeen?: () => void;
 }) {
   // The address of a stream is React Native's own way to show it.
   const { toURL } = media as MediaStream & { toURL: () => string };
@@ -72,6 +74,7 @@ function Picture({
       streamURL={toURL.call(media)}
       objectFit="cover"
       mirror={mirrored}
+      onDimensionsChange={onSeen}
       style={StyleSheet.absoluteFill}
     />
   );
@@ -107,6 +110,20 @@ function Lobby({
     return () => void (here.current = false);
   }, []);
 
+  // A camera that another app holds opens without a word, and stays black.
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!media || seen) return;
+    const wait = setTimeout(
+      () =>
+        setProblem(
+          "Your picture isn't showing. Close other apps that use the camera, then come back to this page. You can also join without it.",
+        ),
+      CAMERA_WAIT,
+    );
+    return () => clearTimeout(wait);
+  }, [media, seen]);
+
   const turnOn = async () => {
     setAsking(true);
     setProblem("");
@@ -138,7 +155,14 @@ function Lobby({
       <PageTitle>Family call</PageTitle>
       <View style={[styles.preview, { backgroundColor: colours.open }]}>
         {media ? (
-          <Picture media={media} mirrored />
+          <Picture
+            media={media}
+            mirrored
+            onSeen={() => {
+              setSeen(true);
+              setProblem("");
+            }}
+          />
         ) : (
           <Words style={styles.centred}>Nobody can see or hear you yet.</Words>
         )}
@@ -296,10 +320,12 @@ function useCall(caller: Caller, onSignedOut: () => void) {
 
 function OnCall({
   caller,
+  keepScreenOn,
   onLeave,
   onSignedOut,
 }: {
   caller: Caller;
+  keepScreenOn: boolean;
   onLeave: (notice?: string) => void;
   onSignedOut: () => void;
 }) {
@@ -310,11 +336,16 @@ function OnCall({
   const [cameraOn, setCameraOn] = useState(true);
   const { status, roster, id, streams } = call;
 
-  useEffect(startSound, []);
+  useEffect(() => startSound(keepScreenOn), [keepScreenOn]);
+  // Phones take the camera from an app that isn't showing, and Android never
+  // gives it back by itself. The others see the name until then.
   useEffect(() => {
-    void activateKeepAwakeAsync(AWAKE);
-    return () => void deactivateKeepAwake(AWAKE);
-  }, []);
+    const change = AppState.addEventListener("change", (state) => {
+      if (state === "background") client?.setDevices(micOn, false);
+      if (state === "active") client?.setDevices(micOn, cameraOn);
+    });
+    return () => change.remove();
+  }, [client, micOn, cameraOn]);
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       onLeave();
@@ -400,11 +431,13 @@ function OnCall({
 
 export function CallScreen({
   name,
+  keepScreenOn,
   onCall,
   onSignedOut,
 }: {
   /** What the family calls whoever is signed in. */
   name: string;
+  keepScreenOn: boolean;
   /** A call takes the whole screen, without the navigation. */
   onCall: (on: boolean) => void;
   onSignedOut: () => void;
@@ -434,7 +467,12 @@ export function CallScreen({
 
   return joined ? (
     <DarkColours>
-      <OnCall caller={joined} onLeave={leave} onSignedOut={onSignedOut} />
+      <OnCall
+        caller={joined}
+        keepScreenOn={keepScreenOn}
+        onLeave={leave}
+        onSignedOut={onSignedOut}
+      />
     </DarkColours>
   ) : (
     <Lobby

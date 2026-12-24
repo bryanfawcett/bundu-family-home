@@ -190,8 +190,7 @@ function SignedIn({
     if (!preferences.keepScreenOn) return;
     void activateKeepAwakeAsync();
     return () => void deactivateKeepAwake();
-    // The end of a call also lets the screen sleep, so ask again after one.
-  }, [preferences.keepScreenOn, onCall]);
+  }, [preferences.keepScreenOn]);
 
   // Back goes to Home first, and leaves only from there.
   useEffect(() => {
@@ -290,6 +289,7 @@ function SignedIn({
             {page === "call" && (
               <CallScreen
                 name={status.data?.name ?? ""}
+                keepScreenOn={preferences.keepScreenOn}
                 onCall={setOnCall}
                 onSignedOut={onSignedOut}
               />

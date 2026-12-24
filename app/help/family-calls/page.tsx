@@ -74,6 +74,10 @@ export default function FamilyCallsGuide() {
           Two devices on the call in the same room can hear each other. Share
           one device, press Mute on the other, or use headphones.
         </p>
+        <p>
+          In the app, headphones need a cable for now. With Bluetooth
+          headphones, the sound comes from the phone or tablet itself.
+        </p>
       </Section>
 
       <Section title="For parents">

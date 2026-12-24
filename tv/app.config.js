@@ -35,7 +35,7 @@ const MICROPHONE =
   "Your family hears you while you are on a family call, and only then.";
 
 /**
- * TVs have no camera, microphone or Bluetooth headset. Google Play would hide
+ * TVs have no camera or microphone. Google Play would hide
  * the app from them, because asking for a permission implies needing the part.
  */
 const withOptionalHardware = (config) =>
@@ -48,7 +48,6 @@ const withOptionalHardware = (config) =>
       "camera.autofocus",
       "camera.front",
       "microphone",
-      "bluetooth",
     ]) {
       features.push({
         $: {
@@ -84,6 +83,8 @@ module.exports = ({ config }) => ({
       "android.permission.RECORD_AUDIO",
       "android.permission.MODIFY_AUDIO_SETTINGS",
       "android.permission.ACCESS_NETWORK_STATE",
+      // The call's sound library holds the phone awake, and crashes without it.
+      "android.permission.WAKE_LOCK",
     ],
     userInterfaceStyle: "automatic",
     adaptiveIcon: {

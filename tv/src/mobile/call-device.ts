@@ -21,8 +21,10 @@ const MEDIA = {
   video: { facingMode: "user", width: 640, height: 360, frameRate: 24 },
 };
 
+/** Turns the camera off for good. Stopping alone keeps its memory in use. */
 export function stop(media: MediaStream) {
   for (const track of media.getTracks()) track.stop();
+  (media as MediaStream & { release: () => void }).release();
 }
 
 /** Asks for both the first time. Null when the person said no to either. */
@@ -38,10 +40,17 @@ export async function openCamera(): Promise<MediaStream | null> {
   return null;
 }
 
-/** Plays on the loudspeaker, or on headphones when some are plugged in. */
-export function startSound() {
+/**
+ * Plays on the loudspeaker, or on headphones when some are plugged in, and
+ * keeps the screen on. The end of a call lets the screen sleep, so whoever
+ * always keeps it on needs that said again.
+ */
+export function startSound(keepScreenOn: boolean) {
   InCallManager.start({ media: "video" });
-  return () => InCallManager.stop();
+  return () => {
+    InCallManager.stop();
+    if (keepScreenOn) InCallManager.setKeepScreenOn(true);
+  };
 }
 
 export function callDevice(onSignedOut: () => void): CallDevice {
