@@ -19,17 +19,23 @@
 
 Mukoko Home turns a television or a spare display into a family hub. This
 codebase is legacy and is being rebuilt
-([#24](https://github.com/mukoko-dev/mukoko-home/issues/24)); sign-in moves to
-Mukoko (WorkOS) in the rebuild. Until then there is no sign-in here: the
+([#24](https://github.com/mukoko-dev/mukoko-home/issues/24)). The
 retired Stytch, Google OAuth (Photos, Calendar, Tasks) and OpenWeatherMap
 integrations have been removed. The portfolio, device pairing and AI features
-needed a signed-in user, so `/dashboard`, `/settings` and `/setup` show a
+needed the old sign-in, so `/dashboard`, `/settings` and `/setup` show a
 "being rebuilt" page; AI returns via Shamwari in the rebuild.
 
 **The digital wall** (`/signage`) is the product. It shows the clock, weather
 (from weather.mukoko.com), multi-region news headlines, exchange rates and
-a stock ticker. It needs no account or pairing: settings live in the display's
-browser storage. It is built to be left running, unattended, on a wall.
+a stock ticker. Settings live in the display's browser storage. It is built to
+be left running, unattended, on a wall.
+
+**Signing in** comes first. A new device shows a code and a QR code; you approve
+it on your phone and the device opens. Accounts live in WorkOS, and each family
+is one WorkOS organization. `proxy.ts` lets a device in only when its verified
+token was issued to this app and names an organization listed in
+`FAMILY_ORGANIZATION_IDS`. Until `WORKOS_CLIENT_ID` and that list are set, the
+app stays closed.
 
 Stock price history is kept fresh by Vercel cron jobs (`/api/cron/prices`).
 
@@ -50,9 +56,9 @@ says `bundu-family`, and the `*.bundu.family` domains are the previous name.
 | Server state   | TanStack Query                                                  |
 | Relational     | Supabase / PostgreSQL (retiring) — stock price history          |
 | Document store | Apache CouchDB via `nano` — stock metadata                      |
-| Auth           | None until the rebuild (Mukoko / WorkOS, #24)                   |
+| Auth           | WorkOS device sign-in, one organization per family              |
 | AI             | None until the rebuild (Shamwari)                               |
-| Testing        | Jest 30 (jsdom and node) — 6 suites, 30 tests                   |
+| Testing        | Jest 30 (jsdom and node)                                        |
 
 MongoDB was the original store and has been
 removed — there is no `mongoose` or `mongodb` dependency left, and `lib/db/`

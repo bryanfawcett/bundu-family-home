@@ -1,0 +1,46 @@
+import type { NextResponse } from "next/server";
+import type { Tokens } from "./workos";
+
+export const ACCESS_COOKIE = "family_access";
+export const REFRESH_COOKIE = "family_refresh";
+/** Holds the secret half of a sign-in in progress; scripts can't read it. */
+export const DEVICE_COOKIE = "family_device";
+
+/** WorkOS decides when a session ends; the cookie only has to outlive it. */
+const SESSION_MAX_AGE = 60 * 60 * 24 * 365;
+
+const base = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+};
+
+export function setSessionCookies(response: NextResponse, tokens: Tokens) {
+  const options = { ...base, path: "/", maxAge: SESSION_MAX_AGE };
+  response.cookies.set(ACCESS_COOKIE, tokens.accessToken, options);
+  response.cookies.set(REFRESH_COOKIE, tokens.refreshToken, options);
+}
+
+export function clearSessionCookies(response: NextResponse) {
+  response.cookies.delete(ACCESS_COOKIE);
+  response.cookies.delete(REFRESH_COOKIE);
+}
+
+const DEVICE_PATH = "/api/auth/device";
+
+export function setDeviceCookie(
+  response: NextResponse,
+  deviceCode: string,
+  maxAge: number,
+) {
+  response.cookies.set(DEVICE_COOKIE, deviceCode, {
+    ...base,
+    sameSite: "strict",
+    path: DEVICE_PATH,
+    maxAge,
+  });
+}
+
+export function clearDeviceCookie(response: NextResponse) {
+  response.cookies.delete({ name: DEVICE_COOKIE, path: DEVICE_PATH });
+}

@@ -35,9 +35,9 @@ export default function PrivacyPolicyPage() {
               Account Information
             </h3>
             <p className="text-foreground leading-relaxed">
-              Sign-in is being rebuilt and will use your Mukoko account. Until
-              then, Mukoko Home does not create accounts or collect account
-              information.
+              You sign in through WorkOS, which holds your name, email address
+              and the family you belong to. The display keeps your sign-in in
+              secure cookies so that it stays signed in.
             </p>
 
             <h3 className="text-lg font-medium text-foreground mt-4 mb-2">

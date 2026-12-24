@@ -31,4 +31,13 @@ const customJestConfig = {
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-module.exports = createJestConfig(customJestConfig);
+const buildConfig = createJestConfig(customJestConfig);
+module.exports = async () => {
+  const config = await buildConfig();
+  // jose ships only as ES modules, so Jest has to transform it.
+  config.transformIgnorePatterns = [
+    "/node_modules/(?!(?:\\.pnpm/)?jose[@/])",
+    "^.+\\.module\\.(css|sass|scss)$",
+  ];
+  return config;
+};
