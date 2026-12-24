@@ -1,0 +1,127 @@
+import type { CSSProperties } from "react";
+
+/**
+ * What painted theme scenes are built from. Positions are pixels of a
+ * 1920x1080 painting, and scene.css holds the movement.
+ */
+
+type Box = [x: number, y: number, width: number, height: number];
+
+export const place = (x: number, y: number, width: number, height: number) => ({
+  left: `${x / 19.2}%`,
+  top: `${y / 10.8}%`,
+  width: `${width / 19.2}%`,
+  height: `${height / 10.8}%`,
+});
+
+const size = (width: number, height: number) => ({
+  width: `calc(var(--w) * ${width / 19.2})`,
+  height: `calc(var(--w) * ${height / 19.2})`,
+});
+
+export interface StripPosition {
+  /** Position inside the parent, in painting pixels. */
+  x: number;
+  y?: number;
+  scale?: number;
+  /** Seconds for one full pass through the drawings. */
+  beat: number;
+  /** Where in the beat this one starts, so that a group never marches. */
+  offset: number;
+}
+
+/** The building blocks, drawing from one theme's folder of pictures. */
+export function sceneParts(theme: string) {
+  const picture = (name: string) => `url(/themes/${theme}/${name}.webp)`;
+
+  function Layer({
+    name,
+    box = [0, 0, 1920, 1080],
+    motion,
+    style,
+  }: {
+    name: string;
+    box?: Box;
+    motion?: string;
+    style?: CSSProperties;
+  }) {
+    return (
+      <span
+        className={motion}
+        style={{ ...place(...box), backgroundImage: picture(name), ...style }}
+      />
+    );
+  }
+
+  /** A strip of drawings, shown one at a time. */
+  function Strip({
+    name,
+    count,
+    width,
+    height,
+    x,
+    y = 0,
+    scale = 1,
+    beat,
+    offset,
+  }: StripPosition & {
+    name: string;
+    count: number;
+    width: number;
+    height: number;
+  }) {
+    return (
+      <span
+        className="sprite"
+        style={{
+          ...size(width * scale, height * scale),
+          left: `calc(var(--w) * ${x / 19.2})`,
+          bottom: `calc(var(--w) * ${y / 19.2})`,
+        }}
+      >
+        <span
+          style={{
+            width: `${count * 100}%`,
+            backgroundImage: picture(name),
+            animationDuration: `${beat}s`,
+            animationDelay: `${-offset * beat}s`,
+            animationTimingFunction: `steps(${count})`,
+          }}
+        />
+      </span>
+    );
+  }
+
+  /** Rising mist or smoke: a few puffs that follow each other. */
+  function Puffs({
+    name,
+    box: [x, y, width],
+    count,
+    seconds,
+    thick,
+  }: {
+    name: string;
+    box: [x: number, y: number, width: number];
+    count: number;
+    seconds: number;
+    thick: number;
+  }) {
+    return Array.from({ length: count }, (_, i) => (
+      <Layer
+        key={i}
+        name={name}
+        box={[x + ((i * 37) % 23), y - width, width, width]}
+        motion="puff"
+        style={
+          {
+            "--thick": thick,
+            animationDuration: `${seconds}s`,
+            animationDelay: `${(-i * seconds) / count}s`,
+          } as CSSProperties
+        }
+      />
+    ));
+  }
+
+  return { picture, Layer, Strip, Puffs };
+}

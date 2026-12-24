@@ -47,8 +47,11 @@ describe("using the display with a remote", () => {
     const reached = new Set<Element | null>([focused()]);
     for (let i = 0; i < 20; i += 1) {
       const start = focused();
-      press("ArrowRight");
-      reached.add(focused());
+      for (let at = null; at !== focused();) {
+        at = focused();
+        press("ArrowRight");
+        reached.add(focused());
+      }
       if (start instanceof HTMLElement) act(() => start.focus());
       press("ArrowDown");
       reached.add(focused());

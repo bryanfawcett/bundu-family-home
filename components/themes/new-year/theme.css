@@ -1,0 +1,200 @@
+/*
+ * New Year's (lib/themes.ts). It only sets values under its own name, so the
+ * normal look never changes. Colours are Mzizi's, named after their token.
+ */
+[data-theme="new-year"] {
+  --color-display-panel: rgba(26, 0, 51, 0.88); /* tanzanite container, dark */
+  --color-display-muted: #dfc8f2; /* dusk text, dark */
+  --color-display-accent: #ffd740; /* gold, dark */
+
+  --night: #1a0033; /* tanzanite container, dark */
+  --sky: linear-gradient(
+    to bottom,
+    #1a0033 0%,
+    #4527a0 60%
+  ); /* tanzanite container dark, then indigo light */
+  --mango: #ffd740; /* gold, dark */
+  --flame: #ff7043; /* sunset, dark */
+}
+
+/* The water is a tile that slides down behind the lip by its own height */
+.scene .falling {
+  overflow: hidden;
+}
+.scene .falling > span {
+  inset: -100% 0 0;
+  background-size: 100% 50%;
+  background-repeat: repeat-y;
+  animation: fall 2.6s linear infinite;
+}
+.scene .moonbow {
+  animation: moonbow 13s ease-in-out infinite alternate;
+}
+.scene .firelight {
+  animation: firelight 3.1s ease-in-out infinite;
+}
+.scene .bounce {
+  transform-origin: 50% 100%;
+  animation: bounce 1.2s ease-in-out infinite;
+}
+.scene .ember {
+  width: calc(var(--w) * 0.22);
+  height: calc(var(--w) * 0.22);
+  border-radius: 50%;
+  background: radial-gradient(var(--mango) 25%, var(--flame) 45%, transparent);
+  opacity: 0;
+  animation: ember 5s ease-out infinite;
+}
+
+/*
+ * A rocket climbs, bursts, droops and fades in the first fifth of its turn,
+ * then waits. Each burst grows brighter gradually: nothing here may flash.
+ */
+.scene .rocket {
+  left: 48.5%;
+  top: 50%;
+  width: 3%;
+  height: 24%;
+  opacity: 0;
+  animation: rocket 24s linear infinite;
+}
+.scene .burst {
+  inset: 0;
+  opacity: 0;
+  animation: burst 24s linear infinite;
+}
+
+/* Sparks pass behind these words, so the words carry their own night */
+.new-year-sky {
+  text-shadow:
+    0 0 4px var(--night),
+    0 0 8px var(--night),
+    0 0 14px var(--night),
+    0 0 20px var(--night);
+}
+.sky-scrim {
+  position: absolute;
+  top: -9vw;
+  left: 26%;
+  right: 20%;
+  height: 35vw;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--night) 46%, transparent) 70%,
+    transparent
+  );
+}
+
+.new-year-greeting {
+  animation: greeting 900ms ease-out;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(50%);
+  }
+}
+@keyframes moonbow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes firelight {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  22% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.72;
+  }
+  63% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.7;
+  }
+}
+@keyframes bounce {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-5%) rotate(2deg);
+  }
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--w) * var(--drift)), calc(var(--w) * -14));
+  }
+}
+@keyframes rocket {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--w) * 14));
+    animation-timing-function: ease-out;
+  }
+  1% {
+    opacity: 1;
+  }
+  5% {
+    opacity: 0.6;
+    transform: none;
+  }
+  5.6%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes burst {
+  0%,
+  5% {
+    opacity: 0;
+    transform: scale(0.06);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  7.2% {
+    opacity: 1;
+  }
+  11% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: ease-in;
+  }
+  19%,
+  100% {
+    opacity: 0;
+    transform: translateY(9%) scale(1.06);
+  }
+}
+@keyframes greeting {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-year-greeting {
+    animation: none;
+  }
+  .scene .burst,
+  .scene .ember {
+    opacity: 0.8;
+  }
+}
