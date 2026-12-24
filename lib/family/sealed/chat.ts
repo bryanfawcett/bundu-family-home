@@ -106,6 +106,19 @@ const nameOf = ({ person, device }: DeviceName) => `${person}/${device}`;
 const codeOfError = (error: unknown) =>
   error instanceof Error ? error.message : "";
 
+/** The library's errors are codes (seal/src/error.rs). People get words. */
+const WORDS: Record<string, string> = {
+  removed: "A parent took this device out of the locked chat.",
+  not_joined: "A parent has to let this device into the locked chat first.",
+  too_long: "That message is too long.",
+};
+function inWords(error: unknown): unknown {
+  const code = codeOfError(error);
+  if (!/^([a-z_]+$|internal:)/.test(code)) return error;
+  const words = WORDS[code] ?? "The locked chat didn't work. Try again.";
+  return new Error(words, { cause: error });
+}
+
 /** One device's side of the family's sealed chat. */
 export class SealedChat {
   constructor(private readonly kit: SealKit) {}
@@ -205,7 +218,7 @@ export class SealedChat {
     const packages = devices.map((asking) => {
       // The code belongs to these exact keys, so nothing is looked up again.
       if (this.codeFor(asking) !== asking.code || !asking.keyPackage) {
-        throw new Error("damaged");
+        throw new Error("This device's code has changed. Compare it again.");
       }
       return fromBase64(asking.keyPackage);
     });
@@ -250,7 +263,9 @@ export class SealedChat {
     return this.kit.alone(async () => {
       const device = await this.kit.store.device();
       if (device && device.person !== person) await this.kit.store.forgetAll();
-      return run();
+      return run().catch((error) => {
+        throw inWords(error);
+      });
     });
   }
 

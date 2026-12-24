@@ -238,7 +238,9 @@ it("keeps old messages from a new device, and new ones from an old one", async (
   expect(status).toMatchObject({ isIn: false, isOut: true });
   expect(view.chat[1].text).toBe("after");
   expect(view.chat[2]).toMatchObject({ seal: "locked" });
-  await expect(tari.write("still here")).rejects.toThrow("removed");
+  await expect(tari.write("still here")).rejects.toThrow(
+    "A parent took this device out",
+  );
 
   await tari.chat.askAgain();
   await mum.letsIn(tari);

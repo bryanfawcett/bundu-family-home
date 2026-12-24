@@ -23,7 +23,7 @@ import type {
 export const LOCKED_SAMPLE = process.env.EXPO_PUBLIC_SAMPLE === "locked";
 
 export const SAMPLE_PERSON = "Tariro";
-const ZOE = "Zoë";
+const ZOE = "zoe";
 /** A parent takes a while to compare the codes. */
 const PARENT_MS = 15_000;
 
@@ -139,7 +139,7 @@ export async function withZoe(view: FamilyRoomView): Promise<FamilyRoomView> {
     kind: "chat",
     text,
     dateCreated: new Date().toISOString(),
-    author: { id: ZOE, name: ZOE },
+    author: { id: ZOE, name: "Zoë" },
   };
   return { ...view, chat: [...view.chat, message] };
 }
