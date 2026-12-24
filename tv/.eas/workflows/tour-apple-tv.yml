@@ -1,33 +1,29 @@
 name: Take pictures of the Apple TV app
 
-# Builds the Apple TV app with made-up data, walks through it with the remote on a
-# simulator, and keeps a picture of every screen. Run it by hand.
+# Walks through the newest `sample` build with the remote on a simulator, and
+# keeps a picture of every screen. Run it by hand, after building that profile.
 on:
   workflow_dispatch: {}
 
 jobs:
-  build:
-    name: Build it with made-up data
-    type: build
-    params:
-      platform: ios
-      profile: sample
   tour:
     name: Walk through every screen
-    needs: [build]
     runs_on: macos-medium
     steps:
       - uses: eas/checkout
-      - uses: eas/download_build
-        id: app
-        with:
-          build_id: ${{ needs.build.outputs.build_id }}
-          extensions: [app]
-      - name: Walk through the app
-        run: ./scripts/tour-apple-tv.sh "${{ steps.app.outputs.artifact_path }}" pictures
+      - name: Get the newest sample build
+        run: |
+          cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+          if [ -d tv ]; then cd tv; fi
+          url=$(npx --yes eas-cli@latest build:list --platform ios --build-profile sample \
+            --status finished --limit 1 --json --non-interactive | jq -r '.[0].artifacts.applicationArchiveUrl')
+          curl -fsSL "$url" -o /tmp/app.tar.gz
+          mkdir -p /tmp/app
+          tar xzf /tmp/app.tar.gz -C /tmp/app
+          ./scripts/tour-apple-tv.sh "$(find /tmp/app -maxdepth 2 -name '*.app' | head -1)" /tmp/pictures
       - uses: eas/upload_artifact
         if: ${{ always() }}
         with:
           type: other
           name: apple-tv-pictures
-          path: pictures/**/*
+          path: /tmp/pictures/*
