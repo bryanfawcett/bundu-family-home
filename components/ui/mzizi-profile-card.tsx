@@ -1,6 +1,6 @@
 "use client";
 
-// From mzizi-registry 4.57.0 (n13-identity). Only the icons, buttons and fields come from here.
+// From mzizi-registry 4.61.0 (n13-identity). Only the icons, buttons and fields come from here.
 
 import * as React from "react";
 
@@ -127,7 +127,10 @@ export function useSaveProgress() {
     progress,
     saving: progress?.kind === "saving",
     run,
-    clear: () => setProgress(undefined),
+    // Does nothing while a change is on its way: its "Saving" must stay until it is done.
+    clear: () => {
+      if (!pending.current) setProgress(undefined);
+    },
   };
 }
 
@@ -314,6 +317,7 @@ export function MziziProfileCard({
                 type="button"
                 data-slot="profile-card-pencil"
                 aria-label="Change your name"
+                disabled={saving}
                 onClick={() => {
                   clear();
                   setDraft(name);

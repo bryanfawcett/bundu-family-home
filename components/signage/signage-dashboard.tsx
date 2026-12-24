@@ -304,7 +304,7 @@ export function SignageDashboard() {
         />
       )}
       {/* The picture goes on behind the bar. */}
-      <AppNav className="bg-none" dark />
+      <AppNav className="[&_[data-slot=mzizi-bottom-nav-fade]]:hidden" dark />
     </div>
   );
 }
