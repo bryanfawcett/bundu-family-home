@@ -45,7 +45,6 @@ beforeEach(() => {
     notices: [],
     circle: [],
     members: [],
-    waiting: [],
   };
   global.WebSocket = Socket as unknown as typeof WebSocket;
   global.fetch = jest.fn(async (url: string, init: RequestInit = {}) => {
@@ -123,18 +122,8 @@ it("explains how to stay safe before someone joins", async () => {
 it("tells someone who is waiting what happens next", async () => {
   room.me = { ...room.me, joined: false, isWaiting: true };
   open();
-  expect(await screen.findByText("Ask a parent to let you in")).toBeVisible();
+  expect(await screen.findByText("A parent goes first")).toBeVisible();
   expect(screen.queryByLabelText("Your name")).toBeNull();
-});
-
-it("shows a parent who is waiting, and lets them in", async () => {
-  room.me.isGuardian = true;
-  room.waiting = [{ id: "user_1", name: "Rudo" }];
-  open();
-  fireEvent.click(await screen.findByRole("button", { name: /People.*1/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Let in Rudo" }));
-  await waitFor(() => expect(sent[0]?.body).toEqual({ id: "user_1" }));
-  expect(sent[0]).toMatchObject({ method: "POST", url: "/api/family/members" });
 });
 
 it("lets a parent turn writing off for a child", async () => {

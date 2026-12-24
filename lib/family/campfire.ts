@@ -100,16 +100,29 @@ async function callApi<T>(
 }
 
 /**
- * Starts a family's circle, with this person as its owner. Its name says
- * nothing about the family, and only people let in can find it at all.
+ * Gives this person their place in the circle that belongs to their WorkOS
+ * organization, starting it if they are its first parent. WorkOS says who is in
+ * the family and who is a parent. Returns null when only a parent can go first.
+ * `circleId` is the one a parent here started before circles had a family.
  */
-export async function startCircle(accessToken: string): Promise<string> {
-  const { _id } = await callApi<Circle>(accessToken, "POST", "circles", {
-    name: "Family",
-    slug: `family-${crypto.randomUUID()}`,
-    circle_type: "secret",
-  });
-  return _id;
+export async function takePlace(
+  accessToken: string,
+  circleId: string | null,
+): Promise<{ circleId: string; personId: string } | null> {
+  try {
+    const { circle, membership } = await callApi<{
+      circle: { _id: string };
+      membership: { memberPersonId: string };
+    }>(accessToken, "PUT", "circles/family", {
+      // It says nothing about which family this is.
+      name: "Family",
+      ...(circleId && { circle_id: circleId }),
+    });
+    return { circleId: circle._id, personId: membership.memberPersonId };
+  } catch (error) {
+    if (error instanceof ConflictError) return null;
+    throw error;
+  }
 }
 
 export class Campfire {
@@ -133,36 +146,13 @@ export class Campfire {
       const joined = viewerMembership?.membershipStatus === "active";
       return {
         joined,
-        isInvited: viewerMembership?.membershipStatus === "invited",
-        role: joined ? viewerMembership.role : null,
         isKeeper: joined && KEEPERS.includes(viewerMembership.role),
       };
     } catch (error) {
       if (!(error instanceof RefusedError)) throw error;
-      // The circle is a secret to anyone who isn't invited.
-      return { joined: false, isInvited: false, role: null, isKeeper: false };
+      // The circle is a secret to anyone who isn't in it.
+      return { joined: false, isKeeper: false };
     }
-  }
-
-  /** The owner makes someone an admin. An admin can only make moderators. */
-  async setRole(personId: string, role: "admin" | "moderator") {
-    const id = encodeURIComponent(personId);
-    await this.call("PUT", `${this.circle}/members/${id}/role`, { role });
-  }
-
-  /** A keeper invites someone, by the account they sign in with. */
-  async invite(userId: string) {
-    await this.call("POST", `${this.circle}/invites`, {
-      workos_user_id: userId,
-    });
-  }
-
-  /** Accepts the invitation, or changes nothing. Returns the person's id. */
-  async join(): Promise<string> {
-    const { membership } = await this.call<{
-      membership: { memberPersonId: string };
-    }>("POST", `${this.circle}/join`);
-    return membership.memberPersonId;
   }
 
   /** The newest chat messages, newest first. */

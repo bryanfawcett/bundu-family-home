@@ -44,20 +44,19 @@ with its own key and the person's own sign-in. The API has to accept this app's
 sign-ins, and the key needs the scopes `circles-read`, `circles-write` and
 `campfire`.
 
-To start a family, someone with the Guardian role in its WorkOS organization opens
-`/family` and gives their name. That makes the circle, with them as its owner. To
-add a person, add them to the WorkOS organization. They open `/family` and give
-their name, and a parent chooses Let in under People. Until then they see nothing.
+WorkOS decides who is in a family. The API gives each WorkOS organization one
+family entity in Mukoko, and that entity owns the circle. Everyone in the
+organization can take their place by giving their name at `/family`, and nobody
+else can. Someone with the Guardian role goes first, because that starts the circle.
 Everyone needs a Mukoko profile for the account they sign in with.
 
-Everyone with the Guardian role is a parent. The first parent's screens let the
-others in and make them admins of the circle by themselves, the next time one is
-open. Taking the role away in WorkOS does not undo that.
+Everyone with the Guardian role is a parent. A changed role, or leaving the
+organization, is noticed within about five minutes of using the app.
 
 Each family also has a Durable Object (`FamilyRoom`), named after its WorkOS
 organization. It tells the family's screens when something changed, and keeps the
-circle's id, the name each person chose, who is waiting to be let in and whose
-writing is turned off. It keeps no messages.
+circle's id, the name each person chose and whose writing is turned off. It keeps
+no messages.
 
 ## Family calls
 
