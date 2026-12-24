@@ -41,7 +41,7 @@ it("keeps the normal look at Christmas until someone picks a theme", () => {
 it("picks a theme with the remote, and goes back", () => {
   render(<SignageDashboard />, { wrapper: Providers });
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-  press("ArrowDown");
+  press("ArrowRight");
   expect(document.activeElement).toHaveTextContent("Mzizi");
   press("ArrowRight");
   expect(document.activeElement).toHaveTextContent("African Christmas");

@@ -26,6 +26,16 @@ function openSettings() {
   fireEvent.click(screen.getByRole("button", { name: /settings/i }));
 }
 
+/** Moves down the list of sections, then into the one that is wanted. */
+function goInto(section: string) {
+  for (let i = 0; i < 5 && focused()?.textContent !== section; i += 1) {
+    press("ArrowDown");
+  }
+  expect(focused()).toHaveTextContent(section);
+  press("ArrowRight");
+}
+const SECTIONS = ["Theme", "Display", "Weather", "Account", "More"];
+
 beforeEach(() => {
   act(() => useSignageStore.getState().resetSettings());
   wakeLock.mockClear();
@@ -39,51 +49,57 @@ describe("using the display with a remote", () => {
     expect(button).toHaveFocus();
     fireEvent.click(button);
     expect(screen.getByRole("dialog", { name: "Settings" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Theme" })).toHaveFocus();
   });
 
-  it("reaches every control with the arrow keys alone", () => {
+  it.each(SECTIONS)("reaches all of %s with the arrow keys alone", (name) => {
     openSettings();
-    const dialog = screen.getByRole("dialog");
+    goInto(name);
+    const column = focused()!.closest("[data-remote-column]")!;
     const reached = new Set<Element | null>([focused()]);
-    for (let i = 0; i < 20; i += 1) {
-      const start = focused();
+    for (let i = 0; i < 8; i += 1) {
+      const start = focused() as HTMLElement;
       for (let at = null; at !== focused();) {
         at = focused();
+        // A text cursor has to be at the end before the arrow leaves the box.
+        if (at instanceof HTMLInputElement) at.setSelectionRange(99, 99);
         press("ArrowRight");
         reached.add(focused());
       }
-      if (start instanceof HTMLElement) act(() => start.focus());
+      act(() => start.focus());
       press("ArrowDown");
       reached.add(focused());
     }
-    // The weather box needs its text cursor at the end before moving right.
-    const box = screen.getByLabelText("Weather location");
-    act(() => box.focus());
-    press("ArrowRight");
-    reached.add(focused());
-
-    for (const control of dialog.querySelectorAll("button, input, a")) {
+    for (const control of column.querySelectorAll("button, input, a")) {
       expect(reached).toContain(control);
     }
+    while (column.contains(focused())) {
+      const at = focused();
+      if (at instanceof HTMLInputElement) at.setSelectionRange(0, 0);
+      press("ArrowLeft");
+      expect(focused()).not.toBe(at);
+    }
+    expect(focused()).toHaveTextContent(name);
   });
 
-  it("stops at the last control and comes back up", () => {
+  it("shows each section on the way past, and stops at both ends", () => {
     openSettings();
-    for (let i = 0; i < 20; i += 1) press("ArrowDown");
-    expect(focused()).toHaveTextContent("Sign out of this family");
-    press("ArrowUp");
-    expect(focused()).not.toHaveTextContent("Sign out of this family");
-    for (let i = 0; i < 20; i += 1) press("ArrowUp");
+    for (const name of SECTIONS) {
+      expect(focused()).toHaveTextContent(name);
+      expect(focused()).toHaveAttribute("aria-current", "true");
+      press("ArrowDown");
+    }
+    expect(focused()).toHaveTextContent("More");
+    for (let i = 0; i < 8; i += 1) press("ArrowUp");
     expect(focused()).toHaveTextContent("Close");
+    press("ArrowDown");
+    expect(focused()).toHaveTextContent("Theme");
   });
 
   it("lands on the chosen clock format", () => {
     act(() => useSignageStore.getState().setClockFormat("24h"));
     openSettings();
-    press("ArrowDown");
-    press("ArrowDown");
-    press("ArrowDown");
+    goInto("Display");
     expect(focused()).toHaveTextContent("24h");
     press("ArrowLeft");
     expect(focused()).toHaveTextContent("12h");
@@ -103,6 +119,7 @@ describe("using the display with a remote", () => {
     const realFetch = global.fetch;
     global.fetch = jest.fn().mockResolvedValue({ json: async () => [] });
     openSettings();
+    goInto("Weather");
     const box = screen.getByLabelText("Weather location");
     fireEvent.change(box, { target: { value: "Nowhere at all" } });
     fireEvent.click(screen.getByRole("button", { name: "Set" }));
@@ -112,6 +129,7 @@ describe("using the display with a remote", () => {
 
   it("does not take letters typed into the weather box as shortcuts", () => {
     openSettings();
+    goInto("Weather");
     const box = screen.getByLabelText("Weather location");
     fireEvent.keyDown(box, { key: "s" });
     expect(screen.getByRole("dialog")).toBeVisible();
@@ -142,6 +160,7 @@ describe("inside the TV app", () => {
     openSettings();
     expect(wakeLock).toHaveBeenLastCalledWith(false);
     expect(messages()).toContainEqual({ type: "keep-awake", on: false });
+    goInto("Display");
     fireEvent.click(screen.getByRole("switch", { name: "Keep the screen on" }));
     expect(wakeLock).toHaveBeenLastCalledWith(true);
     expect(messages().at(-1)).toEqual({ type: "keep-awake", on: true });
@@ -150,7 +169,16 @@ describe("inside the TV app", () => {
   it("hides the full screen button", () => {
     startTvApp();
     openSettings();
+    goInto("Display");
     expect(screen.queryByText(/fullscreen/i)).toBeNull();
+  });
+
+  it("sends people to a phone to change how they sign in", () => {
+    startTvApp();
+    openSettings();
+    goInto("Account");
+    expect(screen.queryByRole("link", { name: "Your profile" })).toBeNull();
+    expect(screen.getByText(/home.bundu.family\/profile/)).toBeVisible();
   });
 });
 
