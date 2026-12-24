@@ -66,8 +66,9 @@ pnpm typecheck
 pnpm prebuild   # writes android/ and ios/, which are not kept in git
 ```
 
-`modules/live-socket` is the live connection of a call on iPhone and iPad. React Native's
-own one stops at TLS 1.2 there, and home.bundu.family accepts nothing older than 1.3.
+`modules/live-socket` is the live connection of the chat and calls on Apple devices. React
+Native's own one stops at TLS 1.2 there, and home.bundu.family accepts nothing older than
+1.3. Open every live connection with `openLiveSocket` in `src/live-socket.ts`.
 
 ## Releasing
 
