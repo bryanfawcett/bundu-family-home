@@ -52,7 +52,7 @@ press "Don’t allow"
 sleep 2
 picture 3-refused
 press "Profile"
-press "Weather"
+press "Place for the weather"
 shows "Allow location in settings"
 picture 4-refused-in-settings
 

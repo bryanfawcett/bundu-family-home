@@ -33,13 +33,13 @@ const ICONS: Record<FoundGroup["title"], Icon> = {
 const PAGES: Partial<Record<Target, Parameters<Open>>> = {
   chat: ["family"],
   theme: ["themes"],
-  display: ["profile", "display"],
-  weather: ["profile", "weather"],
-  support: ["profile", "you"],
+  display: ["settings", "display"],
+  weather: ["settings", "weather"],
+  support: ["settings", "privacy"],
 };
 const SITE: Partial<Record<Target, string>> = {
-  "two-step": "/profile#two-step",
-  passkeys: "/profile#passkeys",
+  "two-step": "/settings#two-step",
+  passkeys: "/settings#passkeys",
   install: "/install",
   privacy: "/privacy",
   themes: "/themes",
