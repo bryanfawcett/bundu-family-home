@@ -288,6 +288,8 @@
 
 ### Fixed
 
+- Messages reach the iPhone, iPad and Apple TV apps at once. Their live connection never
+  opened, so a new message showed up to a minute late.
 - The time shows once in each message in the Android app, not twice.
 - On a touch screen, the button under a form works on the first tap. The bottom bar came
   back in the middle of the tap and took it, when joining the family among others.
