@@ -48,14 +48,17 @@ picture chat-5-photo
 adb shell input keyevent KEYCODE_BACK
 sleep 1
 press "Save one for me" 900
-press "Report"
+# Tariro is a parent, and a parent removes a message instead of reporting it.
+press "Remove"
 sleep 2
-picture chat-6-report
-press "Go back"
+picture chat-6-remove
+press "Keep it"
 press "Block"
 sleep 2
 picture chat-7-block
 press "Go back"
+adb shell input keyevent KEYCODE_BACK
+sleep 1
 press "Write a message"
 adb shell input text "oh%sshit"
 press "Send"
