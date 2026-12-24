@@ -427,3 +427,16 @@ it("shows the board on a TV that nobody gave a name on", async () => {
   expect(await screen.findByText("Cousins on Saturday")).toBeVisible();
   expect(screen.queryByText(/Your phone will ask/)).toBeNull();
 });
+
+it("closes a message's options where scrolling returns a promise", async () => {
+  // As new browsers do. An effect that passes it on crashes the page.
+  Element.prototype.scrollIntoView = jest.fn(() => Promise.resolve()) as never;
+  try {
+    open();
+    await choose("see https://example.com");
+    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    expect(screen.getByLabelText("Write a message")).toHaveFocus();
+  } finally {
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  }
+});

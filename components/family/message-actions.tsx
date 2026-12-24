@@ -40,7 +40,11 @@ export function MessageActions({
   const given = reactionsByKey(message, circle);
 
   // It opens under the message, which may be at the edge of the screen.
-  useEffect(() => boxRef.current?.scrollIntoView?.({ block: "nearest" }), []);
+  // In braces: new browsers return a promise here, which React would take for
+  // the effect's cleanup and call.
+  useEffect(() => {
+    boxRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, []);
 
   const attempt = (done: Promise<void>) => {
     setProblem("");
