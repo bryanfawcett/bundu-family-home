@@ -8,8 +8,18 @@ import {
   type FamilySession,
 } from "@/lib/auth/workos";
 import { logger } from "@/lib/utils/logger";
-import { Campfire, RefusedError, type UnsignedMessage } from "./campfire";
+import {
+  Campfire,
+  NoProfileError,
+  RefusedError,
+  startCircle,
+  type UnsignedMessage,
+} from "./campfire";
 import type { FamilyRoomView, MessageKind } from "./messages";
+import type { RoomState } from "@/worker/family-room";
+
+const NO_PROFILE =
+  "This account has no Mukoko profile yet. Make one in a Mukoko app with the same sign-in, then try again.";
 
 export function reply(body: unknown, status = 200) {
   return NextResponse.json(body, {
@@ -18,42 +28,77 @@ export function reply(body: unknown, status = 200) {
   });
 }
 
+const room = (organizationId: string) =>
+  env.FAMILY_ROOM.getByName(organizationId);
+
 /** The signed-in person's own family, and nobody else's. */
 class Family {
   private readonly userId: string;
-  private readonly campfire: Campfire;
   private readonly room;
+  /** Null until a parent has started the family's circle. */
+  private readonly campfire: Campfire | null;
 
   constructor(
-    { organizationId, userId }: FamilySession,
-    circleId: string,
-    accessToken: string,
+    private readonly session: FamilySession,
+    private readonly state: RoomState,
+    private readonly accessToken: string,
   ) {
-    this.userId = userId;
-    this.campfire = new Campfire(circleId, userId, accessToken);
-    this.room = env.FAMILY_ROOM.getByName(organizationId);
+    this.userId = session.userId;
+    this.room = room(session.organizationId);
+    this.campfire =
+      state.circleId === null ? null : this.campfireOf(state.circleId);
+  }
+
+  private campfireOf(circleId: string) {
+    return new Campfire(circleId, this.userId, this.accessToken);
+  }
+
+  /** The family's campfire, for someone who should already be around it. */
+  private get lit(): Campfire {
+    if (!this.campfire) throw new RefusedError("No circle yet");
+    return this.campfire;
+  }
+
+  private get me() {
+    return this.state.members.find(({ userId }) => userId === this.userId);
   }
 
   async view(chatLimit: number): Promise<FamilyRoomView> {
-    const [{ joined, isKeeper }, members] = await Promise.all([
-      this.campfire.membership(),
-      this.room.members(),
-    ]);
-    const me = members.find(({ userId }) => userId === this.userId);
-    if (!joined || !me) {
+    const waiting = this.state.waiting.find(({ id }) => id === this.userId);
+    const place = await this.campfire?.membership();
+    if (
+      waiting &&
+      (place?.joined || place?.isInvited) &&
+      // A parent has let them in since they gave their name.
+      (await this.join(waiting.name))
+    ) {
+      await this.announce();
+      const state = await this.room.look();
+      return new Family(this.session, state, this.accessToken).view(chatLimit);
+    }
+    const { me } = this;
+    if (!place?.joined || !me) {
       return {
-        me: { id: "", joined: false, isGuardian: false, canWrite: false },
+        me: {
+          id: "",
+          joined: false,
+          isWaiting: waiting !== undefined,
+          isGuardian: false,
+          canWrite: false,
+        },
         chat: [],
         hasEarlierChat: false,
         notices: [],
         circle: [],
         members: [],
+        waiting: [],
       };
     }
     const [chat, notices] = await Promise.all([
-      this.campfire.chat(chatLimit + 1),
-      this.campfire.notices(),
+      this.lit.chat(chatLimit + 1),
+      this.lit.notices(),
     ]);
+    const { members } = this.state;
     const names = new Map(members.map(({ id, name }) => [id, name]));
     const sign = ({ authorId, ...message }: UnsignedMessage) => ({
       ...message,
@@ -63,37 +108,64 @@ class Family {
       me: {
         id: me.id,
         joined: true,
-        isGuardian: isKeeper,
+        isWaiting: false,
+        isGuardian: place.isKeeper,
         canWrite: me.canWrite,
       },
       chat: chat.slice(0, chatLimit).reverse().map(sign),
       hasEarlierChat: chat.length > chatLimit,
       notices: notices.map(sign),
       circle: members.map(({ id, name }) => ({ id, name })),
-      members: isKeeper
+      members: place.isKeeper
         ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
         : [],
+      waiting: place.isKeeper ? this.state.waiting : [],
     };
   }
 
-  /** Agrees to be in the family a parent invited them to, under this name. */
-  async join(name: string) {
-    await this.room.setName(await this.campfire.join(), this.userId, name);
+  /**
+   * Joins the family under this name, or waits for a parent to allow it. The
+   * first parent to do this starts the family's circle. Returns whether they
+   * are in.
+   */
+  async join(name: string): Promise<boolean> {
+    let { campfire } = this;
+    if (!campfire && this.session.isGuardian) {
+      const started = await startCircle(this.accessToken);
+      campfire = this.campfireOf(await this.room.setCircle(started));
+    }
+    try {
+      if (!campfire) throw new RefusedError("No circle yet");
+      await this.room.setName(await campfire.join(), this.userId, name);
+      return true;
+    } catch (error) {
+      if (!(error instanceof RefusedError) || error instanceof NoProfileError) {
+        throw error;
+      }
+      await this.room.wait(this.userId, name);
+      return false;
+    }
+  }
+
+  /** A parent lets in someone who is waiting. The API checks it's a parent. */
+  async letIn(userId: string) {
+    if (!this.state.waiting.some(({ id }) => id === userId)) {
+      throw new RefusedError("Nobody like that is waiting");
+    }
+    await this.lit.invite(userId);
   }
 
   async post(kind: MessageKind, text: string) {
-    const members = await this.room.members();
-    const me = members.find(({ userId }) => userId === this.userId);
-    if (!me?.canWrite) throw new RefusedError("Writing is off");
-    await this.campfire.say(kind, text);
+    if (!this.me?.canWrite) throw new RefusedError("Writing is off");
+    await this.lit.say(kind, text);
   }
 
   remove(kind: MessageKind, messageId: string) {
-    return this.campfire.takeDown(kind, messageId);
+    return this.lit.takeDown(kind, messageId);
   }
 
   async setCanWrite(memberId: string, canWrite: boolean) {
-    const { isKeeper } = await this.campfire.membership();
+    const { isKeeper } = await this.lit.membership();
     if (!isKeeper || !(await this.room.setCanWrite(memberId, canWrite))) {
       throw new RefusedError("Only a parent of theirs can do this");
     }
@@ -130,13 +202,13 @@ export function withFamily(
     if (!config || !accessToken || !session) {
       return reply({ error: "Sign in to continue" }, 401);
     }
-    const circleId = config.circleIds.get(session.organizationId);
-    if (!circleId) {
-      throw new Error("This family has no circle in FAMILY_ORGANIZATION_IDS");
-    }
+    const state = await room(session.organizationId).look();
     try {
-      return await handler(request, new Family(session, circleId, accessToken));
+      return await handler(request, new Family(session, state, accessToken));
     } catch (error) {
+      if (error instanceof NoProfileError) {
+        return reply({ error: NO_PROFILE }, 403);
+      }
       if (!(error instanceof RefusedError)) throw error;
       return reply({ error: refusal }, 403);
     }

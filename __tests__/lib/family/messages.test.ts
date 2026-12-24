@@ -1,32 +1,35 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 import { POST as join } from "@/app/api/family/join/route";
-import { PUT as setMember } from "@/app/api/family/members/route";
+import {
+  POST as addMember,
+  PUT as setMember,
+} from "@/app/api/family/members/route";
 import { DELETE, GET, POST } from "@/app/api/family/messages/route";
 import type { FamilySession } from "@/lib/auth/workos";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import { env, resetRooms, sockets } from "../../cloudflare-workers";
 import { KEY, resetServersApi } from "../../servers-api";
 
-const people: Record<string, FamilySession> = {
-  child: { userId: "user_1", organizationId: "org_a" },
-  parent: { userId: "user_2", organizationId: "org_a" },
-  invited: { userId: "user_3", organizationId: "org_a" },
-  uninvited: { userId: "user_4", organizationId: "org_a" },
-  stranger: { userId: "user_5", organizationId: "org_b" },
-  unlinked: { userId: "user_6", organizationId: "org_c" },
+const PEOPLE: Record<string, [organizationId: string, isGuardian?: boolean]> = {
+  parent: ["org_a", true],
+  child: ["org_a"],
+  newcomer: ["org_a"],
+  "no-profile": ["org_a"],
+  stranger: ["org_b", true],
+  early: ["org_c"],
 };
 
 // The sign-in itself is tested in family-sign-in.test.ts.
 jest.mock("@/lib/auth/workos", () => ({
-  getAuthConfig: () => ({
-    circleIds: new Map([
-      ["org_a", "circle-a"],
-      ["org_b", "circle-b"],
-    ]),
-  }),
-  verifyAccessToken: async (_config: unknown, token: string) =>
-    people[token] ?? null,
+  getAuthConfig: () => ({}),
+  verifyAccessToken: async (
+    _config: unknown,
+    userId: string,
+  ): Promise<FamilySession | null> => {
+    const [organizationId, isGuardian = false] = PEOPLE[userId] ?? [];
+    return organizationId ? { userId, organizationId, isGuardian } : null;
+  },
 }));
 
 type Handler = (request: NextRequest) => Promise<Response>;
@@ -46,20 +49,17 @@ const view = async (who: string, query = ""): Promise<FamilyRoomView> =>
 const write = (who: string, text: unknown, kind = "chat") =>
   call(POST, who, "", { kind, text });
 
+const NAMES: Record<string, string> = { parent: "Mum", child: "Tari" };
+const enter = (who: string) => call(join, who, "", { name: NAMES[who] ?? who });
+const letIn = (who: string, id: string) => call(addMember, who, "", { id });
+
 beforeEach(async () => {
   process.env.SERVERS_API_KEY = KEY;
   resetRooms();
-  resetServersApi({
-    "circle-a": {
-      child: ["member", "active"],
-      parent: ["owner", "active"],
-      invited: ["member", "invited"],
-    },
-    "circle-b": { stranger: ["owner", "active"] },
-  });
-  await call(join, "child", "", { name: "Tari" });
-  await call(join, "parent", "", { name: "Mum" });
-  await call(join, "stranger", "", { name: "Zed" });
+  resetServersApi();
+  for (const who of ["parent", "stranger", "child"]) await enter(who);
+  await letIn("parent", "child");
+  await view("child");
 });
 
 it("shares a message with the family and with no other family", async () => {
@@ -75,15 +75,9 @@ it("shares a message with the family and with no other family", async () => {
 });
 
 it("lets nobody in without a sign-in", async () => {
-  for (const handler of [GET, POST, DELETE, join, setMember]) {
+  for (const handler of [GET, POST, DELETE, join, addMember, setMember]) {
     expect((await call(handler, "nobody")).status).toBe(401);
   }
-});
-
-it("opens nothing for a family with no circle", async () => {
-  const quiet = jest.spyOn(console, "error").mockImplementation();
-  expect((await call(GET, "unlinked")).status).toBe(500);
-  quiet.mockRestore();
 });
 
 it("never signs anyone out because the API refused this app", async () => {
@@ -141,28 +135,58 @@ it("refuses anything that isn't a message", async () => {
 });
 
 describe("joining", () => {
-  it("shows nothing until someone invited accepts, under their name", async () => {
+  it("shows nothing until a parent lets someone in, then opens itself", async () => {
     await write("child", "a secret");
-    const before = await view("invited");
-    expect(before.me.joined).toBe(false);
-    expect(before.chat).toEqual([]);
-    expect((await write("invited", "hi")).status).toBe(403);
     for (const name of ["", " ", undefined, "x".repeat(31)]) {
-      expect((await call(join, "invited", "", { name })).status).toBe(400);
+      expect((await call(join, "newcomer", "", { name })).status).toBe(400);
     }
-    expect((await call(join, "invited", "", { name: "Rudo" })).status).toBe(
-      200,
-    );
-    expect((await view("invited")).chat).toHaveLength(1);
-    expect((await write("invited", "hi")).status).toBe(201);
+    expect((await view("newcomer")).me.isWaiting).toBe(false);
+    await call(join, "newcomer", "", { name: "Rudo" });
+    const before = await view("newcomer");
+    expect(before.me).toMatchObject({ joined: false, isWaiting: true });
+    expect(before.chat).toEqual([]);
+    expect((await write("newcomer", "hi")).status).toBe(403);
+
+    expect((await view("child")).waiting).toEqual([]);
+    const { waiting } = await view("parent");
+    expect(waiting).toEqual([{ id: "newcomer", name: "Rudo" }]);
+    expect((await letIn("parent", waiting[0].id)).status).toBe(200);
+
+    const after = await view("newcomer");
+    expect(after.me).toMatchObject({ joined: true, isWaiting: false });
+    expect(after.chat).toHaveLength(1);
+    expect((await write("newcomer", "hi")).status).toBe(201);
     expect((await view("child")).chat[1].author.name).toBe("Rudo");
+    expect((await view("parent")).waiting).toEqual([]);
   });
 
-  it("is only for people a parent has invited", async () => {
-    const refused = await call(join, "uninvited", "", { name: "Sam" });
+  it("only lets parents let in people who asked their own family", async () => {
+    await enter("newcomer");
+    for (const who of ["child", "newcomer", "stranger"]) {
+      expect((await letIn(who, "newcomer")).status).toBe(403);
+    }
+    expect((await letIn("parent", "someone-else")).status).toBe(403);
+    expect((await view("newcomer")).me.joined).toBe(false);
+  });
+
+  it("waits for a parent to start the family", async () => {
+    await enter("early");
+    expect((await view("early")).me).toMatchObject({
+      joined: false,
+      isWaiting: true,
+    });
+    PEOPLE.late = ["org_c", true];
+    await enter("late");
+    expect((await view("late")).waiting).toEqual([
+      { id: "early", name: "early" },
+    ]);
+  });
+
+  it("says so when the account has no Mukoko profile", async () => {
+    const refused = await enter("no-profile");
     expect(refused.status).toBe(403);
-    expect((await refused.json()).error).toMatch(/Ask a parent/);
-    expect((await view("uninvited")).me.joined).toBe(false);
+    expect((await refused.json()).error).toMatch(/no Mukoko profile/);
+    expect((await view("parent")).waiting).toEqual([]);
   });
 });
 

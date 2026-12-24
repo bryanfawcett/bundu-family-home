@@ -1,6 +1,6 @@
 /**
  * Stands in for the servers API's Circles and Campfire routes, answering as
- * nyuchi-servers-api does. A person's token is just their id here.
+ * nyuchi-servers-api does. A person's token, account and id are the same here.
  */
 interface Member {
   role: string;
@@ -18,22 +18,8 @@ const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
 let count = 0;
 
-/** Each circle's people, as `person: [role, status]`. */
-export function resetServersApi(
-  start: Record<string, Record<string, [string, string]>>,
-) {
+export function resetServersApi() {
   for (const all of [circles, chats, posts]) all.clear();
-  for (const [id, people] of Object.entries(start)) {
-    circles.set(
-      id,
-      new Map(
-        Object.entries(people).map(([person, [role, membershipStatus]]) => [
-          person,
-          { role, membershipStatus },
-        ]),
-      ),
-    );
-  }
 }
 
 const answer = (status: number, body?: unknown) =>
@@ -60,6 +46,15 @@ export async function serversApi(request: Request): Promise<Response> {
   const me = circles.get(circleId)?.get(person);
   const active = me?.membershipStatus === "active";
   const isStaff = active && me.role !== "member";
+  if (person === "no-profile") return answer(403, { code: "person_not_found" });
+  if (!circleId && method === "POST") {
+    const id = `circle-${++count}`;
+    circles.set(
+      id,
+      new Map([[person, { role: "owner", membershipStatus: "active" }]]),
+    );
+    return answer(201, { _id: id });
+  }
   // A secret circle is not there at all for anyone who isn't invited.
   if (!me) return answer(inChat ? 403 : 404, {});
 
@@ -69,6 +64,14 @@ export async function serversApi(request: Request): Promise<Response> {
     return answer(200, { membership: { ...me, memberPersonId: person } });
   }
   if (!active) return answer(403, {});
+  if (part === "invites") {
+    if (!isStaff) return answer(403, {});
+    circles.get(circleId)?.set(body.workos_user_id, {
+      role: "member",
+      membershipStatus: "invited",
+    });
+    return answer(201, {});
+  }
   if (part === "conversation") {
     return answer(200, {
       conversation: { _id: `chat-of-${circleId}` },

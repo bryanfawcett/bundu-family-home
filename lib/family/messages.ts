@@ -17,8 +17,10 @@ export interface FamilyMessage {
 export interface FamilyRoomView {
   me: {
     id: string;
-    /** False until they accept their invitation and say what to call them. */
+    /** False until they say what to call them and a parent lets them in. */
     joined: boolean;
+    /** They have said what to call them, and a parent has yet to let them in. */
+    isWaiting: boolean;
     isGuardian: boolean;
     canWrite: boolean;
   };
@@ -31,6 +33,14 @@ export interface FamilyRoomView {
   circle: { id: string; name: string }[];
   /** The same people, and who may write. Only a parent is told. */
   members: FamilyMember[];
+  /** Who wants to join. Only a parent is told. */
+  waiting: WaitingPerson[];
+}
+
+/** `id` is the account they sign in with. */
+export interface WaitingPerson {
+  id: string;
+  name: string;
 }
 
 export interface FamilyMember {

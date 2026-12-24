@@ -1,15 +1,23 @@
 import { DurableObject, type DurableObjectState } from "cloudflare:workers";
-import type { FamilyMember } from "@/lib/family/messages";
+import type { FamilyMember, WaitingPerson } from "@/lib/family/messages";
 
 interface RoomMember extends FamilyMember {
   /** The account they sign in with. `id` is the person in Mukoko. */
   userId: string;
 }
 
+/** Everything the room knows, for the server only. */
+export interface RoomState {
+  /** The family's circle in Mukoko, once a parent has started it. */
+  circleId: string | null;
+  members: RoomMember[];
+  waiting: WaitingPerson[];
+}
+
 /**
  * What one family's screens share that isn't a message: who is waiting to hear
- * of a change, what the family calls each person, and whose writing a parent
- * has turned off. Every family has its own, named by its WorkOS organization.
+ * of a change, which circle is theirs, what the family calls each person, who
+ * is waiting to be let in, and whose writing a parent has turned off. Every family has its own, named by its WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
 export class FamilyRoom extends DurableObject {
@@ -21,7 +29,15 @@ export class FamilyRoom extends DurableObject {
         user_id TEXT NOT NULL,
         name TEXT NOT NULL,
         can_write INTEGER NOT NULL DEFAULT 1
-      )
+      );
+      CREATE TABLE IF NOT EXISTS waiting (
+        user_id TEXT PRIMARY KEY,
+        name TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS circle (
+        only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
+        id TEXT NOT NULL
+      );
     `);
   }
 
@@ -32,7 +48,47 @@ export class FamilyRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  members(): RoomMember[] {
+  look(): RoomState {
+    return {
+      circleId: this.circleId(),
+      members: this.members(),
+      waiting: this.ctx.storage.sql
+        .exec<{
+          user_id: string;
+          name: string;
+        }>("SELECT user_id, name FROM waiting ORDER BY name")
+        .toArray()
+        .map(({ user_id, name }) => ({ id: user_id, name })),
+    };
+  }
+
+  private circleId(): string | null {
+    const [circle] = this.ctx.storage.sql
+      .exec<{ id: string }>("SELECT id FROM circle")
+      .toArray();
+    return circle?.id ?? null;
+  }
+
+  /** Two parents may start one at once. The first is kept, and returned. */
+  setCircle(id: string): string {
+    this.ctx.storage.sql.exec(
+      "INSERT INTO circle (only_row, id) VALUES (1, ?) ON CONFLICT DO NOTHING",
+      id,
+    );
+    return this.circleId() ?? id;
+  }
+
+  /** Someone gave their name, and a parent has yet to let them in. */
+  wait(userId: string, name: string) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO waiting (user_id, name) VALUES (?, ?)
+       ON CONFLICT (user_id) DO UPDATE SET name = excluded.name`,
+      userId,
+      name,
+    );
+  }
+
+  private members(): RoomMember[] {
     return this.ctx.storage.sql
       .exec<{
         id: string;
@@ -58,6 +114,7 @@ export class FamilyRoom extends DurableObject {
       userId,
       name,
     );
+    this.ctx.storage.sql.exec("DELETE FROM waiting WHERE user_id = ?", userId);
   }
 
   /** A parent turns writing off or on for someone. Reading always stays on. */

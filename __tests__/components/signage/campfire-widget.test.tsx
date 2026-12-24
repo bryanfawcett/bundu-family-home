@@ -8,12 +8,19 @@ const rudo = { id: "2", name: "Rudo" };
 
 function show(room: Partial<FamilyRoomView>) {
   const view: FamilyRoomView = {
-    me: { id: "1", joined: true, isGuardian: false, canWrite: true },
+    me: {
+      id: "1",
+      joined: true,
+      isWaiting: false,
+      isGuardian: false,
+      canWrite: true,
+    },
     chat: [],
     hasEarlierChat: false,
     notices: [],
     circle: [tari, rudo],
     members: [],
+    waiting: [],
     ...room,
   };
   global.fetch = jest.fn(async () => ({

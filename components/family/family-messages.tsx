@@ -17,7 +17,7 @@ import { Composer } from "./composer";
 import { JoinForm } from "./join-form";
 import { MessageItem } from "./message-item";
 import { TvMessages } from "./tv-messages";
-import { WhoCanWrite } from "./who-can-write";
+import { People } from "./people";
 
 type Tab = MessageKind | "people";
 
@@ -116,6 +116,12 @@ export function FamilyMessages() {
                   className="flex-1 rounded-full text-lg"
                 >
                   {label}
+                  {id === "people" && room.waiting.length > 0 && (
+                    <span>
+                      {room.waiting.length}
+                      <span className="sr-only"> waiting</span>
+                    </span>
+                  )}
                 </Button>
               ),
             )}
@@ -135,10 +141,21 @@ export function FamilyMessages() {
               ? "Can't load your family's messages. Trying again soon."
               : "Getting your family's messages"}
           </p>
+        ) : room.me.isWaiting ? (
+          <div
+            role="status"
+            className="mx-auto max-w-lg space-y-3 p-8 text-center text-lg"
+          >
+            <h2 className="text-2xl">Ask a parent to let you in</h2>
+            <p>
+              On their phone, they open Family, then People, and choose Let in.
+              This page then opens by itself.
+            </p>
+          </div>
         ) : !room.me.joined ? (
           <JoinForm />
         ) : tab === "people" ? (
-          <WhoCanWrite room={room} />
+          <People room={room} />
         ) : (
           <Conversation
             key={tab}

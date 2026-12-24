@@ -22,17 +22,15 @@ and share prices for a few minutes.
 All are secrets on the Worker (Settings, Variables and Secrets). A deploy fails
 until they are set, and the app stays closed without the first two.
 
-| Name                       | What it is                                                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                                                                   |
-| `FAMILY_ORGANIZATION_IDS`  | The families let in, separated by commas, each as `org_...:<circle id>`: its WorkOS organization and its circle |
-| `SERVERS_API_KEY`          | This app's own key for the servers API                                                                          |
-| `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls                                                            |
-| `REALTIME_APP_SECRET`      | That app's secret                                                                                               |
-| `REALTIME_TURN_KEY_ID`     | Cloudflare TURN key, for networks that block direct video                                                       |
-| `REALTIME_TURN_KEY_SECRET` | That key's secret                                                                                               |
-
-A family listed without a circle can use the display but has no chat or board.
+| Name                       | What it is                                                           |
+| -------------------------- | -------------------------------------------------------------------- |
+| `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                        |
+| `FAMILY_ORGANIZATION_IDS`  | The WorkOS organizations of the families let in, separated by commas |
+| `SERVERS_API_KEY`          | This app's own key for the servers API                               |
+| `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls                 |
+| `REALTIME_APP_SECRET`      | That app's secret                                                    |
+| `REALTIME_TURN_KEY_ID`     | Cloudflare TURN key, for networks that block direct video            |
+| `REALTIME_TURN_KEY_SECRET` | That key's secret                                                    |
 
 `.env.example` lists the optional ones. To add one, declare it under `env` in
 `cloudflare.config.ts` as well as setting it: a Worker sees only what is declared.
@@ -46,14 +44,17 @@ with its own key and the person's own sign-in. The API has to accept this app's
 sign-ins, and the key needs the scopes `circles-read`, `circles-write` and
 `campfire`.
 
-Who is in the family comes from the circle, not from WorkOS, so a new person needs
-an invitation to both. They see nothing until they open `/family`, say what the
-family calls them and accept. The circle's owner, admins and moderators are the
-parents.
+To start a family, someone with the Guardian role in its WorkOS organization opens
+`/family` and gives their name. That makes the circle, with them as its owner. To
+add a person, add them to the WorkOS organization. They open `/family` and give
+their name, and a parent chooses Let in under People. Until then they see nothing.
+Everyone needs a Mukoko profile for the account they sign in with. The circle's
+owner, admins and moderators are the parents.
 
 Each family also has a Durable Object (`FamilyRoom`), named after its WorkOS
 organization. It tells the family's screens when something changed, and keeps the
-name each person chose and whose writing is turned off. It keeps no messages.
+circle's id, the name each person chose, who is waiting to be let in and whose
+writing is turned off. It keeps no messages.
 
 ## Family calls
 

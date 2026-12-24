@@ -27,6 +27,11 @@ export class RefusedError extends Error {
   override name = "RefusedError";
 }
 
+/** They signed in, but Mukoko has no profile for that account. */
+export class NoProfileError extends RefusedError {
+  override name = "NoProfileError";
+}
+
 /** A message whose author is still only an id. */
 export type UnsignedMessage = Omit<FamilyMessage, "author"> & {
   authorId: string;
@@ -48,12 +53,58 @@ interface Post {
 }
 
 interface Circle {
+  _id: string;
   viewerMembership: { role: string; membershipStatus: string } | null;
 }
 
 /** The API leaves the zone off times that it reads back. They are in UTC. */
 const inUtc = (time: string) =>
   /(Z|[+-]\d\d:\d\d)$/.test(time) ? time : `${time}Z`;
+
+async function callApi<T>(
+  accessToken: string,
+  method: string,
+  path: string,
+  body?: object,
+): Promise<T> {
+  // The binding decides where this goes; the host is never looked up.
+  const response = await env.SERVERS_API.fetch(
+    new Request(`https://servers-api/v1/${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "X-Nyuchi-Internal-Key": process.env.SERVERS_API_KEY ?? "",
+        ...(body && { "Content-Type": "application/json" }),
+      },
+      body: body && JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }),
+  );
+  if (response.ok) {
+    return (response.status === 204 ? undefined : await response.json()) as T;
+  }
+  const problem = `Servers API: ${response.status} for ${method} ${path}`;
+  if (response.status !== 403 && response.status !== 404) {
+    throw new Error(problem);
+  }
+  const { code } = await response.json().catch(() => ({}));
+  throw code === "person_not_found"
+    ? new NoProfileError(problem)
+    : new RefusedError(problem);
+}
+
+/**
+ * Starts a family's circle, with this person as its owner. Its name says
+ * nothing about the family, and only people let in can find it at all.
+ */
+export async function startCircle(accessToken: string): Promise<string> {
+  const { _id } = await callApi<Circle>(accessToken, "POST", "circles", {
+    name: "Family",
+    slug: `family-${crypto.randomUUID()}`,
+    circle_type: "secret",
+  });
+  return _id;
+}
 
 export class Campfire {
   private readonly circle: string;
@@ -69,20 +120,28 @@ export class Campfire {
     this.seat = `${this.circle} ${userId}`;
   }
 
-  /** Whether this person is in the circle, and whether they look after it. */
-  async membership(): Promise<{ joined: boolean; isKeeper: boolean }> {
+  /** This person's place in the circle, and whether they look after it. */
+  async membership() {
     try {
       const { viewerMembership } = await this.call<Circle>("GET", this.circle);
       const joined = viewerMembership?.membershipStatus === "active";
       return {
         joined,
+        isInvited: viewerMembership?.membershipStatus === "invited",
         isKeeper: joined && KEEPERS.includes(viewerMembership.role),
       };
     } catch (error) {
       if (!(error instanceof RefusedError)) throw error;
       // The circle is a secret to anyone who isn't invited.
-      return { joined: false, isKeeper: false };
+      return { joined: false, isInvited: false, isKeeper: false };
     }
+  }
+
+  /** A keeper invites someone, by the account they sign in with. */
+  async invite(userId: string) {
+    await this.call("POST", `${this.circle}/invites`, {
+      workos_user_id: userId,
+    });
   }
 
   /** Accepts the invitation, or changes nothing. Returns the person's id. */
@@ -172,28 +231,12 @@ export class Campfire {
     path: string,
     body?: object,
   ): Promise<T> {
-    // The binding decides where this goes; the host is never looked up.
-    const response = await env.SERVERS_API.fetch(
-      new Request(`https://servers-api/v1/${path}`, {
-        method,
-        headers: {
-          Authorization: `Bearer ${this.accessToken}`,
-          "X-Nyuchi-Internal-Key": process.env.SERVERS_API_KEY ?? "",
-          ...(body && { "Content-Type": "application/json" }),
-        },
-        body: body && JSON.stringify(body),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      }),
-    );
-    if (response.ok) {
-      return (response.status === 204 ? undefined : await response.json()) as T;
-    }
-    const problem = `Servers API: ${response.status} for ${method} ${path}`;
-    if (response.status === 403 || response.status === 404) {
+    try {
+      return await callApi<T>(this.accessToken, method, path, body);
+    } catch (error) {
       // Someone who left and came back needs a new seat.
-      seats.delete(this.seat);
-      throw new RefusedError(problem);
+      if (error instanceof RefusedError) seats.delete(this.seat);
+      throw error;
     }
-    throw new Error(problem);
   }
 }
