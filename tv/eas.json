@@ -25,6 +25,13 @@
         "SENTRY_ALLOW_FAILURE": "true"
       }
     },
+    "store-pictures": {
+      "extends": "sample",
+      "env": {
+        "EXPO_PUBLIC_SAMPLE": "store",
+        "SENTRY_ALLOW_FAILURE": "true"
+      }
+    },
     "production": {
       "env": {
         "SENTRY_ALLOW_FAILURE": "true"
