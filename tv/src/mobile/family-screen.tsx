@@ -75,7 +75,7 @@ function JoinForm({ change }: { change: Change }) {
       <View
         style={[
           styles.advice,
-          { backgroundColor: colours.mine, borderColor: colours.mineBorder },
+          { backgroundColor: colours.open, borderColor: colours.border },
         ]}
       >
         <Words bold accessibilityRole="header">
@@ -249,7 +249,7 @@ function Title({
         pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.face, { backgroundColor: colours.mine }]}>
+      <View style={[styles.face, { backgroundColor: colours.open }]}>
         <Users size={22} color={colours.primary} />
       </View>
       <View style={styles.fill}>

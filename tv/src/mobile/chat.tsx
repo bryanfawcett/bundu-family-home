@@ -130,8 +130,8 @@ function Bubble({
           mine
             ? [
                 {
-                  backgroundColor: colours.mine,
-                  borderColor: colours.mineBorder,
+                  backgroundColor: colours.primary,
+                  borderColor: colours.primary,
                 },
                 !first && { borderTopRightRadius: NEAR },
                 !last && { borderBottomRightRadius: NEAR },
@@ -151,12 +151,19 @@ function Bubble({
         )}
         <View style={styles.said}>
           {/* Holding a message picks words to copy, unless it can be removed. */}
-          <Words selectable={!canRemove} style={styles.shrink}>
+          <Words
+            selectable={!canRemove}
+            style={[styles.shrink, mine && { color: colours.onPrimary }]}
+          >
             {message.text}
           </Words>
           {last && (
             <Text
-              style={[styles.time, styles.timeEnd, { color: colours.muted }]}
+              style={[
+                styles.time,
+                styles.timeEnd,
+                { color: mine ? colours.onPrimary : colours.muted },
+              ]}
             >
               {time}
             </Text>
@@ -187,9 +194,7 @@ function Notice({
     <View
       style={[
         styles.noticeCard,
-        mine
-          ? { backgroundColor: colours.mine, borderColor: colours.mineBorder }
-          : { backgroundColor: colours.card, borderColor: colours.border },
+        { backgroundColor: colours.card, borderColor: colours.border },
       ]}
     >
       <View style={styles.noticeTop}>
