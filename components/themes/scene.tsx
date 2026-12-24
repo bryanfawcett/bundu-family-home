@@ -32,11 +32,10 @@ export interface StripPosition {
   offset: number;
 }
 
-/** Someone by the fire. The children bounce. */
+/** Someone by the fire. They sit still: the fire and the weather move. */
 export interface Person {
   name: string;
   box: Box;
-  child?: boolean;
 }
 
 const EMBERS = Array.from({ length: 9 }, (_, i) => ({
@@ -157,20 +156,7 @@ export function sceneParts(theme: PaintedTheme) {
   }
 
   function People({ row }: { row: Person[] }) {
-    return row.map(({ name, box, child }, i) => (
-      <Layer
-        key={name}
-        name={name}
-        box={box}
-        motion={child ? "bounce" : "sway"}
-        style={{
-          animationDelay: `${-i * 0.43}s`,
-          animationDuration: child
-            ? `${1.1 + (i % 3) * 0.12}s`
-            : `${3 + i / 2}s`,
-        }}
-      />
-    ));
+    return row.map((person) => <Layer key={person.name} {...person} />);
   }
 
   return { usePicture, Layer, People, Strip, Puffs };
