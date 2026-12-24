@@ -113,6 +113,9 @@
 
 ### Changed
 
+- The family campfire is in the middle of the display in every theme. Weather and, when
+  it is on, news share the right side. New Year's countdown moves under the clock. On
+  phones the campfire comes right after the clock.
 - A device's place is rounded to about a kilometre before it is kept or looked up.
   Places saved earlier are rounded too. When an internet guess disagrees with the
   device's clock, the scene follows the clock.

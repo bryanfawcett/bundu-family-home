@@ -3,7 +3,6 @@
 import { Flame } from "lucide-react";
 import { useFamilyRoom } from "@/lib/family/use-family-room";
 import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
-import { cn } from "@/lib/utils";
 
 /** More than fit. */
 const MESSAGES_SHOWN = 12;
@@ -20,7 +19,7 @@ const time = new Intl.DateTimeFormat(undefined, {
 function Circle({ people }: { people: FamilyRoomView["circle"] }) {
   const seated = people.slice(0, SEATS);
   return (
-    <div className="relative h-32 w-60 shrink-0 [@container(max-height:16rem)_or_(max-width:18rem)]:hidden">
+    <div className="relative h-32 w-60 shrink-0 [@container(max-height:18rem)_or_(max-width:18rem)]:hidden">
       <Flame
         aria-hidden="true"
         className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 fill-current text-display-accent"
@@ -64,9 +63,9 @@ function Message({ message }: { message: FamilyMessage }) {
 
 /**
  * The family's campfire on the display: who is around it, and what the chat
- * and the board last said. `wide` lays it out as a strip.
+ * and the board last said.
  */
-export function CampfireWidget({ wide = false }: { wide?: boolean }) {
+export function CampfireWidget() {
   const { data: room } = useFamilyRoom();
   if (!room) return null;
   const messages = [...room.chat, ...room.notices]
@@ -75,23 +74,11 @@ export function CampfireWidget({ wide = false }: { wide?: boolean }) {
 
   return (
     // Where there is little room, the messages matter more than the
-    // circle, and a strip too thin to read shows nothing.
-    <div
-      className={cn(
-        "h-full",
-        wide
-          ? "max-md:portrait:[container-type:size]"
-          : "[container-type:size]",
-      )}
-    >
+    // circle, and a panel too thin to read shows nothing.
+    <div className="h-full [container-type:size]">
       <section
         aria-label="Family campfire"
-        className={cn(
-          "flex items-center gap-6 overflow-hidden [@container(max-height:5rem)]:hidden rounded-xl bg-display-panel backdrop-blur-md drop-shadow-lg",
-          wide
-            ? "h-36 px-6 py-2 max-md:portrait:h-full max-md:portrait:flex-col max-md:portrait:py-4"
-            : "h-full flex-col p-6",
-        )}
+        className="flex h-full flex-col items-center gap-6 overflow-hidden rounded-xl bg-display-panel p-6 drop-shadow-lg backdrop-blur-md [@container(max-height:5rem)]:hidden"
       >
         <Circle people={room.circle} />
         {messages.length > 0 ? (

@@ -64,28 +64,16 @@ export function NewsWidget() {
   if (headlines.length === 0 && !isError) return null;
 
   return (
-    <div className="flex h-full w-full flex-col rounded-2xl bg-display-panel p-6 backdrop-blur-md drop-shadow-lg">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-lg font-bold text-display-muted">
+    <div className="flex h-full w-full flex-col rounded-xl bg-display-panel p-5 backdrop-blur-md drop-shadow-lg">
+      {/* The region changes by itself */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 text-lg font-bold text-display-muted">
+        <span className="flex items-center gap-2">
           <Newspaper className="h-5 w-5" />
           News
-        </div>
-        {/* Region indicator (auto-rotates, view-only) */}
-        <div className="flex items-center gap-2">
-          {regions.map((r) => (
-            <span
-              key={r}
-              className={`text-xl transition-opacity ${
-                activeRegion === r ? "text-white/80" : "text-white/20"
-              }`}
-            >
-              {REGION_FLAGS[r]}
-            </span>
-          ))}
-          <span className="text-sm font-semibold text-display-muted">
-            {REGION_LABELS[activeRegion]}
-          </span>
-        </div>
+        </span>
+        <span className="text-base font-semibold">
+          {REGION_FLAGS[activeRegion]} {REGION_LABELS[activeRegion]}
+        </span>
       </div>
       {/* Column-wrapping list: a headline that would only half fit wraps into
           a clipped second column, so the screen never shows a cut-off one. */}
@@ -95,16 +83,16 @@ export function NewsWidget() {
             key={`${headline.region}-${i}`}
             className="w-full shrink-0 rounded-lg bg-white/5 px-3 py-2.5"
           >
-            <div className="line-clamp-2 text-xl font-semibold leading-tight text-white/90">
+            <div className="line-clamp-2 text-lg font-semibold leading-tight text-white/90">
               {headline.title}
             </div>
-            <div className="mt-1 flex items-center gap-2 text-sm font-medium text-display-muted">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm font-medium text-display-muted">
               {headline.source && <span>{headline.source}</span>}
               {headline.publishedAt &&
                 (() => {
                   const timeStr = formatPublishedTime(headline.publishedAt);
                   return timeStr ? (
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1 whitespace-nowrap">
                       <Clock className="h-3 w-3" />
                       {timeStr}
                     </span>
