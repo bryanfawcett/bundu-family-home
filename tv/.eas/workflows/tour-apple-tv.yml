@@ -1,0 +1,33 @@
+name: Take pictures of the Apple TV app
+
+# Builds the Apple TV app with made-up data, walks through it with the remote on a
+# simulator, and keeps a picture of every screen. Run it by hand.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    name: Build it with made-up data
+    type: build
+    params:
+      platform: ios
+      profile: sample
+  tour:
+    name: Walk through every screen
+    needs: [build]
+    runs_on: macos-medium
+    steps:
+      - uses: eas/checkout
+      - uses: eas/download_build
+        id: app
+        with:
+          build_id: ${{ needs.build.outputs.build_id }}
+          extensions: [app]
+      - name: Walk through the app
+        run: ./scripts/tour-apple-tv.sh "${{ steps.app.outputs.artifact_path }}" pictures
+      - uses: eas/upload_artifact
+        if: ${{ always() }}
+        with:
+          type: other
+          name: apple-tv-pictures
+          path: pictures/**/*

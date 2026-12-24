@@ -55,4 +55,5 @@ stay in Expo.
 
 There is no workflow for Apple TV yet. The `preview` profile builds it for the Apple
 TV simulator. The `sample` profile does the same with made-up data, so every screen can
-be tried without a family's account. Installing it on a real Apple TV needs an Apple Developer membership.
+be tried without a family's account. The Expo workflow `.eas/workflows/tour-apple-tv.yml`
+builds that one and saves a picture of every screen. Installing it on a real Apple TV needs an Apple Developer membership.
