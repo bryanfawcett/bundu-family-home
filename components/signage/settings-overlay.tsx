@@ -2,26 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  CircleUser,
-  CloudSun,
-  Info,
-  LogOut,
+  BookOpen,
   Maximize,
-  Monitor,
   Palette,
   ShieldCheck,
+  Smartphone,
   TrendingUp,
-  X,
 } from "lucide-react";
+import { SignedInAs, SignOutRow } from "@/components/settings/account-parts";
 import {
-  MziziSettingsPage,
-  type SettingSection,
-} from "@/components/ui/mzizi-settings-page";
+  browserGroups,
+  PROFILE_PATH,
+  TV_GROUPS,
+  type AnySection,
+  type SettingsSection,
+} from "@/components/settings/sections";
+import { MziziSectionsPage } from "@/components/ui/mzizi-sections-page";
 import {
   ActionRow,
-  BUTTON,
   ChoicePills,
-  INPUT,
   SettingsCard,
   SettingsRows,
   ToggleRow,
@@ -32,42 +31,61 @@ import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { ThemeCards } from "./theme-cards";
 import { WeatherSettings } from "./weather-settings";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
-import { signOut } from "@/lib/auth/sign-out";
 import { useFamilyThemes } from "@/lib/hooks/use-family-themes";
-import { cn } from "@/lib/utils";
+import { INSTALL_PATH } from "@/lib/install/links";
 
-const WIDGET_LABELS: Record<string, string> = {
-  weather: "Weather",
-  clock: "Clock",
-  news: "News Headlines",
-  messages: "Family Campfire",
+const WIDGETS: Record<string, { label: string; description: string }> = {
+  weather: { label: "Weather", description: "The weather at your place." },
+  clock: { label: "Clock", description: "The time and the date." },
+  news: {
+    label: "News Headlines",
+    description: "Not written for children, so it starts off.",
+  },
+  messages: {
+    label: "Family Campfire",
+    description: "The newest messages and notices.",
+  },
 };
 
-const SECTIONS = [
-  { id: "theme", label: "Theme", icon: Palette },
-  { id: "display", label: "Display", icon: Monitor },
-  { id: "weather", label: "Weather", icon: CloudSun },
-  { id: "account", label: "Account", icon: CircleUser },
-  { id: "more", label: "More", icon: Info },
-] as const satisfies SettingSection<string>[];
-
-type SectionId = (typeof SECTIONS)[number]["id"];
+/** Under the heading of the section. */
+const DESCRIPTIONS: Partial<
+  Record<AnySection, { tv: string; browser: string }>
+> = {
+  theme: {
+    // A TV has no files to choose from, so it only says where to go.
+    tv: "Changes how the family home looks on this TV. To add your own, open home.bundu.family/themes on a phone or computer.",
+    browser: "Changes how the family home looks on this screen.",
+  },
+  account: {
+    tv: "To change how you sign in, open home.bundu.family/profile on a phone or computer.",
+    browser: "",
+  },
+};
 
 interface SettingsOverlayProps {
   onClose: () => void;
-  /** Makes the page larger on screens that report more pixels. */
+  /** The one to start on. */
+  first: SettingsSection;
   scale?: number;
 }
 
-export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
+export function SettingsOverlay({
+  onClose,
+  first,
+  scale,
+}: SettingsOverlayProps) {
   const tvApp = useTvApp();
-  const [section, setSection] = useState<SectionId>("theme");
+  const [section, setSection] = useState<AnySection>(first);
   const pageRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   useRemoteNavigation(pageRef);
 
   useEffect(() => {
+    // A phone has no list beside the section, so the heading gets it there.
+    headingRef.current?.focus();
     pageRef.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
-  }, []);
+    // A page that opens on settings finds out only then that it is on a TV.
+  }, [tvApp]);
 
   return (
     <div
@@ -77,34 +95,35 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
       aria-labelledby="settings-title"
       // A bright page would light up a dark living room.
       data-mode={tvApp ? "dark" : undefined}
-      className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background max-md:pb-24"
+      className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background"
     >
-      <div style={{ zoom: scale }}>
-        <MziziSettingsPage
-          title="Settings"
-          titleId="settings-title"
-          sections={[...SECTIONS]}
-          activeSection={section}
-          onSectionChange={setSection}
-          action={
-            <button
-              type="button"
-              data-remote-row
-              onClick={onClose}
-              className={BUTTON.outline}
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-              Close
-            </button>
-          }
-        >
-          {section === "theme" && <ThemeSettings tvApp={tvApp} />}
-          {section === "display" && <DisplaySettings tvApp={tvApp} />}
-          {section === "weather" && <WeatherSettings />}
-          {section === "account" && <AccountSettings tvApp={tvApp} />}
-          {section === "more" && <MoreSettings tvApp={tvApp} />}
-        </MziziSettingsPage>
-      </div>
+      <MziziSectionsPage
+        title="Settings"
+        titleId="settings-title"
+        lead={!tvApp && <SignedInAs />}
+        groups={tvApp ? TV_GROUPS : browserGroups("settings")}
+        active={section}
+        onSectionChange={setSection}
+        open
+        back={{ label: "Profile", href: PROFILE_PATH }}
+        close={{ onSelect: onClose }}
+        footer={!tvApp && <SignOutRow />}
+        description={DESCRIPTIONS[section]?.[tvApp ? "tv" : "browser"]}
+        headingRef={headingRef}
+        scale={scale}
+      >
+        {section === "theme" && <ThemeSettings tvApp={tvApp} />}
+        {section === "display" && <DisplaySettings tvApp={tvApp} />}
+        {section === "weather" && <WeatherSettings />}
+        {section === "account" && (
+          <SettingsCard>
+            <SettingsRows>
+              <SignOutRow />
+            </SettingsRows>
+          </SettingsCard>
+        )}
+        {section === "more" && <MoreSettings tvApp={tvApp} />}
+      </MziziSectionsPage>
     </div>
   );
 }
@@ -114,22 +133,20 @@ function ThemeSettings({ tvApp }: { tvApp: boolean }) {
   const setTheme = useSignageStore((s) => s.setTheme);
   const { data: uploaded = [] } = useFamilyThemes();
   return (
-    <SettingsCard
-      title="Theme"
-      description={
-        // A TV has no files to choose from, so it only says where to go.
-        tvApp
-          ? "Changes how the family home looks on this TV. To add your own, open home.bundu.family/themes on a phone or computer."
-          : "Changes how the family home looks on this screen."
-      }
-    >
+    <>
       <ThemeCards uploaded={uploaded} value={theme} onChange={setTheme} />
       {!tvApp && (
-        <SettingsRows>
-          <ActionRow icon={Palette} label="Add your own theme" href="/themes" />
-        </SettingsRows>
+        <SettingsCard>
+          <SettingsRows>
+            <ActionRow
+              icon={Palette}
+              label="Add your own theme"
+              href="/themes"
+            />
+          </SettingsRows>
+        </SettingsCard>
       )}
-    </SettingsCard>
+    </>
   );
 }
 
@@ -161,7 +178,7 @@ function DisplaySettings({ tvApp }: { tvApp: boolean }) {
           {widgets.map((widget) => (
             <ToggleRow
               key={widget}
-              label={WIDGET_LABELS[widget]}
+              {...WIDGETS[widget]}
               checked={store.widgetVisibility[widget]}
               onChange={() => store.toggleWidget(widget)}
             />
@@ -173,11 +190,13 @@ function DisplaySettings({ tvApp }: { tvApp: boolean }) {
         <SettingsRows>
           <ToggleRow
             label="Screen saver"
+            description="A moving scene with the time, after four quiet minutes."
             checked={screenSaver}
             onChange={() => store.setScreenSaver(!screenSaver)}
           />
           <ToggleRow
             label="Keep the screen on"
+            description="Stops this screen going to sleep while the family home is open."
             checked={keepScreenOn}
             onChange={() => store.setKeepScreenOn(!keepScreenOn)}
           />
@@ -195,37 +214,21 @@ function DisplaySettings({ tvApp }: { tvApp: boolean }) {
   );
 }
 
-function AccountSettings({ tvApp }: { tvApp: boolean }) {
-  return (
-    <SettingsCard
-      title="Account"
-      description={
-        // The whole room shares the account signed in on a TV.
-        tvApp
-          ? "To change how you sign in, open home.bundu.family/profile on a phone or computer."
-          : "See how you sign in, turn two-step sign-in on or off, and remove passkeys."
-      }
-    >
-      <SettingsRows>
-        {!tvApp && (
-          <ActionRow icon={CircleUser} label="Your profile" href="/profile" />
-        )}
-        <ActionRow
-          icon={LogOut}
-          label="Sign out of this family"
-          destructive
-          onSelect={() => void signOut()}
-        />
-      </SettingsRows>
-    </SettingsCard>
-  );
-}
-
 function MoreSettings({ tvApp }: { tvApp: boolean }) {
   return (
     <>
-      <SettingsCard title="More">
+      <SettingsCard>
         <SettingsRows>
+          {!tvApp && (
+            <>
+              <ActionRow
+                icon={Smartphone}
+                label="Install on another device"
+                href={INSTALL_PATH}
+              />
+              <ActionRow icon={BookOpen} label="Guides" href="/help" />
+            </>
+          )}
           <ActionRow
             icon={TrendingUp}
             label="Stocks and exchange rates"
@@ -239,24 +242,27 @@ function MoreSettings({ tvApp }: { tvApp: boolean }) {
         </SettingsRows>
       </SettingsCard>
       {!tvApp && (
-        <SettingsCard title="Keyboard shortcuts">
-          <dl className="space-y-2">
-            {[
-              ["F", "Fullscreen"],
-              ["S", "Settings"],
-              ["Esc", "Close"],
-            ].map(([key, action]) => (
-              <div key={key} className="flex gap-3">
-                <dt className="w-12">
-                  <kbd className="rounded bg-muted px-2 py-1 font-mono">
-                    {key}
-                  </kbd>
-                </dt>
-                <dd>{action}</dd>
-              </div>
-            ))}
-          </dl>
-        </SettingsCard>
+        <div className="max-md:hidden">
+          {" "}
+          <SettingsCard title="Keyboard shortcuts">
+            <dl className="space-y-2">
+              {[
+                ["F", "Fullscreen"],
+                ["S", "Settings"],
+                ["Esc", "Close"],
+              ].map(([key, action]) => (
+                <div key={key} className="flex gap-3">
+                  <dt className="w-12">
+                    <kbd className="rounded bg-muted px-2 py-1 font-mono">
+                      {key}
+                    </kbd>
+                  </dt>
+                  <dd>{action}</dd>
+                </div>
+              ))}
+            </dl>
+          </SettingsCard>
+        </div>
       )}
     </>
   );

@@ -20,6 +20,7 @@ import { themeParts } from "@/components/themes/theme-parts";
 import { AppNav } from "@/components/layout/app-nav";
 import { WidgetOverlay } from "./widget-overlay";
 import { ScreenSaver } from "./screen-saver";
+import { settingsSectionFrom } from "@/components/settings/sections";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
 import { detectSignageLocation } from "@/lib/signage/detect-location";
@@ -51,7 +52,12 @@ export function SignageDashboard() {
   const displayRef = useRef<HTMLDivElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   // The profile page links straight to settings.
-  const askedForSettings = useSearchParams()?.has("settings") ?? false;
+  const params = useSearchParams();
+  const askedForSettings = params?.has("settings") ?? false;
+  // Kept, because the address is cleared straight away.
+  const [firstSection] = useState(() =>
+    settingsSectionFrom(params?.get("settings")),
+  );
   const [showSettings, setShowSettings] = useState(askedForSettings);
   const [idle, setIdle] = useState(false);
   const [scale, setScale] = useState(1);
@@ -250,11 +256,16 @@ export function SignageDashboard() {
       {/* Settings overlay */}
       {showSettings && (
         <SettingsOverlay
+          first={firstSection}
           scale={Math.max(1, scale)}
           onClose={() => setShowSettings(false)}
         />
       )}
-      <AppNav dark={!showSettings} />
+      {/* Settings are under Profile on a phone. */}
+      <AppNav
+        dark={!showSettings}
+        current={showSettings ? "profile" : undefined}
+      />
     </div>
   );
 }

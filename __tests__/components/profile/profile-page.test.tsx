@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
 import { ProfilePage } from "@/components/profile/profile-page";
 
@@ -58,10 +58,17 @@ beforeEach(() => {
   global.fetch = jest.fn(server) as unknown as typeof fetch;
 });
 afterEach(() => {
+  window.location.hash = "";
   global.fetch = realFetch;
 });
 
 const open = () => render(<ProfilePage />, { wrapper: Providers });
+/** jsdom follows a link to a part of the page only after a moment. */
+const goTo = (hash: string) =>
+  act(() => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
 const click = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole("button", { name }));
 const type = async (code: string) => {
@@ -93,13 +100,13 @@ it("turns two-step sign-in on after an emailed code", async () => {
 
 it("asks before it removes a passkey", async () => {
   open();
-  await click("Passkeys (1)");
+  goTo("#passkeys");
   await click(/^Remove the passkey/);
   expect(sent).toEqual([]);
   await click("Remove it");
   await type("123456");
   expect(await screen.findByText("The passkey is removed.")).toBeVisible();
-  expect(await screen.findByText(/You have none/)).toBeVisible();
+  expect(await screen.findByText("You have no passkeys")).toBeVisible();
 });
 
 it("says so when WorkOS can't be reached", async () => {
@@ -109,3 +116,23 @@ it("says so when WorkOS can't be reached", async () => {
     await screen.findByText(/can't be shown/, {}, { timeout: 8000 }),
   ).toBeVisible();
 }, 10_000);
+
+it("moves to the section in the address, and drops what was half done", async () => {
+  open();
+  await click("Turn on");
+  await screen.findByRole("heading", { name: "Confirm it's you" });
+  goTo("#passkeys");
+  expect(screen.getByRole("heading", { name: "Passkeys" })).toHaveFocus();
+  expect(screen.queryByLabelText("Code")).toBeNull();
+  // The layout's "Skip to content" link changes the address too.
+  goTo("#main-content");
+  expect(screen.getByRole("heading", { name: "Passkeys" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Passkeys" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(screen.getByRole("link", { name: "Weather" })).toHaveAttribute(
+    "href",
+    "/signage?settings=weather",
+  );
+});

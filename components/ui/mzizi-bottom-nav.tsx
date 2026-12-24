@@ -23,12 +23,15 @@ interface MziziBottomNavProps {
   items: BottomNavItem[];
   className?: string;
   dark?: boolean;
+  /** The item to mark, where the address belongs to another one. */
+  current?: string;
 }
 
 export function MziziBottomNav({
   items,
   className,
   dark,
+  current,
 }: MziziBottomNavProps) {
   const pathname = usePathname() ?? "";
   return (
@@ -42,7 +45,9 @@ export function MziziBottomNav({
       )}
     >
       {items.map(({ id, label, href, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const active = current
+          ? id === current
+          : pathname === href || pathname.startsWith(`${href}/`);
         return (
           <a
             key={id}
