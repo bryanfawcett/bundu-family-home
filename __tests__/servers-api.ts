@@ -25,6 +25,8 @@ const read = new Map<string, Map<string, string>>();
 export const sessions = new Map<string, { org: string; isGuardian: boolean }>();
 /** What every Mukoko app calls someone. Nobody has said, to begin with. */
 export const sharedNames = new Map<string, string>();
+/** What each person saved, exactly as this app sent it. */
+export const savedAddresses = new Map<string, Record<string, object | null>>();
 export const accounts = new Map<string, string>();
 const families = new Map<string, string>();
 let count = 0;
@@ -36,7 +38,16 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
-  const kept = [circles, chats, posts, read, families, accounts, sharedNames];
+  const kept = [
+    circles,
+    chats,
+    posts,
+    read,
+    families,
+    accounts,
+    sharedNames,
+    savedAddresses,
+  ];
   for (const all of kept) all.clear();
   conflicts = 0;
 }
@@ -82,6 +93,26 @@ export async function serversApi(request: Request): Promise<Response> {
     return answer(200, {
       data: { id: person, name: sharedNames.get(person) ?? null },
     });
+  }
+  if (pathname.startsWith("/v1/identity/person/me/addresses")) {
+    const saved = savedAddresses.get(person) ?? {};
+    if (method === "GET") {
+      return answer(200, {
+        data: {
+          home: null,
+          work: null,
+          ...saved,
+          can_save: person !== "child",
+        },
+      });
+    }
+    if (person === "child") return answer(403, {});
+    const kind = pathname.split("/").at(-1) ?? "";
+    savedAddresses.set(person, {
+      ...saved,
+      [kind]: method === "PUT" ? body : null,
+    });
+    return answer(200, { data: {} });
   }
   if (circleId === "family" && method === "PUT") {
     const session = sessions.get(token);

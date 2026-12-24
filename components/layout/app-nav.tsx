@@ -144,13 +144,11 @@ export function AppNav({
       data-mode={dark ? "dark" : undefined}
       className={cn("mzizi-page contents", className)}
     >
-      {/* TODO(mzizi): with 9 px between them, five names don't fit on a small phone. */}
       <MziziBottomNav
         label="Main"
         items={SECTIONS}
-        activeId={section?.id ?? "none"}
+        activeId={section?.id}
         inFlow={inFlow}
-        className="max-[389px]:gap-0.5 max-[389px]:px-1.5"
       />
     </div>
   );
