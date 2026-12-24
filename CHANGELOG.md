@@ -4,6 +4,13 @@
 
 ### Added
 
+- A screen saver. When nobody has touched a TV for four minutes, the family home
+  becomes a moving picture with the time on it, and any button brings it back. It is
+  on in the TV apps and off in a browser, with a switch in settings. Android TVs that
+  let people choose a screen saver can also pick it from their own list.
+- An Apple TV app, in `tv/`. Apple TV has no web view, so it has its own screens for
+  signing in, the time, weather, news, themes and settings. Family calls, quests,
+  share prices and exchange rates are not in it yet.
 - Family video calls. A phone, tablet or computer joins at `/calls` with its camera
   and microphone, and the TV shows everyone in a grid at `/calls/tv`, reached with
   the remote. Sound stays on the phones, so the TV causes no echo. Calls are never

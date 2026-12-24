@@ -47,8 +47,8 @@ export default function PrivacyPolicyPage() {
             Bundu Family Home is a private home screen for one family&apos;s
             TVs, phones and tablets. It shows the time, weather, news, exchange
             rates and share prices. {siteConfig.legalName} runs it, in the
-            Google TV app and at home.bundu.family. There are no ads and no
-            tracking, and we never sell what we know about you.
+            Google TV and Apple TV apps and at home.bundu.family. There are no
+            ads and no tracking, and we never sell what we know about you.
           </p>
         </header>
 

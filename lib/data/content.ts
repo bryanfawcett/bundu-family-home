@@ -126,6 +126,12 @@ export const helpSections: HelpSection[] = [
   },
   {
     "@type": "WebPageElement",
+    name: "On Your TV",
+    description: "The screen saver, and what each kind of TV can show.",
+    links: [{ href: "/help/tv", label: "Read the Guide" }],
+  },
+  {
+    "@type": "WebPageElement",
     name: "Accounts, Portfolio and Device Pairing",
     description: "Being rebuilt. These return with your Mukoko account.",
     links: [{ href: "/setup", label: "Learn More" }],
