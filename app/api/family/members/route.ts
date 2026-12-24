@@ -9,7 +9,7 @@ export const POST = withFamily(async (request, family) => {
   await family.letIn(id);
   await family.announce();
   return reply({ message: "saved" });
-}, "Only a parent can let someone in, and they need a Mukoko profile first");
+}, "They need a Mukoko profile before you can let them in");
 
 /** PUT /api/family/members {id, canWrite}: a parent turns writing off or on. */
 export const PUT = withFamily(async (request, family) => {
