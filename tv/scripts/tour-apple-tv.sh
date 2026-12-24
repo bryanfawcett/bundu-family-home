@@ -38,6 +38,7 @@ agent open "$id"
 agent snapshot -i || true
 
 launch
+for n in 1 2 3 4; do picture "00-opening-$n" 0; done
 sleep 4
 show
 picture 01-sign-in 4

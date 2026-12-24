@@ -2,7 +2,8 @@ name: Release the TV app
 
 # Starts when GitHub tags a TV app release (.github/workflows/release-tv.yml).
 # Builds that version, then sends it to the testers: Google Play's internal
-# testing track and TestFlight. Expo counts the build numbers, so none is reused.
+# testing track and TestFlight. An app with the wrong icon isn't sent. Expo
+# counts the build numbers, so none is reused.
 on:
   push:
     tags: ["tv-v*"]
@@ -16,9 +17,22 @@ jobs:
     params:
       platform: android
       profile: production
+  check_android:
+    name: Check the pictures in the Google TV app
+    needs: [build_android]
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+      - uses: eas/download_build
+        id: app
+        with:
+          build_id: ${{ needs.build_android.outputs.build_id }}
+          extensions: [aab]
+      - name: Compare the icon with the one in assets
+        run: node scripts/check-pictures.mjs "${{ steps.app.outputs.artifact_path }}"
   submit_android:
     name: Send to Google Play internal testing
-    needs: [build_android]
+    needs: [build_android, check_android]
     type: submit
     params:
       profile: production
@@ -31,9 +45,22 @@ jobs:
     params:
       platform: ios
       profile: production
+  check_ios:
+    name: Check the pictures in the Apple TV app
+    needs: [build_ios]
+    runs_on: macos-medium
+    steps:
+      - uses: eas/checkout
+      - uses: eas/download_build
+        id: app
+        with:
+          build_id: ${{ needs.build_ios.outputs.build_id }}
+          extensions: [ipa]
+      - name: Compare the icon with the one in assets
+        run: node scripts/check-pictures.mjs "${{ steps.app.outputs.artifact_path }}"
   submit_ios:
     name: Send to TestFlight
-    needs: [build_ios]
+    needs: [build_ios, check_ios]
     type: submit
     params:
       profile: production

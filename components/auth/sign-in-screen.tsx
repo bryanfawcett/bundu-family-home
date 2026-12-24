@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ProblemScreen } from "@/components/ui/problem-screen";
 import { rememberFamily } from "@/lib/auth/device-family";
+import { tellTvAppReady } from "@/lib/signage/tv-app";
 
 interface SignInCode {
   userCode: string;
@@ -130,6 +131,10 @@ export function SignInScreen({
     // A new attempt is the only reason to ask for another code.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]);
+
+  useEffect(() => {
+    if (code) tellTvAppReady();
+  }, [code]);
 
   const retry = () => {
     setCode(null);

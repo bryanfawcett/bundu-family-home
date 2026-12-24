@@ -18,12 +18,14 @@ export function isHome(url: string): boolean {
 
 /** The shapes the site sends from lib/signage/tv-app.ts. */
 export type HomeMessage =
+  | { type: "ready" }
   | { type: "settings"; open: boolean }
   | { type: "keep-awake"; on: boolean };
 
 export function readMessage(raw: string): HomeMessage | null {
   try {
     const message = JSON.parse(raw);
+    if (message?.type === "ready") return { type: "ready" };
     if (message?.type === "settings" && typeof message.open === "boolean") {
       return { type: "settings", open: message.open };
     }

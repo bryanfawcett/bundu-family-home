@@ -37,6 +37,7 @@ test("reads only the messages the site is meant to send", () => {
     type: "keep-awake",
     on: false,
   });
+  assert.deepEqual(readMessage('{"type":"ready"}'), { type: "ready" });
   for (const raw of [
     "",
     "null",

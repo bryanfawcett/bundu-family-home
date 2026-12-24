@@ -10,7 +10,7 @@ import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useScreenSaver } from "@/lib/hooks/use-screen-saver";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
-import { tellTvApp } from "@/lib/signage/tv-app";
+import { tellTvApp, tellTvAppReady } from "@/lib/signage/tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
@@ -141,6 +141,8 @@ export function SignageDashboard() {
 
     return () => clearInterval(refreshInterval);
   }, []);
+
+  useEffect(tellTvAppReady, []);
 
   // Keyboard shortcuts
   const handleKeyDown = useCallback(

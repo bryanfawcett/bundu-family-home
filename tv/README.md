@@ -43,12 +43,13 @@ TV hides that list, so there the website's own screen saver is the one people se
 
 ## Apple TV
 
-| What                                   | Where               |
-| -------------------------------------- | ------------------- |
-| Signing in, and moving between screens | `src/app.ios.tsx`   |
-| The screens                            | `src/apple/`        |
-| Icon and top shelf pictures            | `assets/apple-tv/`  |
-| Theme pictures, shared with the site   | `../public/themes/` |
+| What                                   | Where                |
+| -------------------------------------- | -------------------- |
+| Signing in, and moving between screens | `src/app.ios.tsx`    |
+| The screens                            | `src/apple/`         |
+| Icon and top shelf pictures            | `assets/apple-tv/`   |
+| Opening picture, on Google TV too      | `assets/opening.png` |
+| Theme pictures, shared with the site   | `../public/themes/`  |
 
 Apple has no way for an app to replace the Apple TV screen saver, so ours runs while
 the app is open.
