@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import qrcode from "qrcode-generator";
 import { colors } from "../colors";
 import { pollSignIn, startSignIn, type SignInCode } from "./api";
 import { waitForApproval, type Problem } from "./sign-in";
 import { Message } from "./ui";
+import { fonts, Text } from "./text";
 
 const PROBLEMS: Record<Problem, { heading: string; detail: string }> = {
   expired: {
@@ -146,13 +147,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
   },
   steps: { width: 960, gap: 26 },
-  heading: { color: colors.text, fontSize: 68, fontWeight: "600" },
+  heading: { color: colors.text, fontSize: 68, fontFamily: fonts.semibold },
   step: { color: colors.text, fontSize: 36 },
   code: {
     color: colors.text,
-    fontFamily: "Menlo",
+    fontFamily: fonts.code,
     fontSize: 92,
-    fontWeight: "600",
     letterSpacing: 4,
   },
 });

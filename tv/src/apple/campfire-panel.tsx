@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Flame from "lucide-react-native/icons/flame";
 import { colors } from "../colors";
 import type { ClockFormat } from "./clock";
@@ -9,6 +9,7 @@ import {
   seats,
   type FamilyRoom,
 } from "./family";
+import { fonts, Text } from "./text";
 
 const CIRCLE = { width: 420, height: 224 };
 const SEAT = 64;
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.text,
   },
-  initial: { color: colors.dark, fontSize: 30, fontWeight: "600" },
+  initial: { color: colors.dark, fontSize: 30, fontFamily: fonts.semibold },
   messages: {
     flex: 1,
     flexDirection: "column-reverse",
@@ -104,8 +105,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   message: { width: "100%", paddingTop: 20 },
-  name: { color: colors.text, fontSize: 30, fontWeight: "600" },
-  note: { color: colors.muted, fontSize: 24, fontWeight: "400" },
+  name: { color: colors.text, fontSize: 30, fontFamily: fonts.semibold },
+  note: { color: colors.muted, fontSize: 24, fontFamily: fonts.regular },
   text: { color: colors.text, fontSize: 30, lineHeight: 42 },
   empty: { color: colors.muted, fontSize: 30, lineHeight: 45 },
 });

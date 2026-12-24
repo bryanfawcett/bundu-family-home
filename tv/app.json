@@ -73,6 +73,21 @@
           "imageWidth": 160,
           "backgroundColor": "#1a0a2e"
         }
+      ],
+      [
+        "expo-font",
+        {
+          "ios": {
+            "fonts": [
+              "./node_modules/@expo-google-fonts/noto-sans/300Light/NotoSans_300Light.ttf",
+              "./node_modules/@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf",
+              "./node_modules/@expo-google-fonts/noto-sans/500Medium/NotoSans_500Medium.ttf",
+              "./node_modules/@expo-google-fonts/noto-sans/600SemiBold/NotoSans_600SemiBold.ttf",
+              "./node_modules/@expo-google-fonts/noto-serif/700Bold/NotoSerif_700Bold.ttf",
+              "./node_modules/@expo-google-fonts/jetbrains-mono/600SemiBold/JetBrainsMono_600SemiBold.ttf"
+            ]
+          }
+        }
       ]
     ]
   }

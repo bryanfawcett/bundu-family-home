@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { colors } from "../colors";
 import type { Headline, Weather } from "./api";
 import { CampfirePanel } from "./campfire-panel";
-import { dateText, timeText } from "./clock";
+import { dateText, halfText, timeText } from "./clock";
 import type { FamilyRoom } from "./family";
 import { NewsPanel } from "./news-panel";
 import type { Place, Preferences } from "./preferences";
@@ -11,6 +11,7 @@ import { Button } from "./ui";
 import { useIdle } from "./use-remote";
 import { useNow } from "./use-now";
 import { WeatherPanel } from "./weather-panel";
+import { fonts, Text } from "./text";
 
 const HIDE_BUTTON_MS = 3000;
 
@@ -52,7 +53,7 @@ export function Display({
                 </Text>
                 {preferences.clockFormat === "12h" && (
                   <Text style={[styles.half, { color: muted }]}>
-                    {now.getHours() < 12 ? "AM" : "PM"}
+                    {halfText(now)}
                   </Text>
                 )}
               </View>
@@ -123,14 +124,14 @@ const styles = StyleSheet.create({
   hours: {
     color: colors.text,
     fontSize: 160,
-    fontWeight: "200",
+    fontFamily: fonts.light,
     fontVariant: ["tabular-nums"],
   },
-  half: { fontSize: 48, fontWeight: "500" },
-  date: { fontSize: 50, fontWeight: "500" },
+  half: { fontSize: 48, fontFamily: fonts.medium },
+  date: { fontSize: 50, fontFamily: fonts.medium },
   note: {
     fontSize: 38,
-    fontWeight: "600",
+    fontFamily: fonts.semibold,
     marginTop: 8,
   },
   button: { position: "absolute", bottom: 60, alignSelf: "center" },

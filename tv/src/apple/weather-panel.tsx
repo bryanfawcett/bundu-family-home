@@ -1,23 +1,28 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useContext } from "react";
+import { StyleSheet, View } from "react-native";
 import Cloud from "lucide-react-native/icons/cloud";
 import CloudDrizzle from "lucide-react-native/icons/cloud-drizzle";
 import CloudFog from "lucide-react-native/icons/cloud-fog";
 import CloudLightning from "lucide-react-native/icons/cloud-lightning";
+import CloudMoon from "lucide-react-native/icons/cloud-moon";
 import CloudRain from "lucide-react-native/icons/cloud-rain";
 import CloudSnow from "lucide-react-native/icons/cloud-snow";
 import CloudSun from "lucide-react-native/icons/cloud-sun";
+import Moon from "lucide-react-native/icons/moon";
 import Sun from "lucide-react-native/icons/sun";
 import { colors } from "../colors";
 import type { Weather } from "./api";
+import { LightContext } from "./light";
+import { fonts, Text } from "./text";
 
 const FORECAST_DAYS = 5;
 /** When the news needs some of the column. */
 const FORECAST_DAYS_SHORT = 2;
 
 /** Icon for a WMO weather code, as on the site. */
-function iconFor(code: number) {
-  if (code <= 1) return Sun;
-  if (code === 2) return CloudSun;
+function iconFor(code: number, night: boolean) {
+  if (code <= 1) return night ? Moon : Sun;
+  if (code === 2) return night ? CloudMoon : CloudSun;
   if (code === 3) return Cloud;
   if (code <= 48) return CloudFog;
   if (code <= 57) return CloudDrizzle;
@@ -28,8 +33,18 @@ function iconFor(code: number) {
   return CloudLightning;
 }
 
-function Icon({ code, size }: { code: number; size: number }) {
-  const Shape = iconFor(code);
+/** `now` is for the weather outside, where a clear sky at night has a moon. */
+export function WeatherIcon({
+  code,
+  size,
+  now = false,
+}: {
+  code: number;
+  size: number;
+  now?: boolean;
+}) {
+  const night = useContext(LightContext) === "night";
+  const Shape = iconFor(code, now && night);
   return <Shape size={size} color={colors.muted} />;
 }
 
@@ -61,7 +76,7 @@ export function WeatherPanel({
       {weather && (
         <>
           <View style={styles.now}>
-            <Icon code={weather.current.code} size={72} />
+            <WeatherIcon now code={weather.current.code} size={72} />
             <Text style={styles.temperature}>
               {Math.round(weather.current.temp)}°
             </Text>
@@ -77,7 +92,7 @@ export function WeatherPanel({
                 accessibilityLabel={`${day.day}, ${day.condition}, high ${Math.round(day.high)}, low ${Math.round(day.low)}`}
               >
                 <Text style={[styles.text, styles.dayName]}>{day.day}</Text>
-                <Icon code={day.code} size={36} />
+                <WeatherIcon code={day.code} size={36} />
                 <Text style={[styles.text, styles.high]}>
                   {Math.round(day.high)}°
                 </Text>
@@ -93,14 +108,14 @@ export function WeatherPanel({
 
 const styles = StyleSheet.create({
   panel: { padding: 36, borderRadius: 24 },
-  name: { color: colors.text, fontSize: 30, fontWeight: "600" },
+  name: { color: colors.text, fontSize: 30, fontFamily: fonts.semibold },
   now: {
     flexDirection: "row",
     alignItems: "center",
     gap: 24,
     marginVertical: 12,
   },
-  temperature: { color: colors.text, fontSize: 80, fontWeight: "200" },
+  temperature: { color: colors.text, fontSize: 80, fontFamily: fonts.light },
   text: { color: colors.text, fontSize: 28 },
   day: {
     flexDirection: "row",
@@ -111,7 +126,7 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(255, 255, 255, 0.15)",
   },
   dayName: { width: 110 },
-  high: { flex: 1, textAlign: "right", fontWeight: "600" },
+  high: { flex: 1, textAlign: "right", fontFamily: fonts.semibold },
   low: {
     width: 76,
     color: colors.muted,

@@ -1,8 +1,9 @@
 import { useContext, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { countdownAt, newYearAt, sleepsToNewYear } from "../../../lib/new-year";
 import { colors } from "../colors";
 import { LightContext, NIGHT } from "./light";
+import { fonts, Text } from "./text";
 
 const GREETINGS = [
   { language: "sn", text: "Goredzva rakanaka" },
@@ -100,12 +101,12 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 200,
     lineHeight: 210,
-    fontWeight: "200",
+    fontFamily: fonts.light,
     fontVariant: ["tabular-nums"],
   },
   time: { fontSize: 160, lineHeight: 170 },
   smallValue: { fontSize: 160, lineHeight: 170 },
   smallTime: { fontSize: 104, lineHeight: 120 },
-  label: { fontSize: 54, fontWeight: "600" },
+  label: { fontSize: 54, fontFamily: fonts.semibold },
   greeting: { color: colors.text, fontSize: 38, lineHeight: 50 },
 });

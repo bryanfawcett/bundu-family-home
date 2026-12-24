@@ -74,7 +74,7 @@ town() {
   press back
   above=(down)
 }
-# The chosen theme from sunrise to night.
+# The chosen theme from sunrise to night. A test checks the other themes' pictures.
 all_day() {
   town
   picture "$1-1-dawn" 6
@@ -87,13 +87,13 @@ all_day() {
 }
 all_day 05-african-christmas
 theme right right
-all_day 05-northern-christmas
+picture 05-northern-christmas 6
 theme down
-all_day 05-new-year
+picture 05-new-year 6
 theme down right
-all_day 05-uploaded
+picture 05-uploaded 6
 theme
-all_day 05-mzizi
+picture 05-mzizi 6
 theme right
 picture 06-screen-saver 45
 xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/screen-saver.mp4" &

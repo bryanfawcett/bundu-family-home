@@ -27,7 +27,7 @@ describe("GET /api/signage/location", () => {
     expect(await res.json()).toEqual({
       lat: 1.43,
       lon: 103.77,
-      name: "Singapore, SG",
+      name: "Singapore",
       source: "ip",
     });
     expect(res.headers.get("cache-control")).toContain("no-store");

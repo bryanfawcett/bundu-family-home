@@ -34,6 +34,9 @@ export function timeText(now: Date, format: ClockFormat): string {
     : `${hours % 12 || 12}:${minutes}`;
 }
 
+/** Beside the time on a 12-hour clock. */
+export const halfText = (now: Date) => (now.getHours() < 12 ? "AM" : "PM");
+
 export function dateText(now: Date): string {
   return `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 }

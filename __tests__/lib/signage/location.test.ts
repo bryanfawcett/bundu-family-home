@@ -17,7 +17,7 @@ describe("locationFromGeo", () => {
         city: "Maputó",
         country: "MZ",
       }),
-    ).toEqual({ lat: -25.97, lon: 32.57, name: "Maputó, MZ", source: "ip" });
+    ).toEqual({ lat: -25.97, lon: 32.57, name: "Maputó", source: "ip" });
   });
 
   it("names the spot by city or country alone, then generically", () => {
