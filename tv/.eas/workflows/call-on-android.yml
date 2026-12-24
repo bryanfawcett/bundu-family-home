@@ -1,15 +1,16 @@
-name: Take pictures of a call on Android
+name: Try the chat and a call on Android
 
-# Joins a made-up family call with the newest `sample` build on an Android
-# phone emulator, and keeps pictures and the phone's log. Run it by hand, after
-# building that profile. Expo's hosted simulators can't do this: their tools
-# close Android's microphone question before it can be answered.
+# Uses a made-up family's chat, and joins its call, with the newest `sample`
+# build on an Android phone emulator. Keeps pictures and the phone's log. Run it
+# by hand, after building that profile. Expo's hosted simulators can't do this:
+# their tools close Android's microphone question before it can be answered, and
+# can't hold a message.
 on:
   workflow_dispatch: {}
 
 jobs:
   call:
-    name: Join and leave a call
+    name: Chat and call
     runs_on: linux-medium-nested-virtualization
     image: latest
     steps:
@@ -27,7 +28,12 @@ jobs:
         with:
           system_image_package: system-images;android-35;google_apis;x86_64
           device_identifier: pixel_9
+      - name: Use the chat
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          ./scripts/chat-on-android.sh /tmp/app.apk /tmp/pictures
       - name: Join and leave a call
+        if: ${{ always() }}
         run: |
           if [ -d tv ]; then cd tv; fi
           ./scripts/call-on-android.sh /tmp/app.apk /tmp/pictures

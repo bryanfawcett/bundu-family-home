@@ -96,8 +96,8 @@ Android. Add `-mobile` for iPhone and iPad.
   alone, and saves a picture of every screen.
 - `store-pictures` is `sample` with a family that reads well in the app stores. Build it for
   iOS, then run the workflow `store-apple-tv.yml` for the App Store's Apple TV pictures.
-- To try a family call on Android, build `sample` and run the workflow
-  `.eas/workflows/call-on-android.yml`. It joins a made-up call on an emulator, and
+- To try the chat and a family call on Android, build `sample` and run the workflow
+  `.eas/workflows/call-on-android.yml`. It does both on an emulator, and
   keeps pictures and the phone's log.
 - `.eas/workflows/store-pictures-android.yml` walks through the newest Android
   `store-pictures` build on a phone and a tablet, and keeps the pictures for Google Play.

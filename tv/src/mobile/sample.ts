@@ -25,9 +25,11 @@ let view: FamilyRoomView = {
     isGuardian: true,
     canWrite: true,
   },
-  // Someone answers the first message, and others like it.
+  // Someone answers the first message, others like it, and one has a photo.
   chat: sampleRoom.chat.map((message, i, [first]) => {
     if (i === 0) return { ...message, reactions: LIKED };
+    if (i === 2)
+      return { ...message, photo: { id: "sample", width: 441, height: 211 } };
     return i === 1 ? { ...message, replyTo: first.id } : message;
   }),
   hasEarlierChat: false,
