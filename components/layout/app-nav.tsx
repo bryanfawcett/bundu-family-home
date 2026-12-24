@@ -21,6 +21,7 @@ import { SignOutRow } from "@/components/settings/account-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
+import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 
 const APP_NAME = "Bundu Family";
@@ -106,7 +107,13 @@ function useSection(current?: string) {
   );
 }
 
-/** The floating bar of every signed-in page on a phone. Never on a TV. */
+/** The phone and tablet app has its own bars, and a TV's remote would have to pass them. */
+function useInApp() {
+  const phoneApp = usePhoneApp();
+  return useTvApp() || phoneApp;
+}
+
+/** The floating bar of every signed-in page on a phone. Never in an app. */
 export function AppNav({
   current,
   ...look
@@ -117,13 +124,12 @@ export function AppNav({
   current?: string;
 }) {
   const section = useSection(current);
-  if (useTvApp()) return null;
+  if (useInApp()) return null;
   return <MziziBottomNav items={SECTIONS} activeId={section?.id} {...look} />;
 }
 
 /**
- * The top of every page. Not on a TV, where a remote would have to pass it
- * each time.
+ * The top of every page. Never in an app.
  */
 export function AppHeader({
   signedOut,
@@ -140,7 +146,7 @@ export function AppHeader({
   const section = useSection(current);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  if (useTvApp()) return null;
+  if (useInApp()) return null;
   return (
     <>
       <MziziHeader

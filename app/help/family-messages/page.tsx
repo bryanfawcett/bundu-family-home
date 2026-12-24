@@ -129,8 +129,9 @@ export default function FamilyMessagesGuide() {
             as you.
           </li>
           <li>
-            To take a message down for everyone, press it, then press Remove.
-            Everyone can do this with their own messages.
+            To take a message down for everyone, press it, then press Remove. In
+            the phone and tablet app, hold your finger on it instead. Everyone
+            can do this with their own messages.
           </li>
           <li>
             Press your family&apos;s name at the top to turn writing off for

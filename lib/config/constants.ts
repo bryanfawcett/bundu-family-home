@@ -12,6 +12,8 @@ export const SIGNAGE_CONFIG = {
   WEATHER_KEPT_MS: 3 * 60 * 60 * 1000,
   STOCKS_REFETCH_MS: 60 * 1000,
   CURSOR_HIDE_MS: 3000,
+  /** Long enough to read the bar and find the remote. */
+  TV_NAV_HIDE_MS: 10_000,
   DEFAULT_STOCK_SYMBOLS: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
   /** Each one is a request to the share price source. */
   MAX_STOCK_SYMBOLS: 30,
