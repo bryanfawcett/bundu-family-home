@@ -69,6 +69,24 @@ pnpm prebuild   # writes android/ and ios/, which are not kept in git
 `modules/live-socket` is the live connection of a call on iPhone and iPad. React Native's
 own one stops at TLS 1.2 there, and home.bundu.family accepts nothing older than 1.3.
 
+## The locked chat
+
+`modules/family-seal` is the encryption library of `../seal`, and `src/seal/` is what the
+app does with it. The keys stay in a folder that no backup copies. Apple TV may clear
+that folder when it runs out of space, and a parent then lets the TV in again.
+
+Only a profile with `SEAL_IN_APP=1` in `eas.json` gets the library. Expo's build machine
+makes it first (`scripts/build-seal.sh`), and removes the module from every other build.
+Before the store profiles get it:
+
+- `usesNonExemptEncryption` in `app.json` and the answers in App Store Connect have to
+  say that the app has encryption of its own.
+- Fawcee has to say yes to switching the locked chat on for a family.
+
+`sample-locked` has a made-up family with real keys. Build it for Android and iOS, then
+run the workflow `.eas/workflows/locked-chat.yml`. A phone lets a second device in, both
+read each other, and the second one is taken out again. An Apple TV asks to be let in.
+
 ## Releasing
 
 Merging a change to `tv/` releases it. GitHub tags the version `tv-v…`, and that tag
