@@ -3,6 +3,7 @@
  * reads the same shapes in tv/src/home.ts.
  */
 export type TvAppMessage =
+  | { type: "ready" }
   | { type: "settings"; open: boolean }
   | { type: "keep-awake"; on: boolean };
 
@@ -21,5 +22,15 @@ export function isTvApp(): boolean {
 export function tellTvApp(message: TvAppMessage) {
   (window as TvAppWindow).ReactNativeWebView?.postMessage(
     JSON.stringify(message),
+  );
+}
+
+/**
+ * Takes the app's opening picture away. Call it when a screen first has
+ * something to show; it waits until that is drawn, so nothing blank is seen.
+ */
+export function tellTvAppReady() {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => tellTvApp({ type: "ready" })),
   );
 }
