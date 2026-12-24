@@ -18,6 +18,11 @@
   Elephants and giraffes walk past a village and balancing rocks, egrets fly home,
   a hippo surfaces, and the river, grass, clouds and lights move. It stands still
   on devices set to reduce motion.
+- A New Year's theme: a family around a campfire above Victoria Falls by moonlight,
+  with falling water, mist, a moonbow and fireworks. It counts the sleeps to New
+  Year, then the hours and seconds on the last day. At midnight it wishes everyone
+  a happy New Year in English, Shona and Ndebele, with an hour of fireworks. It
+  stands still on devices set to reduce motion.
 - A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo
@@ -59,6 +64,7 @@
 
 ### Fixed
 
+- African Christmas stands still on devices set to reduce motion. It kept moving.
 - The clock no longer makes the whole display draw twice on devices outside UTC. The
   server used to write its own time first, which the page then had to throw away.
 - Setting a weather location that can't be found says so, instead of doing nothing.
