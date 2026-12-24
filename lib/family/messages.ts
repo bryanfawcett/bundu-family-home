@@ -127,6 +127,11 @@ export const REACTIONS: Record<string, string> = {
  * show it.
  */
 export const PHOTO_TEXT = "Photo";
+
+/** The words with a message. A photo without any has none to show. */
+export const wordsOf = ({ photo, text }: FamilyMessage) =>
+  photo && text === PHOTO_TEXT ? "" : text;
+
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 /** Room for a reaction that is encrypted one day. */

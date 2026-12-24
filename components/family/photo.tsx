@@ -1,10 +1,5 @@
 import type { FamilyMessage } from "@/lib/family/messages";
-import { PHOTO_TEXT } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
-
-/** The words with a message. A photo without any has none to show. */
-export const wordsOf = ({ photo, text }: FamilyMessage) =>
-  photo && text === PHOTO_TEXT ? "" : text;
 
 /** A message's photo. Its place is kept while it loads. */
 export function MessagePhoto({

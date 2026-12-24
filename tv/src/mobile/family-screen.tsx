@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
-  MAX_TEXT_LENGTH,
   type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
 } from "../../../lib/family/messages";
 import { MAX_NAME_LENGTH } from "../../../lib/family/names";
+import { hasRudeWord } from "../../../lib/family/word-filter";
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
-import { Conversation, useChange, type Draft } from "./chat";
+import { Blocked } from "./blocked";
+import { Conversation, type Draft } from "./chat";
 import { Devices } from "./devices";
 import { useColours } from "./look";
 import {
@@ -22,10 +23,11 @@ import {
   ToggleRow,
   Words,
 } from "./parts";
+import { Reported } from "./reported";
 import { StatusCards, type StatusProps } from "./status-cards";
-import type { Change, Family } from "./use-family";
+import { useChange, type Change, type Family } from "./use-family";
 import { onCallText } from "./words";
-import { Check, Users, Video } from "../icons";
+import { Check, ChevronRight, Flag, Users, Video } from "../icons";
 
 /**
  * The family's chat, message board and people, as on the website
@@ -43,8 +45,11 @@ const ADVICE = [
 function JoinForm({ change }: { change: Change }) {
   const [name, setName] = useState("");
   const { busy, problem, run } = useChange(change);
+  const [rude, setRude] = useState(false);
   const join = () => {
-    if (name.trim() && !busy) void run("POST", "join", { name });
+    setRude(hasRudeWord(name));
+    if (name.trim() && !busy && !hasRudeWord(name))
+      void run("POST", "join", { name });
   };
   return (
     <>
@@ -57,7 +62,7 @@ function JoinForm({ change }: { change: Change }) {
           value={name}
           onChangeText={setName}
         />
-        <Problem>{problem}</Problem>
+        <Problem>{rude ? "Choose another name." : problem}</Problem>
       </Card>
       <Card title="Before you write">
         {ADVICE.map((line) => (
@@ -74,15 +79,34 @@ function JoinForm({ change }: { change: Change }) {
   );
 }
 
-/** Where a parent turns someone's writing off or on. */
-function Writing({ room, change }: { room: FamilyRoomView; change: Change }) {
+const SWITCHES = {
+  canWrite: {
+    title: "Who can write",
+    about:
+      "Someone you turn off can still read. To remove anyone's message, hold your finger on it.",
+  },
+  canSendPhotos: {
+    title: "Who can send photos",
+    about:
+      "It starts off for everyone but parents. Only your family can see the photos, and removing one deletes it.",
+  },
+} as const;
+
+/** What a parent may turn off or on for each of the others. */
+function Allowed({
+  what,
+  room,
+  change,
+}: {
+  what: keyof typeof SWITCHES;
+  room: FamilyRoomView;
+  change: Change;
+}) {
   const { problem, run } = useChange(change);
+  const { title, about } = SWITCHES[what];
   const others = room.members.filter(({ id }) => id !== room.me.id);
   return (
-    <Card
-      title="Who can write"
-      description="Someone you turn off can still read. To remove anyone's message, hold your finger on it."
-    >
+    <Card title={title} description={about}>
       <Problem>{problem}</Problem>
       {others.length === 0 ? (
         <Words>
@@ -91,13 +115,16 @@ function Writing({ room, change }: { room: FamilyRoomView; change: Change }) {
         </Words>
       ) : (
         <View>
-          {others.map(({ id, name, canWrite }) => (
+          {others.map((member) => (
             <ToggleRow
-              key={id}
-              label={name}
-              checked={canWrite}
+              key={member.id}
+              label={member.name}
+              checked={!!member[what]}
               onChange={() =>
-                void run("PUT", "members", { id, canWrite: !canWrite })
+                void run("PUT", "members", {
+                  id: member.id,
+                  [what]: !member[what],
+                })
               }
             />
           ))}
@@ -231,6 +258,38 @@ export function CallBar({
   );
 }
 
+/** Leads a parent to what someone asked them to look at. */
+function ReportedBar({
+  count,
+  onPress,
+}: {
+  count: number;
+  onPress: () => void;
+}) {
+  const colours = useColours();
+  if (count === 0) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.callBar,
+        styles.reportedBar,
+        { backgroundColor: colours.card, borderColor: colours.destructive },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Flag size={22} color={colours.destructive} />
+      <Words style={styles.fill}>
+        {count === 1
+          ? "A message was reported"
+          : `${count} messages were reported`}
+      </Words>
+      <ChevronRight size={22} color={colours.muted} />
+    </Pressable>
+  );
+}
+
 /** The family's name and who is in it. It leads to the people. */
 function Title({
   name,
@@ -273,6 +332,7 @@ export function FamilyScreen({
   family,
   status,
   onCall,
+  shown,
   people,
   columns,
   clockFormat,
@@ -283,6 +343,8 @@ export function FamilyScreen({
   status: StatusProps["status"];
   /** Who is on the family's call now. */
   onCall: string[];
+  /** Whether the family is on the screen. It stays in place when it isn't. */
+  shown: boolean;
   /** Shows who is in the family, instead of the messages. */
   people: boolean;
   /** Shows the chat and the board next to each other, instead of in tabs. */
@@ -295,10 +357,19 @@ export function FamilyScreen({
   const [tab, setTab] = useState<MessageKind>("chat");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [photo, setPhoto] = useState<string>();
+  const [replyTo, setReplyTo] = useState<FamilyMessage>();
   const [under, setUnder] = useState(0);
   const drafts: Record<MessageKind, Draft> = {
-    chat: { text: message, setText: setMessage },
-    notice: { text: notice, setText: setNotice },
+    chat: {
+      text: message,
+      setText: setMessage,
+      photo,
+      setPhoto,
+      replyTo,
+      setReplyTo,
+    },
+    notice: { text: notice, setText: setNotice, setReplyTo },
   };
   const { room, problem, change, act } = family;
 
@@ -311,7 +382,14 @@ export function FamilyScreen({
         title="People"
         back={{ label: "Chat and board", onPress: () => onPeople(false) }}
       >
-        {room.me.isGuardian && <Writing room={room} change={change} />}
+        <Reported room={room} change={change} />
+        {room.me.isGuardian && (
+          <>
+            <Allowed what="canWrite" room={room} change={change} />
+            <Allowed what="canSendPhotos" room={room} change={change} />
+          </>
+        )}
+        <Blocked room={room} change={change} />
         <Devices room={room} act={act} />
         <StatusCards status={status} room={room} />
       </Page>
@@ -326,6 +404,7 @@ export function FamilyScreen({
       clockFormat={clockFormat}
       family={family}
       draft={drafts[kind]}
+      shown={shown}
       under={top}
     />
   );
@@ -354,6 +433,10 @@ export function FamilyScreen({
         />
       </View>
       <CallBar names={onCall} onPress={onOpenCall} />
+      <ReportedBar
+        count={room.reports?.length ?? 0}
+        onPress={() => onPeople(true)}
+      />
       {!columns && (
         <View
           accessibilityRole="tablist"
@@ -452,6 +535,7 @@ const styles = StyleSheet.create({
     borderRadius: 21,
   },
   note: { fontSize: 14, lineHeight: 21 },
+  reportedBar: { borderWidth: 1 },
   callBar: {
     minHeight: 48,
     flexDirection: "row",

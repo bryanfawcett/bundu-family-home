@@ -13,6 +13,11 @@
   colours and icons. Search is in the phone and tablet app too.
 - A bar along the bottom of the Apple TV app, and a sidebar left of it. The bar fades after
   ten seconds, and the next press only brings it back.
+- The phone and tablet app's chat has what the website's has: hold a message to answer it,
+  react to it, report it or block who wrote it. It shows photos, who is writing and who
+  has seen your newest message, and doesn't send rude words.
+- Send a photo from the phone and tablet app. The app gets only the photo you pick, and
+  sends a smaller copy without where and when it was taken.
 - App Store pictures of the Apple TV app's bar and sidebar. A change to a script that only
   takes store pictures no longer releases the TV apps.
 - Block someone in the family chat. What they write and how they react disappears for
@@ -216,8 +221,8 @@
 
 - Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look
   and work as before with the remote.
-- The top of the website and its menu show the wild dog and "Family". The app is still
-  called Bundu Family everywhere else.
+- The top of the website and of the phone and tablet app, and their menus, show the wild
+  dog and "Family". The app is still called Bundu Family everywhere else.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
   one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
   pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows

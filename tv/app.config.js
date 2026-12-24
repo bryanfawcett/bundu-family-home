@@ -36,6 +36,10 @@ const MICROPHONE =
 const LOCATION =
   "Your rough position gives the weather, and day and night, where you are. Only while the app is open.";
 
+// Apple asks for these words because of the part that shows the photos. It
+// gives the app only what someone picks, so an iPhone never shows the question.
+const PHOTOS = "The app gets only the photo you choose to send to your family.";
+
 /**
  * TVs have no camera, microphone or location. Google Play would hide
  * the app from them, because asking for a permission implies needing the part.
@@ -78,6 +82,7 @@ module.exports = ({ config }) => ({
       infoPlist: {
         NSCameraUsageDescription: CAMERA,
         NSMicrophoneUsageDescription: MICROPHONE,
+        NSPhotoLibraryUsageDescription: PHOTOS,
         NSLocationWhenInUseUsageDescription: LOCATION,
       },
     }),

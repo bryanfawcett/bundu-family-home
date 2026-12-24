@@ -69,12 +69,17 @@ export const Video = icon("video");
 export const X = icon("close");
 
 // TODO(mzizi): Mzizi has not drawn these yet. Swap each one when it has.
+export { default as Ban } from "lucide-react-native/icons/ban";
 export { default as CloudDrizzle } from "lucide-react-native/icons/cloud-drizzle";
 export { default as CloudFog } from "lucide-react-native/icons/cloud-fog";
 export { default as CloudLightning } from "lucide-react-native/icons/cloud-lightning";
 export { default as CloudMoon } from "lucide-react-native/icons/cloud-moon";
 export { default as CloudRain } from "lucide-react-native/icons/cloud-rain";
 export { default as CloudSnow } from "lucide-react-native/icons/cloud-snow";
+export { default as Flag } from "lucide-react-native/icons/flag";
+export { default as ImagePlus } from "lucide-react-native/icons/image-plus";
 export { default as MicOff } from "lucide-react-native/icons/mic-off";
 export { default as PhoneOff } from "lucide-react-native/icons/phone-off";
+export { default as Reply } from "lucide-react-native/icons/reply";
+export { default as Share } from "lucide-react-native/icons/share";
 export { default as VideoOff } from "lucide-react-native/icons/video-off";

@@ -2,10 +2,14 @@
 
 import { format, isToday } from "date-fns";
 import { Key } from "@/components/ui/icons";
-import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
+import {
+  wordsOf,
+  type FamilyMessage,
+  type FamilyRoomView,
+} from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
 import { MessageActions } from "./message-actions";
-import { MessagePhoto, wordsOf } from "./photo";
+import { MessagePhoto } from "./photo";
 import { Reactions } from "./reactions";
 
 export function messageTime(message: FamilyMessage) {

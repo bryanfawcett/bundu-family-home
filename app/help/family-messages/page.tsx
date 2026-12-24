@@ -71,8 +71,9 @@ export default function FamilyMessagesGuide() {
 
       <Section title="Answer, react or report">
         <p>
-          Press a message to choose what to do with it. With a keyboard, move to
-          the message and press <strong>Options</strong>.
+          Press a message to choose what to do with it. In the phone and tablet
+          app, hold your finger on it. With a keyboard, move to the message and
+          press <strong>Options</strong>.
         </p>
         <ul className={LIST}>
           <li>
@@ -113,15 +114,17 @@ export default function FamilyMessagesGuide() {
         <ul className={LIST}>
           <li>
             Press the <strong>picture button</strong> beside the box you write
-            in. Choose a photo or take one, add a few words if you like, and
-            send it. You only see the button if you may send photos.
+            in. Choose a photo, add a few words if you like, and send it. On the
+            website you can also take one. You only see the button if you may
+            send photos.
           </li>
           <li>
             Your device makes the photo smaller first. Where and when it was
             taken, and with which phone, stay behind.
           </li>
           <li>
-            Press a photo, then <strong>Larger</strong>, to see it better.
+            Press a photo, then <strong>Larger</strong>, to see it better. In
+            the phone and tablet app, press the photo itself.
           </li>
           <li>
             Only people in your family can open it. If you remove it, the photo

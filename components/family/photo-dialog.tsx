@@ -2,8 +2,8 @@
 
 import { BUTTON } from "@/components/ui/styles";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import type { FamilyMessage } from "@/lib/family/messages";
-import { MessagePhoto, wordsOf } from "./photo";
+import { wordsOf, type FamilyMessage } from "@/lib/family/messages";
+import { MessagePhoto } from "./photo";
 
 /** A photo as large as the screen allows. */
 export function PhotoDialog({

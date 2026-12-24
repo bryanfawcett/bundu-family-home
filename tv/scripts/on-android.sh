@@ -4,26 +4,37 @@
 picture() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 # Presses what has this name on the screen, waiting for it to appear. Some
-# versions of Android write their buttons in capitals.
+# versions of Android write their buttons in capitals. With milliseconds as
+# well, it holds, and part of the name is enough.
 press() {
   local spot
   for _ in $(seq 20); do
     adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
-    spot=$(adb shell cat /sdcard/screen.xml 2> /dev/null | NAME="$1" node -e '
+    spot=$(adb shell cat /sdcard/screen.xml 2> /dev/null | NAME="$1" HOLD="${2:-}" node -e '
       const xml = require("fs").readFileSync(0, "utf8");
+      const name = process.env.NAME.toLowerCase();
+      const fits = (words) =>
+        process.env.HOLD ? words?.includes(name) : words === name;
       const named = (xml.match(/<node [^>]*>/g) ?? []).filter((each) =>
         ["text", "content-desc"].some((key) =>
-          each.toLowerCase().includes(` ${key}="${process.env.NAME.toLowerCase()}"`)));
-      // A field has the same name as the words above it.
-      const node = named.find((each) => each.includes("EditText")) ?? named[0];
+          fits(each.toLowerCase().match(` ${key}="([^"]*)"`)?.[1])));
+      // Words above a field or a button can have the same name as it. The chat
+      // has its newest message first, so an answer comes before what it quotes.
+      const node =
+        named.find((each) => each.includes("EditText")) ?? named.at(-1);
       const edges = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (edges) {
         const [left, top, right, bottom] = edges.slice(1).map(Number);
         console.log((left + right) >> 1, (top + bottom) >> 1);
       }') || true
     if [ -n "$spot" ]; then
-      # shellcheck disable=SC2086 # Two numbers.
-      adb shell input tap $spot
+      if [ -n "${2:-}" ]; then
+        # shellcheck disable=SC2086 # Two numbers.
+        adb shell input swipe $spot $spot "$2"
+      else
+        # shellcheck disable=SC2086
+        adb shell input tap $spot
+      fi
       echo "Pressed $1"
       return
     fi

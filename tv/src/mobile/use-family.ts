@@ -4,7 +4,10 @@ import {
   CHAT_PAGE,
   LIVE_PATH,
   MAX_CHAT,
+  TYPING,
+  TYPING_EVERY_MS,
   type FamilyRoomView,
+  type LiveNews,
   type MessageKind,
 } from "../../../lib/family/messages";
 import { SignedOutError } from "../apple/api";
@@ -20,6 +23,8 @@ import { readMessages, saveMessages } from "./storage";
 /** Catches anything a live connection missed without noticing. */
 const BACKSTOP_MS = LOCKED_SAMPLE ? 3_000 : 60_000;
 const MAX_RECONNECT_MS = 60_000;
+/** Someone who stops writing says nothing, so this waits a little longer. */
+const TYPING_SHOWN_MS = TYPING_EVERY_MS + 2000;
 
 export type Change = (
   ...change: Parameters<typeof changeRoom>
@@ -31,6 +36,12 @@ export interface Family {
   problem: string | null;
   /** Rejects with words to show the person. */
   change: Change;
+  /** The ids of who is writing now. */
+  typing: string[];
+  /** Tells the others that this person is writing. */
+  sayTyping: () => void;
+  /** Tells the others how far this person has read. */
+  markSeen: (messageId: string) => void;
   /** Does something with this device's side of a locked chat. */
   act: (does: (chat: SealedChat) => Promise<void>) => Promise<void>;
   /** Missing when there is nothing earlier. */
@@ -47,6 +58,9 @@ export function useFamily(onSignedOut: () => void): Family {
   const [limit, setLimit] = useState(CHAT_PAGE);
   const latestLimit = useRef(limit);
   const asked = useRef(0);
+  const live = useRef<WebSocket>(undefined);
+  const lastTyped = useRef(0);
+  const [typing, setTyping] = useState<string[]>([]);
 
   const look = useCallback(async () => {
     asked.current += 1;
@@ -73,17 +87,50 @@ export function useFamily(onSignedOut: () => void): Family {
     let socket: WebSocket | undefined;
     let timer: ReturnType<typeof setTimeout>;
     let delay = 1000;
+    const typists = new Map<string, ReturnType<typeof setTimeout>>();
+
+    const stopTyping = (id: string) => {
+      clearTimeout(typists.get(id));
+      typists.delete(id);
+      setTyping([...typists.keys()]);
+    };
+    const hear = (news: LiveNews) => {
+      if ("typing" in news) {
+        const { typing: id } = news;
+        clearTimeout(typists.get(id));
+        typists.set(
+          id,
+          setTimeout(() => stopTyping(id), TYPING_SHOWN_MS),
+        );
+        setTyping([...typists.keys()]);
+      } else {
+        const others = ({ by }: { by: string }) => by !== news.seen.by;
+        setRoom(
+          (now) =>
+            now && {
+              ...now,
+              seen: [...(now.seen ?? []).filter(others), news.seen],
+            },
+        );
+      }
+    };
 
     const connect = () => {
       if (stopped || SAMPLE || AppState.currentState === "background") return;
       if (socket && socket.readyState <= WebSocket.OPEN) return;
-      const next = openLiveSocket(LIVE_PATH);
+      const next = openLiveSocket(`${LIVE_PATH}?with=${TYPING}`);
       socket = next;
+      live.current = next;
       next.addEventListener("open", () => {
         delay = 1000;
         void look();
       });
-      next.addEventListener("message", () => void look());
+      next.addEventListener("message", ({ data }) => {
+        if (data !== "changed") return hear(JSON.parse(data));
+        // Most often it is what they were writing.
+        for (const id of typists.keys()) stopTyping(id);
+        void look();
+      });
       next.addEventListener("close", () => {
         if (stopped || socket !== next) return;
         clearTimeout(timer);
@@ -110,6 +157,7 @@ export function useFamily(onSignedOut: () => void): Family {
       asked.current += 1;
       clearTimeout(timer);
       clearInterval(backstop);
+      for (const id of typists.keys()) stopTyping(id);
       waking.remove();
       socket?.close();
     };
@@ -142,6 +190,21 @@ export function useFamily(onSignedOut: () => void): Family {
     [look],
   );
 
+  const sayTyping = useCallback(() => {
+    const now = Date.now();
+    if (now - lastTyped.current < TYPING_EVERY_MS) return;
+    if (live.current?.readyState !== WebSocket.OPEN) return;
+    lastTyped.current = now;
+    live.current.send(TYPING);
+  }, []);
+
+  const markSeen = useCallback((messageId: string) => {
+    // Nothing depends on it, so nobody is bothered when it fails.
+    void Promise.resolve(changeRoom("POST", "seen", { messageId })).catch(
+      () => {},
+    );
+  }, []);
+
   const showEarlier = () => {
     latestLimit.current = limit + CHAT_PAGE;
     setLimit(latestLimit.current);
@@ -152,8 +215,31 @@ export function useFamily(onSignedOut: () => void): Family {
     room,
     problem,
     change,
+    typing,
+    sayTyping,
+    markSeen,
     act,
     showEarlier:
       room?.hasEarlierChat && limit < MAX_CHAT ? showEarlier : undefined,
   };
+}
+
+/** Runs a change, and keeps what to say when it fails. */
+export function useChange(change: Change) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const run = async (...args: Parameters<Change>) => {
+    setBusy(true);
+    setProblem("");
+    try {
+      await change(...args);
+      return true;
+    } catch (error) {
+      setProblem((error as Error).message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, problem, run };
 }

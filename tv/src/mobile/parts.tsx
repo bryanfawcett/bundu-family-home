@@ -1,15 +1,24 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
 import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
+import {
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
   type StyleProp,
+  type TextInputInstance,
   type TextInputProps,
   type TextProps,
   type ViewStyle,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, Text } from "../apple/text";
 import { useColours } from "./look";
 import { ChevronLeft, ChevronRight, type Icon } from "../icons";
@@ -67,7 +76,7 @@ export function Button({
 }: {
   children: string;
   icon?: Icon;
-  kind?: "primary" | "outline";
+  kind?: "primary" | "outline" | "destructive";
   selected?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -75,8 +84,11 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const colours = useColours();
-  const primary = kind === "primary";
-  const color = primary ? colours.onPrimary : colours.text;
+  const { fill, color } = {
+    primary: { fill: colours.primary, color: colours.onPrimary },
+    destructive: { fill: colours.destructive, color: colours.background },
+    outline: { fill: undefined, color: colours.text },
+  }[kind];
   return (
     <Pressable
       accessibilityRole="button"
@@ -86,9 +98,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        primary
-          ? { backgroundColor: colours.primary, borderColor: colours.primary }
-          : { borderColor: colours.controlBorder },
+        { backgroundColor: fill, borderColor: fill ?? colours.controlBorder },
         (pressed || disabled) && styles.faint,
         style,
       ]}
@@ -143,7 +153,10 @@ export function IconButton({
   );
 }
 
-export function Input({ style, ...props }: TextInputProps) {
+export function Input({
+  style,
+  ...props
+}: TextInputProps & { ref?: Ref<TextInputInstance> }) {
   const colours = useColours();
   const [focused, setFocused] = useState(false);
   return (
@@ -207,6 +220,62 @@ export function PageTitle({ children }: { children: string }) {
     >
       {children}
     </Text>
+  );
+}
+
+/**
+ * Comes up from the foot of the screen, over the page. Render it only while it
+ * is open.
+ */
+export function Sheet({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const colours = useColours();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal
+      transparent
+      animationType="fade"
+      supportedOrientations={["portrait", "landscape"]}
+      onRequestClose={onClose}
+    >
+      <View style={styles.behind}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          onPress={onClose}
+          style={styles.fill}
+        />
+        <View
+          accessibilityViewIsModal
+          style={[
+            styles.sheet,
+            { backgroundColor: colours.card, borderColor: colours.border },
+          ]}
+        >
+          <ScrollView
+            contentContainerStyle={[
+              styles.sheetContent,
+              { paddingBottom: Math.max(21, insets.bottom) },
+            ]}
+          >
+            <Text
+              accessibilityRole="header"
+              style={[styles.cardTitle, { color: colours.text }]}
+            >
+              {title}
+            </Text>
+            {children}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -437,6 +506,18 @@ const styles = StyleSheet.create({
     paddingRight: 17,
   },
   pageTitle: { fontSize: 35, lineHeight: 45, fontFamily: fonts.pageTitle },
+  behind: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.5)" },
+  sheet: {
+    width: "100%",
+    maxWidth: 560,
+    maxHeight: "85%",
+    alignSelf: "center",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+  },
+  sheetContent: { gap: 14, paddingHorizontal: 21, paddingTop: 21 },
   // Rows line their text up with the card's title, not with their own edge.
   row: {
     minHeight: 56,
