@@ -92,7 +92,7 @@ all_day() {
   picture "$1-2-day" 6
   town right right
   picture "$1-3-dusk" 6
-  town right right right
+  town down
   picture "$1-4-night" 6
 }
 all_day 05-african-christmas
@@ -124,13 +124,13 @@ launch
 sleep 4
 show
 picture 12-opened-again 35
-# Over the first town in the second row, dusk turns to night two minutes after the app starts.
+# Over the second town in the second row, dusk turns to night two minutes after the app starts.
 launch
 sleep 4
 show
 sleep 20
 above=(down)
-town down
+town down right
 xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/nightfall.mp4" &
 recording=$!
 sleep 200
