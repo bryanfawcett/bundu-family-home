@@ -27,6 +27,8 @@ import { detectSignageLocation } from "@/lib/signage/detect-location";
 // Base resolution the UI is designed for
 // Using a higher base to make text larger on all screens
 const BASE_WIDTH = 1280;
+/** From this width on, a browser shows everything a little bigger. */
+const WEB_WIDTH = 1600;
 
 const PILL =
   "flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-purple-300";
@@ -59,7 +61,13 @@ export function SignageDashboard() {
     const updateScale = () => {
       const width = window.innerWidth;
       // A 1080p TV can report only 960 pixels, so the TV app also scales down.
-      setScale(tvApp ? width / BASE_WIDTH : Math.max(1, width / BASE_WIDTH));
+      // On a big computer screen most of the extra space goes to more words,
+      // not bigger ones.
+      setScale(
+        tvApp
+          ? width / BASE_WIDTH
+          : Math.min(1.5, Math.max(1, width / WEB_WIDTH)),
+      );
     };
 
     updateScale();
@@ -195,6 +203,8 @@ export function SignageDashboard() {
   // It replaces the display, so a TV never has to draw two moving scenes.
   if (saver.showing) return <ScreenSaver />;
 
+  const sideways = tvApp ? "" : "[@media(max-height:30rem)]:hidden";
+
   // Main signage display
   return (
     <div
@@ -220,9 +230,10 @@ export function SignageDashboard() {
         }}
       >
         <WidgetOverlay tvApp={tvApp} />
+        {/* A phone has all three in the bar below, settings under Profile. */}
         <div
           data-remote-row
-          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 max-md:bottom-20 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
+          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 transition-opacity ${tvApp ? "" : "max-md:hidden [@media(max-height:30rem)]:bottom-3.5 [@media(max-height:30rem)]:left-3.5 [@media(max-height:30rem)]:translate-x-0"} ${idle || showSettings ? "opacity-0" : ""}`}
         >
           <button
             ref={settingsButtonRef}
@@ -233,14 +244,14 @@ export function SignageDashboard() {
             <Settings className="h-5 w-5" aria-hidden="true" />
             {tvApp ? "Press OK for settings" : "Settings"}
           </button>
-          {/* A phone has these two in the bar below. */}
-          <a href={MESSAGES_PATH} className={`${PILL} max-md:hidden`}>
+          {/* A phone on its side has these two on the campfire. */}
+          <a href={MESSAGES_PATH} className={`${PILL} ${sideways}`}>
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             Family messages
           </a>
           <a
             href={tvApp ? TV_CALL_PATH : CALL_PATH}
-            className={`${PILL} max-md:hidden`}
+            className={`${PILL} ${sideways}`}
           >
             <Video className="h-5 w-5" aria-hidden="true" />
             Family call

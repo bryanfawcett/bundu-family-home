@@ -10,6 +10,7 @@ jest.mock("@/components/signage/widgets/campfire-widget", () => ({
   CampfireWidget: () => <i>campfire</i>,
 }));
 jest.mock("@/components/signage/widgets/weather-widget", () => ({
+  WeatherNow: () => null,
   WeatherWidget: ({ short }: { short: boolean }) => (
     <i>{short ? "short weather" : "weather"}</i>
   ),
