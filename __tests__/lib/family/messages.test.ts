@@ -8,6 +8,7 @@ import type { FamilyRoomView } from "@/lib/family/messages";
 import type { FamilyRoom } from "@/worker/family-room";
 import { env, resetRooms, sockets } from "../../cloudflare-workers";
 import {
+  accounts,
   clashOnce,
   KEY,
   resetServersApi,
@@ -19,6 +20,7 @@ const PEOPLE: Record<string, [organizationId: string, isGuardian?: boolean]> = {
   parent: ["org_a", true],
   child: ["org_a"],
   newcomer: ["org_a"],
+  "mum-on-tv": ["org_a", true],
   "no-profile": ["org_a"],
   stranger: ["org_b", true],
   early: ["org_c"],
@@ -152,14 +154,21 @@ it("refuses anything that isn't a message", async () => {
 });
 
 describe("joining", () => {
-  it("shows nothing until someone gives their name", async () => {
-    await write("child", "a secret");
+  it("shows the board and chat to everyone in the family, and lets them write once they give a name", async () => {
+    await write("child", "a message");
+    await write("child", "a notice", "notice");
     for (const name of ["", " ", undefined, "x".repeat(31)]) {
       expect((await call(join, "newcomer", "", { name })).status).toBe(400);
     }
     const before = await view("newcomer");
-    expect(before.me).toMatchObject({ joined: false, isWaiting: false });
-    expect(before.chat).toEqual([]);
+    expect(before.me).toMatchObject({
+      joined: false,
+      isWaiting: false,
+      canWrite: false,
+    });
+    expect(before.chat.map(({ text }) => text)).toEqual(["a message"]);
+    expect(before.notices.map(({ text }) => text)).toEqual(["a notice"]);
+    expect((await view("child")).circle).toHaveLength(2);
     expect((await write("newcomer", "hi")).status).toBe(403);
 
     await call(join, "newcomer", "", { name: "Rudo" });
@@ -168,6 +177,30 @@ describe("joining", () => {
     expect(after.chat).toHaveLength(1);
     expect((await write("newcomer", "hi")).status).toBe(201);
     expect((await view("child")).chat[1].author.name).toBe("Rudo");
+  });
+
+  it("knows one person by each account they sign in with", async () => {
+    accounts.set("mum-on-tv", "parent");
+    await write("child", "a notice", "notice");
+    const onTv = await view("mum-on-tv");
+    expect(onTv.me).toMatchObject({ id: "parent", joined: true });
+    expect(onTv.notices).toHaveLength(1);
+    // The first account keeps its place, also after the next check.
+    later();
+    for (const who of ["parent", "mum-on-tv", "parent"]) {
+      expect((await view(who)).me).toMatchObject({
+        id: "parent",
+        joined: true,
+      });
+    }
+    expect((await view("child")).circle).toHaveLength(2);
+  });
+
+  it("shows nothing to a signed-in person the family doesn't have", async () => {
+    await write("child", "a secret", "notice");
+    belongs("newcomer", null);
+    const room = await view("newcomer");
+    expect(room).toMatchObject({ chat: [], notices: [], circle: [] });
   });
 
   it("follows WorkOS on who is a parent", async () => {
@@ -222,7 +255,8 @@ describe("joining", () => {
     const response = await enter("parent");
     expect(response.status).toBe(503);
     expect((await response.json()).error).toContain("not in your account");
-    expect((await view("parent")).me.isWaiting).toBe(false);
+    // The page says the same before they give a name.
+    expect((await call(GET, "parent")).status).toBe(503);
     quiet.mockRestore();
     quietWarn.mockRestore();
   });
