@@ -166,6 +166,9 @@
 
 ### Fixed
 
+- A parent is no longer told that a parent has to go first when the family's circle
+  can't be opened for another reason. The page says the fault is in the app, and the
+  log keeps the reason.
 - News shows when someone turns it on. Google News refuses requests from Cloudflare,
   so headlines now come from the publishers' own feeds: New Zimbabwe, NewsDay, BBC
   News, The Guardian, The Straits Times and CNA. When none answers, the display says
