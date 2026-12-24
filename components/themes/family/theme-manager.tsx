@@ -13,6 +13,7 @@ import {
   useRefreshFamilyThemes,
 } from "@/lib/hooks/use-family-themes";
 import { useSignageStore } from "@/lib/stores/signage-store";
+import { ThemeCards } from "@/components/signage/theme-cards";
 import { DEFAULT_THEME } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +67,8 @@ async function send(file: File): Promise<Outcome> {
 export function ThemeManager() {
   const { data: themes, isError, refetch } = useFamilyThemes();
   const refresh = useRefreshFamilyThemes();
+  const theme = useSignageStore((s) => s.theme);
+  const setTheme = useSignageStore((s) => s.setTheme);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -85,19 +88,29 @@ export function ThemeManager() {
         className="mx-auto max-w-2xl space-y-10 px-6 pb-40 pt-12 text-lg leading-relaxed"
       >
         <header className="space-y-4">
-          <h1 className="text-4xl font-semibold leading-tight">
-            Your family&apos;s themes
-          </h1>
+          <h1 className="text-4xl font-semibold leading-tight">Themes</h1>
           <p>
-            Add a theme you made, then choose it in settings on any of your
-            screens. Only your family can see it.
+            Choose how the family home looks on this screen. Your TV and other
+            devices keep their own, in their settings.
           </p>
         </header>
 
+        <section aria-label="Choose a theme" className="mzizi-page">
+          <ThemeCards
+            uploaded={themes ?? []}
+            value={theme}
+            onChange={setTheme}
+          />
+        </section>
+
         <section aria-labelledby="add" className="space-y-4">
           <h2 id="add" className="text-2xl font-semibold">
-            Add a theme
+            Add your own
           </h2>
+          <p>
+            Add a theme you made, then choose it on any of your screens. Only
+            your family can see it.
+          </p>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"

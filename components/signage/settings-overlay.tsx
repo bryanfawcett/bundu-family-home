@@ -77,7 +77,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
       aria-labelledby="settings-title"
       // A bright page would light up a dark living room.
       data-mode={tvApp ? "dark" : undefined}
-      className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background"
+      className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background max-md:pb-24"
     >
       <div style={{ zoom: scale }}>
         <MziziSettingsPage

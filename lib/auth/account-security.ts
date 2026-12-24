@@ -97,16 +97,51 @@ async function change<T extends Result>(
   return { ok: false, reason };
 }
 
+interface PersonName {
+  firstName: string | null;
+  lastName: string | null;
+}
+
+const fullName = ({ firstName, lastName }: PersonName) =>
+  [firstName, lastName].filter(Boolean).join(" ");
+
+/** Who is signed in, and the name WorkOS has for their family. */
+export async function readAccount(accessToken: string): Promise<{
+  name: string | null;
+  email: string;
+  familyName: string | null;
+}> {
+  const { me, organizations } = await graphql<{
+    me: PersonName & { email: string };
+    organizations: { name: string; isCurrent: boolean }[];
+  }>(
+    accessToken,
+    `
+      query Account {
+        me {
+          email
+          firstName
+          lastName
+        }
+        organizations {
+          name
+          isCurrent
+        }
+      }
+    `,
+  );
+  return {
+    name: fullName(me) || null,
+    email: me.email,
+    familyName: organizations.find(({ isCurrent }) => isCurrent)?.name ?? null,
+  };
+}
+
 export async function readSecurity(
   accessToken: string,
 ): Promise<AccountSecurity> {
   const { me, passkeys, authenticationSettings } = await graphql<{
-    me: {
-      email: string;
-      firstName: string | null;
-      lastName: string | null;
-      mfaEnabled: boolean;
-    };
+    me: PersonName & { email: string; mfaEnabled: boolean };
     passkeys: {
       id: string;
       createdAt: string;
@@ -119,6 +154,8 @@ export async function readSecurity(
       query Security {
         me {
           email
+          firstName
+          lastName
           mfaEnabled
         }
         passkeys {
@@ -133,7 +170,7 @@ export async function readSecurity(
     `,
   );
   return {
-    name: [me.firstName, me.lastName].filter(Boolean).join(" "),
+    name: fullName(me),
     email: me.email,
     twoFactor: {
       on: me.mfaEnabled,

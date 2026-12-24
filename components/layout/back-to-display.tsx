@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { AppNav } from "./app-nav";
 import { tellTvApp } from "@/lib/signage/tv-app";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ interface BackToDisplayProps {
 
 /**
  * The way back to the display from another page. In the TV app OK or Back
- * leaves, and up and down scroll.
+ * leaves, and up and down scroll. A phone gets the app's own navigation.
  */
 export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
   const tvApp = useTvApp();
@@ -42,9 +43,10 @@ export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
   }, [tvApp]);
 
   if (!tvApp && !inBrowser) return null;
-  return (
+  const bar = (
     <div
       className={cn(
+        !tvApp && "max-md:hidden",
         "fixed inset-x-0 bottom-0 flex justify-center border-t pb-[5vmin] pt-[2.5vmin]",
         onDark
           ? "border-stone-700 bg-stone-950"
@@ -65,5 +67,11 @@ export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
         {tvApp ? "Press OK to go back" : "Back to the family home"}
       </button>
     </div>
+  );
+  return (
+    <>
+      {bar}
+      <AppNav dark={onDark} />
+    </>
   );
 }

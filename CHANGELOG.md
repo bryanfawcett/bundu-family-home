@@ -4,6 +4,14 @@
 
 ### Added
 
+- Phones have Mzizi's standard navigation at the bottom of every signed-in page: Home,
+  Family, Call, Themes and Profile. Family and the family call also lead home on
+  tablets and computers, and so does every guide. TVs are unchanged.
+- The Family page says who is signed in, whether they are a parent, which family it is,
+  who is in and who is waiting, and what happens next. Everyone has the People tab;
+  only parents can turn writing off there.
+- The themes page also chooses a theme, and the profile page leads to settings, the
+  guides and signing out.
 - Apple TV follows the sun too: every scene and the screen saver show dawn, day, dusk
   or night where the TV is. Its weather settings list the country's biggest towns to
   pick with the remote, and typing a name offers every match.

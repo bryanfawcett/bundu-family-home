@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { BookOpen, LogOut, Settings } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { BackToDisplay } from "@/components/layout/back-to-display";
 import type { AccountSecurity, Refusal } from "@/lib/auth/account-security";
@@ -9,7 +10,15 @@ import {
   MziziProfilePageLayout,
   type ProfileTab,
 } from "@/components/ui/mzizi-profile-page-layout";
-import { BUTTON, INPUT, SettingsCard } from "@/components/ui/settings-parts";
+import {
+  ActionRow,
+  BUTTON,
+  INPUT,
+  SettingsCard,
+  SettingsRows,
+} from "@/components/ui/settings-parts";
+import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { signOut } from "@/lib/auth/sign-out";
 import { cn } from "@/lib/utils";
 
 const PROBLEMS: Record<Refusal | "unreachable" | "signed-out", string> = {
@@ -377,6 +386,24 @@ export function ProfilePage() {
               you use this account, such as Mukoko.
             </p>
           </>
+        )}
+        {!step && (
+          <SettingsCard title="More">
+            <SettingsRows>
+              <ActionRow
+                icon={Settings}
+                label="Settings for this screen"
+                href={`${DISPLAY_PATH}?settings=1`}
+              />
+              <ActionRow icon={BookOpen} label="Guides" href="/help" />
+              <ActionRow
+                icon={LogOut}
+                label="Sign out of this family"
+                destructive
+                onSelect={() => void signOut()}
+              />
+            </SettingsRows>
+          </SettingsCard>
         )}
       </MziziProfilePageLayout>
     </div>

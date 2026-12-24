@@ -16,6 +16,8 @@ import {
   PhoneOff,
   type LucideIcon,
 } from "lucide-react";
+import { AppNav } from "@/components/layout/app-nav";
+import { HomeLink } from "@/components/layout/home-link";
 import type { Joining } from "@/lib/calls/client";
 import { MAX_NAME_LENGTH } from "@/lib/calls/protocol";
 import { useCall } from "@/lib/hooks/use-call";
@@ -143,8 +145,10 @@ function Lobby({
   return (
     <main
       id="main-content"
-      className="flex min-h-dvh items-center justify-center bg-stone-950 px-6 py-8 text-stone-50"
+      className="relative flex min-h-dvh items-center justify-center bg-stone-950 px-6 py-8 text-stone-50 max-md:pb-24"
     >
+      <HomeLink className="absolute left-3 top-3 focus-visible:ring-purple-300 max-md:hidden" />
+      <AppNav dark />
       <div className="grid w-full max-w-4xl items-center gap-8 md:grid-cols-2">
         <div className="aspect-video overflow-hidden rounded-2xl bg-stone-800">
           {media ? (
