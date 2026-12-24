@@ -13,6 +13,9 @@
 - Report a message, on the board too. It disappears for whoever reported it, and the
   family's parents are asked to look at it. Whoever wrote the message isn't told, also
   when that is a parent.
+- Search, first in the header and in the sidebar. It finds people, messages, notices,
+  settings, themes and guides, and looks only on the device: nothing typed is sent
+  anywhere. It says when older messages aren't covered.
 - Profile in the phone and tablet app shows where to write to us, and has a button to ask
   us to delete your account.
 - End-to-end encryption for the family chat, switched off for every family while it is
