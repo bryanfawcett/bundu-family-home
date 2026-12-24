@@ -1,5 +1,5 @@
 import { CloudSun, Info, Monitor, Palette, User } from "@/components/ui/icons";
-import type { PageSection } from "@/components/ui/mzizi-sections-page";
+import type { TvSettingsSection } from "@/components/ui/mzizi-tv-settings";
 
 export const PROFILE_PATH = "/profile";
 export const SETTINGS_PATH = "/settings";
@@ -45,11 +45,23 @@ export const settingsPath = (
 ) => `${SETTINGS_PATH}#${part}`;
 
 /** The whole room shares the account on a TV, so it can only sign out there. */
-export const TV_SECTIONS: PageSection<TvSection>[] = [
-  { id: "theme", label: "Theme", icon: Palette },
+export const TV_SECTIONS: (TvSettingsSection & { id: TvSection })[] = [
+  {
+    id: "theme",
+    label: "Theme",
+    icon: Palette,
+    description:
+      "Changes how the family home looks on this TV. To add your own, open home.bundu.family/themes on a phone or computer.",
+  },
   { id: "display", label: "Display", icon: Monitor },
   { id: "weather", label: "Weather", icon: CloudSun },
-  { id: "account", label: "Account", icon: User },
+  {
+    id: "account",
+    label: "Account",
+    icon: User,
+    description:
+      "To change how you sign in, open home.bundu.family/settings on a phone or computer.",
+  },
   { id: "more", label: "More", icon: Info },
 ];
 

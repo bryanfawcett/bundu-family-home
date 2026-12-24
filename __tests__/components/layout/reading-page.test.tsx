@@ -2,9 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import { ReadingPage } from "@/components/layout/reading-page";
 import { Guides } from "@/components/help/guides";
-import { Star } from "@/components/ui/icons";
-import { MziziSectionsPage } from "@/components/ui/mzizi-sections-page";
-import { SettingsCard } from "@/components/ui/settings-parts";
+import { InSection, SettingsCard } from "@/components/ui/settings-parts";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/privacy" }));
 
@@ -52,17 +50,7 @@ it("keeps a card's title one step under the title above it", () => {
     screen.getByRole("heading", { name: "Shares", level: 2 }),
   ).toBeVisible();
   unmount();
-  render(
-    <MziziSectionsPage
-      title="Settings"
-      sections={[{ id: "theme", label: "Theme", icon: Star }]}
-      active="theme"
-      onSectionChange={() => {}}
-      onClose={() => {}}
-    >
-      {card}
-    </MziziSectionsPage>,
-  );
+  render(<InSection value>{card}</InSection>);
   expect(
     screen.getByRole("heading", { name: "Shares", level: 3 }),
   ).toBeVisible();
