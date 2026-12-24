@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tries the question about where the phone is with a `sample-mobile` build on a
-# Mac's iPhone simulator: refused, and then allowed.
+# Mac's iPhone simulator: allowed, and then refused.
 # Usage: where-on-iphone.sh <path to the .app> <folder for the pictures>
 set -euo pipefail
 
@@ -34,19 +34,20 @@ picture iphone-1-before-any-question
 ask
 sleep 2
 picture iphone-2-question
-agent alert dismiss
-sleep 2
-picture iphone-3-refused
-agent click "Profile" --settle
-agent click "Weather" --settle
-agent wait text "Allow location in settings" 10000
-picture iphone-4-refused-in-settings
+agent alert accept
+agent wait text "Near 1." 60000
+picture iphone-3-where-i-am
 
 agent close
 xcrun simctl uninstall "$phone" "$id"
 to_weather
 ask
 sleep 2
-agent alert accept
-agent wait text "Near 1." 30000
-picture iphone-5-where-i-am
+agent alert dismiss
+sleep 2
+picture iphone-4-refused
+# The bar at the bottom has a Profile too.
+agent click 'role=button label="Profile"' --settle
+agent click "Weather" --settle
+agent wait text "Allow location in settings" 10000
+picture iphone-5-refused-in-settings
