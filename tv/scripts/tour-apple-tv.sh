@@ -117,16 +117,19 @@ launch
 sleep 4
 show
 picture 12-opened-again 35
-# Over the last town, dusk turns to night two minutes after the app starts.
+# Over the first town in the second row, dusk turns to night two minutes after the app starts.
 launch
 sleep 4
 show
 sleep 20
 above=(down)
-town right right right right
+town down
 xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/nightfall.mp4" &
 recording=$!
 sleep 200
 kill -INT "$recording"
 wait "$recording" || true
+# Two minutes at full size are over a gigabyte.
+avconvert --preset Preset1280x720 --source "$out/nightfall.mp4" --output "$out/nightfall.mov" --replace &&
+  rm "$out/nightfall.mp4"
 picture 13-after-nightfall
