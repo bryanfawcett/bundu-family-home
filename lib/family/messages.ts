@@ -86,18 +86,25 @@ export interface FamilyRoomView {
   /** Newest first. */
   notices: FamilyMessage[];
   /** Everyone who has joined. */
-  circle: { id: string; name: string }[];
+  circle: Person[];
   /** The same people, and who may write. Only a parent is told. */
   members: FamilyMember[];
   /** How far everyone has read. */
   seen?: Seen[];
+  /** The ids of the people whose messages this person doesn't want to see. */
+  blocked?: string[];
+  /** Who blocked whom. Only a parent is told, and not of themselves. */
+  blocks?: { by: Person; person: Person }[];
   /** What a parent still has to look at. Only a parent is told. */
   reports?: Report[];
 }
 
-export interface FamilyMember {
+export interface Person {
   id: string;
   name: string;
+}
+
+export interface FamilyMember extends Person {
   canWrite: boolean;
   canSendPhotos?: boolean;
 }
