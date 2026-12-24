@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "version": "1.19.0",
+    "copyright": "2026 Nyuchi Africa",
+    "info": {
+      "en-US": {
+        "title": "Bundu Family",
+        "privacyPolicyUrl": "https://home.bundu.family/privacy",
+        "promoText": "Your family's chat, video calls and notices in one private place, with the weather where you are and a scene that follows the day.",
+        "screenshots": {
+          "APP_IPHONE_61": [
+            "store/iphone/1-home.jpg",
+            "store/iphone/2-chat.jpg",
+            "store/iphone/3-family.jpg",
+            "store/iphone/4-themes.jpg",
+            "store/iphone/5-call.jpg",
+            "store/iphone/6-home-in-a-theme.jpg",
+            "store/iphone/7-profile.jpg"
+          ],
+          "APP_IPAD_PRO_3GEN_129": [
+            "store/ipad/1-home.jpg",
+            "store/ipad/2-chat.jpg",
+            "store/ipad/3-family.jpg",
+            "store/ipad/4-themes.jpg",
+            "store/ipad/5-call.jpg",
+            "store/ipad/6-home-in-a-theme.jpg",
+            "store/ipad/7-profile.jpg"
+          ]
+        }
+      }
+    }
+  }
+}

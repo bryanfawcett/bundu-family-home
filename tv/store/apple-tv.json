@@ -1,0 +1,27 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "version": "1.19.0",
+    "copyright": "2026 Nyuchi Africa",
+    "info": {
+      "en-US": {
+        "title": "Bundu Family",
+        "privacyPolicyUrl": "https://home.bundu.family/privacy",
+        "promoText": "Your family's messages, the time and the weather on the TV, in scenes that follow the day outside.",
+        "screenshots": {
+          "APP_APPLE_TV": [
+            "store/apple-tv/1-home-dusk.jpg",
+            "store/apple-tv/2-home-day.jpg",
+            "store/apple-tv/3-new-year.jpg",
+            "store/apple-tv/4-themes.jpg",
+            "store/apple-tv/5-screen-saver.jpg",
+            "store/apple-tv/6-mzizi-news.jpg",
+            "store/apple-tv/7-northern-christmas.jpg",
+            "store/apple-tv/8-bar.jpg",
+            "store/apple-tv/9-sidebar.jpg"
+          ]
+        }
+      }
+    }
+  }
+}

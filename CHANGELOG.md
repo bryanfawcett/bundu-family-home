@@ -4,6 +4,8 @@
 
 ### Added
 
+- The App Store pictures of the iPhone, iPad and Apple TV apps are in `tv/store/`, and an
+  Expo workflow, `store-listing.yml`, puts them on the App Store pages as a draft.
 - The weather and the light in the themes follow the home address in your profile: on a
   TV you signed in, and on a phone, tablet or computer that isn't using its own position.
   Settings offers Home and Work too. A place picked by hand still wins, and a TV whose

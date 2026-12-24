@@ -119,3 +119,6 @@ Android. Add `-mobile` for iPhone and iPad.
   keeps pictures and the phone's log.
 - `.eas/workflows/store-pictures-android.yml` walks through the newest Android
   `store-pictures` build on a phone and a tablet, and keeps the pictures for Google Play.
+- `store/` holds the pictures and short texts of the App Store pages. After changing them,
+  run the workflow `store-listing.yml`. It saves a draft and sends nothing to review. Google
+  Play has no such command, so its pictures are uploaded by hand.
