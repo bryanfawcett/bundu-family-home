@@ -24,6 +24,9 @@ jobs:
           url=$(node -p 'JSON.parse(require("fs").readFileSync("/tmp/builds.json"))[0].artifacts.applicationArchiveUrl')
           curl -fsSL "$url" -o /tmp/app.apk
       - uses: eas/start_android_emulator
+        with:
+          system_image_package: system-images;android-35;google_apis;x86_64
+          device_identifier: pixel_9
       - name: Join and leave a call
         run: |
           if [ -d tv ]; then cd tv; fi

@@ -15,7 +15,8 @@ finish() {
 }
 trap finish EXIT
 
-# Presses what has this name on the screen, waiting for it to appear.
+# Presses what has this name on the screen, waiting for it to appear. Some
+# versions of Android write their buttons in capitals.
 press() {
   local spot
   for _ in $(seq 20); do
@@ -24,7 +25,7 @@ press() {
       const xml = require("fs").readFileSync(0, "utf8");
       const node = (xml.match(/<node [^>]*>/g) ?? []).find((each) =>
         ["text", "content-desc"].some((key) =>
-          each.includes(` ${key}="${process.env.NAME}"`)));
+          each.toLowerCase().includes(` ${key}="${process.env.NAME.toLowerCase()}"`)));
       const edges = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (edges) {
         const [left, top, right, bottom] = edges.slice(1).map(Number);
