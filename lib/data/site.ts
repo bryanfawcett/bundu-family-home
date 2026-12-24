@@ -8,6 +8,8 @@ export const siteConfig = {
   legalName: "Nyuchi Africa",
   url: process.env.NEXT_PUBLIC_BASE_URL || "https://home.mukoko.com",
   email: "hello@mukoko.com",
+  /** Shown on the support page, and where its form addresses the email. */
+  supportEmail: "hello@bundu.family",
   location: "Zimbabwe",
   locationFlag: "\u{1F1FF}\u{1F1FC}",
   tagline: "Your smart home, powered by Shamwari",
@@ -40,6 +42,6 @@ export const siteConfig = {
   links: {
     website: "https://www.nyuchi.com",
     home: "https://home.mukoko.com",
-    weatherEmbed: "https://weather.mukoko.com/embed/widget",
+    weatherApi: "https://weather.mukoko.com/api/embed/current",
   },
 } as const;

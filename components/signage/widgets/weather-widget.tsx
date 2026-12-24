@@ -1,44 +1,119 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import { createElement } from "react";
+import {
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  MapPin,
+  Sun,
+  type LucideIcon,
+} from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
-import { buildWeatherEmbedUrl } from "@/lib/weather-embed";
+import { useSignageWeather } from "@/lib/hooks/use-signage-data";
+
+const FORECAST_DAYS = 5;
+
+/** Icon for a WMO weather code. */
+function weatherIcon(code: number): LucideIcon {
+  if (code <= 1) return Sun;
+  if (code === 2) return CloudSun;
+  if (code === 3) return Cloud;
+  if (code <= 48) return CloudFog;
+  if (code <= 57) return CloudDrizzle;
+  if (code <= 67) return CloudRain;
+  if (code <= 77) return CloudSnow;
+  if (code <= 82) return CloudRain;
+  if (code <= 86) return CloudSnow;
+  return CloudLightning;
+}
+
+function WeatherIcon({
+  code,
+  className,
+  label,
+}: {
+  code: number;
+  className: string;
+  label?: string;
+}) {
+  return createElement(weatherIcon(code), { className, "aria-label": label });
+}
+
+function WeatherMessage({ title, detail }: { title: string; detail: string }) {
+  return (
+    <div className="rounded-xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
+      <div className="flex items-center gap-4 text-white/60">
+        <MapPin className="h-8 w-8" />
+        <div>
+          <div className="text-2xl font-medium text-white/80">{title}</div>
+          <div className="text-xl">{detail}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function WeatherWidget() {
   const weatherLocation = useSignageStore((s) => s.weatherLocation);
+  const { data, isError } = useSignageWeather(weatherLocation);
 
   if (!weatherLocation) {
     return (
-      <div className="rounded-xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
-        <div className="flex items-center gap-4 text-white/60">
-          <MapPin className="h-8 w-8" />
-          <div>
-            <div className="text-2xl font-medium text-white/80">
-              Location not set
-            </div>
-            <div className="text-xl">Press S to open settings</div>
-          </div>
-        </div>
-      </div>
+      <WeatherMessage
+        title="Location not set"
+        detail="Press S to open settings"
+      />
     );
   }
 
-  // Coordinates, not a name slug: the weather embed resolves by lat/lon, and
-  // the stored name is free text that does not map to a weather slug.
-  // The 5-day layout fills the column under the clock height instead of a
-  // compact card floating in empty space.
-  const embedUrl = buildWeatherEmbedUrl(weatherLocation, "5day");
+  if (!data) {
+    return (
+      <WeatherMessage
+        title={weatherLocation.name}
+        detail={isError ? "Weather is not available" : "Loading weather"}
+      />
+    );
+  }
 
   return (
-    <div className="overflow-hidden rounded-xl">
-      <iframe
-        src={embedUrl}
-        title={`${weatherLocation.name} Weather`}
-        // The embed's 5-day card is ~314px tall at this column width (wrapped
-        // condition names add a line), so give it room without a scrollbar.
-        className="h-[340px] w-full border-0"
-        loading="lazy"
-      />
-    </div>
+    <section
+      aria-label={`${weatherLocation.name} weather`}
+      className="rounded-xl bg-black/50 p-6 text-white/80 backdrop-blur-md drop-shadow-lg"
+    >
+      <h2 className="truncate text-lg font-semibold">{weatherLocation.name}</h2>
+      <div className="mt-2 flex items-center gap-4">
+        <WeatherIcon code={data.current.code} className="h-12 w-12 shrink-0" />
+        <div className="text-5xl font-light text-white">
+          {Math.round(data.current.temp)}°
+        </div>
+      </div>
+      <p className="mt-2 text-base">{data.current.condition}</p>
+      <ul className="mt-4 divide-y divide-white/10">
+        {data.daily.slice(0, FORECAST_DAYS).map((day) => {
+          return (
+            <li key={day.date} className="flex items-center gap-3 py-2">
+              <span className="w-14 text-base font-medium">{day.day}</span>
+              <WeatherIcon
+                code={day.code}
+                className="h-6 w-6 shrink-0"
+                label={day.condition}
+              />
+              <span className="ml-auto text-base font-semibold">
+                {Math.round(day.high)}°
+                <span className="ml-2 font-normal text-white/60">
+                  {Math.round(day.low)}°
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-xs text-white/60">weather.mukoko.com</p>
+    </section>
   );
 }

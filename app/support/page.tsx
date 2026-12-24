@@ -26,6 +26,7 @@ import {
 import { useState } from "react";
 import { supportQuickHelp, contactMethods } from "@/lib/data/content";
 import { siteConfig } from "@/lib/data/site";
+import { buildSupportMailto } from "@/lib/support-mailto";
 
 const iconMap: Record<string, LucideIcon> = {
   Book,
@@ -52,7 +53,7 @@ export default function SupportPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Support request:", formData);
+    window.location.href = buildSupportMailto(formData);
     setSubmitted(true);
   };
 
@@ -84,7 +85,7 @@ export default function SupportPage() {
 
       <HeroSection
         title="Get in Touch"
-        description="We're here to help. Send us a message and we'll respond as soon as possible."
+        description="We're here to help. Write to us and we'll respond as soon as possible."
         icon={<MessageCircle className="h-16 w-16 mx-auto" />}
       />
 
@@ -139,17 +140,25 @@ export default function SupportPage() {
                       <MessageCircle className="h-8 w-8 text-green-600" />
                     </div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                      Message Sent!
+                      One More Step: Press Send
                     </h3>
                     <p className="text-gray-900 mb-6">
-                      Thank you for contacting us. We&apos;ll get back to you
-                      within 24 hours.
+                      We&apos;ve put your message in a new email in your email
+                      app. It reaches us once you press Send there. If no email
+                      opened, write to{" "}
+                      <a
+                        href={`mailto:${siteConfig.supportEmail}`}
+                        className="font-medium text-purple-600 underline"
+                      >
+                        {siteConfig.supportEmail}
+                      </a>
+                      .
                     </p>
                     <Button
                       onClick={() => setSubmitted(false)}
                       variant="outline"
                     >
-                      Send Another Message
+                      Back to Your Message
                     </Button>
                   </CardContent>
                 </Card>
@@ -235,11 +244,11 @@ export default function SupportPage() {
                         className="w-full bg-primary hover:bg-primary/90"
                       >
                         <Send className="mr-2 h-5 w-5" />
-                        Send Message
+                        Write the Email
                       </Button>
 
                       <p className="text-sm text-gray-900 text-center">
-                        * Required fields
+                        * Required fields. This opens your email app.
                       </p>
                     </form>
                   </CardContent>

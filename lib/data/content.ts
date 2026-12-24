@@ -3,6 +3,8 @@
  * Single source of truth for all content arrays across pages.
  */
 
+import { siteConfig } from "@/lib/data/site";
+
 // --- Schema.org interfaces ---
 
 export interface Feature {
@@ -224,7 +226,7 @@ export const contactMethods: ContactMethod[] = [
     "@type": "WebPageElement",
     icon: "Mail",
     name: "Email Support",
-    description: "hello@bundu.family",
+    description: siteConfig.supportEmail,
     detail: "We typically respond within 24 hours",
   },
   {
