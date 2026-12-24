@@ -1,0 +1,42 @@
+name: Try the location question on Android
+
+# Refuses and then allows the question about where the phone is, on an Android
+# phone, with a `sample` build of the same commit. Run it by hand.
+# Expo's hosted simulators can't do this: their tools close the question.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    name: Build the sample
+    type: build
+    params:
+      platform: android
+      profile: sample
+  where:
+    name: Refuse, then allow
+    needs: [build]
+    runs_on: linux-medium-nested-virtualization
+    image: latest
+    steps:
+      - uses: eas/checkout
+      - uses: eas/download_build
+        id: app
+        with:
+          build_id: ${{ needs.build.outputs.build_id }}
+          extensions: [apk]
+      - uses: eas/start_android_emulator
+        with:
+          system_image_package: system-images;android-35;google_apis;x86_64
+          device_identifier: pixel_9
+      - name: Refuse, then allow
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          mkdir -p /tmp/pictures
+          ./scripts/where-on-android.sh "${{ steps.app.outputs.artifact_path }}" /tmp/pictures
+      - uses: eas/upload_artifact
+        if: ${{ always() }}
+        with:
+          type: other
+          name: where-on-android
+          path: /tmp/pictures/*

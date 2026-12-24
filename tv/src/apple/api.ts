@@ -158,6 +158,16 @@ export async function findPlaces(words: string): Promise<Town[]> {
   return home(`/api/signage/places?q=${encodeURIComponent(words)}`);
 }
 
+/** What the place at a position is called, or null. */
+export async function fetchPlaceName({
+  lat,
+  lon,
+}: Pick<Place, "lat" | "lon">): Promise<string | null> {
+  // The sample says where it thinks it is, to check it on a simulator.
+  if (sample.SAMPLE) return `Near ${lat}, ${lon}`;
+  return (await home(`/api/signage/places?lat=${lat}&lon=${lon}`)).name;
+}
+
 /** Someone's own choice, which a guess never replaces. */
 export const chosenPlace = ({ name, lat, lon }: Town): Place =>
   approximate({ name: name.split(", ")[0], lat, lon, source: "manual" });
