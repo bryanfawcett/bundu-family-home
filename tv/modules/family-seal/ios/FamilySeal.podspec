@@ -15,5 +15,11 @@ Pod::Spec.new do |s|
   s.source_files = '*.{h,swift}'
   # seal/build-app.sh makes it.
   s.vendored_frameworks = 'FamilySealCore.xcframework'
-  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
+  # Rust has no ready-made tvOS simulator for Intel, so Apple's own chips only.
+  simulators = {
+    'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'x86_64',
+    'EXCLUDED_ARCHS[sdk=appletvsimulator*]' => 'x86_64'
+  }
+  s.pod_target_xcconfig = simulators.merge('DEFINES_MODULE' => 'YES')
+  s.user_target_xcconfig = simulators
 end
