@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { format } from "date-fns";
-import { THEME_PARTS } from "@/components/themes/theme-parts";
+import { themeParts } from "@/components/themes/theme-parts";
 import { useSignageWeather } from "@/lib/hooks/use-signage-data";
 import { clockPlace, saverScene } from "@/lib/signage/screen-saver";
 import { useSignageStore } from "@/lib/stores/signage-store";
@@ -30,7 +30,7 @@ export function ScreenSaver() {
   const now = minute === null ? null : new Date(minute * 60_000);
 
   const scene = saverScene(theme);
-  const { Backdrop, Picture } = THEME_PARTS[scene];
+  const { Backdrop, Picture } = themeParts(scene);
 
   return (
     <div

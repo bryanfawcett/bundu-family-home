@@ -9,8 +9,9 @@
   on in the TV apps and off in a browser, with a switch in settings. Android TVs that
   let people choose a screen saver can also pick it from their own list.
 - An Apple TV app, in `tv/`. Apple TV has no web view, so it has its own screens for
-  signing in, the time, weather, news, themes and settings. Family calls, quests,
-  share prices and exchange rates are not in it yet.
+  signing in, the time, weather, news and settings, with the Mzizi and African
+  Christmas themes. Family calls, quests, the New Year's theme, uploaded themes, share
+  prices and exchange rates are not in it yet.
 - Family video calls. A phone, tablet or computer joins at `/calls` with its camera
   and microphone, and the TV shows everyone in a grid at `/calls/tv`, reached with
   the remote. Sound stays on the phones, so the TV causes no echo. Calls are never
@@ -30,6 +31,13 @@
   Year, then the hours and seconds on the last day. At midnight it wishes everyone
   a happy New Year in English, Shona and Ndebele, with an hour of fireworks. It
   stands still on devices set to reduce motion.
+- Families can add their own themes. Someone uploads a zip at `/themes` on a phone or
+  computer, and it appears in settings on every screen of that family. A theme is
+  pictures, colours, movement and a countdown, described in a `theme.json`, and never
+  code. A zip that is wrong, too heavy for a TV, hard to read or flashing is refused
+  with what to fix. Pictures are kept per family in a new Durable Object, `ThemeBox`,
+  and need a sign-in to see. The guide, with a sample to start from, is at
+  `/help/themes`.
 - A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo

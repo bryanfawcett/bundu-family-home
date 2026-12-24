@@ -132,6 +132,12 @@ export const helpSections: HelpSection[] = [
   },
   {
     "@type": "WebPageElement",
+    name: "Make a Theme",
+    description: "Turn your own pictures into a moving scene for the TV.",
+    links: [{ href: "/help/themes", label: "Read the Guide" }],
+  },
+  {
+    "@type": "WebPageElement",
     name: "Accounts, Portfolio and Device Pairing",
     description: "Being rebuilt. These return with your Mukoko account.",
     links: [{ href: "/setup", label: "Learn More" }],

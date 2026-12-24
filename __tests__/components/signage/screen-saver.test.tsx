@@ -20,6 +20,9 @@ jest.mock("@/components/signage/widget-overlay", () => ({
 jest.mock("@/lib/hooks/use-signage-data", () => ({
   useSignageWeather: () => ({ data: undefined }),
 }));
+jest.mock("@/lib/hooks/use-family-themes", () => ({
+  useFamilyTheme: () => null,
+}));
 
 type TvWindow = { ReactNativeWebView?: { postMessage: jest.Mock } };
 

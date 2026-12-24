@@ -18,12 +18,18 @@ export default defineConfig({
     exports: {
       // One per family: who is on its video call right now.
       CallRoom: exports.durableObject({ storage: "sqlite" }),
+      // One per family: the themes it has uploaded.
+      ThemeBox: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
       ASSETS: bindings.assets(),
       CALL_ROOM: bindings.durableObject({
         worker: "bundu-family-home",
         exportName: "CallRoom",
+      }),
+      THEME_BOX: bindings.durableObject({
+        worker: "bundu-family-home",
+        exportName: "ThemeBox",
       }),
       // Created on the first deploy.
       VINEXT_KV_CACHE: bindings.kv(),

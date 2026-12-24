@@ -4,12 +4,12 @@ import { useSignageStore } from "@/lib/stores/signage-store";
 import { ClockWidget } from "./widgets/clock-widget";
 import { WeatherWidget } from "./widgets/weather-widget";
 import { NewsWidget } from "./widgets/news-widget";
-import { THEME_PARTS } from "@/components/themes/theme-parts";
+import { themeParts } from "@/components/themes/theme-parts";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
 export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
-  const { UnderClock, Picture } = THEME_PARTS[useSignageStore((s) => s.theme)];
+  const { UnderClock, Picture } = themeParts(useSignageStore((s) => s.theme));
   const picture = Picture && (
     <div className="min-h-0 flex-1 max-md:portrait:hidden">
       <ComponentErrorBoundary name="Theme">

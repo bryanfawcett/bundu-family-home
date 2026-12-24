@@ -71,6 +71,12 @@ export default function PrivacyPolicyPage() {
               and your family&apos;s number stay on the device.
             </li>
             <li>
+              <strong>Themes you upload.</strong> The pictures and words in a
+              theme are kept by Cloudflare, which hosts the app, and only your
+              family can see them. They stay until someone in your family
+              removes the theme.
+            </li>
+            <li>
               <strong>Technical records.</strong> Cloudflare, which hosts the
               app, records requests to it for a few days so that we can fix
               faults. A record can include your internet address and the rough
@@ -143,6 +149,10 @@ export default function PrivacyPolicyPage() {
               Signing out in settings removes your sign-in from the TV. Removing
               the app, or clearing its data in the TV&apos;s settings, removes
               everything on it.
+            </li>
+            <li>
+              Anyone in your family can remove an uploaded theme at
+              home.bundu.family/themes. Its pictures are deleted with it.
             </li>
             <li>
               We keep your account for as long as you belong to a family here.
