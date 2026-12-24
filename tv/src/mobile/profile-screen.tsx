@@ -6,35 +6,34 @@ import CloudSun from "lucide-react-native/icons/cloud-sun";
 import Info from "lucide-react-native/icons/info";
 import LogOut from "lucide-react-native/icons/log-out";
 import Monitor from "lucide-react-native/icons/monitor";
-import Palette from "lucide-react-native/icons/palette";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import TrendingUp from "lucide-react-native/icons/trending-up";
-import type { SavedTheme } from "../../../lib/family-themes/theme";
 import { clockDisagrees } from "../../../lib/signage/daylight";
 import { chosenPlace, fetchTowns, findPlaces, type Town } from "../apple/api";
 import type { Place, Preferences } from "../apple/preferences";
 import { useRefreshed } from "../apple/use-refreshed";
-import { HOME_ORIGIN } from "../home";
 import {
   ActionRow,
   Button,
   Card,
   ChoicePills,
   Input,
-  openPage,
+  openSite,
   PageTitle,
   ToggleRow,
   Words,
 } from "./parts";
 import { useColours } from "./look";
-import { ThemeCards } from "./theme-cards";
+import { YouCard, type StatusProps } from "./status-cards";
 
-/** Mzizi's standard settings page, as on the website (settings-overlay.tsx). */
+/**
+ * Who is signed in, and the settings of this phone or tablet, on Mzizi's
+ * standard settings page.
+ */
 const SECTIONS = [
-  { id: "theme", label: "Theme", icon: Palette },
+  { id: "you", label: "You", icon: CircleUser },
   { id: "display", label: "Display", icon: Monitor },
   { id: "weather", label: "Weather", icon: CloudSun },
-  { id: "account", label: "Account", icon: CircleUser },
   { id: "more", label: "More", icon: Info },
 ] as const;
 type Section = (typeof SECTIONS)[number]["id"];
@@ -52,7 +51,6 @@ const WIDGETS = [
 ] as const;
 
 const DAY = 24 * 60 * 60_000;
-const open = (path: string) => () => openPage(HOME_ORIGIN + path);
 
 interface ChangeProps {
   preferences: Preferences;
@@ -205,14 +203,14 @@ function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [failed, setFailed] = useState(false);
   return (
     <Card
-      title="Account"
-      description="Your profile shows how you sign in. You can turn two-step sign-in on or off there, and remove passkeys. It opens in your browser, and you sign in there once."
+      title="Your sign-in"
+      description="Turn two-step sign-in on or off, or remove passkeys. It opens in your browser, and you sign in there once."
     >
       <View>
         <ActionRow
           icon={CircleUser}
-          label="Your profile"
-          onPress={open("/profile")}
+          label="Keep your sign-in safe"
+          onPress={openSite("/profile")}
         />
         <ActionRow
           icon={LogOut}
@@ -233,40 +231,29 @@ function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
   );
 }
 
-export function SettingsScreen({
+export function ProfileScreen({
   wide,
   preferences,
-  themes,
+  status,
+  room,
   place,
   onChange,
   onSignOut,
-}: ChangeProps & {
-  wide: boolean;
-  /** The ones that the family uploaded. */
-  themes: SavedTheme[];
-  place: Place;
-  onSignOut: () => Promise<void>;
-}) {
+}: ChangeProps &
+  StatusProps & {
+    wide: boolean;
+    place: Place;
+    onSignOut: () => Promise<void>;
+  }) {
   const colours = useColours();
-  const [section, setSection] = useState<Section>("theme");
+  const [section, setSection] = useState<Section>("you");
 
   const pages: Record<Section, ReactNode> = {
-    theme: (
-      <Card
-        title="Theme"
-        description="Changes how the Home page looks on this phone or tablet."
-      >
-        <ThemeCards
-          uploaded={themes}
-          chosen={preferences.theme}
-          onChoose={(theme) => onChange({ theme })}
-        />
-        <ActionRow
-          icon={Palette}
-          label="Add your own theme"
-          onPress={open("/themes")}
-        />
-      </Card>
+    you: (
+      <>
+        <YouCard status={status} room={room} />
+        <AccountSettings onSignOut={onSignOut} />
+      </>
     ),
     display: <DisplaySettings preferences={preferences} onChange={onChange} />,
     weather: (
@@ -276,20 +263,23 @@ export function SettingsScreen({
         onChange={onChange}
       />
     ),
-    account: <AccountSettings onSignOut={onSignOut} />,
     more: (
       <Card title="More">
         <View>
-          <ActionRow icon={CircleHelp} label="Help" onPress={open("/help")} />
+          <ActionRow
+            icon={CircleHelp}
+            label="Help"
+            onPress={openSite("/help")}
+          />
           <ActionRow
             icon={TrendingUp}
             label="Stocks and exchange rates"
-            onPress={open("/stocks")}
+            onPress={openSite("/stocks")}
           />
           <ActionRow
             icon={ShieldCheck}
             label="Privacy policy"
-            onPress={open("/privacy")}
+            onPress={openSite("/privacy")}
           />
         </View>
       </Card>
@@ -315,7 +305,7 @@ export function SettingsScreen({
   return (
     <View style={styles.page}>
       <View style={styles.title}>
-        <PageTitle>Settings</PageTitle>
+        <PageTitle>Profile</PageTitle>
       </View>
       <View style={[styles.fill, wide && styles.columns]}>
         {wide ? (

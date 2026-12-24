@@ -8,6 +8,8 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import Circle from "lucide-react-native/icons/circle";
+import CircleCheck from "lucide-react-native/icons/circle-check";
 import SendHorizontal from "lucide-react-native/icons/send-horizontal";
 import {
   MAX_NAME_LENGTH,
@@ -22,6 +24,7 @@ import { useNow } from "../apple/use-now";
 import {
   BODY,
   Button,
+  Card,
   Input,
   PageTitle,
   Problem,
@@ -29,6 +32,7 @@ import {
   Words,
 } from "./parts";
 import { useColours } from "./look";
+import { StatusCards, type StatusProps } from "./status-cards";
 import type { Change, Family } from "./use-family";
 import { sentAt } from "./words";
 
@@ -259,10 +263,7 @@ function JoinForm({ change }: { change: Change }) {
     if (name.trim() && !busy) void run("POST", "join", { name });
   };
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.form}
-    >
+    <>
       <Text
         accessibilityRole="header"
         style={[styles.heading, { color: colours.text }]}
@@ -297,17 +298,17 @@ function JoinForm({ change }: { change: Change }) {
       <Button disabled={!name.trim() || busy} onPress={join}>
         I understand, let me in
       </Button>
-    </ScrollView>
+    </>
   );
 }
 
 /** Where a parent turns someone's writing off or on. */
-function People({ room, change }: { room: FamilyRoomView; change: Change }) {
+function Writing({ room, change }: { room: FamilyRoomView; change: Change }) {
   const colours = useColours();
   const { problem, run } = useChange(change);
   const others = room.members.filter(({ id }) => id !== room.me.id);
   return (
-    <ScrollView contentContainerStyle={styles.form}>
+    <>
       <Text
         accessibilityRole="header"
         style={[styles.heading, { color: colours.text }]}
@@ -337,7 +338,62 @@ function People({ room, change }: { room: FamilyRoomView; change: Change }) {
           />
         ))}
       </View>
-    </ScrollView>
+    </>
+  );
+}
+
+function Step({ done, children }: { done?: boolean; children: string }) {
+  const colours = useColours();
+  return (
+    <View
+      accessible
+      accessibilityLabel={done ? `Done: ${children}` : children}
+      style={styles.bullet}
+    >
+      {done ? (
+        <CircleCheck size={26} color={colours.primary} />
+      ) : (
+        <Circle size={26} color={colours.controlBorder} />
+      )}
+      <Words style={styles.fill}>{children}</Words>
+    </View>
+  );
+}
+
+/** They have given their name, but no parent has opened the family yet. */
+function WaitingForParent({ isParent }: { isParent: boolean }) {
+  const colours = useColours();
+  return (
+    <>
+      <Text
+        accessibilityRole="header"
+        style={[styles.heading, { color: colours.text }]}
+      >
+        A parent goes first
+      </Text>
+      <Words>
+        The family chat and board open when the first parent comes in. You are
+        ready, so there is nothing more for you to do.
+      </Words>
+      <View style={styles.steps}>
+        <Step done>You signed in and gave your name.</Step>
+        <Step>
+          A parent opens Family on their own phone, signs in as themselves and
+          gives their name.
+        </Step>
+        <Step>
+          This page lets you in by itself. Leave it open, or come back later.
+        </Step>
+      </View>
+      {isParent && (
+        <Card>
+          <Words>
+            You are a parent too. The parent who first opened this family has to
+            come in before you.
+          </Words>
+        </Card>
+      )}
+    </>
   );
 }
 
@@ -345,17 +401,18 @@ type Tab = "chat" | "notice" | "people";
 
 export function FamilyScreen({
   family,
+  status,
   wide,
   clockFormat,
 }: {
   family: Family;
+  status: StatusProps["status"];
   wide: boolean;
   clockFormat: ClockFormat;
 }) {
   const colours = useColours();
   const [chosen, setTab] = useState<Tab>("chat");
-  const { room, failed, change } = family;
-  const isGuardian = room?.me.isGuardian === true;
+  const { room, problem, change } = family;
 
   const tabs: { id: Tab; name: string }[] = [
     ...(wide
@@ -364,9 +421,11 @@ export function FamilyScreen({
           { id: "chat" as const, name: "Chat" },
           { id: "notice" as const, name: "Board" },
         ]),
-    ...(isGuardian ? [{ id: "people" as const, name: "People" }] : []),
+    { id: "people" as const, name: "People" },
   ];
   const tab = tabs.some(({ id }) => id === chosen) ? chosen : "chat";
+  // Nothing of the family's to show, and a reason why.
+  const stuck = problem !== null && !room?.me.joined;
 
   const conversation = (kind: MessageKind) =>
     room && (
@@ -388,7 +447,7 @@ export function FamilyScreen({
         ]}
       >
         <PageTitle>Family</PageTitle>
-        {room?.me.joined && tabs.length > 1 && (
+        {room?.me.joined && (
           <View accessibilityRole="tablist" style={styles.tabs}>
             {tabs.map(({ id, name }) => (
               <Button
@@ -404,7 +463,7 @@ export function FamilyScreen({
           </View>
         )}
       </View>
-      {room && failed && (
+      {room && problem !== null && !stuck && (
         <View
           accessibilityLiveRegion="polite"
           style={[styles.stale, { backgroundColor: colours.open }]}
@@ -415,29 +474,24 @@ export function FamilyScreen({
           </Words>
         </View>
       )}
-      {!room ? (
-        <Words style={styles.notice}>
-          {failed
-            ? "Can't load your family's messages. Trying again soon."
-            : "Getting your family's messages"}
-        </Words>
-      ) : room.me.isWaiting ? (
-        <View style={styles.form}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.heading, styles.centre, { color: colours.text }]}
-          >
-            A parent goes first
-          </Text>
-          <Words style={styles.centre}>
-            Ask a parent to open Family on their own phone and give their name.
-            Leave this open, and it lets you in by itself.
-          </Words>
-        </View>
-      ) : !room.me.joined ? (
-        <JoinForm change={change} />
-      ) : tab === "people" ? (
-        <People room={room} change={change} />
+      {!room && !stuck ? (
+        <Words style={styles.notice}>Getting your family&apos;s messages</Words>
+      ) : !room?.me.joined || tab === "people" ? (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.form}
+        >
+          {stuck ? (
+            <Words accessibilityLiveRegion="polite">{problem}</Words>
+          ) : room?.me.isWaiting ? (
+            <WaitingForParent isParent={status.data?.isParent === true} />
+          ) : !room?.me.joined ? (
+            <JoinForm change={change} />
+          ) : (
+            room.me.isGuardian && <Writing room={room} change={change} />
+          )}
+          <StatusCards status={status} room={room} />
+        </ScrollView>
       ) : wide ? (
         <View style={styles.columns}>
           <View style={styles.chatColumn}>{conversation("chat")}</View>
@@ -520,5 +574,6 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   advice: { gap: 8, padding: 20, borderRadius: 14, borderWidth: 1 },
+  steps: { gap: 14 },
   bullet: { flexDirection: "row", gap: 10 },
 });

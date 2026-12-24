@@ -73,6 +73,14 @@ export default function FamilyMessagesGuide() {
         </ul>
       </Section>
 
+      <Section title="Who is in">
+        <p>
+          <strong>People</strong> shows who has joined, which account you are
+          signed in with, and whether you are a parent. Before you are in, the
+          Family page shows the same, and what happens next.
+        </p>
+      </Section>
+
       <Section title="On the TV">
         <p>
           The display shows your family around a campfire, with the latest

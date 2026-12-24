@@ -103,7 +103,8 @@ export default function GettingStartedGuide() {
           <strong>Home</strong> has the time, the weather and the newest
           messages. <strong>Family</strong> is for reading and writing.{" "}
           <strong>Call</strong> opens the family call in your browser for now.
-          You choose the theme under <strong>Settings</strong>.
+          <strong>Themes</strong> changes how Home looks, and{" "}
+          <strong>Profile</strong> has your settings and signing out.
         </p>
       </Section>
 
@@ -122,6 +123,10 @@ export default function GettingStartedGuide() {
           </li>
           <li>You come straight back, and your family home opens.</li>
         </ol>
+        <p>
+          On a phone, the bar at the bottom goes to Home, Family, Call, Themes
+          and Profile. Settings for the phone are under Profile.
+        </p>
         <p>
           You only see a QR code on a TV. If you share a tablet or computer,
           press Sign out in settings when you are done, so the next person signs
@@ -218,10 +223,11 @@ export default function GettingStartedGuide() {
 
       <Section title="Keep your sign-in safe">
         <p>
-          On a computer, or in the browser of a phone or tablet, open settings,
-          then <strong>Account</strong>, then <strong>Your profile</strong>. You
-          can turn two-step sign-in on or off there, and remove passkeys you
-          don&apos;t use. We email you a code before anything changes.
+          On a phone, press <strong>Profile</strong>. On a tablet or computer,
+          open settings, then <strong>Account</strong>, then{" "}
+          <strong>Your profile</strong>. You can turn two-step sign-in on or off
+          there, and remove passkeys you don&apos;t use. We email you a code
+          before anything changes.
         </p>
         <p>
           Getting a new phone? Turn two-step sign-in off before you give up the

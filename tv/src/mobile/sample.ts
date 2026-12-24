@@ -3,6 +3,7 @@ import type {
   FamilyRoomView,
   MessageKind,
 } from "../../../lib/family/messages";
+import type { FamilyStatus } from "../../../lib/family/status";
 import { sampleRoom } from "../apple/sample";
 
 /** The made-up family of the `sample` build. Writing works, on this phone only. */
@@ -24,6 +25,15 @@ let view: FamilyRoomView = {
 };
 
 export const room = () => view;
+
+export const status = (): FamilyStatus => ({
+  name: ME,
+  email: "tariro@example.com",
+  familyName: "Sample family",
+  isParent: true,
+  here: view.circle.map(({ name }) => name),
+  waiting: ["Rudo"],
+});
 
 const without = (list: FamilyMessage[], id: string | null) =>
   list.filter((message) => message.id !== id);

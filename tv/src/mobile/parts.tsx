@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { fonts, Text } from "../apple/text";
+import { HOME_ORIGIN } from "../home";
 import { useColours } from "./look";
 
 /** Mzizi's cards, rows and buttons, for a finger instead of a remote. */
@@ -249,6 +250,9 @@ export function ActionRow({
 /** Opens a page of the website in the phone's own browser. */
 export const openPage = (address: string) =>
   void Linking.openURL(address).catch(() => {});
+
+/** For a button or row that opens a page of the family's website. */
+export const openSite = (path: string) => () => openPage(HOME_ORIGIN + path);
 
 /** One choice out of a few, as pills. */
 export function ChoicePills<T extends string>({

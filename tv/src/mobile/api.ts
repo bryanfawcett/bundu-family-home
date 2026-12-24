@@ -1,4 +1,5 @@
 import type { FamilyRoomView } from "../../../lib/family/messages";
+import type { FamilyStatus } from "../../../lib/family/status";
 import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
@@ -8,6 +9,7 @@ import * as sample from "./sample";
 /** What only a phone or tablet asks the family home. The rest is in ../apple/api. */
 
 const TIMEOUT_MS = 15_000;
+const CANNOT_LOAD = "Can't load your family's messages. Trying again soon.";
 const OFFLINE = "That didn't go through. Check your connection.";
 
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
@@ -46,14 +48,27 @@ export async function finishSignIn(
   return answer;
 }
 
+/** Rejects with words to show the person. */
 export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
   if (SAMPLE) return sample.room();
   const { ok, status, answer } = await ask(
     "GET",
     `/api/family/messages?chat=${chat}`,
-  );
+  ).catch(() => {
+    throw new Error(CANNOT_LOAD);
+  });
   if (status === 401) throw new SignedOutError();
-  if (!ok || !answer) throw new Error(`Messages: ${status}`);
+  if (ok && answer) return answer.data;
+  // These two come with words for the person; anything else is a fault.
+  const explained = status === 403 || status === 503;
+  throw new Error((explained && answer?.error) || CANNOT_LOAD);
+}
+
+export async function fetchStatus(): Promise<FamilyStatus> {
+  if (SAMPLE) return sample.status();
+  const { ok, status, answer } = await ask("GET", "/api/family/me");
+  if (status === 401) throw new SignedOutError();
+  if (!ok || !answer) throw new Error(`Status: ${status}`);
   return answer.data;
 }
 

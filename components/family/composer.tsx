@@ -47,7 +47,7 @@ export function Composer({ kind }: { kind: MessageKind }) {
     <form
       ref={formRef}
       onSubmit={submit}
-      className="border-t border-border bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
+      className="border-t border-border bg-card px-4 pb-3 pt-3 md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <div role="alert" className="mx-auto max-w-2xl text-base text-error-text">
         {problem}

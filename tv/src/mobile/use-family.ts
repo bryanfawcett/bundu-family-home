@@ -23,8 +23,8 @@ export type Change = (
 
 export interface Family {
   room: FamilyRoomView | null;
-  /** The family home can't be reached, so what shows may be old. */
-  failed: boolean;
+  /** Why the family can't be reached. What shows may be old. */
+  problem: string | null;
   /** Rejects with words to show the person. */
   change: Change;
   /** Missing when there is nothing earlier. */
@@ -37,7 +37,7 @@ export interface Family {
  */
 export function useFamily(onSignedOut: () => void): Family {
   const [room, setRoom] = useState<FamilyRoomView | null>(readMessages);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const [limit, setLimit] = useState(CHAT_PAGE);
   const latestLimit = useRef(limit);
   const asked = useRef(0);
@@ -51,14 +51,14 @@ export function useFamily(onSignedOut: () => void): Family {
       // An answer that a later one has overtaken is out of date.
       if (turn !== asked.current) return;
       setRoom(next);
-      setFailed(false);
+      setProblem(null);
       if (chat === CHAT_PAGE && !SAMPLE) saveMessages(next);
     } catch (error) {
       if (turn !== asked.current) return;
       if (error instanceof SignedOutError) {
         forgetMessages();
         onSignedOut();
-      } else setFailed(true);
+      } else setProblem((error as Error).message);
     }
   }, [onSignedOut]);
 
@@ -134,7 +134,7 @@ export function useFamily(onSignedOut: () => void): Family {
 
   return {
     room,
-    failed,
+    problem,
     change,
     showEarlier:
       room?.hasEarlierChat && limit < MAX_CHAT ? showEarlier : undefined,

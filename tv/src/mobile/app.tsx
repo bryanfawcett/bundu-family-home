@@ -15,9 +15,10 @@ import {
 } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
+import CircleUser from "lucide-react-native/icons/circle-user";
 import House from "lucide-react-native/icons/house";
 import MessageCircle from "lucide-react-native/icons/message-circle";
-import Settings from "lucide-react-native/icons/settings";
+import Palette from "lucide-react-native/icons/palette";
 import Video from "lucide-react-native/icons/video";
 import { lightAt } from "../../../lib/signage/daylight";
 import {
@@ -35,14 +36,16 @@ import { themeLook } from "../apple/theme-look";
 import { useFamilyThemes } from "../apple/use-family-themes";
 import { useNow } from "../apple/use-now";
 import { useRefreshed } from "../apple/use-refreshed";
+import { fetchStatus } from "./api";
 import { CallScreen } from "./call-screen";
 import { FamilyScreen } from "./family-screen";
 import { HomeScreen } from "./home-screen";
 import { ColoursProvider, DarkColours, useColours } from "./look";
 import { Button, PageTitle, Words } from "./parts";
-import { SettingsScreen } from "./settings-screen";
+import { ProfileScreen } from "./profile-screen";
 import { SignInScreen } from "./sign-in-screen";
 import { forgetMessages } from "./storage";
+import { ThemesScreen } from "./themes-screen";
 import { useFamily } from "./use-family";
 import { usePreferences } from "./use-preferences";
 import { isWide } from "./words";
@@ -52,13 +55,16 @@ import { isWide } from "./words";
 void SplashScreen.preventAutoHideAsync();
 
 const HALF_HOUR = 30 * 60_000;
+const STATUS_MS = 5 * 60_000;
 const RETRY_MS = 30_000;
 
+/** The same sections in the same order as the website (app-nav.tsx). */
 const PAGES = [
   { id: "home", label: "Home", icon: House },
   { id: "family", label: "Family", icon: MessageCircle },
   { id: "call", label: "Call", icon: Video },
-  { id: "settings", label: "Settings", icon: Settings },
+  { id: "themes", label: "Themes", icon: Palette },
+  { id: "profile", label: "Profile", icon: CircleUser },
 ] as const;
 type Page = (typeof PAGES)[number]["id"];
 
@@ -148,7 +154,7 @@ function Navigation({
               <Shape size={24} color={color} />
             </View>
             <Text
-              // Larger text would push the four of them off a phone.
+              // Larger text would push the five of them off a phone.
               maxFontSizeMultiplier={1.3}
               style={[
                 styles.tabLabel,
@@ -219,7 +225,12 @@ function SignedIn({
     onError,
   );
   const family = useFamily(onSignedOut);
-  const themes = useFamilyThemes(page === "settings", onError);
+  const status = useRefreshed(
+    page === "family" || page === "profile" ? fetchStatus : null,
+    STATUS_MS,
+    onError,
+  );
+  const themes = useFamilyThemes(page === "themes", onError);
   const light = lightAt(useNow(), place);
   const look = themeLook(preferences.theme, themes, light);
 
@@ -266,16 +277,25 @@ function SignedIn({
             <View style={[styles.fill, page !== "family" && styles.away]}>
               <FamilyScreen
                 family={family}
+                status={status}
                 wide={wide}
                 clockFormat={preferences.clockFormat}
               />
             </View>
             {page === "call" && <CallScreen />}
-            {page === "settings" && (
-              <SettingsScreen
+            {page === "themes" && (
+              <ThemesScreen
+                themes={themes}
+                chosen={preferences.theme}
+                onChoose={(theme) => change({ theme })}
+              />
+            )}
+            {page === "profile" && (
+              <ProfileScreen
                 wide={wide}
                 preferences={preferences}
-                themes={themes}
+                status={status}
+                room={family.room}
                 place={place}
                 onChange={change}
                 onSignOut={async () => {
