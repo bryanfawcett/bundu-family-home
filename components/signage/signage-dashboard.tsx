@@ -64,6 +64,12 @@ export function SignageDashboard() {
   const [showSettings, setShowSettings] = useState(askedForSettings);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [idle, setIdle] = useState(false);
+  // For a key press, which comes before the next drawing.
+  const idleRef = useRef(false);
+  const rest = useCallback((isIdle: boolean) => {
+    idleRef.current = isIdle;
+    setIdle(isIdle);
+  }, []);
   const [scale, setScale] = useState(1);
 
   // Calculate scale based on screen width
@@ -94,24 +100,26 @@ export function SignageDashboard() {
   useEffect(() => {
     let timer: NodeJS.Timeout;
 
-    const wake = () => {
-      setIdle(false);
+    const wake = (event?: Event) => {
+      // The first press only brings the TV's bar back.
+      if (tvApp && idleRef.current && !showSettings) event?.preventDefault();
+      rest(false);
       clearTimeout(timer);
       timer = setTimeout(
-        () => setIdle(true),
+        () => rest(true),
         tvApp ? SIGNAGE_CONFIG.TV_NAV_HIDE_MS : SIGNAGE_CONFIG.CURSOR_HIDE_MS,
       );
     };
 
     wake();
     const events = ["mousemove", "mousedown", "keydown"] as const;
-    for (const event of events) window.addEventListener(event, wake);
+    for (const event of events) window.addEventListener(event, wake, true);
 
     return () => {
       clearTimeout(timer);
-      for (const event of events) window.removeEventListener(event, wake);
+      for (const event of events) window.removeEventListener(event, wake, true);
     };
-  }, [tvApp]);
+  }, [tvApp, showSettings, rest]);
 
   // Find the location, without asking for it, unless a manual choice is saved.
   // Fallback locations are never persisted, so they retry here.
@@ -157,11 +165,7 @@ export function SignageDashboard() {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement && e.key !== "Escape") return;
-      if (tvApp && idle && !showSettings) {
-        // The first press only brings the bar back.
-        e.preventDefault();
-        return;
-      }
+      if (e.defaultPrevented) return;
       if (e.key === "f" || e.key === "F") {
         toggleFullscreen();
       } else if (e.key === "s" || e.key === "S") {
@@ -180,7 +184,7 @@ export function SignageDashboard() {
         if (e.key === "Enter" && !tvApp) setShowSettings(true);
       }
     },
-    [toggleFullscreen, showSettings, sidebarOpen, tvApp, idle],
+    [toggleFullscreen, showSettings, sidebarOpen, tvApp],
   );
 
   useEffect(() => {
@@ -252,7 +256,7 @@ export function SignageDashboard() {
           {tvApp ? (
             <TvNav
               homeRef={startRef}
-              onHome={() => setIdle(true)}
+              onHome={() => rest(true)}
               onSettings={openSettings}
               onSidebar={setSidebarOpen}
             />

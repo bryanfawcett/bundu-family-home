@@ -206,6 +206,17 @@ describe("the TV's bar and sidebar", () => {
     expect(walk("ArrowRight", "ArrowRight")).toEqual(["Home", "Family"]);
     jest.useRealTimers();
   });
+
+  it("comes back on OK without opening what was chosen", () => {
+    jest.useFakeTimers();
+    asTvApp();
+    render(<SignageDashboard />, { wrapper: Providers });
+    const ok = () => fireEvent.keyDown(focused()!, { key: "Enter" });
+    act(() => jest.advanceTimersByTime(SIGNAGE_CONFIG.TV_NAV_HIDE_MS));
+    // fireEvent answers false when the press was kept from the button.
+    expect([ok(), ok()]).toEqual([false, true]);
+    jest.useRealTimers();
+  });
 });
 
 describe("inside the TV app", () => {
