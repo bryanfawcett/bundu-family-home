@@ -11,6 +11,7 @@ import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
 import { Blocked } from "./blocked";
 import { Conversation, type Draft } from "./chat";
+import { Devices } from "./devices";
 import { useColours } from "./look";
 import {
   Button,
@@ -370,7 +371,7 @@ export function FamilyScreen({
     },
     notice: { text: notice, setText: setNotice, setReplyTo },
   };
-  const { room, problem, change } = family;
+  const { room, problem, change, act } = family;
 
   if (!room?.me.joined) {
     return <BeforeTheMessages family={family} status={status} />;
@@ -389,6 +390,7 @@ export function FamilyScreen({
           </>
         )}
         <Blocked room={room} change={change} />
+        <Devices room={room} act={act} />
         <StatusCards status={status} room={room} />
       </Page>
     );

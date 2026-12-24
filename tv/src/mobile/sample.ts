@@ -7,6 +7,7 @@ import {
 } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import { sampleRoom } from "../apple/sample";
+import { LOCKED_SAMPLE, withZoe } from "../seal/sample";
 
 /** The made-up family of the `sample` build. Writing works, on this phone only. */
 
@@ -28,19 +29,30 @@ let view: FamilyRoomView = {
     canWrite: true,
     canSendPhotos: true,
   },
+  ...(LOCKED_SAMPLE && { sealedFor: ME }),
   // Someone answers the first message, others like it, and one has a photo.
-  chat: sampleRoom.chat.map((message, i, [first]) => {
-    if (i === 0) return { ...message, reactions: LIKED };
-    if (i === 2) return { ...message, photo: SAMPLE_PHOTO };
-    return i === 1 ? { ...message, replyTo: first.id } : message;
-  }),
+  chat: LOCKED_SAMPLE
+    ? []
+    : sampleRoom.chat.map((message, i, [first]) => {
+        if (i === 0) return { ...message, reactions: LIKED };
+        if (i === 2) return { ...message, photo: SAMPLE_PHOTO };
+        return i === 1 ? { ...message, replyTo: first.id } : message;
+      }),
   hasEarlierChat: false,
   notices: sampleRoom.notices,
   circle: sampleRoom.circle,
   members: sampleRoom.circle.map((person) => ({ ...person, canWrite: true })),
 };
 
-export const room = () => view;
+export async function room() {
+  if (LOCKED_SAMPLE) {
+    const before = view;
+    const after = await withZoe(before);
+    // Something written meanwhile stays, and Zoë answers next time.
+    if (view === before) view = after;
+  }
+  return view;
+}
 
 export const status = (): FamilyStatus => ({
   name: ME,

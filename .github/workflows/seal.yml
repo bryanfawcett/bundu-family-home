@@ -6,13 +6,19 @@ on:
   pull_request:
     paths:
       - "seal/**"
-      - "lib/family/sealed/wasm/**"
+      - "lib/family/sealed/**"
+      - "tv/src/seal/**"
+      - "__tests__/lib/family/sealed-chat.test.ts"
+      - "__tests__/seal-app.ts"
       - ".github/workflows/seal.yml"
   push:
     branches: [main]
     paths:
       - "seal/**"
-      - "lib/family/sealed/wasm/**"
+      - "lib/family/sealed/**"
+      - "tv/src/seal/**"
+      - "__tests__/lib/family/sealed-chat.test.ts"
+      - "__tests__/seal-app.ts"
       - ".github/workflows/seal.yml"
 
 permissions:
@@ -58,3 +64,14 @@ jobs:
             | tar -xz -C "$RUNNER_TEMP"
           PATH="$RUNNER_TEMP/$WASM_BINDGEN:$PATH" sh build-web.sh
           git diff --stat --exit-code -- ../lib/family/sealed/wasm
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: An app and a browser understand each other
+        working-directory: .
+        run: |
+          (cd seal && cargo build --locked --example ask)
+          pnpm install --frozen-lockfile
+          SEAL_APP="$PWD/seal/target/debug/examples/ask" pnpm exec jest sealed-chat

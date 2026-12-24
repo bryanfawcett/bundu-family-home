@@ -29,14 +29,16 @@ import {
 } from "../../../lib/family/messages";
 import { reactionsByKey, seenBy } from "../../../lib/family/reactions";
 import { hasRudeWord, RUDE_WORD } from "../../../lib/family/word-filter";
+import { isSealed } from "../seal";
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
 import { useNow } from "../apple/use-now";
+import { ThisDevice } from "./devices";
 import { useColours } from "./look";
 import { BODY, Button, IconButton, Input, Problem, Words } from "./parts";
 import { useChange, type Change, type Family } from "./use-family";
 import { clockTime, namesText, sentAt } from "./words";
-import { ArrowDown, Flag, Send, Trash, X } from "../icons";
+import { ArrowDown, Flag, Key, Send, Trash, X } from "../icons";
 import { photoForm } from "./api";
 import { canRemove, MessageSheet } from "./message-sheet";
 import { MessagePhoto, PhotoViewer } from "./photo";
@@ -188,10 +190,12 @@ function Bubble({
         {message.replyTo && (
           <Quote message={answers} color={color} onPress={answers && onQuote} />
         )}
+        {message.seal === "locked" && <Key size={18} color={color} />}
         <MessagePhoto message={message} onPress={onPhoto} onHold={onChoose} />
         {(words !== "" || last) && (
           <Words style={{ color }}>
             {words}
+            {message.seal === "plain" && " (not locked)"}
             {last && (
               <Text style={[styles.time, { color: background }]}>
                 {` \u00a0${time.replace(/\s/g, "\u00a0")}`}
@@ -455,7 +459,7 @@ export function Conversation({
   const [far, setFar] = useState(false);
   const [sheet, setSheet] = useState<FamilyMessage>();
   const [photo, setPhoto] = useState<FamilyMessage>();
-  const { showEarlier, change, typing, sayTyping, markSeen } = family;
+  const { showEarlier, change, act, typing, sayTyping, markSeen } = family;
   const { me, chat, notices, circle, blocked } = room;
   const colours = useColours();
   // The newest first, because the chat's list is upside down.
@@ -600,7 +604,11 @@ export function Conversation({
           {`${namesText(writers)} ${writers.length === 1 ? "is" : "are"} writing\u2026`}
         </Text>
       )}
-      {me.canWrite ? (
+      {kind === "chat" && isSealed(room) && !room.seal?.isIn ? (
+        <View style={styles.composer}>
+          <ThisDevice room={room} act={act} />
+        </View>
+      ) : me.canWrite ? (
         <Composer
           kind={kind}
           me={me}

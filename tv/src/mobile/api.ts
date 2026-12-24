@@ -13,6 +13,7 @@ import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE, sampleSignOut } from "../apple/sample";
 import { HOME_ORIGIN } from "../home";
+import { openRoom } from "../seal";
 import * as sample from "./sample";
 
 /** What only a phone or tablet asks the family home. The rest is in ../apple/api. */
@@ -84,7 +85,7 @@ const cover = (message: FamilyMessage) => ({
 
 /** Rejects with words to show the person. */
 export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
-  if (SAMPLE) return sample.room();
+  if (SAMPLE) return openRoom(await sample.room());
   const { ok, status, answer } = await ask(
     "GET",
     `/api/family/messages?chat=${chat}`,
@@ -93,7 +94,8 @@ export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
   });
   if (status === 401) throw new SignedOutError();
   if (ok && answer) {
-    const room: FamilyRoomView = answer.data;
+    // A locked text can only be looked at once it is open.
+    const room = await openRoom(answer.data);
     return {
       ...room,
       chat: room.chat.map(cover),

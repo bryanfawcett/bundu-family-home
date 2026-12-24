@@ -17,7 +17,7 @@ import {
 import { ThemeCards } from "./theme-cards";
 import { useBack } from "./use-remote";
 import { fonts, Text } from "./text";
-import { CloudSun, Info, LogOut, Monitor, Palette, User } from "../icons";
+import { CloudSun, Info, Key, LogOut, Monitor, Palette, User } from "../icons";
 
 const SECTIONS = [
   { id: "theme", label: "Theme", icon: Palette },
@@ -142,8 +142,12 @@ function WeatherSettings({
   );
 }
 
-function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
+function AccountSettings({
+  onSignOut,
+  onAskAgain,
+}: Pick<SettingsProps, "onSignOut" | "onAskAgain">) {
   const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(false);
   return (
     <SettingsCard
       title="Account"
@@ -151,6 +155,18 @@ function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
       description="To change how you sign in, open home.bundu.family/profile on a phone or computer."
     >
       <SettingsRows>
+        {onAskAgain && !asked && (
+          <ActionRow
+            icon={Key}
+            label="Ask to come back into the locked chat"
+            onPress={() =>
+              void onAskAgain().then(
+                () => setAsked(true),
+                () => {},
+              )
+            }
+          />
+        )}
         <ActionRow
           icon={LogOut}
           label="Sign out of this family"
@@ -160,9 +176,26 @@ function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
           }}
         />
       </SettingsRows>
+      {asked && (
+        <Text style={styles.text}>
+          This TV has asked. Its code shows at the campfire.
+        </Text>
+      )}
       {failed && <Text style={styles.text}>Couldn't sign out. Try again.</Text>}
     </SettingsCard>
   );
+}
+
+interface SettingsProps extends ChangeProps {
+  /** The ones that the family uploaded. */
+  themes: SavedTheme[];
+  place: Place;
+  /** The section it opens on. */
+  first: SettingsSection;
+  onClose: () => void;
+  onSignOut: () => Promise<void>;
+  /** Only for a TV that a parent took out of the locked chat. */
+  onAskAgain?: () => Promise<void>;
 }
 
 export function SettingsScreen({
@@ -173,15 +206,8 @@ export function SettingsScreen({
   onChange,
   onClose,
   onSignOut,
-}: ChangeProps & {
-  /** The ones that the family uploaded. */
-  themes: SavedTheme[];
-  place: Place;
-  /** The section it opens on. */
-  first: SettingsSection;
-  onClose: () => void;
-  onSignOut: () => Promise<void>;
-}) {
+  onAskAgain,
+}: SettingsProps) {
   const [section, setSection] = useState(first);
   useBack(onClose);
 
@@ -214,7 +240,9 @@ export function SettingsScreen({
           onChange={onChange}
         />
       )}
-      {section === "account" && <AccountSettings onSignOut={onSignOut} />}
+      {section === "account" && (
+        <AccountSettings onSignOut={onSignOut} onAskAgain={onAskAgain} />
+      )}
       {section === "more" && (
         <SettingsCard
           title="More"

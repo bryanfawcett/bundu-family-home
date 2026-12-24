@@ -7,8 +7,7 @@ import { BACK_LINK } from "@/components/ui/styles";
 
 /** The way up from a page that belongs to another one. */
 export type Back = { label: string } & (
-  | { href: string; onSelect?: never }
-  | { onSelect: () => void; href?: never }
+  { href: string; onSelect?: never } | { onSelect: () => void; href?: never }
 );
 
 /**

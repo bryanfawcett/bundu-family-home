@@ -4,6 +4,10 @@
 
 ### Added
 
+- A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a
+  honeycomb card with your name, and tabs. Profile has You and My family. Settings has
+  General, Privacy and Security, and works the same on a phone and a computer. Only
+  parents see an email address or the links to other Bundu apps.
 - The phone, tablet and Apple TV apps look and work like the website: the same header with
   search, call and profile, the same sidebar, mineral strip, floating bar, page design,
   colours and icons. Search is in the phone and tablet app too.
@@ -39,7 +43,10 @@
   device that writes them, and only devices a parent let in can open them, so the server
   holds nothing readable. The keys also hold against a future quantum computer. Under
   People, a parent compares a code before letting a phone, tablet or TV in, and can take
-  one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
+  one out. The board is not locked.
+- The same encryption in the phone, tablet and Apple TV apps, also switched off. For now
+  only test builds carry it, and the apps in the stores are built without it. An app and
+  a browser read each other's messages, and keys never go into a phone's backup.
 - A Christmas train in the northern Christmas theme. It steams along the far shore of
   the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
