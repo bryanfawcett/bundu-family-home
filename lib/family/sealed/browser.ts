@@ -1,7 +1,8 @@
 import { isTvApp } from "@/lib/signage/tv-app";
 import type { FamilyRoomView } from "../messages";
-import { SealedChat, type SealServer } from "./chat";
-import { looksSealed, type DeviceKind, type DeviceNews } from "./protocol";
+import { SealedChat } from "./chat";
+import { openRoomWith, sealServer } from "./kit";
+import type { DeviceKind } from "./protocol";
 import { browserStore } from "./store";
 import init, * as seal from "./wasm/family_seal";
 
@@ -23,15 +24,7 @@ async function call<T>(path: string, body?: object): Promise<T> {
   return answer.data;
 }
 
-const server: SealServer = {
-  look: (device, since) => call<DeviceNews>(`?device=${device}&since=${since}`),
-  ask: (device, kind, keyPackage) => call("", { device, kind, keyPackage }),
-  start: async (device, kind, group, instead) =>
-    (await call<{ group: string }>("/group", { device, kind, group, instead }))
-      .group,
-  change: async (change) =>
-    (await call<{ taken: boolean }>("/changes", change)).taken,
-};
+const server = sealServer(call);
 
 function deviceKind(): DeviceKind {
   if (isTvApp()) return "tv";
@@ -71,27 +64,5 @@ export function sealedChat(): Promise<SealedChat> {
 }
 
 /** The family's messages with the chat opened, as far as this device can. */
-export async function openRoom(view: FamilyRoomView): Promise<FamilyRoomView> {
-  try {
-    if (view.sealedFor) {
-      const chat = await sealedChat();
-      const { view: opened, status } = await chat.sync(view, view.sealedFor);
-      return { ...opened, seal: status };
-    }
-  } catch (error) {
-    // The board works without it, and the next look tries again.
-    console.error("The locked chat can't be opened", error);
-  }
-  return {
-    ...view,
-    chat: view.chat.map((message) =>
-      looksSealed(message.text)
-        ? {
-            ...message,
-            text: "A locked message. It can't be opened right now.",
-            seal: "locked" as const,
-          }
-        : message,
-    ),
-  };
-}
+export const openRoom = (view: FamilyRoomView) =>
+  openRoomWith(view, sealedChat);

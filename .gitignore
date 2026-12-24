@@ -49,3 +49,6 @@ next-env.d.ts
 /tv/ios
 /tv/*.aab
 /tv/*.apk
+# The apps' encryption library, made by seal/build-app.sh
+/tv/modules/family-seal/android/src/main/jniLibs
+/tv/modules/family-seal/ios/*.xcframework

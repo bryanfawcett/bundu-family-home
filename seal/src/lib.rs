@@ -19,11 +19,15 @@
 mod device;
 mod error;
 mod format;
+#[cfg(not(target_arch = "wasm32"))]
+mod native;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
 pub use device::{Applied, Change, Device, MAX_TEXT_BYTES, Member, Opened, code_of, owner_of};
 pub use error::{Error, Result};
+#[cfg(not(target_arch = "wasm32"))]
+pub use native::call;
 
 /// The epoch a sealed message belongs to, to put messages and changes in order.
 pub fn epoch_of(sealed: &str) -> Result<u64> {

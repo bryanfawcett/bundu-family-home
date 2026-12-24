@@ -18,6 +18,7 @@ import {
 import type { DeviceNews } from "@/lib/family/sealed/protocol";
 import * as seal from "@/lib/family/sealed/wasm/family_seal";
 import { resetRooms } from "../../cloudflare-workers";
+import { appSeal } from "../../seal-app";
 import { KEY, resetServersApi, sessions } from "../../servers-api";
 
 const PEOPLE: Record<string, [organizationId: string, isGuardian?: boolean]> = {
@@ -37,6 +38,12 @@ jest.mock("@/lib/auth/workos", () => ({
     return organizationId ? { userId, organizationId, isGuardian } : null;
   },
 }));
+
+// With the apps' copy too, every second device is an app, so that they and the
+// website have to understand each other. CI does this in seal.yml.
+const app = process.env.SEAL_APP && appSeal(process.env.SEAL_APP);
+let made = 0;
+afterAll(() => app && app.stop());
 
 type Handler = (request: NextRequest) => Promise<Response>;
 
@@ -100,8 +107,9 @@ class Device {
     public who: string,
     kind: "phone" | "tv" = "phone",
   ) {
+    made += 1;
     this.chat = new SealedChat({
-      seal,
+      seal: app && made % 2 === 0 ? app.seal : seal,
       kind,
       server: this.server,
       newId: randomUUID,
@@ -148,7 +156,8 @@ class Device {
 
 const LOCKED = /can't be opened on this device/;
 
-let now = Date.now();
+// The apps' copy goes by the real time, and keys are good from an hour before.
+let now = Date.now() - 45 * 60_000;
 beforeAll(() => {
   seal.initSync({
     module: readFileSync("lib/family/sealed/wasm/family_seal_bg.wasm"),
@@ -156,7 +165,7 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   jest.spyOn(Date, "now").mockImplementation(() => now);
-  now += 10 * 60_000;
+  now += 6 * 60_000;
   process.env.SERVERS_API_KEY = KEY;
   process.env.SEALED_CHAT_ORGANIZATION_IDS = "org_x, org_a";
   resetRooms();
