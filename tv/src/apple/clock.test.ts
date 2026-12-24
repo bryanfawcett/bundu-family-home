@@ -11,7 +11,7 @@ test("tells the time both ways", () => {
   assert.equal(timeText(midnight, "24h"), "00:05");
   assert.equal(timeText(evening, "12h"), "6:30");
   assert.equal(timeText(evening, "24h"), "18:30");
-  assert.equal(dateText(evening), "Thursday, December 24");
+  assert.equal(dateText(evening), "Thursday, December\u00a024");
 });
 
 test("counts the sleeps to Christmas", () => {

@@ -37,8 +37,9 @@ export function timeText(now: Date, format: ClockFormat): string {
 /** Beside the time on a 12-hour clock. */
 export const halfText = (now: Date) => (now.getHours() < 12 ? "AM" : "PM");
 
+/** When it needs two lines, the month and the day stay together. */
 export function dateText(now: Date): string {
-  return `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+  return `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]}\u00a0${now.getDate()}`;
 }
 
 export const CHRISTMAS: Countdown = {
