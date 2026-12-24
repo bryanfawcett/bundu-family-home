@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
-import { withApiHandler } from "@/lib/api/with-api-handler";
+import { readBody } from "@/lib/api/read-body";
+import { reply } from "@/lib/api/reply";
 import { isAppSecret, type AppSignInStatus } from "@/lib/auth/app-sign-in";
 import { setSessionCookies } from "@/lib/auth/cookies";
+import { withSignInLimit } from "@/lib/auth/with-sign-in-limit";
 import {
   AuthUnavailableError,
   establishFamily,
@@ -9,9 +10,8 @@ import {
   redeemSignInCode,
 } from "@/lib/auth/workos";
 
-function reply(body: { status: AppSignInStatus; familyId?: string }) {
-  return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
-}
+const tell = (body: { status: AppSignInStatus; familyId?: string }) =>
+  reply(body);
 
 /**
  * POST /api/auth/app {code, codeVerifier}
@@ -22,25 +22,24 @@ function reply(body: { status: AppSignInStatus; familyId?: string }) {
  * Only JSON counts: a browser never lets another website send that here, so no
  * page can sign its visitors in as somebody else.
  */
-export const POST = withApiHandler(async (request) => {
+export const POST = withSignInLimit(async (request) => {
   const config = getAuthConfig();
   if (!config) throw new AuthUnavailableError("Sign-in isn't set up");
 
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
-    return reply({ status: "expired" });
+    return tell({ status: "expired" });
   }
-  const body: unknown = await request.json().catch(() => null);
-  const { code, codeVerifier } = (body ?? {}) as Record<string, unknown>;
+  const { code, codeVerifier } = await readBody(request);
   if (typeof code !== "string" || !code || !isAppSecret(codeVerifier)) {
-    return reply({ status: "expired" });
+    return tell({ status: "expired" });
   }
 
   const tokens = await redeemSignInCode(config, code, codeVerifier);
-  if (!tokens) return reply({ status: "expired" });
+  if (!tokens) return tell({ status: "expired" });
   const established = await establishFamily(config, tokens);
-  if (!established) return reply({ status: "no_family" });
+  if (!established) return tell({ status: "no_family" });
 
-  const response = reply({
+  const response = tell({
     status: "signed_in",
     familyId: established.session.organizationId,
   });

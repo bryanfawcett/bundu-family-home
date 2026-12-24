@@ -1,19 +1,15 @@
-import { NextResponse } from "next/server";
-import { withApiHandler } from "@/lib/api/with-api-handler";
+import { reply } from "@/lib/api/reply";
 import {
   clearDeviceCookie,
   DEVICE_COOKIE,
   setSessionCookies,
 } from "@/lib/auth/cookies";
+import { withSignInLimit } from "@/lib/auth/with-sign-in-limit";
 import {
   establishFamily,
   getAuthConfig,
   pollDeviceSignIn,
 } from "@/lib/auth/workos";
-
-function reply(body: Record<string, string>) {
-  return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
-}
 
 /**
  * POST /api/auth/device/poll
@@ -21,7 +17,7 @@ function reply(body: Record<string, string>) {
  * Asks whether the person has approved this TV yet. Tokens never reach the
  * page: they go straight into HTTP-only cookies.
  */
-export const POST = withApiHandler(async (request) => {
+export const POST = withSignInLimit(async (request) => {
   const config = getAuthConfig();
   const deviceCode = request.cookies.get(DEVICE_COOKIE)?.value;
   if (!config || !deviceCode) return reply({ status: "expired" });

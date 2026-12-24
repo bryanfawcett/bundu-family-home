@@ -1,12 +1,8 @@
 import { env } from "cloudflare:workers";
-import { NextResponse, type NextRequest } from "next/server";
-import { withApiHandler } from "@/lib/api/with-api-handler";
-import { ACCESS_COOKIE } from "@/lib/auth/cookies";
-import {
-  getAuthConfig,
-  verifyAccessToken,
-  type FamilySession,
-} from "@/lib/auth/workos";
+import type { NextRequest } from "next/server";
+import { reply } from "@/lib/api/reply";
+import { withSignIn } from "@/lib/auth/with-sign-in";
+import type { FamilySession } from "@/lib/auth/workos";
 import { logger } from "@/lib/utils/logger";
 import {
   Campfire,
@@ -24,13 +20,6 @@ const NO_PROFILE =
 
 const CANNOT_OPEN =
   "Your family's chat can't open yet. The fault is in the app, not in your account.";
-
-export function reply(body: unknown, status = 200) {
-  return NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": "no-store" },
-  });
-}
 
 /**
  * When each person's place was last checked against WorkOS. Someone who becomes
@@ -210,17 +199,7 @@ export function withFamily(
   handler: (request: NextRequest, family: Family) => Promise<Response>,
   refusal = "You can't do that",
 ) {
-  return withApiHandler(async (request) => {
-    const config = getAuthConfig();
-    // proxy.ts has already renewed an expired sign-in.
-    const accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
-    const session =
-      config && accessToken
-        ? await verifyAccessToken(config, accessToken)
-        : null;
-    if (!config || !accessToken || !session) {
-      return reply({ error: "Sign in to continue" }, 401);
-    }
+  return withSignIn(async (request, { session, accessToken }) => {
     const state = await room(session.organizationId).look();
     try {
       return await handler(request, new Family(session, state, accessToken));
@@ -236,14 +215,4 @@ export function withFamily(
       return reply({ error: refusal }, 403);
     }
   });
-}
-
-/** The request's JSON object, or an empty one when it isn't one. */
-export async function readBody(
-  request: NextRequest,
-): Promise<Record<string, unknown>> {
-  const body: unknown = await request.json().catch(() => null);
-  return body && typeof body === "object"
-    ? (body as Record<string, unknown>)
-    : {};
 }

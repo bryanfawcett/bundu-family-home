@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { env } from "cloudflare:workers";
 import { createHash } from "node:crypto";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { NextRequest, type NextResponse } from "next/server";
@@ -440,6 +441,17 @@ describe("signing a phone, tablet or computer in", () => {
     expect(isLetIn(await visit(access.value))).toBe(true);
     expect(response.cookies.get("family_refresh")?.value).toBe("refresh-web");
     expect(response.cookies.get("family_login")?.value).toBe("");
+  });
+
+  it("asks WorkOS nothing when an address has tried too often", async () => {
+    const { cookie, state } = await start("/family");
+    jest
+      .mocked(env.SIGN_IN_LIMIT.limit)
+      .mockResolvedValueOnce({ success: false });
+    const asked = jest.mocked(global.fetch).mock.calls.length;
+    const back = await comeBack(`code=code-1&state=${state}`, cookie.value);
+    expect(landing(back)).toContain("problem=unavailable");
+    expect(jest.mocked(global.fetch).mock.calls).toHaveLength(asked);
   });
 
   describe("with an app to offer", () => {
