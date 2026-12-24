@@ -116,9 +116,14 @@
 
 ### Changed
 
+- Apple TV uses the same typefaces as the website: Noto Sans, Noto Serif for the
+  settings title and JetBrains Mono for the sign-in code, all built into the app.
+- The screen saver's card says AM or PM, and has the weather on its own line with an
+  icon, above the place. A clear night shows a moon. Places found from the internet no
+  longer end in a country code.
 - The family campfire is in the middle of the display in every theme. Weather and, when
   it is on, news share the right side. New Year's countdown moves under the clock. On
-  phones the campfire comes right after the clock.
+  phones the campfire comes right after the clock. Apple TV has the same arrangement.
 - A device's place is rounded to about a kilometre before it is kept or looked up.
   Places saved earlier are rounded too. When an internet guess disagrees with the
   device's clock, the scene follows the clock.

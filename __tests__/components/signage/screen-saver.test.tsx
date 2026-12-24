@@ -18,7 +18,9 @@ jest.mock("@/components/signage/widget-overlay", () => ({
   WidgetOverlay: () => null,
 }));
 jest.mock("@/lib/hooks/use-signage-data", () => ({
-  useSignageWeather: () => ({ data: undefined }),
+  useSignageWeather: () => ({
+    data: { current: { temp: 32.6, code: 2, condition: "Partly cloudy" } },
+  }),
 }));
 jest.mock("@/lib/hooks/use-family-themes", () => ({
   useFamilyTheme: () => null,
@@ -124,6 +126,25 @@ describe("the screen saver", () => {
     act(() => useSignageStore.getState().setTheme("african-christmas"));
     render(<SignageDashboard />);
     expect(screen.getByRole("img", { name: /baobab/i })).toBeInTheDocument();
+  });
+
+  it("shows the half of the day, and the weather apart from the place", () => {
+    jest.setSystemTime(new Date(2026, 11, 24, 18, 29));
+    act(() =>
+      useSignageStore.setState({
+        weatherLocation: { lat: 1.35, lon: 103.82, name: "Singapore" },
+      }),
+    );
+    render(<SignageDashboard />);
+    wait(SAVER_AFTER_MS);
+    expect(screen.getByText("PM")).toBeVisible();
+    const weather = screen.getByText("33°").parentElement;
+    expect(weather).toHaveTextContent("33°Partly cloudy");
+    expect(weather?.querySelector("svg")).toBeInTheDocument();
+    expect(screen.getByText("Singapore")).toBeVisible();
+
+    act(() => useSignageStore.setState({ clockFormat: "24h" }));
+    expect(screen.queryByText("PM")).toBeNull();
   });
 
   it("moves the clock every minute", () => {

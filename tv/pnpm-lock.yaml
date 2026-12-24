@@ -8,12 +8,24 @@ importers:
 
   .:
     dependencies:
+      '@expo-google-fonts/jetbrains-mono':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/noto-sans':
+        specifier: ^0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/noto-serif':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@sentry/react-native':
         specifier: ^8.41.0
         version: 8.41.0(@babel/core@7.29.21)(@expo/config-types@58.0.3)(@expo/config@58.0.14(typescript@6.0.3))(@expo/env@2.6.0)(dotenv@17.4.2)(expo@58.1.5)(metro-config@0.88.2)(metro-resolver@0.88.2)(metro@0.88.2)(open@8.4.2)(promise@8.3.0)(react-native-tvos@0.88.2-0)(react@19.3.0)
       expo:
         specifier: ~58.1.5
         version: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-native-tvos@0.88.2-0)(react-native-webview@14.0.1(react-native-tvos@0.88.2-0)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-font:
+        specifier: ~58.0.12
+        version: 58.0.12(expo@58.1.5)(react-native-tvos@0.88.2-0)(react@19.3.0)
       expo-keep-awake:
         specifier: ~58.0.4
         version: 58.0.4(expo@58.1.5)(react@19.3.0)
@@ -411,6 +423,15 @@ packages:
   '@babel/types@7.29.20':
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
+
+  '@expo-google-fonts/jetbrains-mono@0.4.1':
+    resolution: {integrity: sha512-CslACrtMOcRwoWXCO7OMEI+9w3fukWSoBtvNz46OqPoogEuuoY0tkDY1O8sFumk8t0pC6Cx0Xr95O0TOQhpkug==}
+
+  '@expo-google-fonts/noto-sans@0.4.2':
+    resolution: {integrity: sha512-zYD8G2ijWLxqmquoQgghNh/x9p0yxWwArD0oxO1oXY1qx5vOd4t0Kbhnu/Cx8RTy08OgA8RtxuULZFaXwVPnPw==}
+
+  '@expo-google-fonts/noto-serif@0.4.2':
+    resolution: {integrity: sha512-1xvAYegrtpCuPPunSyhvhV9FHWEzCWjikEoUJkvHt+WWvt+h7lKr+vkXNpqwFQM4W3KjXOccfLd5s04xLMjjDQ==}
 
   '@expo/cli@58.1.27':
     resolution: {integrity: sha512-toeA/NxUA4BoWAHNY8+DshOSxmMNHEMpCUqA3c1TLYwmBqgeN5AKnCSzIRSRshqfAOQ+FrCgCFJ4R+Jq1WrmeA==}
@@ -2988,6 +3009,12 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
+
+  '@expo-google-fonts/jetbrains-mono@0.4.1': {}
+
+  '@expo-google-fonts/noto-sans@0.4.2': {}
+
+  '@expo-google-fonts/noto-serif@0.4.2': {}
 
   '@expo/cli@58.1.27(@expo/dom-webview@58.0.2)(expo-constants@58.0.16(expo@58.1.5)(react-native-tvos@0.88.2-0)(typescript@6.0.3))(expo-font@58.0.12(expo@58.1.5)(react-native-tvos@0.88.2-0)(react@19.3.0))(expo@58.1.5)(react-native-tvos@0.88.2-0)(react@19.3.0)(typescript@6.0.3)':
     dependencies:

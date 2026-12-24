@@ -133,7 +133,6 @@ export function locationFromGeo(geo: RequestGeo | undefined): SignageLocation {
   const lon = parseCoordinate(geo?.longitude, 180);
   if (lat === undefined || lon === undefined) return FALLBACK_LOCATION;
 
-  const name =
-    [geo?.city, geo?.country].filter(Boolean).join(", ") || "Your location";
+  const name = geo?.city || geo?.country || "Your location";
   return approximate({ lat, lon, name, source: "ip" });
 }

@@ -3,7 +3,6 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Text,
   TVFocusGuideView,
   View,
 } from "react-native";
@@ -18,6 +17,7 @@ import { FamilyScene } from "./family-scene";
 import { MotionContext } from "./motion";
 import { themeFile } from "./pictures";
 import { THEMES, type BuiltInThemeId, type ThemeId } from "./preferences";
+import { fonts, Text } from "./text";
 
 const PICTURE = { width: 320, height: 180 };
 
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
   },
-  name: { flex: 1, color: mzizi.text, fontSize: 30, fontWeight: "500" },
+  name: { flex: 1, color: mzizi.text, fontSize: 30, fontFamily: fonts.medium },
   plain: {
     ...PICTURE,
     flexDirection: "row",
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: "#0f172a", // slate-900, as the display
   },
-  plainClock: { color: mzizi.text, fontSize: 44, fontWeight: "200" },
+  plainClock: { color: mzizi.text, fontSize: 44, fontFamily: fonts.light },
   plainPanel: {
     width: 90,
     borderRadius: 10,

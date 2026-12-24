@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 import CircleUser from "lucide-react-native/icons/circle-user";
 import CloudSun from "lucide-react-native/icons/cloud-sun";
 import Info from "lucide-react-native/icons/info";
@@ -23,6 +23,7 @@ import {
 import { ThemeCards } from "./theme-cards";
 import { useRefreshed } from "./use-refreshed";
 import { useBack } from "./use-remote";
+import { fonts, Text } from "./text";
 
 const SECTIONS = [
   { id: "theme", label: "Theme", icon: Palette },
@@ -288,6 +289,7 @@ const styles = StyleSheet.create({
     borderColor: mzizi.controlBorder,
     backgroundColor: mzizi.background,
     color: mzizi.text,
+    fontFamily: fonts.regular,
     fontSize: 32,
   },
   found: { flexDirection: "row" },

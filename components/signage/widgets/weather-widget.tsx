@@ -6,14 +6,17 @@ import {
   CloudDrizzle,
   CloudFog,
   CloudLightning,
+  CloudMoon,
   CloudRain,
   CloudSnow,
   CloudSun,
   MapPin,
+  Moon,
   Sun,
   type LucideIcon,
 } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
+import { useLight } from "@/lib/hooks/use-light";
 import { useSignageWeather } from "@/lib/hooks/use-signage-data";
 
 const FORECAST_DAYS = 5;
@@ -21,9 +24,9 @@ const FORECAST_DAYS = 5;
 const FORECAST_DAYS_SHORT = 2;
 
 /** Icon for a WMO weather code. */
-function weatherIcon(code: number): LucideIcon {
-  if (code <= 1) return Sun;
-  if (code === 2) return CloudSun;
+function weatherIcon(code: number, night: boolean): LucideIcon {
+  if (code <= 1) return night ? Moon : Sun;
+  if (code === 2) return night ? CloudMoon : CloudSun;
   if (code === 3) return Cloud;
   if (code <= 48) return CloudFog;
   if (code <= 57) return CloudDrizzle;
@@ -34,16 +37,22 @@ function weatherIcon(code: number): LucideIcon {
   return CloudLightning;
 }
 
-function WeatherIcon({
+export function WeatherIcon({
   code,
+  night = false,
   className,
   label,
 }: {
   code: number;
+  /** The sun is down, so a clear sky shows the moon. */
+  night?: boolean;
   className: string;
   label?: string;
 }) {
-  return createElement(weatherIcon(code), { className, "aria-label": label });
+  return createElement(weatherIcon(code, night), {
+    className,
+    "aria-label": label,
+  });
 }
 
 function WeatherMessage({ title, detail }: { title: string; detail: string }) {
@@ -63,6 +72,7 @@ function WeatherMessage({ title, detail }: { title: string; detail: string }) {
 export function WeatherWidget({ short = false }: { short?: boolean }) {
   const weatherLocation = useSignageStore((s) => s.weatherLocation);
   const { data, isError } = useSignageWeather(weatherLocation);
+  const night = useLight() === "night";
 
   if (!weatherLocation) {
     return (
@@ -89,7 +99,11 @@ export function WeatherWidget({ short = false }: { short?: boolean }) {
     >
       <h2 className="truncate text-lg font-semibold">{weatherLocation.name}</h2>
       <div className="mt-2 flex items-center gap-4">
-        <WeatherIcon code={data.current.code} className="h-12 w-12 shrink-0" />
+        <WeatherIcon
+          code={data.current.code}
+          night={night}
+          className="h-12 w-12 shrink-0"
+        />
         <div className="text-5xl font-light text-white">
           {Math.round(data.current.temp)}°
         </div>

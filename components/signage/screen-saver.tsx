@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { format } from "date-fns";
+import { WeatherIcon } from "@/components/signage/widgets/weather-widget";
 import { themeParts } from "@/components/themes/theme-parts";
 import { useLight } from "@/lib/hooks/use-light";
 import { useSignageWeather } from "@/lib/hooks/use-signage-data";
@@ -55,16 +56,34 @@ export function ScreenSaver() {
             clockPlace(now),
           )}
         >
-          <p className="whitespace-nowrap text-[11vmin] font-light leading-none tabular-nums">
+          <p className="flex items-baseline gap-[1.5vmin] whitespace-nowrap text-[11vmin] font-light leading-none tabular-nums">
             {format(now, clockFormat === "12h" ? "h:mm" : "HH:mm")}
+            {clockFormat === "12h" && (
+              <span className="text-[4vmin] font-medium text-display-muted">
+                {format(now, "a")}
+              </span>
+            )}
           </p>
           <p className="mt-[1.5vmin] text-[3.2vmin] leading-snug">
             {format(now, "EEEE, MMMM d")}
           </p>
           {weather && location && (
-            <p className="text-[3.2vmin] leading-snug text-display-muted">
-              {location.name}, {Math.round(weather.current.temp)}°
-            </p>
+            <div className="mt-[1.8vmin] border-t border-white/15 pt-[1.8vmin] leading-snug">
+              <p className="flex items-center gap-[1.5vmin] text-[3.2vmin]">
+                <WeatherIcon
+                  code={weather.current.code}
+                  night={light === "night"}
+                  className="size-[5vmin] shrink-0"
+                />
+                <span className="text-[4.4vmin]">
+                  {Math.round(weather.current.temp)}°
+                </span>
+                {weather.current.condition}
+              </p>
+              <p className="mt-[0.5vmin] max-w-[50vmin] truncate text-[2.8vmin] text-display-muted">
+                {location.name}
+              </p>
+            </div>
           )}
         </div>
       )}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "../colors";
+import { fonts, Text } from "./text";
 
 interface ButtonProps {
   children: ReactNode;
@@ -66,15 +67,15 @@ const styles = StyleSheet.create({
   },
   chosen: { backgroundColor: colors.text },
   focused: { borderColor: colors.focus, transform: [{ scale: 1.04 }] },
-  label: { color: colors.text, fontSize: 30, fontWeight: "500" },
-  chosenLabel: { color: colors.dark, fontWeight: "600" },
+  label: { color: colors.text, fontSize: 30, fontFamily: fonts.medium },
+  chosenLabel: { color: colors.dark, fontFamily: fonts.semibold },
   message: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.background,
   },
-  heading: { color: colors.text, fontSize: 60, fontWeight: "600" },
+  heading: { color: colors.text, fontSize: 60, fontFamily: fonts.semibold },
   detail: {
     color: colors.text,
     fontSize: 34,

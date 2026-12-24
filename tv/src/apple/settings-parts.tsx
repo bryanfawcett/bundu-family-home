@@ -3,12 +3,12 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TVFocusGuideView,
   View,
 } from "react-native";
 import X from "lucide-react-native/icons/x";
 import { mzizi } from "../colors";
+import { fonts, Text } from "./text";
 
 /**
  * Mzizi's standard settings page, drawn as the website draws it
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 40,
   },
-  title: { color: mzizi.text, fontSize: 60, fontWeight: "700" },
+  title: { color: mzizi.text, fontSize: 60, fontFamily: fonts.pageTitle },
   columns: { flex: 1, flexDirection: "row", gap: 56 },
   sections: { width: 400, gap: 14 },
   cards: { flex: 1 },
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     backgroundColor: mzizi.card,
   },
   cardHeader: { gap: 8 },
-  cardTitle: { color: mzizi.text, fontSize: 38, fontWeight: "600" },
+  cardTitle: { color: mzizi.text, fontSize: 38, fontFamily: fonts.semibold },
   description: { color: mzizi.muted, fontSize: 30, lineHeight: 45 },
   rows: { marginHorizontal: -28, gap: 12 },
   row: {
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   },
   open: { backgroundColor: mzizi.open },
   focused: { borderColor: mzizi.ring },
-  label: { color: mzizi.text, fontSize: 32, fontWeight: "500" },
+  label: { color: mzizi.text, fontSize: 32, fontFamily: fonts.medium },
   muted: { color: mzizi.muted },
   fill: { flex: 1 },
   track: {
@@ -294,5 +294,5 @@ const styles = StyleSheet.create({
     borderColor: mzizi.controlBorder,
   },
   pillPrimary: { borderColor: mzizi.primary, backgroundColor: mzizi.primary },
-  pillLabel: { fontWeight: "600" },
+  pillLabel: { fontFamily: fonts.semibold },
 });
