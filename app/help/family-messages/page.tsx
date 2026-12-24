@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Family messages | Bundu Family Home",
+  title: "Family messages | Bundu Family",
   description: "How to write to your family, and what parents can control.",
 };
 

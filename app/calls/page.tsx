@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PhoneCall } from "@/components/calls/phone-call";
 
-export const metadata: Metadata = { title: "Family call | Bundu Family Home" };
+export const metadata: Metadata = { title: "Family call | Bundu Family" };
 
 export default function CallPage() {
   return <PhoneCall />;

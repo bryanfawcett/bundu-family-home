@@ -85,7 +85,7 @@ function SignInButton({
           className="mx-auto size-[max(7rem,18vmin)] rounded-[22%]"
         />
         <h1 className="mt-8 text-balance text-[clamp(2.25rem,7vmin,6rem)] leading-tight">
-          Sign in to your family home
+          Sign in to Bundu Family
         </h1>
         <p className="mt-4 text-balance text-[clamp(1.25rem,3.4vmin,3rem)] leading-normal">
           Use the email address your family added for you.

@@ -10,7 +10,7 @@ import {
 import { INSTALL_PATH } from "@/lib/install/links";
 
 export const metadata: Metadata = {
-  title: "Start here | Bundu Family Home",
+  title: "Start here | Bundu Family",
   description:
     "Set up the family home on a TV, phone or tablet, and find your way around.",
 };
@@ -70,8 +70,8 @@ export default function GettingStartedGuide() {
             accept the invite.
           </li>
           <li>
-            Follow the link there to Google Play, and install{" "}
-            <strong>Bundu Family Home</strong> on your TV.
+            Follow the link there to Google Play, and install the{" "}
+            <strong>Bundu Family</strong> app on your TV.
           </li>
           <li>Open the app on the TV. It shows a QR code and a short code.</li>
           <li>

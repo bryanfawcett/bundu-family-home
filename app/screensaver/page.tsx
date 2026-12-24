@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ScreenSaver } from "@/components/signage/screen-saver";
 
 export const metadata: Metadata = {
-  title: "Screen saver | Bundu Family Home",
+  title: "Screen saver | Bundu Family",
 };
 
 /** What the Google TV app shows from the TV's own screen saver list. */

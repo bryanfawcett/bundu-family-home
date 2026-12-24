@@ -13,8 +13,10 @@ import {
 import { INSTALL_LINKS_PATH, type InstallLinks } from "@/lib/install/links";
 import {
   AndroidSteps,
+  AppleTvSteps,
   InstallProblems,
   IphoneSteps,
+  TestFlightSteps,
   TvSteps,
 } from "./install-steps";
 
@@ -123,7 +125,7 @@ export function InstallPage({
       >
         <header className="space-y-2">
           <h1 className="text-3xl font-semibold leading-tight">
-            Put the family app on your phone, tablet and TV
+            Put the Bundu Family app on your phone, tablet and TV
           </h1>
           <p>
             Any phone works with any TV. The app is still being tested, so only
@@ -158,12 +160,15 @@ export function InstallPage({
             )}
             {phone === "apple" &&
               (links?.apple ? (
-                <GetIt
-                  link={links.apple}
-                  store="TestFlight"
-                  here={onApple}
-                  scanWith="the iPhone or iPad"
-                />
+                <>
+                  <GetIt
+                    link={links.apple}
+                    store="TestFlight"
+                    here={onApple}
+                    scanWith="the iPhone or iPad"
+                  />
+                  <TestFlightSteps />
+                </>
               ) : (
                 <IphoneSteps />
               ))}
@@ -192,12 +197,17 @@ export function InstallPage({
             )}
             {tv === "apple" &&
               (links?.apple ? (
-                <GetIt
-                  link={links.apple}
-                  store="TestFlight"
-                  here={onApple}
-                  scanWith="an iPhone or iPad"
-                />
+                <>
+                  {phone !== "android" && (
+                    <GetIt
+                      link={links.apple}
+                      store="TestFlight"
+                      here={onApple}
+                      scanWith="an iPhone or iPad"
+                    />
+                  )}
+                  <AppleTvSteps phoneIsAndroid={phone === "android"} />
+                </>
               ) : (
                 <p>
                   The link for Apple TV is coming. This page will show it here.

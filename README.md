@@ -1,4 +1,4 @@
-# Bundu Family Home
+# Bundu Family
 
 > A smart home interface and digital wall for families — clock, weather,
 > and news on any TV.
@@ -18,7 +18,7 @@ Cloudflare Worker
 
 ## What it is
 
-Bundu Family Home turns a television or a spare display into a family hub. It
+Bundu Family turns a television or a spare display into a family hub. It
 began as a copy of Mukoko Home
 ([mukoko-dev/mukoko-home](https://github.com/mukoko-dev/mukoko-home)), and some
 of that code remains.

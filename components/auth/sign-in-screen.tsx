@@ -163,7 +163,7 @@ export function SignInScreen({
     >
       <div className="grid items-center gap-[6vmin] landscape:grid-cols-[auto_1fr]">
         <div className="landscape:max-w-[90vmin]">
-          <h1 className={HEADING}>Sign in to your family home</h1>
+          <h1 className={HEADING}>Sign in to Bundu Family</h1>
           <ol
             className={`mt-[4vmin] list-decimal space-y-[2.5vmin] pl-[1.5em] ${BODY}`}
           >
