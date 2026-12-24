@@ -4,6 +4,8 @@
 
 ### Added
 
+- Settings on Apple TV follow Mzizi's standard settings page, with the same sections
+  as the website.
 - The family campfire on Apple TV: who is around it, and the latest chat and notices
   as they arrive. People write on a phone or tablet. It has a switch in settings.
 - A profile page at `/profile`, opened from settings on phones, tablets and

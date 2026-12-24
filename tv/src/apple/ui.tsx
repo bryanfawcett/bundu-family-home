@@ -8,25 +8,14 @@ interface ButtonProps {
   /** Takes the highlight when the screen opens. */
   first?: boolean;
   chosen?: boolean;
-  /** "On" or "Off", at the far end of a switch. */
-  value?: string;
 }
 
 /** Everything the remote can land on, with a highlight to see from the sofa. */
-export function Button({
-  children,
-  onPress,
-  first,
-  chosen,
-  value,
-}: ButtonProps) {
+export function Button({ children, onPress, first, chosen }: ButtonProps) {
   return (
     <Pressable
       hasTVPreferredFocus={first}
-      accessibilityRole={value ? "switch" : "button"}
-      accessibilityState={
-        value ? { checked: value === "On" } : { selected: chosen }
-      }
+      accessibilityRole="button"
       onPress={onPress}
       style={({ focused }) => [
         styles.button,
@@ -37,7 +26,6 @@ export function Button({
       <Text style={[styles.label, chosen && styles.chosenLabel]}>
         {children}
       </Text>
-      {value && <Text style={styles.label}>{value}</Text>}
     </Pressable>
   );
 }
@@ -70,8 +58,6 @@ const styles = StyleSheet.create({
     minHeight: 72,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 24,
     paddingHorizontal: 34,
     borderRadius: 999,
     borderWidth: 6,
