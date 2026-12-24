@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { BUTTON, INPUT } from "@/components/ui/settings-parts";
 import { MAX_NAME_LENGTH } from "@/lib/family/names";
 import { useFamilyStatus } from "@/lib/family/status";
-import { useFamilyAction } from "@/lib/family/use-family-room";
+import { useSaveName } from "@/lib/family/use-save-name";
 import { cn } from "@/lib/utils";
 
 /** One name for the family and for every Mukoko app. */
@@ -16,8 +15,7 @@ export function NameForm({
   button: string;
   onSaved: () => void;
 }) {
-  const act = useFamilyAction();
-  const queryClient = useQueryClient();
+  const save = useSaveName();
   const { data: status } = useFamilyStatus();
   /** Null until they type, so the name they have now can still arrive. */
   const [typed, setTyped] = useState<string | null>(null);
@@ -30,8 +28,7 @@ export function NameForm({
     setSaving(true);
     setProblem("");
     try {
-      await act("PUT", "name", { name });
-      await queryClient.invalidateQueries({ queryKey: ["family-status"] });
+      await save(name);
       setTyped(null);
       onSaved();
     } catch (error) {

@@ -54,7 +54,7 @@ describe("the header of every page", () => {
       "/family",
       "/calls",
       "/themes",
-      "/signage?settings=theme",
+      "/settings",
       "/stocks",
       "/search",
       "/profile",

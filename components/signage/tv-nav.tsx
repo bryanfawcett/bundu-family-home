@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/icons";
 import { TV_CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
-import type { SettingsSection } from "@/components/settings/sections";
+import type { TvSection } from "@/components/settings/sections";
 
 interface TvItem {
   label: string;
@@ -26,7 +26,7 @@ interface TvNavProps {
   /** Where the remote starts, and goes back to. */
   homeRef: Ref<HTMLButtonElement>;
   onHome: () => void;
-  onSettings: (section: SettingsSection) => void;
+  onSettings: (section: TvSection) => void;
   /** Back leaves the sidebar instead of the app. */
   onSidebar: (open: boolean) => void;
 }

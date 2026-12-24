@@ -4,6 +4,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 @import "tailwindcss";
+@import "../components/ui/mzizi-profile.css";
 @import "../components/themes/scene.css";
 @import "../components/themes/african-christmas/theme.css";
 @import "../components/themes/new-year/theme.css";
@@ -109,7 +110,7 @@
   /* ── Page background variants ── */
   --color-page-light: var(--color-stone-50);
   --color-page-dark: #000000;
-  --color-page-auth: #1a0a2e;
+  --color-page-auth: #0e0d0c;
 
   /* ── Border radius (large preset) ── */
   --radius: 0.625rem;
@@ -164,6 +165,33 @@ h6 {
   --color-border: #e7e5e0;
   --color-control-border: #787774;
   --color-ring: #4e342e;
+
+  /* What mzizi-profile.css calls them. The minerals are the same in dark. */
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --card: var(--color-card);
+  --muted: var(--color-muted);
+  --muted-foreground: var(--color-muted-foreground);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-foreground);
+  --destructive: var(--color-destructive);
+  --border: var(--color-border);
+  --border-control: var(--color-control-border);
+  --ring: var(--color-ring);
+  --mineral-cobalt-light: var(--color-cobalt);
+  --mineral-tanzanite-light: var(--color-tanzanite);
+  --mineral-malachite-light: var(--color-malachite);
+  --mineral-gold-light: var(--color-gold);
+  --mineral-terracotta-light: var(--color-terracotta);
+  --mineral-sodalite-light: var(--color-sodalite);
+  --mineral-copper-light: var(--color-copper);
+  --heritage-baobab: var(--color-baobab);
+  --font-family-serif: var(--font-serif);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.875rem;
+  --radius-unit: 7px;
+  --space-card-dense: 0.875rem;
+  --space-control-gap: 0.5625rem;
 }
 
 .mzizi-page[data-mode="dark"] {

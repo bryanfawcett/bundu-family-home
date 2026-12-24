@@ -1,26 +1,17 @@
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import CircleHelp from "lucide-react-native/icons/circle-question-mark";
-import CircleUser from "lucide-react-native/icons/circle-user";
-import CloudSun from "lucide-react-native/icons/cloud-sun";
-import Info from "lucide-react-native/icons/info";
-import LogOut from "lucide-react-native/icons/log-out";
-import Mail from "lucide-react-native/icons/mail";
-import Monitor from "lucide-react-native/icons/monitor";
-import ShieldCheck from "lucide-react-native/icons/shield-check";
-import TrendingUp from "lucide-react-native/icons/trending-up";
-import UserX from "lucide-react-native/icons/user-x";
 import { siteConfig } from "../../../lib/data/site";
-import { clockDisagrees } from "../../../lib/signage/daylight";
-import { chosenPlace, fetchTowns, findPlaces, type Town } from "../apple/api";
-import type { Place, Preferences } from "../apple/preferences";
-import { useRefreshed } from "../apple/use-refreshed";
+import { WIDGETS } from "../../../lib/signage/widgets";
+import type { Place } from "../apple/preferences";
+import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
+import type { ProfileSection } from "./navigation";
 import {
-  ActionRow,
+  SettingsLinkRow,
   Button,
   Card,
   ChoicePills,
   Input,
+  FootContext,
   PageTitle,
   ToggleRow,
   Words,
@@ -28,37 +19,30 @@ import {
 import { useOpenSite } from "./site-page";
 import { useColours } from "./look";
 import { YouCard, type StatusProps } from "./status-cards";
+import {
+  BookOpen,
+  CloudSun,
+  Info,
+  LogOut,
+  Mail,
+  Monitor,
+  ShieldCheck,
+  TrendingUp,
+  User,
+  UserX,
+  type Icon,
+} from "../icons";
 
 /**
  * Who is signed in, and the settings of this phone or tablet, on Mzizi's
  * standard settings page.
  */
-const SECTIONS = [
-  { id: "you", label: "You", icon: CircleUser },
+const SECTIONS: { id: ProfileSection; label: string; icon: Icon }[] = [
+  { id: "you", label: "You", icon: User },
   { id: "display", label: "Display", icon: Monitor },
   { id: "weather", label: "Weather", icon: CloudSun },
   { id: "more", label: "More", icon: Info },
-] as const;
-type Section = (typeof SECTIONS)[number]["id"];
-
-const CLOCK_FORMATS = [
-  { id: "12h", name: "12h" },
-  { id: "24h", name: "24h" },
-] as const;
-
-const WIDGETS = [
-  ["weather", "Weather"],
-  ["clock", "Clock"],
-  ["news", "News headlines"],
-  ["messages", "Family campfire"],
-] as const;
-
-const DAY = 24 * 60 * 60_000;
-
-interface ChangeProps {
-  preferences: Preferences;
-  onChange: (changes: Partial<Preferences>) => void;
-}
+];
 
 function DisplaySettings({ preferences, onChange }: ChangeProps) {
   return (
@@ -72,12 +56,13 @@ function DisplaySettings({ preferences, onChange }: ChangeProps) {
       </Card>
       <Card title="Widgets" description="What the Home page shows.">
         <View>
-          {WIDGETS.map(([key, label]) => (
+          {WIDGETS.map(({ id, label, description }) => (
             <ToggleRow
-              key={key}
+              key={id}
               label={label}
-              checked={preferences[key]}
-              onChange={() => onChange({ [key]: !preferences[key] })}
+              description={description}
+              checked={preferences[id]}
+              onChange={() => onChange({ [id]: !preferences[id] })}
             />
           ))}
         </View>
@@ -86,26 +71,12 @@ function DisplaySettings({ preferences, onChange }: ChangeProps) {
         <ToggleRow
           label="Keep the screen on"
           checked={preferences.keepScreenOn}
+          description="For a tablet that stands in the kitchen. It uses more battery."
           onChange={() => onChange({ keepScreenOn: !preferences.keepScreenOn })}
         />
-        <Words muted>
-          For a tablet that stands in the kitchen. It uses more battery.
-        </Words>
       </Card>
     </>
   );
-}
-
-function aboutPlace(place: Place): string {
-  if (place.source === "fallback") {
-    return `Your place could not be found, so this shows ${place.name}. Choose yours below.`;
-  }
-  if (clockDisagrees(new Date(), place)) {
-    return `This shows ${place.name}, but your clock is set for somewhere else. Choose your place below.`;
-  }
-  return place.source === "ip"
-    ? `This shows ${place.name}, a guess from your internet connection. If you are somewhere else, choose your place below.`
-    : `This shows ${place.name}.`;
 }
 
 function WeatherSettings({
@@ -113,39 +84,14 @@ function WeatherSettings({
   place,
   onChange,
 }: ChangeProps & { place: Place }) {
-  const towns = useRefreshed(fetchTowns, DAY).data ?? [];
-  const [words, setWords] = useState("");
-  const [found, setFound] = useState<Town[]>([]);
-  const [status, setStatus] = useState("");
-
-  const choose = (town: Town) => {
-    onChange({ place: chosenPlace(town) });
-    setFound([]);
-    setWords("");
-    setStatus(`Now showing ${town.name}.`);
-  };
-
-  const find = async () => {
-    if (!words.trim()) return;
-    setStatus("Looking...");
-    setFound([]);
-    try {
-      const places = await findPlaces(words.trim());
-      if (places.length === 1) return choose(places[0]);
-      setFound(places);
-      setStatus(
-        places.length > 0
-          ? "Which one is it?"
-          : "No place found with that name.",
-      );
-    } catch {
-      setStatus("Couldn't look that up. Try again.");
-    }
-  };
+  const { towns, words, setWords, found, status, ...finder } = usePlaceChoice(
+    place,
+    onChange,
+  );
 
   return (
     <>
-      <Card title="Your place" description={aboutPlace(place)}>
+      <Card title="Your place" description={finder.about}>
         <Words>
           The weather is for this place, and the themes follow its sunrise and
           sunset. Each TV, phone and tablet has its own, and only this one knows
@@ -155,31 +101,29 @@ function WeatherSettings({
           <Input
             value={words}
             onChangeText={setWords}
-            onSubmitEditing={() => void find()}
+            onSubmitEditing={finder.find}
             returnKeyType="search"
             placeholder="Type a suburb, town or city"
             accessibilityLabel="Type a suburb, town or city"
             maxLength={80}
             style={styles.fill}
           />
-          <Button onPress={() => void find()}>Find</Button>
+          <Button onPress={finder.find}>Find</Button>
         </View>
         {status !== "" && (
           <Words accessibilityLiveRegion="polite">{status}</Words>
         )}
         {found.map((town) => (
-          <Button key={town.name} kind="outline" onPress={() => choose(town)}>
+          <Button
+            key={town.name}
+            kind="outline"
+            onPress={() => finder.choose(town)}
+          >
             {town.name}
           </Button>
         ))}
         {preferences.place && (
-          <Button
-            kind="outline"
-            onPress={() => {
-              onChange({ place: null });
-              setStatus("Now following your internet connection.");
-            }}
-          >
+          <Button kind="outline" onPress={finder.follow}>
             Find my place for me
           </Button>
         )}
@@ -194,7 +138,7 @@ function WeatherSettings({
             value={preferences.place?.name}
             onChange={(name) => {
               const town = towns.find((each) => each.name === name);
-              if (town) choose(town);
+              if (town) finder.choose(town);
             }}
           />
         </Card>
@@ -203,8 +147,30 @@ function WeatherSettings({
   );
 }
 
-function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
+/** Also at the foot of the sidebar. */
+export function SignOutRow({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [failed, setFailed] = useState(false);
+  return (
+    <>
+      <SettingsLinkRow
+        icon={LogOut}
+        label="Sign out of this family"
+        tone="danger"
+        onPress={() => {
+          setFailed(false);
+          onSignOut().catch(() => setFailed(true));
+        }}
+      />
+      {failed && (
+        <Words accessibilityRole="alert">
+          Couldn&apos;t sign out. Try again.
+        </Words>
+      )}
+    </>
+  );
+}
+
+function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const openSite = useOpenSite();
   return (
     <Card
@@ -212,26 +178,13 @@ function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
       description="Turn two-step sign-in on or off, or remove passkeys."
     >
       <View>
-        <ActionRow
-          icon={CircleUser}
+        <SettingsLinkRow
+          icon={User}
           label="Keep your sign-in safe"
           onPress={() => openSite({ title: "Your sign-in", path: "/profile" })}
         />
-        <ActionRow
-          icon={LogOut}
-          label="Sign out of this family"
-          destructive
-          onPress={() => {
-            setFailed(false);
-            onSignOut().catch(() => setFailed(true));
-          }}
-        />
+        <SignOutRow onSignOut={onSignOut} />
       </View>
-      {failed && (
-        <Words accessibilityRole="alert">
-          Couldn&apos;t sign out. Try again.
-        </Words>
-      )}
     </Card>
   );
 }
@@ -253,12 +206,12 @@ function ContactCard() {
       description={`We are at ${EMAIL}. When you ask us to delete your account, we do it within 30 days.`}
     >
       <View>
-        <ActionRow
+        <SettingsLinkRow
           icon={Mail}
           label="Ask us something"
           onPress={() => write()}
         />
-        <ActionRow
+        <SettingsLinkRow
           icon={UserX}
           label="Ask us to delete my account"
           onPress={() => write(DELETE_ACCOUNT)}
@@ -281,19 +234,23 @@ export function ProfileScreen({
   status,
   room,
   place,
+  section,
+  onSection,
   onChange,
   onSignOut,
 }: ChangeProps &
   StatusProps & {
     wide: boolean;
     place: Place;
+    section: ProfileSection;
+    onSection: (section: ProfileSection) => void;
     onSignOut: () => Promise<void>;
   }) {
   const colours = useColours();
   const openSite = useOpenSite();
-  const [section, setSection] = useState<Section>("you");
+  const paddingBottom = useContext(FootContext);
 
-  const pages: Record<Section, ReactNode> = {
+  const pages: Record<ProfileSection, ReactNode> = {
     you: (
       <>
         <YouCard status={status} room={room} />
@@ -312,19 +269,19 @@ export function ProfileScreen({
     more: (
       <Card title="More">
         <View>
-          <ActionRow
-            icon={CircleHelp}
+          <SettingsLinkRow
+            icon={BookOpen}
             label="Help"
             onPress={() => openSite({ title: "Help", path: "/help" })}
           />
-          <ActionRow
+          <SettingsLinkRow
             icon={TrendingUp}
             label="Stocks and exchange rates"
             onPress={() =>
               openSite({ title: "Stocks and exchange rates", path: "/stocks" })
             }
           />
-          <ActionRow
+          <SettingsLinkRow
             icon={ShieldCheck}
             label="Privacy policy"
             onPress={() =>
@@ -343,7 +300,7 @@ export function ProfileScreen({
         key={id}
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
-        onPress={() => setSection(id)}
+        onPress={() => onSection(id)}
         style={[styles.section, active && { backgroundColor: colours.open }]}
       >
         <Shape size={20} color={active ? colours.text : colours.muted} />
@@ -377,7 +334,7 @@ export function ProfileScreen({
           key={section}
           style={styles.fill}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.cards}
+          contentContainerStyle={[styles.cards, { paddingBottom }]}
         >
           {pages[section]}
         </ScrollView>
@@ -389,11 +346,11 @@ export function ProfileScreen({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   page: { flex: 1, width: "100%", maxWidth: 960, alignSelf: "center" },
-  title: { paddingHorizontal: 20, paddingVertical: 12 },
+  title: { paddingHorizontal: 17, paddingTop: 28, paddingBottom: 14 },
   columns: { flexDirection: "row" },
-  list: { width: 220, gap: 8, paddingLeft: 20 },
+  list: { width: 220, gap: 8, paddingLeft: 17 },
   stripBox: { flexGrow: 0 },
-  strip: { gap: 8, paddingHorizontal: 20, paddingBottom: 12 },
+  strip: { gap: 7, paddingHorizontal: 17, paddingBottom: 14 },
   section: {
     minHeight: 48,
     flexDirection: "row",
@@ -402,6 +359,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 12,
   },
-  cards: { gap: 20, paddingHorizontal: 20, paddingBottom: 32 },
+  cards: { gap: 21, paddingHorizontal: 17 },
   find: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

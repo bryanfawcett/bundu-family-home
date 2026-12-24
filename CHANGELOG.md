@@ -4,6 +4,15 @@
 
 ### Added
 
+- A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a
+  honeycomb card with your name, and tabs. Profile has You and My family. Settings has
+  General, Privacy and Security, and works the same on a phone and a computer. Only
+  parents see an email address or the links to other Bundu apps.
+- The phone, tablet and Apple TV apps look and work like the website: the same header with
+  search, call and profile, the same sidebar, mineral strip, floating bar, page design,
+  colours and icons. Search is in the phone and tablet app too.
+- A bar along the bottom of the Apple TV app, and a sidebar left of it. The bar fades after
+  ten seconds, and the next press only brings it back.
 - Block someone in the family chat. What they write and how they react disappears for
   whoever blocked them. They aren't told. The family's parents see it under People, and
   can undo it.
@@ -30,8 +39,8 @@
   holds nothing readable. The keys also hold against a future quantum computer. Under
   People, a parent compares a code before letting a phone, tablet or TV in, and can take
   one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
-- One name for the family and for every Mukoko app. Change it under Profile, "Your
-  name". Someone whose account has no name is asked for it once after signing in on the
+- One name for the family and for every Mukoko app. Change it with the pencil beside it
+  on Profile. Someone whose account has no name is asked for it once after signing in on the
   website, and can skip it. A name typed in the chat before is kept, and becomes the
   shared one only when there was none.
 - A Christmas train in the northern Christmas theme. It steams along the far shore of

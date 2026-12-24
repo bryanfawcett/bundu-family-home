@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
 import { ProfilePage } from "@/components/profile/profile-page";
 import { WelcomePage } from "@/components/profile/welcome-page";
+import { SettingsPage } from "@/components/settings/settings-page";
 
 const realFetch = global.fetch;
 let account: {
@@ -10,6 +11,7 @@ let account: {
   twoFactor: { on: boolean; available: boolean };
   passkeys: object[];
 };
+let isParent: boolean;
 let sent: Record<string, string>[];
 let confirmed: boolean;
 
@@ -19,8 +21,20 @@ const json = (body: object, status = 200) => ({
   json: async () => body,
 });
 
-/** Stands in for /api/security, which has its own tests. */
-async function server(_url: string, init?: RequestInit) {
+/** Stands in for /api/security and /api/family/me, which have their own tests. */
+async function server(url: string, init?: RequestInit) {
+  if (url === "/api/family/me") {
+    return json({
+      data: {
+        name: "Gogo",
+        email: "gogo@example.com",
+        familyName: "Moyo family",
+        isParent,
+        here: ["Gogo", "Tariro"],
+        waiting: [],
+      },
+    });
+  }
   if (!init) return json(account);
   const body = JSON.parse(init.body as string);
   sent.push(body);
@@ -54,6 +68,7 @@ beforeEach(() => {
       { id: "p1", createdAt: "2026-01-02T00:00:00Z", lastUsedAt: null },
     ],
   };
+  isParent = true;
   sent = [];
   confirmed = false;
   global.fetch = jest.fn(server) as unknown as typeof fetch;
@@ -63,8 +78,12 @@ afterEach(() => {
   global.fetch = realFetch;
 });
 
-const open = (section = "two-step") => {
-  window.location.hash = section;
+const open = (part: string) => {
+  window.location.hash = part;
+  return render(<SettingsPage />, { wrapper: Providers });
+};
+const openProfile = (part = "") => {
+  window.location.hash = part;
   return render(<ProfilePage />, { wrapper: Providers });
 };
 /** jsdom follows a link to a part of the page only after a moment. */
@@ -83,7 +102,7 @@ const type = async (code: string) => {
 };
 
 it("turns two-step sign-in on after an emailed code", async () => {
-  open();
+  open("two-step");
   await click("Turn on");
   expect(
     await screen.findByRole("heading", { name: "Confirm it's you" }),
@@ -103,8 +122,7 @@ it("turns two-step sign-in on after an emailed code", async () => {
 });
 
 it("asks before it removes a passkey", async () => {
-  open();
-  goTo("#passkeys");
+  open("passkeys");
   await click(/^Remove the passkey/);
   expect(sent).toEqual([]);
   await click("Remove it");
@@ -115,40 +133,73 @@ it("asks before it removes a passkey", async () => {
 
 it("says so when WorkOS can't be reached", async () => {
   global.fetch = jest.fn(async () => json({}, 500)) as unknown as typeof fetch;
-  open();
+  open("two-step");
   expect(
     await screen.findByText(/can't be shown/, {}, { timeout: 8000 }),
   ).toBeVisible();
 }, 10_000);
 
-it("leaves signing out to the phone app, which has its own", async () => {
+it("shows only the sign-in in the phone app, which has the rest itself", async () => {
   (window as { BunduFamilyApp?: true }).BunduFamilyApp = true;
-  open();
+  openProfile("passkeys");
   await screen.findByRole("button", { name: "Turn on" });
+  expect(screen.getByRole("heading", { name: "Passkeys" })).toBeVisible();
   expect(screen.queryByText("Sign out of this family")).toBeNull();
-  expect(screen.queryByRole("link", { name: "Weather" })).toBeNull();
-  expect(screen.queryByRole("link", { name: /Close/ })).toBeNull();
+  expect(screen.queryByRole("tab")).toBeNull();
   delete (window as { BunduFamilyApp?: true }).BunduFamilyApp;
 });
 
 it("moves to the section in the address, and drops what was half done", async () => {
-  open();
+  open("two-step");
   await click("Turn on");
   await screen.findByRole("heading", { name: "Confirm it's you" });
   goTo("#passkeys");
-  expect(screen.getByRole("heading", { name: "Passkeys" })).toHaveFocus();
+  expect(screen.getByRole("heading", { name: "Passkeys" })).toBeVisible();
   expect(screen.queryByLabelText("Code")).toBeNull();
   // The layout's "Skip to content" link changes the address too.
   goTo("#main-content");
   expect(screen.getByRole("heading", { name: "Passkeys" })).toBeVisible();
-  expect(screen.getByRole("link", { name: "Passkeys" })).toHaveAttribute(
-    "aria-current",
-    "page",
+  goTo("#security");
+  expect(screen.getByRole("tab", { name: "Security" })).toHaveAttribute(
+    "aria-selected",
+    "true",
   );
-  expect(screen.getByRole("link", { name: "Weather" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /^Passkeys/ })).toHaveAttribute(
     "href",
-    "/signage?settings=weather",
+    "/settings#passkeys",
   );
+});
+
+it("starts settings on General, with a tab for each kind", () => {
+  open("");
+  expect(
+    screen.getAllByRole("tab").map(({ textContent }) => textContent),
+  ).toEqual(["General", "Privacy", "Security"]);
+  expect(screen.getByRole("link", { name: /^Theme ?Mzizi/ })).toHaveAttribute(
+    "href",
+    "/settings#theme",
+  );
+});
+
+it("shows a parent their email and the other Bundu apps", async () => {
+  openProfile();
+  expect(await screen.findByText("gogo@example.com")).toBeVisible();
+  goTo("#apps");
+  expect(screen.getByRole("heading", { name: "Bundu apps" })).toBeVisible();
+});
+
+it("shows neither to anyone else", async () => {
+  isParent = false;
+  openProfile("apps");
+  expect(await screen.findByText("Member of your family")).toBeVisible();
+  expect(screen.queryByText("gogo@example.com")).toBeNull();
+  expect(screen.queryByText("Bundu apps")).toBeNull();
+  expect(screen.getByRole("link", { name: /^How you sign in/ })).toBeVisible();
+});
+
+it("shows who is in under My family", async () => {
+  openProfile("family");
+  expect(await screen.findByText("Tariro")).toBeVisible();
 });
 
 describe("their name", () => {
@@ -168,26 +219,24 @@ describe("their name", () => {
     }) as unknown as typeof fetch;
   });
   const change = async (name: string) => {
-    const field = await screen.findByRole("textbox", { name: "Your name" });
-    await screen.findByDisplayValue("Ada");
-    fireEvent.change(field, { target: { value: name } });
-    await click("Save");
+    openProfile();
+    await click(/name/i);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: name } });
+    await click(/^Save/);
   };
 
-  it("shows it and changes it for every Mukoko app", async () => {
-    open("");
+  it("changes it for every Mukoko app", async () => {
     await change("Ada Moyo");
     expect(await screen.findByText(/now use this name/)).toBeVisible();
     expect(saved).toEqual(["Ada Moyo"]);
-    expect(await screen.findByDisplayValue("Ada Moyo")).toBeVisible();
+    expect(await screen.findByText("Ada Moyo")).toBeVisible();
   });
 
   it("keeps what they typed when it can't be saved", async () => {
     refuses = true;
-    open("");
     await change("ada@example.com");
-    expect(await screen.findByText("Type your name")).toBeVisible();
-    expect(screen.getByDisplayValue("ada@example.com")).toBeVisible();
+    expect(await screen.findByDisplayValue("ada@example.com")).toBeVisible();
+    expect(saved).toEqual([]);
   });
 });
 

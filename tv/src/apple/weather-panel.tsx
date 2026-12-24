@@ -1,19 +1,21 @@
 import { useContext } from "react";
 import { StyleSheet, View } from "react-native";
-import Cloud from "lucide-react-native/icons/cloud";
-import CloudDrizzle from "lucide-react-native/icons/cloud-drizzle";
-import CloudFog from "lucide-react-native/icons/cloud-fog";
-import CloudLightning from "lucide-react-native/icons/cloud-lightning";
-import CloudMoon from "lucide-react-native/icons/cloud-moon";
-import CloudRain from "lucide-react-native/icons/cloud-rain";
-import CloudSnow from "lucide-react-native/icons/cloud-snow";
-import CloudSun from "lucide-react-native/icons/cloud-sun";
-import Moon from "lucide-react-native/icons/moon";
-import Sun from "lucide-react-native/icons/sun";
 import { colors } from "../colors";
 import type { Weather } from "./api";
 import { LightContext } from "./light";
 import { fonts, Text } from "./text";
+import {
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudMoon,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Moon,
+  Sun,
+} from "../icons";
 
 const FORECAST_DAYS = 5;
 /** When the news needs some of the column. */
