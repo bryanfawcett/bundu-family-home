@@ -76,6 +76,7 @@ export async function serversApi(request: Request): Promise<Response> {
     // PUT circles/{id}/members/{person}/role: only below the giver's own.
     const ranks = ["guest", "member", "moderator", "admin", "owner"];
     const them = circles.get(circleId)?.get(target);
+    if (them === me) return answer(409, {});
     if (
       !them ||
       ranks.indexOf(me.role) < ranks.indexOf("admin") ||

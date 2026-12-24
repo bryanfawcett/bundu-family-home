@@ -57,6 +57,8 @@ beforeEach(async () => {
   process.env.SERVERS_API_KEY = KEY;
   resetRooms();
   resetServersApi();
+  // Everyone sees the page before they give a name.
+  await view("parent");
   for (const who of ["parent", "stranger", "child"]) await enter(who);
   await letIn("parent", "child");
   await view("child");

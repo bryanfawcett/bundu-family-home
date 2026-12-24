@@ -16,7 +16,7 @@ import {
   type UnsignedMessage,
 } from "./campfire";
 import type { FamilyRoomView, MessageKind } from "./messages";
-import type { RoomState } from "@/worker/family-room";
+import type { ParentStep, RoomState } from "@/worker/family-room";
 
 const NO_PROFILE =
   "This account has no Mukoko profile yet. Make one in a Mukoko app with the same sign-in, then try again.";
@@ -155,37 +155,49 @@ class Family {
    * their screens, lets them in and then gives it.
    */
   private async lookAfterParents(role: string | null) {
-    const { members, waiting, parents } = this.state;
-    try {
-      if (role === null || role === "member" || role === "guest") {
-        const noted = parents.some(({ userId }) => userId === this.userId);
-        if (this.session.isGuardian && !noted) {
-          await this.room.setParent(this.userId, "seen");
-          await this.announce();
-        }
-        return;
+    const { parents } = this.state;
+    const mine = parents.find(({ userId }) => userId === this.userId);
+    if (role === null || role === "member" || role === "guest") {
+      if (this.session.isGuardian && !mine) {
+        await this.room.setParent(this.userId, "seen");
+        await this.announce();
       }
-      if (role !== "owner" && role !== "admin") return;
-      for (const { userId, step } of parents) {
-        const member = members.find((one) => one.userId === userId);
-        if (member && step !== "keeper") {
-          await this.unlessRefused(() =>
-            this.lit.setRole(
-              member.id,
-              role === "owner" ? "admin" : "moderator",
-            ),
-          );
-          await this.room.setParent(userId, "keeper");
-          await this.announce();
-        } else if (step === "seen" && waiting.some(({ id }) => id === userId)) {
-          await this.unlessRefused(() => this.lit.invite(userId));
-          await this.room.setParent(userId, "invited");
-          await this.announce();
-        }
+      return;
+    }
+    // Nobody can give themselves a place, and they already have one.
+    if (mine && mine.step !== "keeper") {
+      await this.room.setParent(this.userId, "keeper");
+    }
+    if (role !== "owner" && role !== "admin") return;
+    const theirs = role === "owner" ? "admin" : "moderator";
+    for (const { userId, step } of parents) {
+      if (userId === this.userId || step === "keeper") continue;
+      try {
+        await this.givePlace(userId, step, theirs);
+      } catch (error) {
+        // The messages matter more. The next look tries again.
+        logger.error("Could not give a parent their place", error);
       }
-    } catch (error) {
-      // The messages matter more. The next look tries again.
-      logger.error("Could not give a parent their place", error);
+    }
+  }
+
+  private async givePlace(
+    userId: string,
+    step: ParentStep,
+    role: "admin" | "moderator",
+  ) {
+    const member = this.state.members.find((one) => one.userId === userId);
+    if (member) {
+      await this.unlessRefused(() => this.lit.setRole(member.id, role));
+      await this.room.setParent(userId, "keeper");
+      await this.announce();
+    } else if (
+      step === "seen" &&
+      this.state.waiting.some(({ id }) => id === userId)
+    ) {
+      await this.unlessRefused(() => this.lit.invite(userId));
+      await this.room.setParent(userId, "invited");
+      await this.announce();
     }
   }
 
