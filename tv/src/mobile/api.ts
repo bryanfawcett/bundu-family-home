@@ -7,6 +7,7 @@ import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE, sampleSignOut } from "../apple/sample";
 import { HOME_ORIGIN } from "../home";
+import { openRoom } from "../seal";
 import * as sample from "./sample";
 
 /** What only a phone or tablet asks the family home. The rest is in ../apple/api. */
@@ -64,7 +65,7 @@ export async function endSession() {
 
 /** Rejects with words to show the person. */
 export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
-  if (SAMPLE) return sample.room();
+  if (SAMPLE) return openRoom(await sample.room());
   const { ok, status, answer } = await ask(
     "GET",
     `/api/family/messages?chat=${chat}`,
@@ -72,7 +73,7 @@ export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
     throw new Error(CANNOT_LOAD);
   });
   if (status === 401) throw new SignedOutError();
-  if (ok && answer) return answer.data;
+  if (ok && answer) return openRoom(answer.data);
   // These two come with words for the person; anything else is a fault.
   const explained = status === 403 || status === 503;
   throw new Error((explained && answer?.error) || CANNOT_LOAD);

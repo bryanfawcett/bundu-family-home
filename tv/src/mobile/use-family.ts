@@ -5,16 +5,20 @@ import {
   LIVE_PATH,
   MAX_CHAT,
   type FamilyRoomView,
+  type MessageKind,
 } from "../../../lib/family/messages";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
 import { PausedContext } from "../apple/use-refreshed";
+import type { SealedChat } from "../../../lib/family/sealed/chat";
 import { openLiveSocket } from "../live-socket";
+import { isSealed, sealedChat, sealText } from "../seal";
+import { LOCKED_SAMPLE } from "../seal/sample";
 import { changeRoom, fetchRoom } from "./api";
 import { readMessages, saveMessages } from "./storage";
 
 /** Catches anything a live connection missed without noticing. */
-const BACKSTOP_MS = 60_000;
+const BACKSTOP_MS = LOCKED_SAMPLE ? 3_000 : 60_000;
 const MAX_RECONNECT_MS = 60_000;
 
 export type Change = (
@@ -27,6 +31,8 @@ export interface Family {
   problem: string | null;
   /** Rejects with words to show the person. */
   change: Change;
+  /** Does something with this device's side of a locked chat. */
+  act: (does: (chat: SealedChat) => Promise<void>) => Promise<void>;
   /** Missing when there is nothing earlier. */
   showEarlier?: () => void;
 }
@@ -110,16 +116,30 @@ export function useFamily(onSignedOut: () => void): Family {
   }, [look, paused]);
 
   const change = useCallback<Change>(
-    async (...args) => {
+    async (method, path, body) => {
+      const said = body as { kind?: MessageKind; text?: string } | undefined;
       try {
-        await changeRoom(...args);
+        if (room && isSealed(room) && said?.kind === "chat" && said.text) {
+          const text = await sealText(said.text.trim(), room);
+          await changeRoom(method, path, { ...said, text });
+        } else {
+          await changeRoom(method, path, body);
+        }
       } catch (error) {
         if (error instanceof SignedOutError) onSignedOut();
         throw error;
       }
       await look();
     },
-    [look, onSignedOut],
+    [look, onSignedOut, room],
+  );
+
+  const act = useCallback<Family["act"]>(
+    async (does) => {
+      await does(await sealedChat());
+      await look();
+    },
+    [look],
   );
 
   const showEarlier = () => {
@@ -132,6 +152,7 @@ export function useFamily(onSignedOut: () => void): Family {
     room,
     problem,
     change,
+    act,
     showEarlier:
       room?.hasEarlierChat && limit < MAX_CHAT ? showEarlier : undefined,
   };

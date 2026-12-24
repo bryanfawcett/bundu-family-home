@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "apple"],
+  "android": {
+    "modules": ["family.bundu.seal.FamilySealModule"]
+  },
+  "apple": {
+    "modules": ["FamilySealModule"]
+  }
+}

@@ -8,6 +8,7 @@ import {
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
 import { Conversation, useChange, type Draft } from "./chat";
+import { Devices } from "./devices";
 import { useColours } from "./look";
 import {
   Button,
@@ -297,7 +298,7 @@ export function FamilyScreen({
     chat: { text: message, setText: setMessage },
     notice: { text: notice, setText: setNotice },
   };
-  const { room, problem, change } = family;
+  const { room, problem, change, act } = family;
 
   if (!room?.me.joined) {
     return <BeforeTheMessages family={family} status={status} />;
@@ -309,6 +310,7 @@ export function FamilyScreen({
         back={{ label: "Chat and board", onPress: () => onPeople(false) }}
       >
         {room.me.isGuardian && <Writing room={room} change={change} />}
+        <Devices room={room} act={act} />
         <StatusCards status={status} room={room} />
       </Page>
     );

@@ -36,7 +36,12 @@ import { useOpenSite } from "./site-page";
  */
 
 export type PageId =
-  "home" | "family" | "call" | "themes" | "profile" | "search";
+  | "home"
+  | "family"
+  | "call"
+  | "themes"
+  | "profile"
+  | "search";
 export type ProfileSection = "you" | "display" | "weather" | "more";
 /** Opens a page, on a section of it when it has some. */
 export type Open = (page: PageId, section?: ProfileSection) => void;
