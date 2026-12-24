@@ -19,6 +19,7 @@ export function CampfirePanel({
   clockFormat,
   panel,
   accent,
+  short,
 }: {
   room: FamilyRoom;
   clockFormat: ClockFormat;
@@ -26,6 +27,8 @@ export function CampfirePanel({
   panel: string;
   /** The theme's colour for the fire. */
   accent: string;
+  /** Keeps messages shorter, so more than one fits. */
+  short: boolean;
 }) {
   const messages = latestMessages(room);
   return (
@@ -63,7 +66,7 @@ export function CampfirePanel({
                   {messageNote(message, clockFormat)}
                 </Text>
               </Text>
-              <Text style={styles.text} numberOfLines={3}>
+              <Text style={styles.text} numberOfLines={short ? 2 : 3}>
                 {message.text}
               </Text>
             </View>

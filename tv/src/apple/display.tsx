@@ -46,16 +46,17 @@ export function Display({
   const christmas = preferences.theme === "african-christmas";
   const panel = PANELS[preferences.theme];
   const accent = ACCENTS[preferences.theme];
+  // The fire is in the middle, unless the tree or the news is.
+  const fireInMiddle = !christmas && !preferences.news;
   const campfire = data.room && (
     <CampfirePanel
       room={data.room}
       clockFormat={preferences.clockFormat}
       panel={panel}
       accent={accent}
+      short={!fireInMiddle}
     />
   );
-  // The fire is in the middle, unless the tree or the news is.
-  const fireInMiddle = !christmas && !preferences.news;
 
   return (
     <View style={styles.screen}>
