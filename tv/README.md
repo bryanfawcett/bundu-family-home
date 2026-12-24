@@ -64,6 +64,9 @@ pnpm typecheck
 pnpm prebuild   # writes android/ and ios/, which are not kept in git
 ```
 
+`modules/live-socket` is the live connection of a call on iPhone and iPad. React Native's
+own one stops at TLS 1.2 there, and home.bundu.family accepts nothing older than 1.3.
+
 ## Releasing
 
 Merging a change to `tv/` releases it. GitHub tags the version `tv-v…`, and that tag

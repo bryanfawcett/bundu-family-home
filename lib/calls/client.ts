@@ -5,17 +5,15 @@ import {
   type PictureSize,
   type RoomMessage,
 } from "./protocol";
+import type { CallProblem } from "./problems";
 
 export type CallStatus =
-  | "connecting"
-  | "on-call"
-  | "reconnecting"
-  | "full"
-  | "ended"
-  | "unavailable";
+  "connecting" | "on-call" | "reconnecting" | "full" | "ended" | "unavailable";
 
 export interface CallSnapshot {
   status: CallStatus;
+  /** Why the call isn't available, once it has stopped trying. */
+  problem: CallProblem | null;
   /** This device in the roster, so a phone can leave itself out. */
   id: string | null;
   roster: CallRoster;
@@ -24,8 +22,7 @@ export interface CallSnapshot {
 }
 
 export type Joining =
-  | { role: "screen" }
-  | { role: "person"; name: string; media: MediaStream };
+  { role: "screen" } | { role: "person"; name: string; media: MediaStream };
 
 /** What a browser and the phone app do differently. */
 export interface CallDevice {
@@ -36,6 +33,8 @@ export interface CallDevice {
   checkSignIn: () => Promise<"signed-in" | "signed-out" | "unreachable">;
   openSocket: () => WebSocket;
   onInterrupted: (error: unknown) => void;
+  /** The call stopped trying. Being offline is nobody's fault, so not then. */
+  onGaveUp: (message: string) => void;
 }
 
 const PING_MS = 10_000;
@@ -45,6 +44,7 @@ const MAX_FAILURES = 4;
 
 export const EMPTY_CALL: CallSnapshot = {
   status: "connecting",
+  problem: null,
   id: null,
   roster: { people: [], screens: 0 },
   streams: new Map(),
@@ -141,15 +141,17 @@ export class CallClient {
     const signIn = await this.device.checkSignIn().catch(() => "unreachable");
     if (this.left || attempt !== this.failures) return;
     if (signIn === "signed-in") this.connect();
-    else if (signIn === "unreachable") this.retry();
+    else if (signIn === "unreachable") this.retry("offline");
   }
 
   private connect() {
     const socket = this.device.openSocket();
     this.socket = socket;
     this.lastPong = Date.now();
+    let opened = false;
 
     socket.addEventListener("open", () => {
+      opened = true;
       const { joining } = this;
       this.send(
         joining.role === "person"
@@ -166,15 +168,16 @@ export class CallClient {
       this.handle(JSON.parse(data)).catch((error: unknown) => {
         if (this.socket !== socket) return;
         this.device.onInterrupted(error);
-        this.retry();
+        this.retry("media");
       });
     });
     socket.addEventListener("close", () => {
-      if (this.socket === socket) this.retry();
+      if (this.socket === socket) this.retry(opened ? "lost" : "unreached");
     });
     this.pingTimer = setInterval(() => {
-      if (Date.now() - this.lastPong > PING_MS * 3) this.retry();
-      else if (socket.readyState === WebSocket.OPEN) socket.send("ping");
+      if (Date.now() - this.lastPong > PING_MS * 3) {
+        this.retry(opened ? "lost" : "unreached");
+      } else if (socket.readyState === WebSocket.OPEN) socket.send("ping");
     }, PING_MS);
   }
 
@@ -194,7 +197,7 @@ export class CallClient {
     this.watchAgain = false;
   }
 
-  private retry() {
+  private retry(problem: CallProblem) {
     this.disconnect();
     if (this.left) return;
     this.failures += 1;
@@ -202,8 +205,14 @@ export class CallClient {
     this.set({
       ...EMPTY_CALL,
       status: gaveUp ? "unavailable" : "reconnecting",
+      problem: gaveUp ? problem : null,
     });
-    if (gaveUp) return;
+    if (gaveUp) {
+      if (problem !== "offline") {
+        this.device.onGaveUp(`A call didn't connect: ${problem}`);
+      }
+      return;
+    }
     this.retryTimer = setTimeout(
       () => void this.start(),
       RETRY_MS * this.failures,
@@ -240,7 +249,7 @@ export class CallClient {
         }
         return;
       case "refused":
-        if (message.reason === "unavailable") return this.retry();
+        if (message.reason === "unavailable") return this.retry("service");
         this.disconnect();
         this.set({ ...EMPTY_CALL, status: message.reason });
     }
@@ -253,7 +262,7 @@ export class CallClient {
     });
     pc.addEventListener("connectionstatechange", () => {
       if (pc !== this.sending && pc !== this.receiving) return;
-      if (pc.connectionState === "failed") this.retry();
+      if (pc.connectionState === "failed") this.retry("media");
       if (pc.connectionState !== "connected") return;
       this.failures = 0;
       if (pc === this.sending) this.send({ type: "published" });

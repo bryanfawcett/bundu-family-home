@@ -33,6 +33,7 @@ import {
   MAX_NAME_LENGTH,
   type CallPerson,
 } from "../../../lib/calls/protocol";
+import { CALL_PROBLEMS } from "../../../lib/calls/problems";
 import { fonts, Text } from "../apple/text";
 import { callDevice, openCamera, startSound, stop } from "./call-device";
 import { DarkColours, useColours } from "./look";
@@ -50,7 +51,6 @@ const LEAVE = "#b91c1c";
 const ENDINGS: Partial<Record<CallStatus, string>> = {
   full: "The call is full. Try again when someone leaves.",
   ended: "The call has ended. Calls stop after four hours.",
-  unavailable: "The call didn't connect. Check your internet, then try again.",
 };
 
 interface Caller {
@@ -334,7 +334,7 @@ function OnCall({
   const { call, client } = useCall(caller, onSignedOut);
   const [micOn, setMicOn] = useState(true);
   const [cameraOn, setCameraOn] = useState(true);
-  const { status, roster, id, streams } = call;
+  const { status, problem, roster, id, streams } = call;
 
   useEffect(() => startSound(keepScreenOn), [keepScreenOn]);
   // Phones take the camera from an app that isn't showing, and Android never
@@ -353,7 +353,7 @@ function OnCall({
     });
     return () => back.remove();
   }, [onLeave]);
-  const ending = ENDINGS[status];
+  const ending = problem ? CALL_PROBLEMS[problem] : ENDINGS[status];
   useEffect(() => {
     if (ending) onLeave(ending);
   }, [ending, onLeave]);
