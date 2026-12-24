@@ -18,9 +18,8 @@ public final class LiveSocketModule: Module {
 }
 
 /// Says "open" once, "message" for each text, and "close" once at the end.
-final class LiveSocket: SharedObject, URLSessionWebSocketDelegate {
+final class LiveSocket: SharedObject {
   private let request: URLRequest
-  private var session: URLSession?
   private var task: URLSessionWebSocketTask?
 
   init(url: URL, origin: String) {
@@ -45,9 +44,11 @@ final class LiveSocket: SharedObject, URLSessionWebSocketDelegate {
     // One queue, one step at a time, so what arrives stays in order.
     let queue = OperationQueue()
     queue.maxConcurrentOperationCount = 1
-    let session = URLSession(configuration: settings, delegate: self, delegateQueue: queue)
+    let events = LiveSocketEvents { [weak self] event, details in
+      self?.emit(event: event, arguments: details)
+    }
+    let session = URLSession(configuration: settings, delegate: events, delegateQueue: queue)
     let task = session.webSocketTask(with: request)
-    self.session = session
     self.task = task
     task.resume()
     listen(to: task)
@@ -60,8 +61,6 @@ final class LiveSocket: SharedObject, URLSessionWebSocketDelegate {
 
   func close() {
     task?.cancel(with: .normalClosure, reason: nil)
-    // The session keeps this object alive until then.
-    session?.finishTasksAndInvalidate()
   }
 
   override func sharedObjectWillRelease() {
@@ -77,19 +76,29 @@ final class LiveSocket: SharedObject, URLSessionWebSocketDelegate {
       self.listen(to: task)
     }
   }
+}
+
+/// Hears from Apple's side, which a shared object can't do itself. The session
+/// keeps it until the connection has ended.
+private final class LiveSocketEvents: NSObject, URLSessionWebSocketDelegate {
+  private let tell: (String, [String: String]) -> Void
+
+  init(tell: @escaping (String, [String: String]) -> Void) {
+    self.tell = tell
+  }
 
   func urlSession(
     _ session: URLSession, webSocketTask: URLSessionWebSocketTask,
     didOpenWithProtocol protocol: String?
   ) {
-    emit(event: "open", arguments: [:] as [String: String])
+    tell("open", [:])
   }
 
   /// Comes last however the connection ended, also when it never opened.
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-    let status = (task.response as? HTTPURLResponse)?.statusCode
-    let code = (error as NSError?).map { "\($0.domain) \($0.code)" }
-    emit(event: "close", arguments: ["reason": code ?? "", "status": status.map(String.init) ?? ""])
+    let status = (task.response as? HTTPURLResponse).map { String($0.statusCode) }
+    let reason = (error as NSError?).map { "\($0.domain) \($0.code)" }
+    tell("close", ["reason": reason ?? "", "status": status ?? ""])
     session.finishTasksAndInvalidate()
   }
 }
