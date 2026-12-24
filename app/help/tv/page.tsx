@@ -62,10 +62,10 @@ export default function TvGuide() {
       <Section title="What Apple TV doesn't show yet">
         <p>
           Apple TV can&apos;t open web pages, so its app has its own screens. It
-          shows the time, weather, news and two themes, Mzizi and African
-          Christmas. Family calls, family quests, the other themes, themes you
-          uploaded, share prices and exchange rates are only on Google TV and in
-          a browser for now.
+          shows the time, weather, news, the family&apos;s messages and every
+          theme, including the ones you uploaded. Family calls, family quests,
+          share prices and exchange rates are only on Google TV and in a browser
+          for now.
         </p>
       </Section>
     </main>

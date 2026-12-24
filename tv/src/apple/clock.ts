@@ -1,3 +1,5 @@
+import type { Countdown } from "../../../lib/family-themes/theme";
+
 export type ClockFormat = "12h" | "24h";
 
 const DAYS = [
@@ -36,14 +38,20 @@ export function dateText(now: Date): string {
   return `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 }
 
+export const CHRISTMAS: Countdown = {
+  month: 12,
+  day: 25,
+  to: "Christmas",
+  greeting: "It's Christmas Day!",
+};
+
 /** Counted in calendar days, so an hour's clock change can't shift it. */
-export function christmasText(now: Date): string {
+export function countdownText(countdown: Countdown, now: Date): string {
+  const { month, day, to, greeting } = countdown;
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  let christmas = Date.UTC(now.getFullYear(), 11, 25);
-  if (today > christmas) christmas = Date.UTC(now.getFullYear() + 1, 11, 25);
-  const sleeps = (christmas - today) / 86_400_000;
-  if (sleeps === 0) return "It's Christmas Day!";
-  return sleeps === 1
-    ? "1 sleep to Christmas"
-    : `${sleeps} sleeps to Christmas`;
+  let date = Date.UTC(now.getFullYear(), month - 1, day);
+  if (today > date) date = Date.UTC(now.getFullYear() + 1, month - 1, day);
+  const sleeps = (date - today) / 86_400_000;
+  if (sleeps === 0) return greeting;
+  return `${sleeps} ${sleeps === 1 ? "sleep" : "sleeps"} to ${to}`;
 }

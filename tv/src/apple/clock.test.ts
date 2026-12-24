@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { christmasText, dateText, timeText } from "./clock.ts";
+import { CHRISTMAS, countdownText, dateText, timeText } from "./clock.ts";
+
+const christmasText = (now: Date) => countdownText(CHRISTMAS, now);
 
 test("tells the time both ways", () => {
   const midnight = new Date(2026, 11, 24, 0, 5);

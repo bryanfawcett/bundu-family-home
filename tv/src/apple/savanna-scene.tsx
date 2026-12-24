@@ -1,12 +1,13 @@
 import { memo, type ReactNode } from "react";
+import { Animated, StyleSheet, View } from "react-native";
+import { frames, useCycle, useSwing } from "./motion";
 import {
-  Animated,
-  Image,
-  StyleSheet,
-  View,
-  type ImageSourcePropType,
-} from "react-native";
-import { frames, strip, useCycle, useSwing } from "./motion";
+  Backdrop,
+  place,
+  sceneParts,
+  type Box,
+  type StripPosition,
+} from "./scene";
 
 /**
  * The site's African Christmas backdrop (components/themes/african-christmas),
@@ -40,38 +41,9 @@ const PICTURES = {
   twinkle: require("../../../public/themes/african-christmas/twinkle.webp"),
   village: require("../../../public/themes/african-christmas/village.webp"),
   zebras: require("../../../public/themes/african-christmas/zebras.webp"),
-} satisfies Record<string, ImageSourcePropType>;
+};
 
-type Name = keyof typeof PICTURES;
-type Box = [x: number, y: number, width: number, height: number];
-interface Motion {
-  opacity?: Animated.AnimatedInterpolation<string | number>;
-  transform?: object[];
-  transformOrigin?: string;
-}
-
-const FULL: Box = [0, 0, 1920, 1080];
-const place = ([left, top, width, height]: Box) =>
-  ({ position: "absolute", left, top, width, height }) as const;
-
-function Layer({
-  name,
-  box = FULL,
-  motion,
-}: {
-  name: Name;
-  box?: Box;
-  motion?: Motion;
-}) {
-  return (
-    <Animated.Image
-      source={PICTURES[name]}
-      resizeMode="stretch"
-      fadeDuration={0}
-      style={[place(box), motion as object]}
-    />
-  );
-}
+const { Layer, Puffs, Strip, Swaying } = sceneParts(PICTURES);
 
 const SPRITES = {
   elephant: { count: 16, width: 240, height: 156 },
@@ -79,50 +51,12 @@ const SPRITES = {
   egret: { count: 10, width: 96, height: 80 },
 };
 
-/** A strip of drawings, shown one at a time. */
+/** An animal or bird: a strip of drawings, shown one at a time. */
 function Sprite({
   name,
-  x,
-  y = 0,
-  scale = 1,
-  beat,
-  offset,
-}: {
-  name: keyof typeof SPRITES;
-  x: number;
-  y?: number;
-  scale?: number;
-  /** Seconds for one full stride or wing beat. */
-  beat: number;
-  /** Where in the beat this one starts, so that a group never marches. */
-  offset: number;
-}) {
-  const sprite = SPRITES[name];
-  const width = sprite.width * scale;
-  const height = sprite.height * scale;
-  const translateX = strip(useCycle(beat, offset), sprite.count, width);
-  return (
-    <View
-      style={{
-        position: "absolute",
-        left: x,
-        bottom: y,
-        width,
-        height,
-        overflow: "hidden",
-      }}
-    >
-      <Animated.Image
-        source={PICTURES[name]}
-        resizeMode="stretch"
-        style={{
-          width: width * sprite.count,
-          height,
-          transform: [{ translateX }],
-        }}
-      />
-    </View>
-  );
+  ...position
+}: StripPosition & { name: keyof typeof SPRITES }) {
+  return <Strip name={name} {...SPRITES[name]} {...position} />;
 }
 
 /** A group that walks across, left to right, then leaves the scene a while. */
@@ -156,72 +90,6 @@ function Walkers({
     </Animated.View>
   );
 }
-
-/** One puff of rising mist or smoke. */
-function Puff({
-  box: [x, y, width],
-  seconds,
-  offset,
-  thick,
-}: {
-  box: [x: number, y: number, width: number];
-  seconds: number;
-  offset: number;
-  thick: number;
-}) {
-  const cycle = useCycle(seconds, offset);
-  const motion = {
-    opacity: frames(cycle, [
-      [0, 0],
-      [0.25, thick],
-      [1, 0],
-    ]),
-    transform: [
-      {
-        translateX: frames(cycle, [
-          [0, 0],
-          [1, width * 0.35],
-        ]),
-      },
-      {
-        translateY: frames(cycle, [
-          [0, 0],
-          [1, width * -0.95],
-        ]),
-      },
-      {
-        scale: frames(cycle, [
-          [0, 0.45],
-          [1, 1.15],
-        ]),
-      },
-    ],
-  };
-  return (
-    <Layer name="spray" box={[x, y - width, width, width]} motion={motion} />
-  );
-}
-
-const Puffs = ({
-  box: [x, y, width],
-  count,
-  seconds,
-  thick,
-}: {
-  box: [x: number, y: number, width: number];
-  count: number;
-  seconds: number;
-  thick: number;
-}) =>
-  Array.from({ length: count }, (_, i) => (
-    <Puff
-      key={i}
-      box={[x + ((i * 37) % 23), y, width]}
-      seconds={seconds}
-      offset={i / count}
-      thick={thick}
-    />
-  ));
 
 const EGRETS = [
   [150, 60, 0.62],
@@ -397,31 +265,6 @@ function Guineafowl({ box, offset }: { box: Box; offset: number }) {
   return <Layer name="guineafowl" box={box} motion={motion} />;
 }
 
-/** Leans in the wind from its foot, `degrees` each way. */
-function Swaying({
-  name,
-  box,
-  seconds,
-  degrees,
-}: {
-  name: Name;
-  box: Box;
-  seconds: number;
-  degrees: number;
-}) {
-  const skewX = frames(useSwing(seconds), [
-    [0, `${-degrees}deg`],
-    [1, `${degrees}deg`],
-  ]);
-  return (
-    <Layer
-      name={name}
-      box={box}
-      motion={{ transformOrigin: "50% 100%", transform: [{ skewX }] }}
-    />
-  );
-}
-
 const FIREFLIES = Array.from({ length: 14 }, (_, i) => ({
   left: ((i * 37 + 11) % 100) * 19.2,
   top: (74 + ((i * 53) % 22)) * 10.8,
@@ -473,11 +316,7 @@ export const SavannaScene = memo(function SavannaScene() {
   const rays = useSwing(19);
   const glint = useSwing(2.3);
   return (
-    <View
-      style={StyleSheet.absoluteFill}
-      pointerEvents="none"
-      accessibilityElementsHidden
-    >
+    <Backdrop>
       <Layer name="sky" />
       <Layer
         name="twinkle"
@@ -523,7 +362,13 @@ export const SavannaScene = memo(function SavannaScene() {
         }}
       />
       <StormCloud />
-      <Puffs box={[690, 668, 190]} count={5} seconds={24} thick={0.95} />
+      <Puffs
+        name="spray"
+        box={[690, 668, 190]}
+        count={5}
+        seconds={24}
+        thick={0.95}
+      />
       <Eagle />
       <Flock />
       <Layer
@@ -572,7 +417,13 @@ export const SavannaScene = memo(function SavannaScene() {
         <Sprite name="giraffe" x={0} scale={0.66} beat={2.3} offset={0.55} />
       </Walkers>
       <Layer name="village" box={[1390, 680, 441, 211]} />
-      <Puffs box={[1608, 712, 60]} count={3} seconds={11} thick={0.7} />
+      <Puffs
+        name="spray"
+        box={[1608, 712, 60]}
+        count={3}
+        seconds={11}
+        thick={0.7}
+      />
       <Walkers ground={872} seconds={128} offset={0.34}>
         <Sprite name="elephant" x={400} beat={2.5} offset={0} />
         <Sprite name="elephant" x={230} scale={0.5} beat={1.5} offset={0.35} />
@@ -589,7 +440,7 @@ export const SavannaScene = memo(function SavannaScene() {
       {FIREFLIES.map((firefly) => (
         <Firefly key={`${firefly.left}-${firefly.top}`} {...firefly} />
       ))}
-    </View>
+    </Backdrop>
   );
 });
 
@@ -604,7 +455,7 @@ export function Baobab({ width }: { width: number }) {
       accessible
       accessibilityLabel="Family baobab"
     >
-      <Image source={PICTURES.baobab} resizeMode="stretch" style={place(box)} />
+      <Layer name="baobab" box={box} />
       <Layer
         name="leaves"
         box={box}

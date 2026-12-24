@@ -1,6 +1,7 @@
-/** The New Year's countdown. It uses the device's own clock and time zone. */
-
-import { differenceInCalendarDays } from "date-fns";
+/**
+ * The New Year's countdown. It uses the device's own clock and time zone. The
+ * Apple TV app shares this file, so it can't import packages.
+ */
 
 /** People still greet each other with it through the first week. */
 const GREETING_DAYS = 7;
@@ -17,7 +18,9 @@ export function newYearAt(now: Date): NewYear {
 }
 
 export function sleepsToNewYear(now: Date): number {
-  return differenceInCalendarDays(new Date(now.getFullYear() + 1, 0, 1), now);
+  const [year, month, day] = [now.getFullYear(), now.getMonth(), now.getDate()];
+  // Counted in UTC, where every day is 24 hours long.
+  return (Date.UTC(year + 1, 0, 1) - Date.UTC(year, month, day)) / 86_400_000;
 }
 
 /** What the big countdown shows: sleeps, then the clock, then the last minute. */

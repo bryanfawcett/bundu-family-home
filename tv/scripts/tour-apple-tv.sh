@@ -46,10 +46,29 @@ picture 02-home 25
 # The first press shows where settings are, and the second opens them.
 press select select
 picture 03-settings
-press down right select
+press down
+picture 03-settings-display
+press down
+picture 03-settings-weather
+press down
+picture 03-settings-account
+press down
+picture 03-settings-more
+press up up up up right right select
 picture 04-theme-chosen
 press back
 picture 05-african-christmas
+# Each theme in turn. The highlight goes back to the last card it was on.
+theme() {
+  sleep 5
+  press select select right "${@:2}" select
+  press back
+  picture "$1" 6
+}
+theme 05-northern-christmas right right
+theme 05-new-year down
+theme 05-uploaded down right
+theme 05-african-christmas-again right
 picture 06-screen-saver 45
 xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/screen-saver.mp4" &
 recording=$!
@@ -62,7 +81,7 @@ picture 08-woken
 # The hint hides after three seconds. Wait for that, so the first press always
 # brings it back and the second always opens settings.
 sleep 5
-press select select down down down down down select
+press select select down right down down down select
 picture 09-news-on
 press back
 picture 10-news

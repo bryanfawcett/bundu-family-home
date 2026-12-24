@@ -4,12 +4,15 @@ import { Animated, Easing } from "react-native";
 /** False for people who turned on Reduce Motion: the scene stands still. */
 export const MotionContext = createContext(true);
 
-/** Runs from 0 to 1 every `seconds`, over and over, starting at `offset`. */
+/**
+ * Runs from 0 to 1 every `seconds`, over and over, starting at `offset`. It
+ * stays there for 0 seconds.
+ */
 export function useCycle(seconds: number, offset = 0) {
   const moving = useContext(MotionContext);
   const value = useMemo(() => new Animated.Value(offset), [offset]);
   useEffect(() => {
-    if (!moving) return;
+    if (!moving || seconds === 0) return;
     const run = (from: number) =>
       Animated.timing(value, {
         toValue: 1,

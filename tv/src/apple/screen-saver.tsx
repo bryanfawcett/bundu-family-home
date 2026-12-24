@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../colors";
 import { dateText, timeText } from "./clock";
-import { PANELS, type DisplayData } from "./display";
+import type { DisplayData } from "./display";
 import type { Preferences } from "./preferences";
-import { Baobab, SavannaScene } from "./savanna-scene";
+import { SavannaScene } from "./savanna-scene";
+import type { ThemeLook } from "./theme-look";
 import { useNow } from "./use-now";
 
 /** Where the clock rests each minute, so that it never marks the screen. */
@@ -17,10 +18,12 @@ const CLOCK_PLACES = [
 /** The scenery with nothing in front but a small, moving clock. */
 export function ScreenSaver({
   preferences,
+  look,
   data,
   onWake,
 }: {
   preferences: Preferences;
+  look: ThemeLook;
   data: DisplayData;
   onWake: () => void;
 }) {
@@ -33,17 +36,13 @@ export function ScreenSaver({
       onPress={onWake}
       style={styles.screen}
     >
-      <SavannaScene />
-      {/* The baobab with its lights belongs to those who chose Christmas. */}
-      {preferences.theme === "african-christmas" && (
-        <View style={styles.tree}>
-          <Baobab width={800} />
-        </View>
-      )}
+      {look.scene ?? <SavannaScene />}
+      {look.picture}
       {preferences.clock && (
         <View
           style={[
             styles.clock,
+            { backgroundColor: look.panel },
             CLOCK_PLACES[now.getMinutes() % CLOCK_PLACES.length],
           ]}
         >
@@ -64,13 +63,11 @@ export function ScreenSaver({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  tree: { position: "absolute", left: 560, top: 320 },
   clock: {
     position: "absolute",
     paddingHorizontal: 34,
     paddingVertical: 22,
     borderRadius: 24,
-    backgroundColor: PANELS["african-christmas"],
   },
   time: {
     color: colors.text,
