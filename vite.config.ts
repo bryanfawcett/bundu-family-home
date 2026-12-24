@@ -1,6 +1,9 @@
-// Vite+ configuration: the org's standard check, lint and format settings.
+// The Worker build, and the org's standard check, lint and format settings.
 // See nyuchi/.github/.github/workflows/reusable-vite-plus.yml.
 import { defineConfig } from "vite-plus";
+import vinext from "vinext";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import { kvDataAdapter } from "@vinext/cloudflare/cache/kv-data-adapter";
 
 export default defineConfig({
   // `vp check` reads ONLY this block, not .oxfmtrc.json. These values mirror
@@ -30,4 +33,16 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: ["edge/**"],
   },
+  // The app itself: Next.js code, built by vinext to run on a Worker.
+  plugins: [
+    // Keeps news, exchange rates and share prices for a few minutes, so a
+    // display doesn't fetch them from the source every time it refreshes.
+    vinext({ cache: { data: kvDataAdapter() } }),
+    cloudflare({
+      viteEnvironment: {
+        name: "rsc",
+        childEnvironments: ["ssr"],
+      },
+    }),
+  ],
 });

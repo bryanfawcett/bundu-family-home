@@ -3,7 +3,7 @@
  *
  * Detection order on the display: browser geolocation (when the permission is
  * granted or can be asked for) wins, and the IP location from
- * `/api/signage/location` (Vercel's request geo headers) covers the wait and
+ * `/api/signage/location` (Cloudflare's guess) covers the wait and
  * the denied case. A `fallback` location is shown but never persisted, so a
  * display that once failed to detect is retried on the next load.
  */
@@ -99,43 +99,32 @@ export function persistableLocation(
 }
 
 function parseCoordinate(
-  value: string | null,
+  value: string | undefined,
   limit: number,
 ): number | undefined {
-  if (value === null || value.trim() === "") return undefined;
+  if (!value?.trim()) return undefined;
   const n = Number(value);
   return Number.isFinite(n) && Math.abs(n) <= limit ? n : undefined;
 }
 
-function decodeHeader(value: string | null): string | undefined {
-  if (!value) return undefined;
-  try {
-    return decodeURIComponent(value).trim() || undefined;
-  } catch {
-    return value.trim() || undefined;
-  }
+/** Where Cloudflare places a request (`request.geo` under vinext). */
+export interface RequestGeo {
+  city?: string;
+  country?: string;
+  latitude?: string;
+  longitude?: string;
 }
 
 /**
- * Reads Vercel's request geo headers (`x-vercel-ip-latitude`,
- * `x-vercel-ip-longitude`, `x-vercel-ip-city`, `x-vercel-ip-country`). The
- * city is URI-encoded by Vercel. Returns the fallback when the coordinates
- * are missing or invalid (local dev, non-Vercel hosts).
+ * Returns the fallback when the coordinates are missing or invalid, as they
+ * are in local development.
  */
-export function locationFromGeoHeaders(headers: {
-  get(name: string): string | null;
-}): SignageLocation {
-  const lat = parseCoordinate(headers.get("x-vercel-ip-latitude"), 90);
-  const lon = parseCoordinate(headers.get("x-vercel-ip-longitude"), 180);
+export function locationFromGeo(geo: RequestGeo | undefined): SignageLocation {
+  const lat = parseCoordinate(geo?.latitude, 90);
+  const lon = parseCoordinate(geo?.longitude, 180);
   if (lat === undefined || lon === undefined) return FALLBACK_LOCATION;
 
-  const city = decodeHeader(headers.get("x-vercel-ip-city"));
-  const country = decodeHeader(headers.get("x-vercel-ip-country"));
-  const name = city
-    ? country
-      ? `${city}, ${country}`
-      : city
-    : (country ?? "Your location");
-
+  const name =
+    [geo?.city, geo?.country].filter(Boolean).join(", ") || "Your location";
   return { lat, lon, name, source: "ip" };
 }

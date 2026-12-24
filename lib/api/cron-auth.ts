@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 
 /**
  * Cron and manual price-fetch routes fail closed: CRON_SECRET must be set
- * and sent as `Authorization: Bearer <CRON_SECRET>` (Vercel Cron does this).
+ * and sent as `Authorization: Bearer <CRON_SECRET>`.
  */
 export function isCronAuthorized(request: NextRequest): boolean {
   const cronSecret = process.env.CRON_SECRET;

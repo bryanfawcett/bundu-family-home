@@ -11,7 +11,19 @@
 - Settings has a button to sign the device out. Moving a device to another family
   clears the settings the last one left on it.
 
+### Changed
+
+- The app runs on a Cloudflare Worker at `home.bundu.family` instead of Vercel. The
+  display takes its rough location from Cloudflare.
+
+### Removed
+
+- The Vercel settings, the Python health check (now part of the app) and the
+  price update schedule, which had no database to update.
+
 ### Fixed
+
+- Share prices load again. The source had started to refuse the app's requests.
 
 - The support form no longer claims to have sent a message it dropped. It opens
   the message in the visitor's email app and says that they still need to send it.

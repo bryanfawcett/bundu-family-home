@@ -7,14 +7,8 @@ import { logger } from "@/lib/utils/logger";
 /**
  * GET /api/cron/prices
  *
- * Vercel Cron Job endpoint for fetching stock prices.
- * Requires CRON_SECRET (fails closed with 401 when it is unset).
- *
- * Cron schedules (configured in vercel.json):
- *   - Every 5 min during market hours (9:30-16:00 ET, Mon-Fri)
- *   - End-of-day at 16:30 ET (Mon-Fri)
- *   - Pre-market at 09:00 ET (Mon-Fri)
- *   - Weekend maintenance at 10:00 ET (Sat-Sun)
+ * Fetches stock prices. Requires CRON_SECRET (fails closed with 401 when it is
+ * unset). Nothing calls this on a schedule yet; see DEPLOYMENT.md.
  *
  * Query params:
  *   - type=eod       → end-of-day fetch
@@ -23,7 +17,6 @@ import { logger } from "@/lib/utils/logger";
  *   - (none)         → market hours fetch (checks ET time window)
  */
 export async function GET(request: NextRequest) {
-  // Vercel sends the secret as Authorization: Bearer <CRON_SECRET>
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

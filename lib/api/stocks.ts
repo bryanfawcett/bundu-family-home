@@ -118,12 +118,15 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
   }
 }
 
+// Yahoo answers 429 to a request without a User-Agent it accepts.
+const YAHOO_HEADERS = { "User-Agent": "Mozilla/5.0" };
+
 // Yahoo Finance fallback - Free stock API
 async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
   try {
     const response = await fetch(
       `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1m&indicators=quote&includeTimestamps=true`,
-      { next: { revalidate: 60 } }, // Cache for 1 minute
+      { headers: YAHOO_HEADERS, next: { revalidate: 60 } }, // Cache for 1 minute
     );
 
     if (!response.ok) throw new Error("Failed to fetch stock data");
@@ -260,7 +263,7 @@ async function fetchYahooHistorical(
   try {
     const response = await fetch(
       `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${period}&interval=1d&indicators=quote`,
-      { next: { revalidate: 3600 } }, // Cache for 1 hour
+      { headers: YAHOO_HEADERS, next: { revalidate: 3600 } }, // Cache for 1 hour
     );
 
     if (!response.ok) throw new Error("Failed to fetch historical data");

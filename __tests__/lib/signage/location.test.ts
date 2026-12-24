@@ -1,93 +1,47 @@
 import {
   FALLBACK_LOCATION,
-  locationFromGeoHeaders,
+  locationFromGeo,
   persistableLocation,
   shouldRedetect,
   shouldReplaceLocation,
 } from "@/lib/signage/location";
 
-function headers(values: Record<string, string>) {
-  return { get: (name: string) => values[name] ?? null };
-}
+describe("locationFromGeo", () => {
+  const harare = { latitude: "-17.83", longitude: "31.05" };
 
-describe("locationFromGeoHeaders", () => {
-  it("reads Vercel geo headers and decodes the URI-encoded city", () => {
+  it("reads the coordinates and names the city and country", () => {
     expect(
-      locationFromGeoHeaders(
-        headers({
-          "x-vercel-ip-latitude": "1.4300",
-          "x-vercel-ip-longitude": "103.7700",
-          "x-vercel-ip-city": "Woodlands%20New%20Town",
-          "x-vercel-ip-country": "SG",
-        }),
-      ),
-    ).toEqual({
-      lat: 1.43,
-      lon: 103.77,
-      name: "Woodlands New Town, SG",
-      source: "ip",
-    });
-  });
-
-  it("decodes non-ASCII city names", () => {
-    const loc = locationFromGeoHeaders(
-      headers({
-        "x-vercel-ip-latitude": "-25.97",
-        "x-vercel-ip-longitude": "32.57",
-        "x-vercel-ip-city": "Maput%C3%B3",
-        "x-vercel-ip-country": "MZ",
+      locationFromGeo({
+        latitude: "-25.97",
+        longitude: "32.57",
+        city: "Maputó",
+        country: "MZ",
       }),
-    );
-    expect(loc.name).toBe("Maputó, MZ");
+    ).toEqual({ lat: -25.97, lon: 32.57, name: "Maputó, MZ", source: "ip" });
   });
 
-  it("keeps a malformed city as-is instead of throwing", () => {
-    const loc = locationFromGeoHeaders(
-      headers({
-        "x-vercel-ip-latitude": "-17.83",
-        "x-vercel-ip-longitude": "31.05",
-        "x-vercel-ip-city": "Harare%E0",
-      }),
-    );
-    expect(loc).toMatchObject({ name: "Harare%E0", source: "ip" });
+  it("names the spot by city or country alone, then generically", () => {
+    expect(locationFromGeo({ ...harare, city: "Harare" }).name).toBe("Harare");
+    expect(locationFromGeo({ ...harare, country: "ZW" }).name).toBe("ZW");
+    expect(locationFromGeo(harare).name).toBe("Your location");
   });
 
-  it("names the spot by country, then generically, when the city is missing", () => {
-    const coords = {
-      "x-vercel-ip-latitude": "-17.83",
-      "x-vercel-ip-longitude": "31.05",
-    };
-    expect(
-      locationFromGeoHeaders(
-        headers({ ...coords, "x-vercel-ip-country": "ZW" }),
-      ).name,
-    ).toBe("ZW");
-    expect(locationFromGeoHeaders(headers(coords)).name).toBe("Your location");
-  });
-
-  it("returns the flagged fallback when headers are missing or invalid", () => {
-    expect(locationFromGeoHeaders(headers({}))).toEqual(FALLBACK_LOCATION);
+  it("returns the flagged fallback when coordinates are missing or invalid", () => {
     expect(FALLBACK_LOCATION.source).toBe("fallback");
-    expect(
-      locationFromGeoHeaders(
-        headers({
-          "x-vercel-ip-latitude": "abc",
-          "x-vercel-ip-longitude": "31.05",
-        }),
-      ).source,
-    ).toBe("fallback");
-    expect(
-      locationFromGeoHeaders(
-        headers({
-          "x-vercel-ip-latitude": "95",
-          "x-vercel-ip-longitude": "31.05",
-        }),
-      ).source,
-    ).toBe("fallback");
+    for (const geo of [
+      undefined,
+      {},
+      { country: "ZW" },
+      { ...harare, latitude: "abc" },
+      { ...harare, latitude: "95" },
+      { ...harare, longitude: " " },
+    ]) {
+      expect(locationFromGeo(geo)).toEqual(FALLBACK_LOCATION);
+    }
   });
 
   it("never falls back to London", () => {
-    expect(locationFromGeoHeaders(headers({})).name).not.toBe("London");
+    expect(locationFromGeo(undefined).name).not.toBe("London");
   });
 });
 
