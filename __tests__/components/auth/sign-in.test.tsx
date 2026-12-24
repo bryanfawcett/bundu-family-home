@@ -61,6 +61,14 @@ it("says why a sign-in didn't work and lets the person start again", () => {
   ).toHaveAttribute("href", "/api/auth/login?from=%2Fsignage");
 });
 
+it("tells someone who wants to create an account to ask a parent", () => {
+  render(<SignIn returnTo="/signage" screen="browser" problem="invite_only" />);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Ask a parent in the family to add your email address",
+  );
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+});
+
 it("wipes the last family's settings when another family signs in", () => {
   localStorage.setItem("bundu-family-id", "org_a");
   localStorage.setItem("theme", "theirs");

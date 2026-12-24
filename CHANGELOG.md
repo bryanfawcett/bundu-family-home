@@ -4,6 +4,8 @@
 
 ### Added
 
+- Nobody can create an account from the family's sign-in page. "Create one" there now
+  leads to a page that says the family is private and to ask a parent.
 - A page to install the Android app: a button on the device itself, and a QR code and
   link for any other one, with numbered steps for phones, tablets and Google TV. It
   shows once after signing in, and stays under Profile. Only signed-in family members
