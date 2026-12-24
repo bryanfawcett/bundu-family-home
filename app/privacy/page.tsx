@@ -118,7 +118,8 @@ export default function PrivacyPolicyPage() {
           </p>
           <p>
             Cloudflare carries the pictures and sound between you. Calls are
-            never recorded, and we keep nothing about them afterwards. The name
+            never recorded. Afterwards we keep only the technical records
+            described above, which show that a device joined a call. The name
             you type stays on your device, ready for the next call.
           </p>
         </Section>

@@ -16,8 +16,11 @@ export default defineConfig({
     },
     observability: {
       // A sign-in comes back with its code in the address, so keep only the path.
+      // vinext notes the address itself too: patches/vinext@1.4.9.patch.
       redactQueryString: true,
-      logs: { enabled: true },
+      // A log of each request would hold the caller's internet address and map
+      // position. The trace below records the request without them.
+      logs: { enabled: true, invocationLogs: false },
       // Every request, and what it called: the family's rooms, the servers API,
       // Cloudflare Realtime. Few enough that none need leaving out.
       traces: { enabled: true, headSamplingRate: 1 },

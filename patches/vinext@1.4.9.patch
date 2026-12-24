@@ -1,0 +1,13 @@
+diff --git a/dist/server/request-tracing.js b/dist/server/request-tracing.js
+index 29650ecb90f955b897eba154dd6dfca7bc8f0b47..1e95b1f8cc1ca393c532f653c87232d25295a34c 100644
+--- a/dist/server/request-tracing.js
++++ b/dist/server/request-tracing.js
+@@ -113,7 +113,7 @@ function traceFrameworkRequest(input) {
+ 		frameworkTracer.trace({
+ 			attributes: {
+ 				"http.method": method,
+-				"http.target": input.target
++				"http.target": input.target.split("?", 1)[0]
+ 			},
+ 			kind: "server",
+ 			name: method,
