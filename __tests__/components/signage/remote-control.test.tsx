@@ -78,6 +78,7 @@ describe("using the display with a remote", () => {
     act(() => useSignageStore.getState().setClockFormat("24h"));
     openSettings();
     press("ArrowDown");
+    press("ArrowDown");
     expect(focused()).toHaveTextContent("24h");
     press("ArrowLeft");
     expect(focused()).toHaveTextContent("12h");

@@ -5,9 +5,11 @@ import { Settings } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
+import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+import { THEME_PARTS } from "@/components/themes/theme-parts";
 import { WidgetOverlay } from "./widget-overlay";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
@@ -20,12 +22,15 @@ const BASE_WIDTH = 1280;
 export function SignageDashboard() {
   const { toggle: toggleFullscreen } = useFullscreen();
   const setWeatherLocation = useSignageStore((s) => s.setWeatherLocation);
+  const theme = useSignageStore((s) => s.theme);
+  const { Backdrop } = THEME_PARTS[theme];
   const tvApp = useTvApp();
   // A TV app must let the TV's own screen saver start unless someone chose
   // otherwise. A browser display stays on, as it always has.
   const keepScreenOn = useSignageStore((s) => s.keepScreenOn) ?? !tvApp;
   useWakeLock(keepScreenOn);
 
+  const displayRef = useRef<HTMLDivElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [idle, setIdle] = useState(false);
@@ -126,12 +131,16 @@ export function SignageDashboard() {
         setShowSettings(false);
       } else if (e.key === "Enter" || e.key.startsWith("Arrow")) {
         // Whatever took the focus away, a remote must never be left with none.
-        if (document.activeElement !== document.body) return;
+        if (document.activeElement !== document.body) {
+          if (showSettings || !displayRef.current) return;
+          if (moveFocus(displayRef.current, e.key)) e.preventDefault();
+          return;
+        }
         settingsButtonRef.current?.focus();
         if (e.key === "Enter") setShowSettings(true);
       }
     },
-    [toggleFullscreen],
+    [toggleFullscreen, showSettings],
   );
 
   useEffect(() => {
@@ -147,6 +156,11 @@ export function SignageDashboard() {
     tellTvApp({ type: "settings", open: showSettings });
   }, [showSettings]);
 
+  // Left alone, OK goes back to opening settings, and no ring stays on screen.
+  useEffect(() => {
+    if (idle && !showSettings) settingsButtonRef.current?.focus();
+  }, [idle, showSettings]);
+
   useEffect(() => {
     // Until the TV app is detected, keepScreenOn still holds a browser's default.
     if (tvApp) tellTvApp({ type: "keep-awake", on: keepScreenOn });
@@ -155,16 +169,18 @@ export function SignageDashboard() {
   // Main signage display
   return (
     <div
+      data-theme={theme}
       className={`relative h-full w-full ${idle ? "cursor-none" : ""}`}
       style={{
         // @ts-expect-error CSS custom property
         "--signage-scale": scale,
       }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900" />
+      <Backdrop />
 
       {/* Scale the widget overlay for high-res displays */}
       <div
+        ref={displayRef}
         className="absolute inset-0 origin-top-left"
         style={{
           transform: `scale(${scale})`,
@@ -176,6 +192,7 @@ export function SignageDashboard() {
         <button
           ref={settingsButtonRef}
           type="button"
+          data-remote-row
           onClick={() => setShowSettings(true)}
           className={`absolute bottom-9 left-1/2 z-20 flex min-h-12 -translate-x-1/2 items-center gap-3 rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none transition-opacity focus:ring-4 focus:ring-purple-300 ${idle || showSettings ? "opacity-0" : ""}`}
         >

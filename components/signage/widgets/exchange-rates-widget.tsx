@@ -16,7 +16,7 @@ export function ExchangeRatesWidget() {
         const hasChange = rate.change !== undefined && rate.change !== null;
         const isPositive = hasChange && (rate.change ?? 0) >= 0;
         const changeColor = !hasChange
-          ? "text-white/50"
+          ? "text-display-muted"
           : isPositive
             ? "text-emerald-400"
             : "text-red-400";

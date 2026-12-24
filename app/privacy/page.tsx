@@ -45,10 +45,10 @@ export default function PrivacyPolicyPage() {
           <p>Last updated: 24 December 2026</p>
           <p>
             Bundu Family Home is a private home screen for one family&apos;s
-            TVs. It shows the time, weather, news, exchange rates and share
-            prices. {siteConfig.legalName} runs it, in the Google TV app and at
-            home.bundu.family. There are no ads and no tracking, and we never
-            sell what we know about you.
+            TVs, phones and tablets. It shows the time, weather, news, exchange
+            rates and share prices. {siteConfig.legalName} runs it, in the
+            Google TV app and at home.bundu.family. There are no ads and no
+            tracking, and we never sell what we know about you.
           </p>
         </header>
 
@@ -66,9 +66,9 @@ export default function PrivacyPolicyPage() {
               don&apos;t have to sign in again. They are not used to follow you.
             </li>
             <li>
-              <strong>Your settings.</strong> The clock format, what the display
-              shows, the weather location and your family&apos;s number stay on
-              the TV.
+              <strong>Your settings.</strong> The theme, the clock format, what
+              the display shows, finished Christmas quests, the weather location
+              and your family&apos;s number stay on the device.
             </li>
             <li>
               <strong>Technical records.</strong> Cloudflare, which hosts the
@@ -141,8 +141,15 @@ export default function PrivacyPolicyPage() {
 
         <Section title="Children">
           <p>
-            Accounts are for adults. Children may watch a display that an adult
-            has set up, and the app asks nothing about who is watching.
+            The app is for families, and that includes children. An adult in the
+            family decides which children get an account and asks us to add
+            them. Nobody can join on their own.
+          </p>
+          <p>
+            For a child we keep the same few things as for an adult, listed
+            above, and nothing more. A parent or guardian can ask to see,
+            correct or delete a child&apos;s account at any time by writing to{" "}
+            {email}.
           </p>
         </Section>
 

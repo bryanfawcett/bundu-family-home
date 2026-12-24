@@ -46,8 +46,8 @@ function WeatherIcon({
 
 function WeatherMessage({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="rounded-xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
-      <div className="flex items-center gap-4 text-white/60">
+    <div className="rounded-xl bg-display-panel p-6 backdrop-blur-md drop-shadow-lg">
+      <div className="flex items-center gap-4 text-display-muted">
         <MapPin className="h-8 w-8" />
         <div>
           <div className="text-2xl font-medium text-white/80">{title}</div>
@@ -83,7 +83,7 @@ export function WeatherWidget() {
   return (
     <section
       aria-label={`${weatherLocation.name} weather`}
-      className="rounded-xl bg-black/50 p-6 text-white/80 backdrop-blur-md drop-shadow-lg"
+      className="rounded-xl bg-display-panel p-6 text-white/80 backdrop-blur-md drop-shadow-lg"
     >
       <h2 className="truncate text-lg font-semibold">{weatherLocation.name}</h2>
       <div className="mt-2 flex items-center gap-4">
@@ -105,7 +105,7 @@ export function WeatherWidget() {
               />
               <span className="ml-auto text-base font-semibold">
                 {Math.round(day.high)}°
-                <span className="ml-2 font-normal text-white/60">
+                <span className="ml-2 font-normal text-display-muted">
                   {Math.round(day.low)}°
                 </span>
               </span>
@@ -113,7 +113,7 @@ export function WeatherWidget() {
           );
         })}
       </ul>
-      <p className="mt-2 text-xs text-white/60">weather.mukoko.com</p>
+      <p className="mt-2 text-xs text-display-muted">weather.mukoko.com</p>
     </section>
   );
 }

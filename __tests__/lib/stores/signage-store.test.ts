@@ -128,6 +128,7 @@ describe("Signage Store", () => {
       });
 
       expect(migrated).toEqual({
+        theme: "mzizi",
         clockFormat: "24h",
         weatherLocation: { lat: 1, lon: 2, name: "Harare" },
         keepScreenOn: null,
@@ -143,6 +144,7 @@ describe("Signage Store", () => {
 
     it("falls back to defaults for missing or invalid state", () => {
       expect(migrateSignageSettings(undefined)).toEqual({
+        theme: "mzizi",
         clockFormat: "12h",
         weatherLocation: null,
         keepScreenOn: null,

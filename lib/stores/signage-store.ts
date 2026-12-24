@@ -4,6 +4,7 @@ import {
   persistableLocation,
   type SignageLocation,
 } from "@/lib/signage/location";
+import { DEFAULT_THEME, knownTheme, type ThemeId } from "@/lib/themes";
 
 export interface WidgetVisibility {
   weather: boolean;
@@ -16,6 +17,7 @@ export interface WidgetVisibility {
 type WeatherLocation = SignageLocation;
 
 interface SignageSettings {
+  theme: ThemeId;
   clockFormat: "12h" | "24h";
   widgetVisibility: WidgetVisibility;
   // null until set in settings or auto-detected (GPS, then IP)
@@ -25,6 +27,7 @@ interface SignageSettings {
 }
 
 interface SignageState extends SignageSettings {
+  setTheme: (theme: ThemeId) => void;
   setClockFormat: (format: "12h" | "24h") => void;
   toggleWidget: (widget: keyof WidgetVisibility) => void;
   setWeatherLocation: (location: WeatherLocation | null) => void;
@@ -33,6 +36,7 @@ interface SignageState extends SignageSettings {
 }
 
 const DEFAULT_SETTINGS: SignageSettings = {
+  theme: DEFAULT_THEME,
   clockFormat: "12h",
   widgetVisibility: {
     weather: true,
@@ -64,6 +68,7 @@ export function migrateSignageSettings(persisted: unknown): SignageSettings {
     if (typeof value === "boolean") widgetVisibility[key] = value;
   }
   return {
+    theme: DEFAULT_THEME,
     clockFormat:
       old.clockFormat === "24h" || old.clockFormat === "12h"
         ? old.clockFormat
@@ -83,6 +88,7 @@ export const useSignageStore = create<SignageState>()(
     (set) => ({
       ...DEFAULT_SETTINGS,
 
+      setTheme: (theme) => set({ theme }),
       setClockFormat: (format) => set({ clockFormat: format }),
       toggleWidget: (widget) =>
         set((state) => ({
@@ -100,7 +106,12 @@ export const useSignageStore = create<SignageState>()(
       // v7: run the migration once more to drop a saved London fallback.
       version: 7,
       migrate: (persisted) => migrateSignageSettings(persisted),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<SignageSettings> | undefined;
+        return { ...current, ...saved, theme: knownTheme(saved?.theme) };
+      },
       partialize: (state) => ({
+        theme: state.theme,
         clockFormat: state.clockFormat,
         widgetVisibility: state.widgetVisibility,
         // Never persist a fallback: it would stick and hide the real location.
