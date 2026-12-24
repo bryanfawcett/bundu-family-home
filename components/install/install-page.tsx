@@ -118,7 +118,7 @@ export function InstallPage({
 
   return (
     <ReadingPage
-      back={next ? undefined : "display"}
+      signedOut={Boolean(next)}
       className="space-y-5"
       title="Put the Bundu Family app on your phone, tablet and TV"
       intro={

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp } from "@/components/ui/icons";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import { BackToDisplay } from "@/components/layout/back-to-display";
 import {
   useExchangeRates,
@@ -88,6 +89,7 @@ export function StocksBoard() {
 
   return (
     <div className="min-h-screen bg-stone-950 text-stone-50">
+      <AppHeader dark />
       <main
         id="main-content"
         className="mx-auto max-w-[56em] space-y-10 px-6 pb-[max(8rem,22vmin)] pt-12 text-[clamp(1.125rem,3vmin,2.5rem)] leading-relaxed"
@@ -118,7 +120,8 @@ export function StocksBoard() {
           />
         </div>
       </main>
-      <BackToDisplay onDark inBrowser />
+      <AppNav dark />
+      <BackToDisplay onDark />
     </div>
   );
 }

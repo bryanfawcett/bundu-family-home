@@ -12,7 +12,7 @@ export default function FamilyMessagesGuide() {
   return (
     <ReadingPage
       title="Family messages"
-      back="home"
+      signedOut
       intro={
         <p>
           Write to your family from a phone or tablet. Everyone sees it straight

@@ -181,6 +181,12 @@
 
 ### Changed
 
+- Every page has the same Bundu header, with the app's name, its sections, the family
+  call and the profile, and the seven mineral colours down its left edge. On a phone
+  the menu at the foot floats over the page. The chat keeps its own smaller header on
+  a phone, and a TV has neither.
+- An icon at the start of the header opens a sidebar with everything in the app, from
+  the chat to installing it on another device and signing out. Not on a TV.
 - The website's icons are Mzizi's own, from one list that the apps can share.
 - The people around the fire in the northern Christmas and New Year's themes, and the
   snowman, keep still. They used to hop and sway, which looked creepy.

@@ -34,7 +34,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
       className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${
         tvApp
           ? "flex gap-6 px-16 py-9"
-          : "flex gap-5 p-6 max-md:gap-3.5 max-md:p-3.5 max-md:pb-20 portrait:grid portrait:grid-cols-[1fr_auto] portrait:content-start max-md:portrait:pointer-events-auto max-md:portrait:overflow-y-auto md:portrait:grid-rows-[auto_1fr_auto] md:portrait:pb-24 [@media(max-height:30rem)]:gap-3.5 [@media(max-height:30rem)]:pt-3.5"
+          : "flex gap-5 p-6 pt-[82px] max-md:gap-3.5 max-md:p-3.5 max-md:pb-[calc(105px+env(safe-area-inset-bottom))] max-md:pt-[calc(70px+env(safe-area-inset-top))] portrait:grid portrait:grid-cols-[1fr_auto] portrait:content-start max-md:portrait:pointer-events-auto max-md:portrait:overflow-y-auto md:portrait:grid-rows-[auto_1fr_auto] md:portrait:pb-24 [@media(max-height:30rem)]:gap-3.5 [@media(max-height:30rem)]:pt-3.5"
       }`}
     >
       {/* Left: clock and date, then whatever the theme puts below. */}
@@ -77,7 +77,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
                   ? // Room below for the buttons that a key press brings up.
                     "min-h-0 flex-1 pb-16"
                   : "h-[62%] min-h-[min(20rem,100%-4rem)] shrink-0"
-                : `portrait:order-3 portrait:col-span-2 portrait:h-auto portrait:min-h-0 portrait:pb-0 max-md:portrait:h-[calc(100dvh-15rem)] max-md:portrait:min-h-72 ${
+                : `portrait:order-3 portrait:col-span-2 portrait:h-auto portrait:min-h-0 portrait:pb-0 max-md:portrait:h-[calc(100dvh-20.5rem)] max-md:portrait:min-h-72 ${
                     plain
                       ? "min-h-0 flex-1 md:pb-16 [@media(max-height:30rem)]:pb-0"
                       : "h-[68%] shrink-0 max-md:h-full [@media(max-height:30rem)]:h-full"
