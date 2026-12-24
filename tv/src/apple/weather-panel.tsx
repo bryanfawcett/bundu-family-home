@@ -11,6 +11,8 @@ import { colors } from "../colors";
 import type { Weather } from "./api";
 
 const FORECAST_DAYS = 5;
+/** When the news needs some of the column. */
+const FORECAST_DAYS_SHORT = 2;
 
 /** Icon for a WMO weather code, as on the site. */
 function iconFor(code: number) {
@@ -36,12 +38,15 @@ export function WeatherPanel({
   weather,
   failed,
   panel,
+  short,
 }: {
   name: string;
   weather: Weather | null;
   failed: boolean;
   /** The theme's panel colour. */
   panel: string;
+  /** Leaves room for the news. */
+  short: boolean;
 }) {
   return (
     <View style={[styles.panel, { backgroundColor: panel }]}>
@@ -62,21 +67,23 @@ export function WeatherPanel({
             </Text>
           </View>
           <Text style={styles.text}>{weather.current.condition}</Text>
-          {weather.daily.slice(0, FORECAST_DAYS).map((day) => (
-            <View
-              key={day.date}
-              style={styles.day}
-              accessible
-              accessibilityLabel={`${day.day}, ${day.condition}, high ${Math.round(day.high)}, low ${Math.round(day.low)}`}
-            >
-              <Text style={[styles.text, styles.dayName]}>{day.day}</Text>
-              <Icon code={day.code} size={36} />
-              <Text style={[styles.text, styles.high]}>
-                {Math.round(day.high)}°
-              </Text>
-              <Text style={styles.low}>{Math.round(day.low)}°</Text>
-            </View>
-          ))}
+          {weather.daily
+            .slice(0, short ? FORECAST_DAYS_SHORT : FORECAST_DAYS)
+            .map((day) => (
+              <View
+                key={day.date}
+                style={styles.day}
+                accessible
+                accessibilityLabel={`${day.day}, ${day.condition}, high ${Math.round(day.high)}, low ${Math.round(day.low)}`}
+              >
+                <Text style={[styles.text, styles.dayName]}>{day.day}</Text>
+                <Icon code={day.code} size={36} />
+                <Text style={[styles.text, styles.high]}>
+                  {Math.round(day.high)}°
+                </Text>
+                <Text style={styles.low}>{Math.round(day.low)}°</Text>
+              </View>
+            ))}
           <Text style={styles.source}>weather.mukoko.com</Text>
         </>
       )}
@@ -85,7 +92,7 @@ export function WeatherPanel({
 }
 
 const styles = StyleSheet.create({
-  panel: { width: 420, padding: 36, borderRadius: 24 },
+  panel: { padding: 36, borderRadius: 24 },
   name: { color: colors.text, fontSize: 30, fontWeight: "600" },
   now: {
     flexDirection: "row",

@@ -37,22 +37,11 @@ export function Display({
   const now = useNow();
   const [idle] = useIdle(HIDE_BUTTON_MS);
   const { panel, accent, muted, note } = look;
-  // The fire is in the middle, unless it would hide a painting or the news.
-  const fireInMiddle = !look.painted && !preferences.news;
-  const campfire = data.room && (
-    <CampfirePanel
-      room={data.room}
-      clockFormat={preferences.clockFormat}
-      panel={panel}
-      accent={accent}
-      short={!fireInMiddle}
-    />
-  );
 
   return (
     <View style={styles.screen}>
       {look.scene}
-      {!preferences.news && look.picture}
+      {look.picture?.(data.room !== null)}
       <View style={styles.columns}>
         <View style={styles.left}>
           {preferences.clock && (
@@ -77,24 +66,33 @@ export function Display({
               )}
             </>
           )}
-          {!fireInMiddle && campfire && (
-            <View style={styles.underClock}>{campfire}</View>
+        </View>
+        {/* A painting keeps the lower part of the middle to itself. */}
+        <View style={[styles.middle, look.painted && styles.overPainting]}>
+          {data.room && (
+            <CampfirePanel
+              room={data.room}
+              clockFormat={preferences.clockFormat}
+              panel={panel}
+              accent={accent}
+              short={look.painted}
+            />
           )}
         </View>
-        <View style={styles.middle}>
+        <View style={styles.right}>
+          {preferences.weather && (
+            <WeatherPanel
+              name={data.place.name}
+              weather={data.weather}
+              failed={data.weatherFailed}
+              panel={panel}
+              short={preferences.news}
+            />
+          )}
           {preferences.news && (
             <NewsPanel headlines={data.headlines} panel={panel} />
           )}
-          {fireInMiddle && campfire}
         </View>
-        {preferences.weather && (
-          <WeatherPanel
-            name={data.place.name}
-            weather={data.weather}
-            failed={data.weatherFailed}
-            panel={panel}
-          />
-        )}
       </View>
       {/* It keeps the highlight while hidden, so a press always opens it. */}
       <View style={[styles.button, idle && styles.hidden]}>
@@ -118,8 +116,9 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   left: { width: 500, height: "100%" },
-  underClock: { flex: 1, marginTop: 28 },
   middle: { flex: 1, height: 800 },
+  overPainting: { height: 595 },
+  right: { width: 420, height: "100%", gap: 28 },
   time: { flexDirection: "row", alignItems: "baseline", gap: 14 },
   hours: {
     color: colors.text,

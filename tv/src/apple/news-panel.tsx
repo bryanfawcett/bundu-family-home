@@ -34,14 +34,17 @@ export function NewsPanel({
     <View style={[styles.panel, { backgroundColor: panel }]}>
       <Text style={styles.heading}>News, {region.name}</Text>
       {shown.length === 0 && <Text style={styles.title}>No headlines</Text>}
-      {shown.map((headline) => (
-        <View key={headline.title} style={styles.item}>
-          <Text style={styles.title} numberOfLines={2}>
-            {headline.title}
-          </Text>
-          <Text style={styles.source}>{headline.source}</Text>
-        </View>
-      ))}
+      {/* A headline that doesn't fit whole wraps out of sight. */}
+      <View style={styles.list}>
+        {shown.map((headline) => (
+          <View key={headline.title} style={styles.item}>
+            <Text style={styles.title} numberOfLines={2}>
+              {headline.title}
+            </Text>
+            <Text style={styles.source}>{headline.source}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -49,7 +52,8 @@ export function NewsPanel({
 const styles = StyleSheet.create({
   panel: { flex: 1, padding: 32, borderRadius: 24 },
   heading: { color: colors.muted, fontSize: 28, fontWeight: "600" },
-  item: { marginTop: 22 },
+  list: { flex: 1, flexWrap: "wrap", overflow: "hidden" },
+  item: { width: "100%", paddingTop: 22 },
   title: { color: colors.text, fontSize: 30, fontWeight: "600" },
   source: { color: colors.muted, fontSize: 24, marginTop: 4 },
 });

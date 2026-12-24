@@ -36,7 +36,7 @@ export function ScreenSaver({
       style={styles.screen}
     >
       {look.scene}
-      {look.picture}
+      {look.picture?.(false)}
       {preferences.clock && (
         <View
           style={[

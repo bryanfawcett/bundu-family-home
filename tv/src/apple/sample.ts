@@ -70,6 +70,27 @@ export const sampleHeadlines: Headline[] = [
     region: "ZW",
   },
   {
+    region: "ZW",
+    title: "Sample headline about a new library that opens in the new year",
+    source: "Sample",
+  },
+  {
+    region: "ZW",
+    title: "Sample headline about cricket",
+    source: "Sample",
+  },
+  {
+    region: "ZW",
+    title:
+      "Sample headline about mangoes, which are early and very sweet this summer",
+    source: "Sample",
+  },
+  {
+    region: "ZW",
+    title: "Sample headline that is one too many",
+    source: "Sample",
+  },
+  {
     title: "Sample headline about a school science fair",
     source: "Sample",
     region: "SG",

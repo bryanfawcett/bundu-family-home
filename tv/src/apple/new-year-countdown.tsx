@@ -10,7 +10,13 @@ const GREETINGS = [
 ];
 
 /** The big countdown in the sky, then the greeting from midnight. */
-export function NewYearCountdown({ accent }: { accent: string }) {
+export function NewYearCountdown({
+  accent,
+  small,
+}: {
+  accent: string;
+  small: boolean;
+}) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -43,7 +49,9 @@ export function NewYearCountdown({ accent }: { accent: string }) {
         <Text style={[night, styles.label, { color: accent }]}>
           Happy New Year
         </Text>
-        <Text style={[night, styles.value]}>{year}</Text>
+        <Text style={[night, styles.value, small && styles.smallValue]}>
+          {year}
+        </Text>
         {GREETINGS.map(({ language, text }) => (
           <Text
             key={language}
@@ -64,7 +72,14 @@ export function NewYearCountdown({ accent }: { accent: string }) {
       accessibilityLabel={`${sleepsToNewYear(now)} sleeps to ${year}`}
     >
       {shade}
-      <Text style={[night, styles.value, value.length > 3 && styles.time]}>
+      <Text
+        style={[
+          night,
+          styles.value,
+          value.length > 3 && styles.time,
+          small && (value.length > 3 ? styles.smallTime : styles.smallValue),
+        ]}
+      >
         {value}
       </Text>
       <Text style={[night, styles.label, { color: accent }]}>{label}</Text>
@@ -89,6 +104,8 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   time: { fontSize: 160, lineHeight: 170 },
+  smallValue: { fontSize: 160, lineHeight: 170 },
+  smallTime: { fontSize: 104, lineHeight: 120 },
   label: { fontSize: 54, fontWeight: "600" },
   greeting: { color: colors.text, fontSize: 38, lineHeight: 50 },
 });

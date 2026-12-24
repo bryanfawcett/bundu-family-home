@@ -29,8 +29,8 @@ export interface ThemeLook {
   painted: boolean;
   /** One line under the date. */
   note?: (now: Date) => string;
-  /** Stands in the middle, unless the news is there. */
-  picture?: ReactNode;
+  /** Stands in the middle, or makes room there for the family's campfire. */
+  picture?: (byFire: boolean) => ReactNode;
 }
 
 /** The three painted themes share these Mzizi colours (their theme.css). */
@@ -61,9 +61,15 @@ const PAINTINGS: Record<
   "african-christmas": {
     scene: <SavannaScene />,
     note: (now) => countdownText(CHRISTMAS, now),
-    picture: (
-      <View style={{ position: "absolute", left: 615, top: 312 }}>
-        <Baobab width={690} />
+    picture: (byFire) => (
+      <View
+        style={{
+          position: "absolute",
+          left: byFire ? 780 : 615,
+          top: byFire ? 685 : 312,
+        }}
+      >
+        <Baobab width={byFire ? 440 : 690} />
       </View>
     ),
   },
@@ -73,9 +79,17 @@ const PAINTINGS: Record<
   },
   "new-year": {
     scene: <FallsScene />,
-    picture: (
-      <View style={{ position: "absolute", left: 620, top: 60, width: 760 }}>
-        <NewYearCountdown accent={ACCENT} />
+    // By the fire it goes under the clock.
+    picture: (byFire) => (
+      <View
+        style={{
+          position: "absolute",
+          left: byFire ? 80 : 620,
+          top: byFire ? 440 : 60,
+          width: byFire ? 500 : 760,
+        }}
+      >
+        <NewYearCountdown accent={ACCENT} small={byFire} />
       </View>
     ),
   },
