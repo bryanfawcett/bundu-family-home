@@ -11,17 +11,19 @@ describe("GET /api/signage/location", () => {
     global.fetch = fetchSpy as unknown as typeof fetch;
   });
 
-  it("answers from Vercel geo headers without calling a third party", async () => {
-    const res = GET(
-      new NextRequest("https://home.mukoko.com/api/signage/location", {
-        headers: {
-          "x-vercel-ip-latitude": "1.43",
-          "x-vercel-ip-longitude": "103.77",
-          "x-vercel-ip-city": "Singapore",
-          "x-vercel-ip-country": "SG",
+  it("answers from Cloudflare's location without calling a third party", async () => {
+    const request = Object.assign(
+      new NextRequest("https://home.bundu.family/api/signage/location"),
+      {
+        geo: {
+          latitude: "1.43",
+          longitude: "103.77",
+          city: "Singapore",
+          country: "SG",
         },
-      }),
+      },
     );
+    const res = GET(request);
     expect(await res.json()).toEqual({
       lat: 1.43,
       lon: 103.77,
@@ -32,7 +34,7 @@ describe("GET /api/signage/location", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("flags the fallback when the headers are absent", async () => {
+  it("flags the fallback when the location is unknown", async () => {
     const res = GET(
       new NextRequest("http://localhost:3073/api/signage/location"),
     );

@@ -19,7 +19,10 @@ export const siteConfig = {
   responseTime: "Typically within 24 hours",
   companyDescription:
     "We're building the smart home platform for Africa and beyond — digital walls, agentic AI assistants, and tools to help families stay connected and informed.",
-  copyright: `\u00A9 ${new Date().getFullYear()}`,
+  /** Read when shown: a Worker has no clock while it starts, only 1970. */
+  get copyright() {
+    return `\u00A9 ${new Date().getFullYear()}`;
+  },
   products: {
     home: {
       name: "Mukoko Home",

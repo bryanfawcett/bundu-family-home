@@ -29,9 +29,6 @@ yarn-error.log*
 .env*.local
 .env.production
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -39,3 +36,8 @@ next-env.d.ts
 # Every env file stays out of git except the names-only example.
 .env*
 !.env.example
+
+# Cloudflare Worker build
+/dist/
+.vinext/
+.cloudflare/

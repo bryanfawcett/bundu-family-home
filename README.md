@@ -10,7 +10,8 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
 
-**Live:** [home.mukoko.com](https://home.mukoko.com) | **Deploy target:** Vercel
+**Home:** [home.bundu.family](https://home.bundu.family) | **Runs on:** a
+Cloudflare Worker
 | **Dev port:** 3073
 
 ---
@@ -37,7 +38,8 @@ token was issued to this app and names an organization listed in
 `FAMILY_ORGANIZATION_IDS`. Until `WORKOS_CLIENT_ID` and that list are set, the
 app stays closed.
 
-Stock price history is kept fresh by Vercel cron jobs (`/api/cron/prices`).
+Stock price history comes from `/api/cron/prices`, which nothing calls on a
+schedule: it needs CouchDB, and this app has none.
 
 The repository slug, the package name and the README title have disagreed with
 each other for a while. The product is **Mukoko Home**; `package.json` still
@@ -50,7 +52,8 @@ says `bundu-family`, and the `*.bundu.family` domains are the previous name.
 
 | Concern        | Choice                                                          |
 | -------------- | --------------------------------------------------------------- |
-| Framework      | Next.js 16.1 App Router, React 19.2, TypeScript strict          |
+| Framework      | Next.js 16 App Router, React 19, TypeScript strict              |
+| Hosting        | Cloudflare Worker, built with vinext                            |
 | Styling        | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base) |
 | Client state   | Zustand, persisted                                              |
 | Server state   | TanStack Query                                                  |
@@ -79,7 +82,7 @@ components/
 lib/
   db/               couchdb.ts, supabase.ts
   api/ config/ data/ hooks/ services/ stores/ types/ utils/
-api/                Vercel Python functions
+cloudflare.config.ts  The Worker: name, address, settings it needs
 ```
 
 ---
@@ -88,7 +91,7 @@ api/                Vercel Python functions
 
 ```bash
 pnpm install
-cp .env.example .env.local
+cp .env.example .env
 pnpm dev
 ```
 
@@ -101,27 +104,19 @@ without it). `.env.example` lists the names.
 
 ## Commands
 
-| Command              | Description                    |
-| -------------------- | ------------------------------ |
-| `pnpm dev`           | Dev server on port 3073        |
-| `pnpm build`         | Production build               |
-| `pnpm start`         | Production server on port 3073 |
-| `pnpm lint`          | ESLint                         |
-| `pnpm test`          | Jest                           |
-| `pnpm test:coverage` | Jest with coverage             |
+| Command              | Description                   |
+| -------------------- | ----------------------------- |
+| `pnpm dev`           | Dev server on port 3073       |
+| `pnpm build`         | Production build              |
+| `pnpm start`         | The built Worker on port 3073 |
+| `pnpm lint`          | ESLint                        |
+| `pnpm test`          | Jest                          |
+| `pnpm test:coverage` | Jest with coverage            |
 
 ## Deployment
 
-Production is Vercel: `framework: nextjs`, pnpm install and build, a
-`@vercel/python` runtime for `api/*.py`, and four cron jobs that keep prices
-fresh.
-
-| Schedule           | Path                              | What it does     |
-| ------------------ | --------------------------------- | ---------------- |
-| `*/5 9-16 * * 1-5` | `/api/cron/prices`                | Intraday refresh |
-| `30 16 * * 1-5`    | `/api/cron/prices?type=eod`       | End of day       |
-| `0 9 * * 1-5`      | `/api/cron/prices?type=premarket` | Pre-market       |
-| `0 10 * * 0,6`     | `/api/cron/prices?type=weekend`   | Weekend catch-up |
+The app runs on a Cloudflare Worker, and Cloudflare deploys every push to `main`.
+See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## CI
 
