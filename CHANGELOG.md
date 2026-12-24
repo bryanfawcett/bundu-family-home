@@ -164,6 +164,7 @@
 
 ### Changed
 
+- The website's icons are Mzizi's own, from one list that the apps can share.
 - The people around the fire in the northern Christmas and New Year's themes, and the
   snowman, keep still. They used to hop and sway, which looked creepy.
 - The guides, support, privacy, themes and install pages share one layout, in the same
