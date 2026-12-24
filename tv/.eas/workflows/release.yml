@@ -12,14 +12,15 @@ jobs:
   test_notes:
     name: Write the notes for TestFlight's testers
     runs_on: linux-medium
+    # On the job, because Expo doesn't fill in expressions in a step's env.
+    env:
+      TAG: ${{ github.ref_name }}
     outputs:
       apple_tv: ${{ steps.write.outputs.apple_tv }}
       iphone: ${{ steps.write.outputs.iphone }}
     steps:
       - uses: eas/checkout
       - id: write
-        env:
-          TAG: ${{ github.ref_name }}
         run: |
           # Without GitHub's answer the testers still learn what to try.
           release=$(curl -sSf --retry 5 --retry-delay 10 --retry-all-errors "https://api.github.com/repos/bryanfawcett/bundu-family-home/releases/tags/$TAG" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).body' || true)

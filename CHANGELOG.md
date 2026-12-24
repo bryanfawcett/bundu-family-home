@@ -333,6 +333,8 @@
 
 ### Fixed
 
+- TestFlight's notes left out what is new, because the release job didn't know its own version.
+  A change to only the Expo workflows no longer releases the TV apps.
 - Messages reach the iPhone, iPad and Apple TV apps at once. Their live connection never
   opened, so a new message showed up to a minute late.
 - The time shows once in each message in the Android app, not twice.
