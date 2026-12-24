@@ -78,6 +78,11 @@ export class CallRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
+  /** Who is on the call now, in the order they came, for those who aren't. */
+  names(): string[] {
+    return this.people(this.members()).map(({ member }) => member.name);
+  }
+
   webSocketMessage(ws: RoomSocket, raw: string | ArrayBuffer) {
     const turn = (this.queues.get(ws) ?? Promise.resolve()).then(() =>
       this.handle(ws, raw).catch((error: unknown) => {
@@ -155,20 +160,23 @@ export class CallRoom extends DurableObject {
       .filter(({ member }) => member.role);
   }
 
+  private people(members: ReturnType<CallRoom["members"]>) {
+    return members
+      .filter(({ member }) => member.role === "person")
+      .sort((a, b) => a.member.connectedAt - b.member.connectedAt);
+  }
+
   /** Tells everyone who is on the call, leaving out a device that has gone. */
   private announce(gone?: RoomSocket) {
     const members = this.members(gone);
     const roster = {
-      people: members
-        .filter(({ member }) => member.role === "person")
-        .sort((a, b) => a.member.connectedAt - b.member.connectedAt)
-        .map(({ member }) => ({
-          id: member.id,
-          name: member.name,
-          micOn: member.micOn,
-          cameraOn: member.cameraOn,
-          live: member.live,
-        })),
+      people: this.people(members).map(({ member }) => ({
+        id: member.id,
+        name: member.name,
+        micOn: member.micOn,
+        cameraOn: member.cameraOn,
+        live: member.live,
+      })),
       screens: members.filter(({ member }) => member.role === "screen").length,
     };
     for (const { ws } of members) this.send(ws, { type: "roster", roster });
