@@ -1,21 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { BUTTON, INPUT, RING } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
 /** The cards and rows Mzizi's settings and profile pages are filled with. */
 
-const RING =
-  "outline-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-const CONTROL = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-60 ${RING}`;
-
-export const BUTTON = {
-  primary: `${CONTROL} bg-primary text-primary-foreground`,
-  outline: `${CONTROL} border border-control-border bg-background text-foreground hover:bg-muted`,
-  destructive: `${CONTROL} bg-destructive text-destructive-foreground`,
-};
-
-export const INPUT = `min-h-12 min-w-0 rounded-full border border-control-border bg-background px-4 text-foreground placeholder:text-muted-foreground ${RING}`;
+export { BUTTON, INPUT };
 
 const ROW = `flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2 text-left font-medium hover:bg-muted ${RING}`;
 
