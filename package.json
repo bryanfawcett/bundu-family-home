@@ -18,6 +18,9 @@
     "fmt": "vp fmt"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/noto-sans": "5.3.1",
+    "@fontsource-variable/noto-serif": "5.3.1",
     "@radix-ui/react-tooltip": "^1.5.0",
     "@sentry/cloudflare": "^11.29.0",
     "@sentry/core": "^11.29.0",
