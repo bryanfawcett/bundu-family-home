@@ -25,7 +25,6 @@ import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
-import { SEARCH_PATH } from "@/lib/search";
 
 const APP_NAME = "Bundu Family";
 
@@ -53,7 +52,7 @@ const PROFILE = {
 const SEARCH = {
   id: "search",
   label: "Search",
-  href: SEARCH_PATH,
+  href: "/search",
   icon: Search,
 };
 const SETTINGS = {

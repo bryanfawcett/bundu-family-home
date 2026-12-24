@@ -19,8 +19,10 @@ const room = {
   notices: [message("d", "Lunch at Gogo's on Friday")],
 } as unknown as FamilyRoomView;
 
+const look = (typed: string, inRoom?: FamilyRoomView) =>
+  search(typed, inRoom, () => "10:00");
 const found = (typed: string) =>
-  search(typed, room).map(({ title, found }) => [
+  look(typed, room).map(({ title, found }) => [
     title,
     ...found.map(({ id }) => id),
   ]);
@@ -37,15 +39,15 @@ it("finds people without their accents, and notices", () => {
 });
 
 it("finds settings, themes and guides by words people use", () => {
-  const [settings] = search("fingerprint");
-  expect(settings.found[0].href).toBe("/profile#passkeys");
-  expect(search("african christmas")[0].title).toBe("Themes");
-  expect(search("screen saver").map(({ title }) => title)).toEqual([
+  const [settings] = look("fingerprint");
+  expect(settings.found[0].target).toBe("passkeys");
+  expect(look("african christmas")[0].title).toBe("Themes");
+  expect(look("screen saver").map(({ title }) => title)).toEqual([
     "Settings",
     "Guides",
   ]);
 });
 
 it("finds nothing before anything is typed", () => {
-  expect(search("  ", room)).toEqual([]);
+  expect(look("  ", room)).toEqual([]);
 });

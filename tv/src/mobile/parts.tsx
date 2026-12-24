@@ -1,6 +1,7 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import {
   Pressable,
+  ScrollView,
   StyleSheet,
   TextInput,
   View,
@@ -9,13 +10,11 @@ import {
   type TextProps,
   type ViewStyle,
 } from "react-native";
-import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { fonts, Text } from "../apple/text";
 import { useColours } from "./look";
+import { ChevronLeft, ChevronRight, type Icon } from "../icons";
 
 /** Mzizi's cards, rows and buttons, for a finger instead of a remote. */
-
-export type Icon = ComponentType<{ size: number; color: string }>;
 
 /** Mzizi's smallest body text. */
 export const BODY = 17;
@@ -211,6 +210,56 @@ export function PageTitle({ children }: { children: string }) {
   );
 }
 
+/** Room at the foot of a page, for the bar that floats over it. */
+export const FootContext = createContext(0);
+
+/** Where a page belongs to another one: the website's BACK_LINK. */
+interface Back {
+  label: string;
+  onPress: () => void;
+}
+
+/**
+ * The title and the content of a page, as the website's PageBody
+ * (components/layout/reading-page.tsx).
+ */
+export function Page({
+  title,
+  intro,
+  back,
+  children,
+}: {
+  title: string;
+  intro?: ReactNode;
+  back?: Back;
+  children: ReactNode;
+}) {
+  const colours = useColours();
+  const paddingBottom = useContext(FootContext);
+  return (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={[styles.page, { paddingBottom }]}
+    >
+      {back && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={back.onPress}
+          style={({ pressed }) => [styles.back, pressed && styles.faint]}
+        >
+          <ChevronLeft size={24} color={colours.primary} />
+          <Words bold style={{ color: colours.primary }}>
+            {back.label}
+          </Words>
+        </Pressable>
+      )}
+      <PageTitle>{title}</PageTitle>
+      {intro}
+      {children}
+    </ScrollView>
+  );
+}
+
 const usePressed = () => {
   const { open } = useColours();
   return ({ pressed }: { pressed: boolean }) => [
@@ -221,10 +270,13 @@ const usePressed = () => {
 
 export function ToggleRow({
   label,
+  description,
   checked,
   onChange,
 }: {
   label: string;
+  /** What it does, in a line. */
+  description?: string;
   checked: boolean;
   onChange: () => void;
 }) {
@@ -233,11 +285,15 @@ export function ToggleRow({
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
+      accessibilityHint={description}
       accessibilityState={{ checked }}
       onPress={onChange}
       style={usePressed()}
     >
-      <Words style={styles.fill}>{label}</Words>
+      <View style={styles.fill}>
+        <Words>{label}</Words>
+        {description && <Words muted>{description}</Words>}
+      </View>
       <Words muted>{checked ? "On" : "Off"}</Words>
       <View
         style={[
@@ -263,19 +319,23 @@ export function ToggleRow({
   );
 }
 
-export function ActionRow({
+/** A row that opens a page or does something, as on the website. */
+export function SettingsLinkRow({
   icon: Shape,
   label,
-  destructive,
+  value,
+  tone,
   onPress,
 }: {
   icon: Icon;
   label: string;
-  destructive?: boolean;
+  /** What it leads to or stands on now, under the label. */
+  value?: string;
+  tone?: "danger";
   onPress: () => void;
 }) {
   const colours = useColours();
-  const color = destructive ? colours.destructive : colours.text;
+  const color = tone ? colours.destructive : colours.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -283,8 +343,11 @@ export function ActionRow({
       style={usePressed()}
     >
       <Shape size={ICON} color={color} />
-      <Words style={[styles.fill, { color }]}>{label}</Words>
-      {!destructive && <ChevronRight size={ICON} color={colours.muted} />}
+      <View style={styles.fill}>
+        <Words style={{ color }}>{label}</Words>
+        {value && <Words muted>{value}</Words>}
+      </View>
+      {!tone && <ChevronRight size={ICON} color={colours.muted} />}
     </Pressable>
   );
 }
@@ -346,9 +409,9 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 48,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingHorizontal: 17,
+    paddingVertical: 9,
+    borderRadius: 24,
     borderWidth: 1,
     fontFamily: fonts.regular,
     fontSize: BODY,
@@ -356,13 +419,31 @@ const styles = StyleSheet.create({
   card: { gap: 16, padding: 20, borderRadius: 14, borderWidth: 1 },
   cardHeader: { gap: 4 },
   cardTitle: { fontSize: 20, lineHeight: 28, fontFamily: fonts.semibold },
-  pageTitle: { fontSize: 30, lineHeight: 40, fontFamily: fonts.pageTitle },
+  page: {
+    width: "100%",
+    maxWidth: 672,
+    alignSelf: "center",
+    gap: 21,
+    paddingHorizontal: 17,
+    paddingTop: 28,
+  },
+  back: {
+    minHeight: 45,
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 5,
+    marginLeft: -7,
+    paddingRight: 17,
+  },
+  pageTitle: { fontSize: 35, lineHeight: 45, fontFamily: fonts.pageTitle },
   // Rows line their text up with the card's title, not with their own edge.
   row: {
     minHeight: 56,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    paddingVertical: 7,
     marginHorizontal: -12,
     paddingHorizontal: 12,
     borderRadius: 12,

@@ -18,8 +18,6 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { openBrowserAsync } from "expo-web-browser";
-import ArrowLeft from "lucide-react-native/icons/arrow-left";
-import X from "lucide-react-native/icons/x";
 import { SignedOutError } from "../apple/api";
 import { PausedContext } from "../apple/use-refreshed";
 import { HOME_ORIGIN, keepsCrashing } from "../home";
@@ -27,6 +25,7 @@ import { checkSignedIn } from "./api";
 import { useColours } from "./look";
 import { Button, IconButton, Words } from "./parts";
 import { siteStep } from "./words";
+import { ArrowLeft, X } from "../icons";
 
 /**
  * A page of the family's website, inside the app and already signed in: the

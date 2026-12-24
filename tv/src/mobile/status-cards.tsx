@@ -1,10 +1,10 @@
 import { StyleSheet, View } from "react-native";
-import BookOpen from "lucide-react-native/icons/book-open";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import { useColours } from "./look";
-import { ActionRow, Card, Words } from "./parts";
+import { SettingsLinkRow, Card, Words } from "./parts";
 import { useOpenSite } from "./site-page";
+import { BookOpen } from "../icons";
 
 /**
  * Who is signed in here and who is in their family, as on the website
@@ -93,7 +93,7 @@ export function StatusCards({ status, room }: StatusProps) {
         </Card>
       )}
       <Card title="More">
-        <ActionRow
+        <SettingsLinkRow
           icon={BookOpen}
           label="How family messages work"
           onPress={() =>

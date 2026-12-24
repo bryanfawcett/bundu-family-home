@@ -1,16 +1,10 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
-import CircleUser from "lucide-react-native/icons/circle-user";
-import CloudSun from "lucide-react-native/icons/cloud-sun";
-import Info from "lucide-react-native/icons/info";
-import LogOut from "lucide-react-native/icons/log-out";
-import Monitor from "lucide-react-native/icons/monitor";
-import Palette from "lucide-react-native/icons/palette";
 import type { SavedTheme } from "../../../lib/family-themes/theme";
-import { clockDisagrees } from "../../../lib/signage/daylight";
+import { WIDGETS } from "../../../lib/signage/widgets";
 import { mzizi } from "../colors";
-import { chosenPlace, fetchTowns, findPlaces, type Town } from "./api";
-import type { Place, Preferences } from "./preferences";
+import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
+import type { Place } from "./preferences";
 import {
   ActionRow,
   ChoicePills,
@@ -21,49 +15,43 @@ import {
   ToggleRow,
 } from "./settings-parts";
 import { ThemeCards } from "./theme-cards";
-import { useRefreshed } from "./use-refreshed";
 import { useBack } from "./use-remote";
 import { fonts, Text } from "./text";
+import { CloudSun, Info, LogOut, Monitor, Palette, User } from "../icons";
 
 const SECTIONS = [
   { id: "theme", label: "Theme", icon: Palette },
   { id: "display", label: "Display", icon: Monitor },
   { id: "weather", label: "Weather", icon: CloudSun },
-  { id: "account", label: "Account", icon: CircleUser },
+  { id: "account", label: "Account", icon: User },
   { id: "more", label: "More", icon: Info },
 ] as const;
 
-const CLOCK_FORMATS = [
-  { id: "12h", name: "12h" },
-  { id: "24h", name: "24h" },
-] as const;
-
-const WIDGETS = [
-  ["weather", "Weather"],
-  ["clock", "Clock"],
-  ["news", "News headlines"],
-  ["messages", "Family campfire"],
-] as const;
+export type SettingsSection = (typeof SECTIONS)[number]["id"];
 
 const SCREEN = [
-  ["screenSaver", "Screen saver"],
-  ["keepScreenOn", "Keep the screen on"],
+  {
+    id: "screenSaver",
+    label: "Screen saver",
+    description: "Starts when nobody has used the remote for a while.",
+  },
+  {
+    id: "keepScreenOn",
+    label: "Keep the screen on",
+    description: "The TV doesn't go to sleep while this is open.",
+  },
 ] as const;
-
-interface ChangeProps {
-  preferences: Preferences;
-  onChange: (changes: Partial<Preferences>) => void;
-}
 
 function DisplaySettings({ preferences, onChange }: ChangeProps) {
   const toggles = (rows: typeof WIDGETS | typeof SCREEN) => (
     <SettingsRows>
-      {rows.map(([key, label]) => (
+      {rows.map(({ id, label, description }) => (
         <ToggleRow
-          key={key}
+          key={id}
           label={label}
-          checked={preferences[key]}
-          onChange={() => onChange({ [key]: !preferences[key] })}
+          description={description}
+          checked={preferences[id]}
+          onChange={() => onChange({ [id]: !preferences[id] })}
         />
       ))}
     </SettingsRows>
@@ -83,61 +71,21 @@ function DisplaySettings({ preferences, onChange }: ChangeProps) {
   );
 }
 
-const DAY = 24 * 60 * 60_000;
-
-/** What the site says about a device's place, for a TV. */
-function aboutPlace(place: Place): string {
-  if (place.source === "fallback") {
-    return `This TV's place could not be found, so this shows ${place.name}. Choose yours below.`;
-  }
-  if (clockDisagrees(new Date(), place)) {
-    return `This shows ${place.name}, but this TV's clock is set for somewhere else. Choose your place below.`;
-  }
-  return place.source === "ip"
-    ? `This shows ${place.name}, a guess from your internet connection. If you live somewhere else, choose your place below.`
-    : `This shows ${place.name}.`;
-}
-
 /** Where this TV is, for the weather and for the light in the themes. */
 function WeatherSettings({
   preferences,
   place,
   onChange,
 }: ChangeProps & { place: Place }) {
-  const towns = useRefreshed(fetchTowns, DAY).data ?? [];
-  const [words, setWords] = useState("");
-  const [found, setFound] = useState<Town[]>([]);
-  const [status, setStatus] = useState("");
+  const { towns, words, setWords, found, status, ...finder } = usePlaceChoice(
+    place,
+    onChange,
+  );
   const [focused, setFocused] = useState(false);
-
-  const choose = (town: Town) => {
-    onChange({ place: chosenPlace(town) });
-    setFound([]);
-    setWords("");
-    setStatus(`Now showing ${town.name}.`);
-  };
-
-  const find = async () => {
-    if (!words.trim()) return;
-    setStatus("Looking...");
-    setFound([]);
-    try {
-      const places = await findPlaces(words.trim());
-      if (places.length === 1) return choose(places[0]);
-      setFound(places);
-      setStatus(
-        places.length > 0
-          ? "Which one is it?"
-          : "No place found with that name.",
-      );
-    } catch {
-      setStatus("Couldn't look that up. Try again.");
-    }
-  };
 
   return (
     <>
-      <SettingsCard title="Your place" description={aboutPlace(place)}>
+      <SettingsCard title="Your place" description={finder.about}>
         <Text style={styles.text}>
           The weather is for this place, and the themes follow its sunrise and
           sunset. Each TV, phone and tablet has its own.
@@ -146,7 +94,7 @@ function WeatherSettings({
           <TextInput
             value={words}
             onChangeText={setWords}
-            onSubmitEditing={find}
+            onSubmitEditing={finder.find}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             placeholder="Type a suburb, town or city"
@@ -155,24 +103,21 @@ function WeatherSettings({
             maxLength={80}
             style={[styles.input, focused && styles.inputFocused]}
           />
-          <PillButton primary onPress={() => void find()}>
+          <PillButton primary onPress={finder.find}>
             Find
           </PillButton>
         </View>
         {status !== "" && <Text style={styles.text}>{status}</Text>}
         {found.map((town) => (
           <View key={town.name} style={styles.found}>
-            <PillButton onPress={() => choose(town)}>{town.name}</PillButton>
+            <PillButton onPress={() => finder.choose(town)}>
+              {town.name}
+            </PillButton>
           </View>
         ))}
         {preferences.place && (
           <View style={styles.found}>
-            <PillButton
-              onPress={() => {
-                onChange({ place: null });
-                setStatus("Now following your internet connection.");
-              }}
-            >
+            <PillButton onPress={finder.follow}>
               Find my place for me
             </PillButton>
           </View>
@@ -188,7 +133,7 @@ function WeatherSettings({
             value={preferences.place?.name}
             onChange={(name) => {
               const town = towns.find((each) => each.name === name);
-              if (town) choose(town);
+              if (town) finder.choose(town);
             }}
           />
         </SettingsCard>
@@ -224,6 +169,7 @@ export function SettingsScreen({
   preferences,
   themes,
   place,
+  first,
   onChange,
   onClose,
   onSignOut,
@@ -231,11 +177,12 @@ export function SettingsScreen({
   /** The ones that the family uploaded. */
   themes: SavedTheme[];
   place: Place;
+  /** The section it opens on. */
+  first: SettingsSection;
   onClose: () => void;
   onSignOut: () => Promise<void>;
 }) {
-  const [section, setSection] =
-    useState<(typeof SECTIONS)[number]["id"]>("theme");
+  const [section, setSection] = useState(first);
   useBack(onClose);
 
   return (
