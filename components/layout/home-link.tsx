@@ -12,7 +12,7 @@ export function HomeLink({ className }: { className?: string }) {
     <a
       href={DISPLAY_PATH}
       className={cn(
-        "inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-base font-medium outline-none focus-visible:ring-4 focus-visible:ring-purple-600",
+        "inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-base font-medium outline-none focus-visible:ring-4 focus-visible:ring-ring",
         className,
       )}
     >

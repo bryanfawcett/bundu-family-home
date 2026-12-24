@@ -65,7 +65,7 @@ This project follows a layered architecture:
 ```
 Layer 0: Design Tokens    -> app/globals.css
 Layer 1: Data Layer        -> lib/data/ (schema.org typed content)
-Layer 2: API Types         -> lib/types/api.ts (OpenAPI-style schemas)
+Layer 2: API routes        -> app/api/ (withSignIn, reply and readBody from lib/)
 Layer 3: UI Primitives     -> components/ui/ (shadcn/ui)
 Layer 4: Layout Components -> components/layout/ (PageShell, Section, etc.)
 Layer 5: Pages             -> app/**/page.tsx (thin compositions)
@@ -76,7 +76,7 @@ Layer 5: Pages             -> app/**/page.tsx (thin compositions)
 1. **No hardcoded content in pages** - All text, lists, and data arrays belong in `lib/data/`
 2. **No hardcoded styles** - Use semantic tokens from `globals.css`, not raw color values
 3. **Schema.org vocabulary** - Data models use `@type` annotations
-4. **API routes use typed envelopes** - `ApiResponse<T>` from `lib/types/api.ts`
+4. **API routes share one shape** - `withSignIn` from `lib/auth/`, `reply` and `readBody` from `lib/api/`
 5. **Constants go in config** - `lib/config/constants.ts`, not inline
 6. **Structured logging** - Use `logger` from `lib/utils/logger.ts`, not `console.log`
 

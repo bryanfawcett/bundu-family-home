@@ -4,6 +4,9 @@
 
 ### Added
 
+- A library for end-to-end encryption of the family chat (`seal/`), with keys that also
+  hold against a future quantum computer. The app does not use it yet: it is being
+  tried with a made-up family first.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.
@@ -164,6 +167,10 @@
 
 ### Changed
 
+- The people around the fire in the northern Christmas and New Year's themes, and the
+  snowman, keep still. They used to hop and sway, which looked creepy.
+- The guides, support, privacy, themes and install pages share one layout, in the same
+  look as settings. Support and privacy have a way home at the top.
 - Settings and the profile page share one new layout: a list of sections beside the one
   that shows on tablets, computers and TVs, and a list that leads to each section on a
   phone. Links go straight to a section, Back works, and every switch says what it
@@ -219,6 +226,9 @@
 
 ### Removed
 
+- The share price history that nothing used: its two databases, `/api/prices`,
+  `/api/cron/prices` and `CRON_SECRET`, with the guides for the old portfolio app. The
+  stocks page is unchanged. Also three unused building blocks for screens.
 - The Mukoko marketing page, and the portfolio, account settings, device setup and
   device pairing pages, which only said that they were being rebuilt. `/` opens the
   display.

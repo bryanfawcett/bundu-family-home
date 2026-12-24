@@ -1,37 +1,24 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { ReadingPage, Section } from "@/components/layout/reading-page";
+import { LIST, STEPS } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
   title: "Family calls | Bundu Family",
   description: "How to call your family and see everyone on the TV.",
 };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-4">
-      <h2 className="text-2xl">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-const STEPS = "list-decimal space-y-3 pl-6";
-const LIST = "list-disc space-y-3 pl-6";
-
 export default function FamilyCallsGuide() {
   return (
-    <main
-      id="main-content"
-      className="mx-auto min-h-screen max-w-2xl space-y-10 px-6 py-12 text-lg leading-relaxed"
-    >
-      <header className="space-y-4">
-        <h1 className="text-4xl leading-tight">Family calls</h1>
+    <ReadingPage
+      title="Family calls"
+      back="home"
+      intro={
         <p>
           Talk to your family from a phone or tablet, and see everyone together
           on the TV. Only people in your family can join.
         </p>
-      </header>
-
+      }
+    >
       <Section title="Join a call">
         <ol className={STEPS}>
           <li>
@@ -110,6 +97,6 @@ export default function FamilyCallsGuide() {
           </li>
         </ul>
       </Section>
-    </main>
+    </ReadingPage>
   );
 }

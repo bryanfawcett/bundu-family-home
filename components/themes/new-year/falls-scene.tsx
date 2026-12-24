@@ -15,19 +15,19 @@ import { Embers, place, sceneParts, type Person } from "../scene";
 
 const { usePicture, Layer, People, Puffs, Strip } = sceneParts("new-year");
 
-/** Everyone around the fire, back row first. The children bounce. */
+/** Everyone around the fire, back row first. */
 const BACK_ROW = [
   { name: "person-1", box: [684, 709, 142, 121] },
   { name: "person-2", box: [1109, 706, 124, 122] },
   { name: "person-3", box: [766, 684, 112, 109] },
   { name: "person-4", box: [1043, 687, 116, 104] },
-  { name: "person-5", box: [852, 697, 82, 80], child: true },
-  { name: "person-6", box: [994, 701, 80, 76], child: true },
+  { name: "person-5", box: [852, 697, 82, 80] },
+  { name: "person-6", box: [994, 701, 80, 76] },
 ] satisfies Person[];
 const FRONT_ROW = [
   { name: "person-7", box: [713, 757, 130, 117] },
-  { name: "person-8", box: [810, 803, 88, 87], child: true },
-  { name: "person-9", box: [1023, 802, 92, 88], child: true },
+  { name: "person-8", box: [810, 803, 88, 87] },
+  { name: "person-9", box: [1023, 802, 92, 88] },
   { name: "person-10", box: [1087, 752, 124, 122] },
 ] satisfies Person[];
 

@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { BackToDisplay } from "@/components/layout/back-to-display";
+import { ReadingPage } from "@/components/layout/reading-page";
 import {
   BUTTON,
   ChoicePills,
@@ -117,118 +117,114 @@ export function InstallPage({
   const google = links?.android;
 
   return (
-    <div className="mzizi-page min-h-screen bg-background text-[1.0625rem] leading-normal text-foreground">
-      {!next && <BackToDisplay inBrowser />}
-      <main
-        id="main-content"
-        className="mx-auto max-w-2xl space-y-5 px-[17px] pb-28 pt-7"
-      >
-        <header className="space-y-2">
-          <h1 className="text-3xl font-semibold leading-tight">
-            Put the Bundu Family app on your phone, tablet and TV
-          </h1>
+    <ReadingPage
+      back={next ? undefined : "display"}
+      className="space-y-5"
+      title="Put the Bundu Family app on your phone, tablet and TV"
+      intro={
+        <>
           <p>
             Any phone works with any TV. The app is still being tested, so only
             people who were invited can install it.
           </p>
           {next && (
-            <a href={next} className={`${BUTTON.outline} mt-2`}>
+            <a href={next} className={BUTTON.outline}>
               Not now, go to my family home
             </a>
           )}
-        </header>
-
-        <SettingsCard title="Your phone or tablet">
-          <ChoicePills options={PHONES} value={phone} onChange={setPhone} />
-          <div aria-live="polite" className="space-y-5">
-            {phone === "android" && (
+        </>
+      }
+    >
+      <SettingsCard title="Your phone or tablet">
+        <ChoicePills options={PHONES} value={phone} onChange={setPhone} />
+        <div aria-live="polite" className="space-y-5">
+          {phone === "android" && (
+            <>
+              {google ? (
+                <GetIt
+                  link={google}
+                  store="Google Play"
+                  here={onAndroid}
+                  scanWith="the Android phone or tablet"
+                />
+              ) : (
+                <p role="status">
+                  {links ? "There is no link to share yet." : wait}
+                </p>
+              )}
+              <AndroidSteps />
+            </>
+          )}
+          {phone === "apple" &&
+            (links?.apple ? (
               <>
-                {google ? (
-                  <GetIt
-                    link={google}
-                    store="Google Play"
-                    here={onAndroid}
-                    scanWith="the Android phone or tablet"
-                  />
-                ) : (
-                  <p role="status">
-                    {links ? "There is no link to share yet." : wait}
-                  </p>
-                )}
-                <AndroidSteps />
+                <GetIt
+                  link={links.apple}
+                  store="TestFlight"
+                  here={onApple}
+                  scanWith="the iPhone or iPad"
+                />
+                <TestFlightSteps />
               </>
-            )}
-            {phone === "apple" &&
-              (links?.apple ? (
-                <>
+            ) : (
+              <IphoneSteps />
+            ))}
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Your TV">
+        <ChoicePills options={TVS} value={tv} onChange={setTv} />
+        <div aria-live="polite" className="space-y-5">
+          {tv === "google" && (
+            <>
+              {google ? (
+                <GetIt
+                  link={google}
+                  store="Google Play"
+                  here={onAndroid}
+                  scanWith="an Android phone"
+                />
+              ) : (
+                <p role="status">
+                  {links ? "There is no link to share yet." : wait}
+                </p>
+              )}
+              <TvSteps />
+            </>
+          )}
+          {tv === "apple" &&
+            (links?.apple ? (
+              <>
+                {phone !== "android" && (
                   <GetIt
                     link={links.apple}
                     store="TestFlight"
                     here={onApple}
-                    scanWith="the iPhone or iPad"
+                    scanWith="an iPhone or iPad"
                   />
-                  <TestFlightSteps />
-                </>
-              ) : (
-                <IphoneSteps />
-              ))}
-          </div>
-        </SettingsCard>
-
-        <SettingsCard title="Your TV">
-          <ChoicePills options={TVS} value={tv} onChange={setTv} />
-          <div aria-live="polite" className="space-y-5">
-            {tv === "google" && (
-              <>
-                {google ? (
-                  <GetIt
-                    link={google}
-                    store="Google Play"
-                    here={onAndroid}
-                    scanWith="an Android phone"
-                  />
-                ) : (
-                  <p role="status">
-                    {links ? "There is no link to share yet." : wait}
-                  </p>
                 )}
-                <TvSteps />
+                <AppleTvSteps phoneIsAndroid={phone === "android"} />
               </>
-            )}
-            {tv === "apple" &&
-              (links?.apple ? (
-                <>
-                  {phone !== "android" && (
-                    <GetIt
-                      link={links.apple}
-                      store="TestFlight"
-                      here={onApple}
-                      scanWith="an iPhone or iPad"
-                    />
-                  )}
-                  <AppleTvSteps phoneIsAndroid={phone === "android"} />
-                </>
-              ) : (
-                <p>
-                  The link for Apple TV is coming. This page will show it here.
-                </p>
-              ))}
-          </div>
+            ) : (
+              <p>
+                The link for Apple TV is coming. This page will show it here.
+              </p>
+            ))}
+        </div>
+      </SettingsCard>
+
+      {(phone === "android" || tv === "google") && (
+        <SettingsCard title="If it doesn't work">
+          <InstallProblems />
         </SettingsCard>
+      )}
 
-        {(phone === "android" || tv === "google") && (
-          <SettingsCard title="If it doesn't work">
-            <InstallProblems />
-          </SettingsCard>
-        )}
-
-        {next && (
-          <p>
-            You can find this page again under Profile, at Install on another
-            device.
-          </p>
-        )}
-      </main>
-    </div>
+      {next && (
+        <p>
+          You can find this page again under Profile, at Install on another
+          device.
+        </p>
+      )}
+    </ReadingPage>
   );
 }
