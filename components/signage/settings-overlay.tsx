@@ -29,11 +29,10 @@ import {
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
+import { ThemeCards } from "./theme-cards";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { signOut } from "@/lib/auth/sign-out";
-import { familyThemeId } from "@/lib/family-themes/theme";
 import { useFamilyThemes } from "@/lib/hooks/use-family-themes";
-import { THEMES, type ThemeId } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -113,13 +112,6 @@ function ThemeSettings({ tvApp }: { tvApp: boolean }) {
   const theme = useSignageStore((s) => s.theme);
   const setTheme = useSignageStore((s) => s.setTheme);
   const { data: uploaded = [] } = useFamilyThemes();
-  const themes: { id: ThemeId; name: string }[] = [
-    ...THEMES,
-    ...uploaded.map(({ id, theme: { name } }) => ({
-      id: familyThemeId(id),
-      name,
-    })),
-  ];
   return (
     <SettingsCard
       title="Theme"
@@ -130,7 +122,7 @@ function ThemeSettings({ tvApp }: { tvApp: boolean }) {
           : "Changes how the family home looks on this screen."
       }
     >
-      <ChoicePills options={themes} value={theme} onChange={setTheme} />
+      <ThemeCards uploaded={uploaded} value={theme} onChange={setTheme} />
       {!tvApp && (
         <SettingsRows>
           <ActionRow icon={Palette} label="Add your own theme" href="/themes" />

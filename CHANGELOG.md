@@ -4,6 +4,8 @@
 
 ### Added
 
+- Themes are picture cards in settings instead of buttons. Each shows the theme, with
+  a mark on the one in use. Uploaded themes show their own sky and biggest pictures.
 - A family chat and message board at `/family`. Messages arrive on every screen at
   once. People write on a phone or tablet, where the page can be added to the home
   screen, and the TV shows the messages with a code to scan. Links are never
