@@ -17,7 +17,7 @@ export function QuestPanel({ today }: { today: string }) {
       aria-label="Family quests"
       className="pointer-events-auto shrink-0 rounded-xl bg-display-panel p-3.5"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 className="text-lg font-semibold">
           {rank.name}
           {rank.next && (

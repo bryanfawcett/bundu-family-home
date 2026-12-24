@@ -17,8 +17,8 @@ interface ThemeParts {
   /** Fills the space under the clock. */
   UnderClock?: ComponentType;
   /**
-   * A picture for wide screens: in the middle when news is off, or else under
-   * the weather.
+   * A picture for every screen but an upright phone: in the middle when news
+   * is off, or else under the weather.
    */
   Picture?: ComponentType;
 }

@@ -13,7 +13,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
   const { UnderClock, Picture } = THEME_PARTS[useSignageStore((s) => s.theme)];
   const picture = Picture && (
-    <div className="min-h-0 flex-1 portrait:hidden">
+    <div className="min-h-0 flex-1 max-md:portrait:hidden">
       <ComponentErrorBoundary name="Theme">
         <Picture />
       </ComponentErrorBoundary>

@@ -11,9 +11,13 @@
   `REALTIME_` secrets before deploying, or the deploy fails.
 - A button to sign in on the same phone or tablet, instead of scanning its screen.
 - Settings has a theme picker. Mzizi stays the normal look, and nothing changes
-  until someone picks another. The first other theme is African Christmas: dusk
-  over the savanna, a countdown, and a family baobab that gains an ornament for
-  each of the day's three family quests. Quests are saved on each device.
+  until someone picks another. The first other theme is African Christmas: a
+  countdown, and a family baobab that gains a beaded ornament for each of the
+  day's three family quests. Quests are saved on each device.
+- African Christmas is a painted, moving scene of a stormy dusk on the Zambezi.
+  Elephants and giraffes walk past a village and balancing rocks, egrets fly home,
+  a hippo surfaces, and the river, grass, clouds and lights move. It stands still
+  on devices set to reduce motion.
 - A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo

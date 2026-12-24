@@ -2,8 +2,9 @@
  * The looks a family can pick for the display. Mzizi is the normal one: a
  * seasonal theme only shows after someone chooses it, never by date.
  *
- * A theme's colours are custom properties under `[data-theme="<id>"]` in
- * app/globals.css, and its extra parts are in components/themes. Settings and
+ * A theme's colours are custom properties under `[data-theme="<id>"]` in its
+ * theme.css, next to its extra parts in components/themes. Its pictures are in
+ * public/themes, with their origins in ORIGINS.md there. Settings and
  * sign-in always keep the normal look, so no theme can lock a family out.
  */
 export const THEMES = [

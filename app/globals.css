@@ -2,6 +2,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700;800&family=Noto+Serif:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 @import "tailwindcss";
+@import "../components/themes/african-christmas/theme.css";
 
 @theme {
   /* ── Nyuchi Five African Minerals (accent palette) ── */
@@ -177,86 +178,4 @@ h5,
 h6 {
   font-family: "Noto Sans", sans-serif;
   font-weight: 600;
-}
-
-/*
- * Themes (lib/themes.ts). Each one only sets values under its own name, so the
- * normal look never changes. Colours are Mzizi's, named after their token.
- */
-[data-theme="african-christmas"] {
-  --color-display-panel: rgba(26, 0, 51, 0.88); /* tanzanite container, dark */
-  --color-display-muted: #dfc8f2; /* dusk text, dark */
-  --color-display-accent: #ffd740; /* gold, dark */
-
-  --night: #1a0033; /* tanzanite container, dark */
-  --sky: linear-gradient(
-    to bottom,
-    #1a0033 0%,
-    #4527a0 38%,
-    #932464 62%,
-    #d84315 82%
-  ); /* tanzanite container dark, then indigo, protea and sunset light */
-  --hill-far: #841656; /* protea on container, light */
-  --hill-mid: #2e004d; /* tanzanite on container, light */
-  --hill-near: #1a0033; /* tanzanite container, dark */
-  --flame: #ff7043; /* sunset, dark */
-  --mango: #ffd740; /* gold, dark */
-  --leaf: #175e17; /* fern, light */
-  --leaf-bright: #2cb42b; /* fern, dark */
-  --lilac: #ba87e2; /* dusk, dark */
-  --bark: #a0522d; /* terracotta, light */
-  --bark-dark: #4e342e; /* baobab, light */
-}
-
-.firefly {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--mango);
-  opacity: 0;
-  animation: firefly 8s ease-in-out infinite;
-}
-
-.ornament {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: hang 500ms ease-out;
-}
-
-@keyframes firefly {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  35% {
-    opacity: 0.9;
-  }
-  60% {
-    opacity: 0.25;
-    transform: translate(26px, -38px);
-  }
-  80% {
-    opacity: 0.8;
-  }
-}
-
-@keyframes hang {
-  from {
-    transform: scale(0);
-  }
-  70% {
-    transform: scale(1.35);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .firefly,
-  .ornament {
-    animation: none;
-  }
-  .firefly {
-    opacity: 0.6;
-  }
 }
