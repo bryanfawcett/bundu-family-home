@@ -31,6 +31,11 @@ needed the old sign-in, so `/dashboard`, `/settings` and `/setup` show a
 a stock ticker. Settings live in the display's browser storage. It is built to
 be left running, unattended, on a wall.
 
+**Family messages** (`/family`) is a live chat and a message board. People write
+on a phone or tablet, where the page installs to the home screen; the TV shows
+the messages. Each family has its own room (`worker/family-room.ts`), and a
+parent can remove any message or turn writing off for someone.
+
 **Signing in** comes first. A new device shows a code and a QR code; you approve
 it on your phone and the device opens. Accounts live in WorkOS, and each family
 is one WorkOS organization. `proxy.ts` lets a device in only when its verified
@@ -72,8 +77,9 @@ holds only `couchdb.ts` and `supabase.ts`. Some documentation and
 
 ```text
 app/
-  api/              signage (stocks, rates, news, location), prices, cron
+  api/              signage (stocks, rates, news, location), family, prices, cron
   signage/          The digital wall
+  family/           Chat and message board
   dashboard/ settings/ setup/  "Being rebuilt" pages
   help/ support/ privacy/
 components/
@@ -82,6 +88,7 @@ components/
 lib/
   db/               couchdb.ts, supabase.ts
   api/ config/ data/ hooks/ services/ stores/ types/ utils/
+worker/             The Worker's entry, live connections and family rooms
 cloudflare.config.ts  The Worker: name, address, settings it needs
 ```
 

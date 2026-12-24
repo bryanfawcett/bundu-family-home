@@ -4,6 +4,16 @@
 
 ### Added
 
+- A family chat and message board at `/family`. Messages arrive on every screen at
+  once. People write on a phone or tablet, where the page can be added to the home
+  screen, and the TV shows the messages with a code to scan. Links are never
+  clickable.
+- Parents can remove any message and turn writing off for someone. Before anyone
+  writes for the first time, the app explains how to stay safe.
+- The display shows the newest notice and the last chat messages. Settings can
+  hide them.
+- Phones and tablets keep a copy of the last messages, which signing out removes.
+- A button to sign in on the same phone or tablet, instead of scanning its screen.
 - A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo

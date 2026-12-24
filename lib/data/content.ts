@@ -120,6 +120,12 @@ export const helpSections: HelpSection[] = [
   },
   {
     "@type": "WebPageElement",
+    name: "Family Messages",
+    description: "Write to your family from a phone or tablet.",
+    links: [{ href: "/help/family-messages", label: "Read the Guide" }],
+  },
+  {
+    "@type": "WebPageElement",
     name: "Accounts, Portfolio and Device Pairing",
     description: "Being rebuilt. These return with your Mukoko account.",
     links: [{ href: "/setup", label: "Learn More" }],

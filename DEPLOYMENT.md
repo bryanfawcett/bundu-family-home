@@ -30,6 +30,16 @@ until they are set, and the app stays closed without them.
 `.env.example` lists the optional ones. To add one, declare it under `env` in
 `cloudflare.config.ts` as well as setting it: a Worker sees only what is declared.
 
+## Family messages
+
+Each family's chat and message board live in their own Durable Object
+(`FamilyRoom`), named after the family's WorkOS organization. The first deploy
+creates it, and nothing has to be set. Cloudflare can restore a room to any point
+in the last 30 days.
+
+Someone is treated as a parent when their role in the WorkOS organization is
+`guardian`. A role change applies the next time their sign-in renews.
+
 ## Scheduled price updates
 
 `/api/cron/prices` still works, but nothing calls it on a schedule. It stores

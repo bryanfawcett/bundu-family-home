@@ -49,10 +49,10 @@ export function Composer({ kind }: { kind: MessageKind }) {
       onSubmit={submit}
       className="border-t border-border bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
     >
-      <div role="alert" className="text-base text-error-text">
+      <div role="alert" className="mx-auto max-w-2xl text-base text-error-text">
         {problem}
       </div>
-      <div className="flex items-end gap-3">
+      <div className="mx-auto flex max-w-2xl items-end gap-3">
         <textarea
           aria-label={label}
           placeholder={label}
