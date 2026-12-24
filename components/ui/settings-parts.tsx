@@ -151,7 +151,8 @@ export function ChoicePills<T extends string>({
   onChange,
 }: {
   options: { id: T; name: string }[];
-  value: T;
+  /** Null until someone chooses. */
+  value: T | null;
   onChange: (id: T) => void;
 }) {
   return (

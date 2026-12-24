@@ -8,6 +8,9 @@
   link for any other one, with numbered steps for phones, tablets and Google TV. It
   shows once after signing in, and stays under Profile. Only signed-in family members
   see the link, which is the new setting `PLAY_TEST_URL`.
+- The install page asks which phone and which TV you have, so an iPhone with a Google
+  TV, or an Android phone with an Apple TV, gets the right steps for each. iPhones see
+  it after signing in too.
 - The chat works like the ones people know: your own messages on the right, everyone
   else's on the left, grouped by person and by day, with a button back to the newest.
   Its header has the family's name, how many are in and the call button. A bar says who

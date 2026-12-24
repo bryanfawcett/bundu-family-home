@@ -16,10 +16,10 @@ import {
   signOutUrl,
 } from "@/lib/auth/workos";
 import {
-  hasAppFor,
   INSTALL_PATH,
   installLinks,
   OFFERED_COOKIE,
+  offerNow,
 } from "@/lib/install/links";
 import { logger } from "@/lib/utils/logger";
 
@@ -57,17 +57,17 @@ async function finish(
   }
 
   // The first time someone signs in here, they are offered the app on the way.
-  const offer =
-    !request.cookies.has(OFFERED_COOKIE) &&
-    hasAppFor(request.headers.get("user-agent") ?? "", installLinks());
-  const next = offer
+  const offer = offerNow(installLinks());
+  const isNew =
+    offer !== null && request.cookies.get(OFFERED_COOKIE)?.value !== offer;
+  const next = isNew
     ? `${INSTALL_PATH}?from=${encodeURIComponent(from)}`
     : from;
   const response = NextResponse.redirect(
     new URL(signInPath({ signedIn: true, from: next }), origin),
   );
   setSessionCookies(response, established.tokens);
-  if (offer) setOfferedCookie(response);
+  if (isNew) setOfferedCookie(response, offer);
   return response;
 }
 

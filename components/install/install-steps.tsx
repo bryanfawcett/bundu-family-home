@@ -26,13 +26,14 @@ export function TvSteps() {
   return (
     <ol className={LIST}>
       <li>
-        On a phone, open the link with the Google account that the TV uses, and
-        accept the invitation.
+        Open the link on an Android phone or a computer, with the Google account
+        that the TV uses, and accept the invitation. If your phone is an iPhone,
+        use a computer.
       </li>
       <li>
-        Go on to Google Play. Press the arrow beside <strong>Install</strong>{" "}
-        and choose your TV. On a computer, press Install and choose the TV
-        there.
+        Go on to Google Play. On a computer, press <strong>Install</strong> and
+        choose your TV. On an Android phone, press the arrow beside Install and
+        choose your TV there.
       </li>
       <li>
         On the TV, open <strong>Bundu Family Home</strong>. Scan its QR code
@@ -42,6 +43,27 @@ export function TvSteps() {
         Searching on the TV won&apos;t find the app while it is being tested.
       </li>
     </ol>
+  );
+}
+
+/** Until there is a link for Apple devices. */
+export function IphoneSteps() {
+  return (
+    <>
+      <p>
+        The link for iPhone and iPad is coming. Until then, the website works
+        like an app:
+      </p>
+      <ol className={LIST}>
+        <li>
+          Open <strong>home.bundu.family</strong> in Safari and sign in.
+        </li>
+        <li>
+          Press <strong>Share</strong>, then <strong>Add to Home Screen</strong>
+          .
+        </li>
+      </ol>
+    </>
   );
 }
 
@@ -58,8 +80,8 @@ export function InstallProblems() {
         the list of testers. After it is added, it can take a few hours.
       </li>
       <li>
-        <strong>The TV isn&apos;t in the list:</strong> the TV and the phone
-        need the same Google account.
+        <strong>The TV isn&apos;t in the list:</strong> open the link with the
+        Google account that the TV uses.
       </li>
     </ul>
   );
