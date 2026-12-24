@@ -36,10 +36,13 @@ import { useOpenSite } from "./site-page";
  */
 
 export type PageId =
-  "home" | "family" | "call" | "themes" | "profile" | "search";
-export type ProfileSection = "you" | "display" | "weather" | "more";
-/** Opens a page, on a section of it when it has some. */
-export type Open = (page: PageId, section?: ProfileSection) => void;
+  "home" | "family" | "call" | "themes" | "profile" | "settings" | "search";
+export type ProfileTab = "you" | "family";
+export type SettingsTab = "general" | "privacy" | "security";
+export type SettingsPart = SettingsTab | "display" | "weather";
+/** Opens a page, on a part of it when it has some. Without one it is the first. */
+export type Part = "people" | ProfileTab | SettingsPart;
+export type Open = (page: PageId, part?: Part) => void;
 
 interface Item {
   id: PageId;
@@ -330,12 +333,12 @@ export function Sidebar({
   const colours = useColours();
   const insets = useSafeAreaInsets();
   const openSite = useOpenSite();
-  const to = (item: Item, section?: ProfileSection) => ({
+  const to = (item: Item) => ({
     ...item,
-    active: item.id === page && !section,
+    active: item.id === page,
     onPress: () => {
       onClose();
-      onOpen(item.id, section);
+      onOpen(item.id);
     },
   });
   const site = (label: string, icon: Icon, path: string) => ({
@@ -356,7 +359,7 @@ export function Sidebar({
       label: "This device",
       items: [
         to(THEMES),
-        to({ ...PROFILE, label: "Settings", icon: Settings }, "display"),
+        to({ id: "settings", label: "Settings", icon: Settings }),
         site("Stock prices", TrendingUp, "/stocks"),
       ],
     },

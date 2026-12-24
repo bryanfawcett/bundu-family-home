@@ -6,17 +6,7 @@ import * as React from "react";
 
 import { Camera, Pencil, Settings, User } from "@/components/ui/icons";
 import { BUTTON, INPUT } from "@/components/ui/styles";
-
-/** Up to two initials: the first letter of the first word and of the last. */
-function profileInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters =
-    words.length > 1 ? [words[0], words[words.length - 1]] : words;
-  return letters
-    .map((word) => Array.from(word)[0])
-    .join("")
-    .toLocaleUpperCase();
-}
+import { HEXAGONS, profileInitials } from "@/lib/profile-card";
 
 /* ═══════════════════════════════════════════════════════════════
    MZIZI PROFILE CARD: the top of a person's own pages.
@@ -45,22 +35,6 @@ const TONES = [
   "copper",
 ] as const;
 
-const R = 35;
-const HEXAGONS = Array.from({ length: 22 }, (_, column) =>
-  Array.from({ length: 4 }, (_, row) => {
-    const x = column * 1.5 * R;
-    const y = (row + (column % 2) / 2) * Math.sqrt(3) * R;
-    const points = [0, 1, 2, 3, 4, 5].map((corner) => {
-      const angle = (Math.PI / 3) * corner;
-      return `${(x + R * 0.95 * Math.cos(angle)).toFixed(1)},${(y + R * 0.95 * Math.sin(angle)).toFixed(1)}`;
-    });
-    return {
-      points: points.join(" "),
-      tone: TONES[(column * 3 + row * 2) % 7],
-    };
-  }),
-).flat();
-
 /** The seven minerals as a band of hexagons, from the Bundu mark. Decorative, and the same in both themes. */
 function MineralHexagons() {
   return (
@@ -71,7 +45,7 @@ function MineralHexagons() {
       data-slot="profile-band"
     >
       {HEXAGONS.map(({ points, tone }) => (
-        <polygon key={points} points={points} data-mineral={tone} />
+        <polygon key={points} points={points} data-mineral={TONES[tone]} />
       ))}
     </svg>
   );

@@ -8,6 +8,8 @@
   honeycomb card with your name, and tabs. Profile has You and My family. Settings has
   General, Privacy and Security, and works the same on a phone and a computer. Only
   parents see an email address or the links to other Bundu apps.
+- The new Profile and Settings in the phone and tablet apps too, with the same card, tabs
+  and order as the website. Asking us to delete an account is now under Settings, Privacy.
 - The phone, tablet and Apple TV apps look and work like the website: the same header with
   search, call and profile, the same sidebar, mineral strip, floating bar, page design,
   colours and icons. Search is in the phone and tablet app too.
