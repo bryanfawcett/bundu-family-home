@@ -1,4 +1,5 @@
 import type { NextResponse } from "next/server";
+import { OFFERED_COOKIE } from "@/lib/install/links";
 import type { Tokens } from "./workos";
 
 export const ACCESS_COOKIE = "family_access";
@@ -44,6 +45,15 @@ export function setElevatedCookie(
     sameSite: "strict",
     path: SECURITY_PATH,
     expires: new Date(expiresAt),
+  });
+}
+
+/** Remembers that this browser has been offered the app. */
+export function setOfferedCookie(response: NextResponse) {
+  response.cookies.set(OFFERED_COOKIE, "1", {
+    ...base,
+    path: LOGIN_PATH,
+    maxAge: SESSION_MAX_AGE,
   });
 }
 

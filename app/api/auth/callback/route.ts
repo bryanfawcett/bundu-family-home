@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { APP_SIGNED_IN_URL, isAppState } from "@/lib/auth/app-sign-in";
 import {
+  setOfferedCookie,
   clearLoginCookie,
   LOGIN_COOKIE,
   readLoginCookie,
@@ -14,6 +15,12 @@ import {
   redeemSignInCode,
   signOutUrl,
 } from "@/lib/auth/workos";
+import {
+  hasAppFor,
+  INSTALL_PATH,
+  installLinks,
+  OFFERED_COOKIE,
+} from "@/lib/install/links";
 import { logger } from "@/lib/utils/logger";
 
 async function finish(
@@ -49,10 +56,18 @@ async function finish(
     );
   }
 
+  // The first time someone signs in here, they are offered the app on the way.
+  const offer =
+    !request.cookies.has(OFFERED_COOKIE) &&
+    hasAppFor(request.headers.get("user-agent") ?? "", installLinks());
+  const next = offer
+    ? `${INSTALL_PATH}?from=${encodeURIComponent(from)}`
+    : from;
   const response = NextResponse.redirect(
-    new URL(signInPath({ signedIn: true, from }), origin),
+    new URL(signInPath({ signedIn: true, from: next }), origin),
   );
   setSessionCookies(response, established.tokens);
+  if (offer) setOfferedCookie(response);
   return response;
 }
 

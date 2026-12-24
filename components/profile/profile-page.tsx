@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, LogOut, Settings } from "lucide-react";
+import { BookOpen, LogOut, Settings, Smartphone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { BackToDisplay } from "@/components/layout/back-to-display";
 import type { AccountSecurity, Refusal } from "@/lib/auth/account-security";
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/settings-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { signOut } from "@/lib/auth/sign-out";
+import { INSTALL_PATH } from "@/lib/install/links";
 import { cn } from "@/lib/utils";
 
 const PROBLEMS: Record<Refusal | "unreachable" | "signed-out", string> = {
@@ -394,6 +395,11 @@ export function ProfilePage() {
                 icon={Settings}
                 label="Settings for this screen"
                 href={`${DISPLAY_PATH}?settings=1`}
+              />
+              <ActionRow
+                icon={Smartphone}
+                label="Install on another device"
+                href={INSTALL_PATH}
               />
               <ActionRow icon={BookOpen} label="Guides" href="/help" />
               <ActionRow
