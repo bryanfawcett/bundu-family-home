@@ -18,7 +18,7 @@ function isEditingText(control: Element | null, step: number) {
 /** The chosen option of a group, or its first control. */
 function landingIn(place: HTMLElement) {
   const chosen = place.querySelector<HTMLElement>(
-    '[aria-pressed="true"], [aria-current="true"]',
+    '[aria-pressed="true"], [aria-current]',
   );
   return chosen ?? controlsIn(place)[0];
 }

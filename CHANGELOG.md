@@ -161,6 +161,10 @@
 
 ### Changed
 
+- Settings and the profile page share one new layout: a list of sections beside the one
+  that shows on tablets, computers and TVs, and a list that leads to each section on a
+  phone. Links go straight to a section, Back works, and every switch says what it
+  does. The remote works as before.
 - The app is now called Bundu Family, instead of Bundu Family Home. Its address and
   package names stay the same. bundu.family and www.bundu.family lead to
   home.bundu.family.

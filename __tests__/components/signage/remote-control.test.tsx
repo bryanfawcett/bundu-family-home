@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
+import { settingsSectionFrom } from "@/components/settings/sections";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
 const wakeLock = jest.fn();
@@ -21,6 +22,13 @@ type TvWindow = { ReactNativeWebView?: { postMessage: jest.Mock } };
 const press = (key: string) =>
   fireEvent.keyDown(document.activeElement ?? document.body, { key });
 const focused = () => document.activeElement;
+
+const asTvApp = () => {
+  const postMessage = jest.fn();
+  (window as TvWindow).ReactNativeWebView = { postMessage };
+  return () =>
+    postMessage.mock.calls.map(([message]) => JSON.parse(message as string));
+};
 
 function openSettings() {
   render(<SignageDashboard />, { wrapper: Providers });
@@ -54,6 +62,7 @@ describe("using the display with a remote", () => {
   });
 
   it.each(SECTIONS)("reaches all of %s with the arrow keys alone", (name) => {
+    asTvApp();
     openSettings();
     goInto(name);
     const column = focused()!.closest("[data-remote-column]")!;
@@ -84,10 +93,11 @@ describe("using the display with a remote", () => {
   });
 
   it("shows each section on the way past, and stops at both ends", () => {
+    asTvApp();
     openSettings();
     for (const name of SECTIONS) {
       expect(focused()).toHaveTextContent(name);
-      expect(focused()).toHaveAttribute("aria-current", "true");
+      expect(focused()).toHaveAttribute("aria-current", "page");
       press("ArrowDown");
     }
     expect(focused()).toHaveTextContent("More");
@@ -143,15 +153,8 @@ describe("using the display with a remote", () => {
 });
 
 describe("inside the TV app", () => {
-  function startTvApp() {
-    const postMessage = jest.fn();
-    (window as TvWindow).ReactNativeWebView = { postMessage };
-    return () =>
-      postMessage.mock.calls.map(([message]) => JSON.parse(message as string));
-  }
-
   it("tells the app when settings open and close", () => {
-    const messages = startTvApp();
+    const messages = asTvApp();
     openSettings();
     expect(messages()).toContainEqual({ type: "settings", open: true });
     press("Escape");
@@ -159,7 +162,7 @@ describe("inside the TV app", () => {
   });
 
   it("lets the TV sleep until someone asks for the screen to stay on", () => {
-    const messages = startTvApp();
+    const messages = asTvApp();
     openSettings();
     expect(wakeLock).toHaveBeenLastCalledWith(false);
     expect(messages()).toContainEqual({ type: "keep-awake", on: false });
@@ -170,14 +173,14 @@ describe("inside the TV app", () => {
   });
 
   it("hides the full screen button", () => {
-    startTvApp();
+    asTvApp();
     openSettings();
     goInto("Display");
     expect(screen.queryByText(/fullscreen/i)).toBeNull();
   });
 
   it("sends people to a phone to change how they sign in", () => {
-    startTvApp();
+    asTvApp();
     openSettings();
     goInto("Account");
     expect(screen.queryByRole("link", { name: "Your profile" })).toBeNull();
@@ -188,4 +191,26 @@ describe("inside the TV app", () => {
 it("keeps a browser display on, as before", () => {
   render(<SignageDashboard />, { wrapper: Providers });
   expect(wakeLock).toHaveBeenLastCalledWith(true);
+});
+
+describe("settings in a browser", () => {
+  it("leads to the sign-in sections of the profile", () => {
+    openSettings();
+    for (let i = 0; i < 3; i += 1) press("ArrowDown");
+    expect(focused()).toBe(
+      screen.getByRole("link", { name: "Two-step sign-in" }),
+    );
+    expect(focused()).toHaveAttribute("href", "/profile#two-step");
+    // Going past a link leaves the section that shows alone.
+    expect(screen.getByRole("heading", { name: "Weather" })).toBeVisible();
+    press("ArrowDown");
+    press("ArrowDown");
+    expect(focused()).toHaveTextContent("Help and more");
+    expect(screen.getByRole("link", { name: "Guides" })).toBeVisible();
+  });
+
+  it("opens on the section a link asks for", () => {
+    expect(settingsSectionFrom("weather")).toBe("weather");
+    expect(settingsSectionFrom("1")).toBe("theme");
+  });
 });

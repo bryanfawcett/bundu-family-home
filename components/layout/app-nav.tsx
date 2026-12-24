@@ -20,7 +20,11 @@ const SECTIONS: BottomNavItem[] = [
 ];
 
 /** The bar at the bottom of every signed-in page on a phone. Never on a TV. */
-export function AppNav(props: { className?: string; dark?: boolean }) {
+export function AppNav(props: {
+  className?: string;
+  dark?: boolean;
+  current?: string;
+}) {
   if (useTvApp()) return null;
   return <MziziBottomNav items={SECTIONS} {...props} />;
 }
