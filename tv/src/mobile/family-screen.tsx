@@ -405,9 +405,9 @@ export function FamilyScreen({
       {room && failed && (
         <View
           accessibilityLiveRegion="polite"
-          style={[styles.stale, { backgroundColor: colours.warning }]}
+          style={[styles.stale, { backgroundColor: colours.open }]}
         >
-          <Words style={[styles.centre, { color: colours.onWarning }]}>
+          <Words style={styles.centre}>
             Can&apos;t reach the family right now. These are the last messages
             this device saw.
           </Words>

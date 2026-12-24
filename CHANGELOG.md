@@ -4,6 +4,9 @@
 
 ### Added
 
+- An app for Android phones and tablets, iPhone and iPad, in the same project and
+  store listings as the TV apps. It has the family home, chat, board, people, themes
+  and settings on its own screens. Calls and the profile page open in the browser.
 - Apple TV follows the sun too: every scene and the screen saver show dawn, day, dusk
   or night where the TV is. Its weather settings list the country's biggest towns to
   pick with the remote, and typing a name offers every match.

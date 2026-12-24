@@ -8,12 +8,9 @@ import { mzizi } from "../colors";
  */
 const dark = {
   ...mzizi,
-  onDestructive: "#0e0d0c",
-  /** Behind the person's own messages, and the safety advice. */
+  /** Behind the person's own messages, and the safety advice, as on the website. */
   mine: "#2a1f3d",
   mineBorder: "#4f3f6e",
-  warning: "#33270a",
-  onWarning: "#f7dd9a",
 };
 export type Colours = typeof dark;
 
@@ -26,14 +23,11 @@ const light: Colours = {
   primary: "#4b0082",
   onPrimary: "#ffffff",
   destructive: "#98201a",
-  onDestructive: "#ffffff",
   border: "#e7e5e0",
   controlBorder: "#787774",
   ring: "#0047ab",
   mine: "#ede9fe",
   mineBorder: "#ddd6fe",
-  warning: "#fffbeb",
-  onWarning: "#92400e",
 };
 
 const ColoursContext = createContext(light);
