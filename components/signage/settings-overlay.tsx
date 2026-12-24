@@ -1,16 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  X,
+  CircleUser,
+  CloudSun,
+  Info,
   LogOut,
   Maximize,
   Monitor,
-  MapPin,
   Palette,
   ShieldCheck,
   TrendingUp,
+  X,
 } from "lucide-react";
+import {
+  MziziSettingsPage,
+  type SettingSection,
+} from "@/components/ui/mzizi-settings-page";
+import {
+  ActionRow,
+  BUTTON,
+  ChoicePills,
+  INPUT,
+  SettingsCard,
+  SettingsRows,
+  ToggleRow,
+} from "@/components/ui/settings-parts";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
@@ -26,78 +41,184 @@ const WIDGET_LABELS: Record<string, string> = {
   news: "News Headlines",
 };
 
-const FOCUS =
-  "outline-none focus:ring-4 focus:ring-purple-300 focus:ring-offset-2 focus:ring-offset-stone-950";
-const PILL = `flex min-h-12 items-center gap-3 rounded-full bg-stone-800 px-5 text-left text-base text-stone-50 hover:bg-stone-700 ${FOCUS}`;
-const CHOSEN = "bg-stone-50 font-semibold text-stone-950 hover:bg-stone-200";
+const SECTIONS = [
+  { id: "theme", label: "Theme", icon: Palette },
+  { id: "display", label: "Display", icon: Monitor },
+  { id: "weather", label: "Weather", icon: CloudSun },
+  { id: "account", label: "Account", icon: CircleUser },
+  { id: "more", label: "More", icon: Info },
+] as const satisfies SettingSection<string>[];
 
-function Switch({
-  checked,
-  onChange,
-  children,
-}: {
-  checked: boolean;
-  onChange: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={onChange}
-      data-remote-row
-      className={cn(PILL, "w-full justify-between")}
-    >
-      {children}
-      <span aria-hidden="true" className="font-semibold text-stone-300">
-        {checked ? "On" : "Off"}
-      </span>
-    </button>
-  );
-}
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 interface SettingsOverlayProps {
   onClose: () => void;
-  /** Makes the panel larger on screens that report more pixels. */
+  /** Makes the page larger on screens that report more pixels. */
   scale?: number;
 }
 
 export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
-  const store = useSignageStore();
   const tvApp = useTvApp();
+  const [section, setSection] = useState<SectionId>("theme");
+  const pageRef = useRef<HTMLDivElement>(null);
+  useRemoteNavigation(pageRef);
+
+  useEffect(() => {
+    pageRef.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
+  }, []);
+
+  return (
+    <div
+      ref={pageRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      // A bright page would light up a dark living room.
+      data-mode={tvApp ? "dark" : undefined}
+      className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background"
+    >
+      <div style={{ zoom: scale }}>
+        <MziziSettingsPage
+          title="Settings"
+          titleId="settings-title"
+          sections={[...SECTIONS]}
+          activeSection={section}
+          onSectionChange={setSection}
+          action={
+            <button
+              type="button"
+              data-remote-row
+              onClick={onClose}
+              className={BUTTON.outline}
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+              Close
+            </button>
+          }
+        >
+          {section === "theme" && <ThemeSettings tvApp={tvApp} />}
+          {section === "display" && <DisplaySettings tvApp={tvApp} />}
+          {section === "weather" && <WeatherSettings />}
+          {section === "account" && <AccountSettings tvApp={tvApp} />}
+          {section === "more" && <MoreSettings tvApp={tvApp} />}
+        </MziziSettingsPage>
+      </div>
+    </div>
+  );
+}
+
+function ThemeSettings({ tvApp }: { tvApp: boolean }) {
+  const theme = useSignageStore((s) => s.theme);
+  const setTheme = useSignageStore((s) => s.setTheme);
   const { data: uploaded = [] } = useFamilyThemes();
   const themes: { id: ThemeId; name: string }[] = [
     ...THEMES,
-    ...uploaded.map(({ id, theme }) => ({
+    ...uploaded.map(({ id, theme: { name } }) => ({
       id: familyThemeId(id),
-      name: theme.name,
+      name,
     })),
   ];
-  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
-  const [locationInput, setLocationInput] = useState(
-    store.weatherLocation?.name || "",
+  return (
+    <SettingsCard
+      title="Theme"
+      description={
+        // A TV has no files to choose from, so it only says where to go.
+        tvApp
+          ? "Changes how the family home looks on this TV. To add your own, open home.bundu.family/themes on a phone or computer."
+          : "Changes how the family home looks on this screen."
+      }
+    >
+      <ChoicePills options={themes} value={theme} onChange={setTheme} />
+      {!tvApp && (
+        <SettingsRows>
+          <ActionRow icon={Palette} label="Add your own theme" href="/themes" />
+        </SettingsRows>
+      )}
+    </SettingsCard>
   );
-  const [locationStatus, setLocationStatus] = useState("");
-  const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useRemoteNavigation(panelRef);
+}
 
-  useEffect(() => closeRef.current?.focus(), []);
+function DisplaySettings({ tvApp }: { tvApp: boolean }) {
+  const store = useSignageStore();
+  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
+  // The TV app lets the TV sleep unless the family asks it not to; a browser
+  // display has always stayed on.
+  const keepScreenOn = store.keepScreenOn ?? !tvApp;
+  const screenSaver = store.screenSaver ?? tvApp;
+  const widgets = Object.keys(store.widgetVisibility) as Array<
+    keyof typeof store.widgetVisibility
+  >;
+  return (
+    <>
+      <SettingsCard title="Clock format">
+        <ChoicePills
+          options={[
+            { id: "12h", name: "12h" },
+            { id: "24h", name: "24h" },
+          ]}
+          value={store.clockFormat}
+          onChange={store.setClockFormat}
+        />
+      </SettingsCard>
 
-  const handleSetLocation = async () => {
-    setLocationStatus("");
-    if (!locationInput.trim()) {
-      store.setWeatherLocation(null);
+      <SettingsCard title="Widgets">
+        <SettingsRows>
+          {widgets.map((widget) => (
+            <ToggleRow
+              key={widget}
+              label={WIDGET_LABELS[widget]}
+              checked={store.widgetVisibility[widget]}
+              onChange={() => store.toggleWidget(widget)}
+            />
+          ))}
+        </SettingsRows>
+      </SettingsCard>
+
+      <SettingsCard title="Screen">
+        <SettingsRows>
+          <ToggleRow
+            label="Screen saver"
+            checked={screenSaver}
+            onChange={() => store.setScreenSaver(!screenSaver)}
+          />
+          <ToggleRow
+            label="Keep the screen on"
+            checked={keepScreenOn}
+            onChange={() => store.setKeepScreenOn(!keepScreenOn)}
+          />
+          {/* The TV app always fills the screen. */}
+          {!tvApp && (
+            <ActionRow
+              icon={Maximize}
+              label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+              onSelect={toggleFullscreen}
+            />
+          )}
+        </SettingsRows>
+      </SettingsCard>
+    </>
+  );
+}
+
+function WeatherSettings() {
+  const location = useSignageStore((s) => s.weatherLocation);
+  const setLocation = useSignageStore((s) => s.setWeatherLocation);
+  const [place, setPlace] = useState(location?.name || "");
+  const [status, setStatus] = useState("");
+
+  const findPlace = async () => {
+    setStatus("");
+    if (!place.trim()) {
+      setLocation(null);
       return;
     }
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(locationInput)}&format=json&limit=1`,
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=json&limit=1`,
       );
       const results = await res.json();
       if (results.length > 0) {
-        store.setWeatherLocation({
+        setLocation({
           lat: parseFloat(results[0].lat),
           lon: parseFloat(results[0].lon),
           name: results[0].display_name.split(",")[0],
@@ -105,242 +226,118 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
           source: "manual",
         });
       } else {
-        setLocationStatus("No place found with that name.");
+        setStatus("No place found with that name.");
       }
     } catch {
-      setLocationStatus("Couldn't look that up. Try again.");
+      setStatus("Couldn't look that up. Try again.");
     }
   };
 
+  return (
+    <SettingsCard
+      title="Weather"
+      description={
+        location
+          ? `Now showing the weather for ${location.name}.`
+          : "Your place is found for you, or you can type it."
+      }
+    >
+      <form
+        className="space-y-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void findPlace();
+        }}
+      >
+        <label htmlFor="weather-location" className="block font-medium">
+          Weather location
+        </label>
+        <div data-remote-row className="flex gap-3">
+          <input
+            id="weather-location"
+            type="text"
+            value={place}
+            onChange={(e) => setPlace(e.target.value)}
+            placeholder="Town or city"
+            className={cn(INPUT, "flex-1")}
+          />
+          <button type="submit" className={BUTTON.primary}>
+            Set
+          </button>
+        </div>
+        <div role="status">{status}</div>
+      </form>
+    </SettingsCard>
+  );
+}
+
+function AccountSettings({ tvApp }: { tvApp: boolean }) {
   const handleSignOut = async () => {
     const response = await fetch("/api/auth/sign-out", { method: "POST" });
     if (response.ok) window.location.replace("/sign-in");
   };
-
-  // The TV app lets the TV sleep unless the family asks it not to; a browser
-  // display has always stayed on.
-  const keepScreenOn = store.keepScreenOn ?? !tvApp;
-  const screenSaver = store.screenSaver ?? tvApp;
-
   return (
-    <div className="pointer-events-auto absolute inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+    <SettingsCard
+      title="Account"
+      description={
+        // The whole room shares the account signed in on a TV.
+        tvApp
+          ? "To change how you sign in, open home.bundu.family/profile on a phone or computer."
+          : "See how you sign in, turn two-step sign-in on or off, and remove passkeys."
+      }
+    >
+      <SettingsRows>
+        {!tvApp && (
+          <ActionRow icon={CircleUser} label="Your profile" href="/profile" />
+        )}
+        <ActionRow
+          icon={LogOut}
+          label="Sign out of this family"
+          destructive
+          onSelect={() => void handleSignOut()}
+        />
+      </SettingsRows>
+    </SettingsCard>
+  );
+}
 
-      {/* Panel */}
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-title"
-        style={{ zoom: scale }}
-        className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-stone-950 px-12 py-8 text-stone-50"
-      >
-        <div
-          data-remote-row
-          className="mb-6 flex items-center justify-between gap-4"
-        >
-          <div className="flex items-center gap-3">
-            <Monitor className="h-6 w-6 text-purple-300" aria-hidden="true" />
-            <h2 id="settings-title" className="text-xl font-semibold">
-              Settings
-            </h2>
-          </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            className={PILL}
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-            Close
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          {/* Theme */}
-          <div role="group" aria-labelledby="theme">
-            <div id="theme" className="mb-2 text-base text-stone-300">
-              Theme
-            </div>
-            <div data-remote-row className="flex flex-wrap gap-3">
-              {themes.map(({ id, name }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={store.theme === id}
-                  onClick={() => store.setTheme(id)}
-                  className={cn(PILL, store.theme === id && CHOSEN)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-            {/* A TV has no files to choose from, so it only says where to go. */}
-            {tvApp ? (
-              <p className="mt-3 text-base text-stone-300">
-                To add your own, open home.bundu.family/themes on a phone or
-                computer.
-              </p>
-            ) : (
-              <a
-                href="/themes"
-                data-remote-row
-                className={cn(PILL, "mt-3 w-full")}
-              >
-                <Palette className="h-5 w-5" aria-hidden="true" />
-                Add your own theme
-              </a>
-            )}
-          </div>
-
-          {/* Clock Format */}
-          <div role="group" aria-labelledby="clock-format">
-            <div id="clock-format" className="mb-2 text-base text-stone-300">
-              Clock format
-            </div>
-            <div data-remote-row className="flex gap-3">
-              {(["12h", "24h"] as const).map((fmt) => (
-                <button
-                  key={fmt}
-                  type="button"
-                  aria-pressed={store.clockFormat === fmt}
-                  onClick={() => store.setClockFormat(fmt)}
-                  className={cn(PILL, store.clockFormat === fmt && CHOSEN)}
-                >
-                  {fmt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Widget Visibility */}
-          <div role="group" aria-labelledby="widgets">
-            <div id="widgets" className="mb-2 text-base text-stone-300">
-              Widgets
-            </div>
-            <div className="flex flex-col gap-3">
-              {(
-                Object.keys(store.widgetVisibility) as Array<
-                  keyof typeof store.widgetVisibility
-                >
-              ).map((widget) => (
-                <Switch
-                  key={widget}
-                  checked={store.widgetVisibility[widget]}
-                  onChange={() => store.toggleWidget(widget)}
-                >
-                  {WIDGET_LABELS[widget]}
-                </Switch>
-              ))}
-            </div>
-          </div>
-
-          {/* Weather Location */}
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleSetLocation();
-            }}
-          >
-            <label
-              htmlFor="weather-location"
-              className="mb-2 block text-base text-stone-300"
-            >
-              <MapPin className="mr-1 inline h-4 w-4" aria-hidden="true" />
-              Weather location
-            </label>
-            <div data-remote-row className="flex gap-3">
-              <input
-                id="weather-location"
-                type="text"
-                value={locationInput}
-                onChange={(e) => setLocationInput(e.target.value)}
-                placeholder="Enter city name..."
-                className={`min-h-12 min-w-0 flex-1 rounded-lg bg-stone-800 px-4 text-base text-stone-50 placeholder-stone-300 ${FOCUS}`}
-              />
-              <button type="submit" className={PILL}>
-                Set
-              </button>
-            </div>
-            <div role="status" className="text-base text-stone-50">
-              {locationStatus}
-            </div>
-            {store.weatherLocation && (
-              <div className="mt-2 text-base text-stone-300">
-                Current: {store.weatherLocation.name}
-              </div>
-            )}
-          </form>
-
-          <div className="flex flex-col gap-3">
-            <Switch
-              checked={screenSaver}
-              onChange={() => store.setScreenSaver(!screenSaver)}
-            >
-              Screen saver
-            </Switch>
-
-            <Switch
-              checked={keepScreenOn}
-              onChange={() => store.setKeepScreenOn(!keepScreenOn)}
-            >
-              Keep the screen on
-            </Switch>
-
-            {/* The TV app always fills the screen. */}
-            {!tvApp && (
-              <button
-                type="button"
-                data-remote-row
-                onClick={toggleFullscreen}
-                className={cn(PILL, "w-full")}
-              >
-                <Maximize className="h-5 w-5" aria-hidden="true" />
-                {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
-              </button>
-            )}
-
-            <a href="/stocks" data-remote-row className={cn(PILL, "w-full")}>
-              <TrendingUp className="h-5 w-5" aria-hidden="true" />
-              Stocks and exchange rates
-            </a>
-
-            <a href="/privacy" data-remote-row className={cn(PILL, "w-full")}>
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              Privacy policy
-            </a>
-
-            <button
-              type="button"
-              data-remote-row
-              onClick={handleSignOut}
-              className={cn(PILL, "w-full")}
-            >
-              <LogOut className="h-5 w-5" aria-hidden="true" />
-              Sign out of this family
-            </button>
-          </div>
-
-          {!tvApp && (
-            <div className="border-t border-stone-700 pt-4 text-base text-stone-300">
-              <div className="mb-1">Keyboard shortcuts:</div>
-              {[
-                ["F", "Fullscreen"],
-                ["S", "Settings"],
-                ["Esc", "Close"],
-              ].map(([key, action]) => (
-                <div key={key}>
-                  <kbd className="rounded bg-stone-800 px-1 font-mono">
+function MoreSettings({ tvApp }: { tvApp: boolean }) {
+  return (
+    <>
+      <SettingsCard title="More">
+        <SettingsRows>
+          <ActionRow
+            icon={TrendingUp}
+            label="Stocks and exchange rates"
+            href="/stocks"
+          />
+          <ActionRow
+            icon={ShieldCheck}
+            label="Privacy policy"
+            href="/privacy"
+          />
+        </SettingsRows>
+      </SettingsCard>
+      {!tvApp && (
+        <SettingsCard title="Keyboard shortcuts">
+          <dl className="space-y-2">
+            {[
+              ["F", "Fullscreen"],
+              ["S", "Settings"],
+              ["Esc", "Close"],
+            ].map(([key, action]) => (
+              <div key={key} className="flex gap-3">
+                <dt className="w-12">
+                  <kbd className="rounded bg-muted px-2 py-1 font-mono">
                     {key}
-                  </kbd>{" "}
-                  {action}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+                  </kbd>
+                </dt>
+                <dd>{action}</dd>
+              </div>
+            ))}
+          </dl>
+        </SettingsCard>
+      )}
+    </>
   );
 }

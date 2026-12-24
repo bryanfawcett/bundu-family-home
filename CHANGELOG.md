@@ -6,6 +6,15 @@
 
 - The family campfire on Apple TV: who is around it, and the latest chat and notices
   as they arrive. People write on a phone or tablet. It has a switch in settings.
+- A profile page at `/profile`, opened from settings on phones, tablets and
+  computers. Each person sees how they sign in, turns two-step sign-in on or off, and
+  removes passkeys. Changes need a code sent to their email. It uses the person's own
+  sign-in, so the app still holds no WorkOS key. The guide says what to do when
+  someone is locked out.
+- Settings now use Mzizi's standard settings page, and the profile its standard
+  profile page, in Mzizi's own colours whatever theme the display has. Settings fill
+  the screen in five sections: Theme, Display, Weather, Account and More. With a
+  remote, up and down move through the sections, and right goes into one.
 - A new app icon: a homestead under a baobab at sunset. It is on both TV apps, and
   the website now has it in browser tabs and on phone and tablet home screens.
 - A screen saver. When nobody has touched a TV for four minutes, the family home
