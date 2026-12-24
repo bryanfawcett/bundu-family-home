@@ -7,7 +7,9 @@ import type {
 /**
  * A made-up call room for sample builds. It is on the phone itself, and sends
  * the person's own picture and sound back as a cousin's, through the same
- * connections as a real call.
+ * connections as a real call. On Android the cousin stays black once the camera
+ * has been off: sending a received picture on stalls there. A real call never
+ * does that, and what this phone sends does arrive again.
  */
 export function openSampleCall(): WebSocket {
   const listeners: Record<string, ((event: { data?: string }) => void)[]> = {};
@@ -60,15 +62,6 @@ export function openSampleCall(): WebSocket {
           sdp: message.sdp,
         });
         await incoming.setLocalDescription();
-        // TEMPORARY-CHECK
-        setInterval(async () => {
-          for (const [name, pc] of [["in", incoming], ["relay", outgoing]] as const) {
-            if (!pc || pc.connectionState === "closed") continue;
-            for (const s of [...(await pc.getStats()).values()] as Record<string, unknown>[])
-              if (String(s.type).endsWith("-rtp") && s.kind === "video")
-                console.log("CHECK", name, s.type, s.framesReceived, s.framesDecoded, s.framesEncoded, s.framesSent, s.packetsReceived, s.pliCount);
-          }
-        }, 2000);
         await settled();
         answer({
           type: "publish-answer",

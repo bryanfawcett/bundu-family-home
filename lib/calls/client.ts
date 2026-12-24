@@ -326,18 +326,6 @@ export class CallClient {
     });
     preferVp8(video);
     this.camera = video.sender;
-    // TEMPORARY-CHECK
-    const watch = setInterval(async () => {
-      if (pc !== this.sending) return clearInterval(watch);
-      const all = [...(await pc.getStats()).values()] as Record<string, unknown>[];
-      for (const s of all) {
-        if (s.type === "outbound-rtp" && s.kind === "video")
-          console.log("CHECK out", s.rid, s.active, s.framesEncoded, s.framesSent, s.qualityLimitationReason, s.encoderImplementation, s.targetBitrate, s.pliCount);
-        if (s.type === "media-source" && s.kind === "video")
-          console.log("CHECK source", s.frames, s.width, s.height, s.trackIdentifier);
-      }
-      console.log("CHECK track", video.sender.track?.id, video.direction, video.currentDirection);
-    }, 2000);
     await pc.setLocalDescription();
     await routesFound(pc);
     if (pc !== this.sending) return;
