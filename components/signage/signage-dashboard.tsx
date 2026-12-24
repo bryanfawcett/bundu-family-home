@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Settings } from "lucide-react";
+import { MessageCircle, Settings } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
+import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
+import { MESSAGES_PATH } from "@/lib/family/messages";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { WidgetOverlay } from "./widget-overlay";
 import { SettingsOverlay } from "./settings-overlay";
@@ -17,6 +19,9 @@ import { detectSignageLocation } from "@/lib/signage/detect-location";
 // Using a higher base to make text larger on all screens
 const BASE_WIDTH = 1280;
 
+const PILL =
+  "flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-purple-300";
+
 export function SignageDashboard() {
   const { toggle: toggleFullscreen } = useFullscreen();
   const setWeatherLocation = useSignageStore((s) => s.setWeatherLocation);
@@ -26,6 +31,7 @@ export function SignageDashboard() {
   const keepScreenOn = useSignageStore((s) => s.keepScreenOn) ?? !tvApp;
   useWakeLock(keepScreenOn);
 
+  const displayRef = useRef<HTMLDivElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [idle, setIdle] = useState(false);
@@ -126,12 +132,16 @@ export function SignageDashboard() {
         setShowSettings(false);
       } else if (e.key === "Enter" || e.key.startsWith("Arrow")) {
         // Whatever took the focus away, a remote must never be left with none.
-        if (document.activeElement !== document.body) return;
+        if (document.activeElement !== document.body) {
+          if (showSettings || !displayRef.current) return;
+          if (moveFocus(displayRef.current, e.key)) e.preventDefault();
+          return;
+        }
         settingsButtonRef.current?.focus();
         if (e.key === "Enter") setShowSettings(true);
       }
     },
-    [toggleFullscreen],
+    [toggleFullscreen, showSettings],
   );
 
   useEffect(() => {
@@ -146,6 +156,11 @@ export function SignageDashboard() {
     // The app's Back button closes settings first, and leaves only after that.
     tellTvApp({ type: "settings", open: showSettings });
   }, [showSettings]);
+
+  // Left alone, OK goes back to opening settings, and no ring stays on screen.
+  useEffect(() => {
+    if (idle && !showSettings) settingsButtonRef.current?.focus();
+  }, [idle, showSettings]);
 
   useEffect(() => {
     // Until the TV app is detected, keepScreenOn still holds a browser's default.
@@ -165,6 +180,7 @@ export function SignageDashboard() {
 
       {/* Scale the widget overlay for high-res displays */}
       <div
+        ref={displayRef}
         className="absolute inset-0 origin-top-left"
         style={{
           transform: `scale(${scale})`,
@@ -173,15 +189,24 @@ export function SignageDashboard() {
         }}
       >
         <WidgetOverlay tvApp={tvApp} />
-        <button
-          ref={settingsButtonRef}
-          type="button"
-          onClick={() => setShowSettings(true)}
-          className={`absolute bottom-9 left-1/2 z-20 flex min-h-12 -translate-x-1/2 items-center gap-3 rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none transition-opacity focus:ring-4 focus:ring-purple-300 ${idle || showSettings ? "opacity-0" : ""}`}
+        <div
+          data-remote-row
+          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
         >
-          <Settings className="h-5 w-5" aria-hidden="true" />
-          {tvApp ? "Press OK for settings" : "Settings"}
-        </button>
+          <button
+            ref={settingsButtonRef}
+            type="button"
+            onClick={() => setShowSettings(true)}
+            className={PILL}
+          >
+            <Settings className="h-5 w-5" aria-hidden="true" />
+            {tvApp ? "Press OK for settings" : "Settings"}
+          </button>
+          <a href={MESSAGES_PATH} className={PILL}>
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            Family messages
+          </a>
+        </div>
       </div>
 
       {/* Settings overlay */}

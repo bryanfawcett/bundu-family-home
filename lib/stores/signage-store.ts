@@ -11,6 +11,7 @@ export interface WidgetVisibility {
   clock: boolean;
   rates: boolean;
   news: boolean;
+  messages: boolean;
 }
 
 type WeatherLocation = SignageLocation;
@@ -40,6 +41,7 @@ const DEFAULT_SETTINGS: SignageSettings = {
     clock: true,
     rates: true,
     news: true,
+    messages: true,
   },
   weatherLocation: null,
   keepScreenOn: null,
@@ -100,6 +102,18 @@ export const useSignageStore = create<SignageState>()(
       // v7: run the migration once more to drop a saved London fallback.
       version: 7,
       migrate: (persisted) => migrateSignageSettings(persisted),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<SignageSettings> | undefined;
+        return {
+          ...current,
+          ...saved,
+          // A widget added since the settings were saved starts switched on.
+          widgetVisibility: {
+            ...current.widgetVisibility,
+            ...saved?.widgetVisibility,
+          },
+        };
+      },
       partialize: (state) => ({
         clockFormat: state.clockFormat,
         widgetVisibility: state.widgetVisibility,

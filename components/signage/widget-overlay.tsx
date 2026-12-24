@@ -5,6 +5,7 @@ import { ClockWidget } from "./widgets/clock-widget";
 import { WeatherWidget } from "./widgets/weather-widget";
 import { StockTickerWidget } from "./widgets/stock-ticker-widget";
 import { NewsWidget } from "./widgets/news-widget";
+import { MessagesWidget } from "./widgets/messages-widget";
 import { ExchangeRatesWidget } from "./widgets/exchange-rates-widget";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
@@ -28,6 +29,13 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
               </ComponentErrorBoundary>
             )}
           </div>
+          {visibility.messages && (
+            <div className="shrink-0">
+              <ComponentErrorBoundary name="Messages">
+                <MessagesWidget />
+              </ComponentErrorBoundary>
+            </div>
+          )}
         </div>
 
         {/* Center column: News, several headlines rotating ZW / US / SG */}

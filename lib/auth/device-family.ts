@@ -1,3 +1,5 @@
+import { forgetLocalCopy } from "@/lib/family/local-copy";
+
 const FAMILY_KEY = "bundu-family-id";
 
 /**
@@ -7,7 +9,10 @@ const FAMILY_KEY = "bundu-family-id";
 export function rememberFamily(familyId: string) {
   try {
     const previous = localStorage.getItem(FAMILY_KEY);
-    if (previous && previous !== familyId) localStorage.clear();
+    if (previous && previous !== familyId) {
+      localStorage.clear();
+      void forgetLocalCopy();
+    }
     localStorage.setItem(FAMILY_KEY, familyId);
   } catch {
     // Storage is blocked, so there is nothing to carry over either.

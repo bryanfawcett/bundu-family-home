@@ -12,6 +12,8 @@ import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 const USER_MANAGEMENT = "https://api.workos.com/user_management";
 const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const TIMEOUT_MS = 10_000;
+/** The WorkOS role of a family's parents. Everyone else is a plain member. */
+const GUARDIAN_ROLE = "guardian";
 
 export interface AuthConfig {
   clientId: string;
@@ -21,6 +23,8 @@ export interface AuthConfig {
 export interface FamilySession {
   userId: string;
   organizationId: string;
+  /** A parent, who may also remove what others wrote. */
+  isGuardian: boolean;
 }
 
 export interface Tokens {
@@ -160,7 +164,12 @@ export async function verifyAccessToken(
     ) {
       return null;
     }
-    return { userId: payload.sub, organizationId };
+    const roles = Array.isArray(payload.roles) ? payload.roles : [];
+    return {
+      userId: payload.sub,
+      organizationId,
+      isGuardian: [payload.role, ...roles].includes(GUARDIAN_ROLE),
+    };
   } catch (error) {
     if (TOKEN_ERRORS.some((TokenError) => error instanceof TokenError)) {
       return null;

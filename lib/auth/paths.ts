@@ -11,6 +11,9 @@ const PUBLIC_PATHS = [
   "/api/cron",
   "/api/prices/fetch",
   "/api/health",
+  // Browsers fetch what an installed app needs without the sign-in cookies.
+  "/manifest.webmanifest",
+  "/icons",
 ];
 
 export function isPublicPath(pathname: string): boolean {

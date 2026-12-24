@@ -26,7 +26,7 @@ describe("Signage Store", () => {
     it("should only have widgets the display still renders", () => {
       expect(
         Object.keys(useSignageStore.getState().widgetVisibility).sort(),
-      ).toEqual(["clock", "news", "rates", "stocks", "weather"]);
+      ).toEqual(["clock", "messages", "news", "rates", "stocks", "weather"]);
     });
 
     it("should toggle a widget off and on", () => {
@@ -137,6 +137,7 @@ describe("Signage Store", () => {
           clock: true,
           rates: false,
           news: true,
+          messages: true,
         },
       });
     });
@@ -152,9 +153,24 @@ describe("Signage Store", () => {
           clock: true,
           rates: true,
           news: true,
+          messages: true,
         },
       });
     });
+  });
+
+  it("keeps saved choices and switches on a widget added since", async () => {
+    localStorage.setItem(
+      "bundu-signage-settings",
+      JSON.stringify({
+        version: 7,
+        state: { clockFormat: "24h", widgetVisibility: { news: false } },
+      }),
+    );
+    await useSignageStore.persist.rehydrate();
+    const { clockFormat, widgetVisibility } = useSignageStore.getState();
+    expect(clockFormat).toBe("24h");
+    expect(widgetVisibility).toMatchObject({ news: false, messages: true });
   });
 
   describe("location persistence", () => {

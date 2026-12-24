@@ -13,6 +13,7 @@ import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
+import { signOut } from "@/lib/auth/sign-out";
 import { cn } from "@/lib/utils";
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -21,6 +22,7 @@ const WIDGET_LABELS: Record<string, string> = {
   clock: "Clock",
   rates: "Exchange Rates",
   news: "News Headlines",
+  messages: "Family Messages",
 };
 
 const FOCUS =
@@ -98,11 +100,6 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
     } catch {
       setLocationStatus("Couldn't look that up. Try again.");
     }
-  };
-
-  const handleSignOut = async () => {
-    const response = await fetch("/api/auth/sign-out", { method: "POST" });
-    if (response.ok) window.location.replace("/sign-in");
   };
 
   // The TV app lets the TV sleep unless the family asks it not to; a browser
@@ -257,7 +254,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
             <button
               type="button"
               data-remote-row
-              onClick={handleSignOut}
+              onClick={signOut}
               className={cn(PILL, "w-full")}
             >
               <LogOut className="h-5 w-5" aria-hidden="true" />
