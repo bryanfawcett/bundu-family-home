@@ -153,16 +153,32 @@ it("tells someone who is waiting what happens next", async () => {
     "href",
     "/help/family-messages",
   );
-  expect(screen.queryByText(/signed in as a parent/)).toBeNull();
 });
 
-it("offers a parent who is kept waiting another try", async () => {
-  room.me = { ...room.me, joined: false, isWaiting: true };
+it("says why a family can't open, and still who is signed in", async () => {
+  const answer = global.fetch;
+  global.fetch = jest.fn(async (url: string, init?: RequestInit) =>
+    url.startsWith("/api/family/messages")
+      ? {
+          ok: false,
+          status: 503,
+          json: async () => ({ error: "The fault is in the app" }),
+        }
+      : answer(url, init),
+  ) as unknown as typeof fetch;
   status.isParent = true;
-  open();
-  expect(
-    await screen.findByRole("button", { name: "Sign out and try again" }),
-  ).toBeVisible();
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <FamilyMessages />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText("The fault is in the app")).toBeVisible();
+  expect(await screen.findByText("Parent")).toBeVisible();
+  expect(screen.queryByText("A parent goes first")).toBeNull();
 });
 
 it("has the way to every other page at the bottom, but not on a TV", async () => {

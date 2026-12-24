@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { BookOpen, Check, CircleUser, LogOut } from "lucide-react";
 import {
   ActionRow,
-  BUTTON,
   SettingsCard,
   SettingsRows,
 } from "@/components/ui/settings-parts";
@@ -146,19 +145,10 @@ export function WaitingForParent() {
           </Step>
         </ol>
         {status?.isParent && (
-          <div className="mzizi-page space-y-4 rounded-[14px] border border-control-border bg-card p-5">
-            <p>
-              You are signed in as a parent, so the family should open for you.
-              If this page stays, sign out and sign in again.
-            </p>
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className={BUTTON.primary}
-            >
-              Sign out and try again
-            </button>
-          </div>
+          <p className="mzizi-page rounded-[14px] border border-control-border bg-card p-5">
+            You are a parent too. The parent who first opened this family has to
+            come in before you.
+          </p>
         )}
         <FamilyStatusCards />
       </div>

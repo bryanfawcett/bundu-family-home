@@ -90,7 +90,10 @@ export function FamilyMessages() {
   const tvApp = useTvApp();
   const [tab, setTab] = useState<Tab>("chat");
   const [chatLimit, setChatLimit] = useState(CHAT_PAGE);
-  const { data: room, isError } = useFamilyRoom(chatLimit);
+  const { data: room, isError, error } = useFamilyRoom(chatLimit);
+
+  // Nothing of the family's to show, and a reason why.
+  const stuck = isError && !room?.me.joined;
 
   if (tvApp) return <TvMessages room={room} isError={isError} />;
 
@@ -125,17 +128,22 @@ export function FamilyMessages() {
         )}
       </header>
       <main id="main-content" className="flex min-h-0 flex-1 flex-col">
-        {room && isError && (
+        {room && !stuck && isError && (
           <p role="status" className="bg-warning-bg p-3 text-center text-base">
             Can&apos;t reach the family right now. These are the last messages
             this device saw.
           </p>
         )}
-        {!room ? (
+        {stuck ? (
+          <div className="overflow-y-auto">
+            <div className="mx-auto max-w-lg space-y-6 p-6 text-lg leading-normal">
+              <p role="status">{error.message}</p>
+              <FamilyStatusCards />
+            </div>
+          </div>
+        ) : !room ? (
           <p role="status" className="p-8 text-center text-lg">
-            {isError
-              ? "Can't load your family's messages. Trying again soon."
-              : "Getting your family's messages"}
+            Getting your family&apos;s messages
           </p>
         ) : room.me.isWaiting ? (
           <WaitingForParent />
