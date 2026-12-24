@@ -72,6 +72,8 @@
 
 ### Changed
 
+- A merged change to the TV app releases it by itself: it gets a version, notes on
+  GitHub, and new builds for the Google TV and Apple TV testers.
 - Share prices and exchange rates have left the family's display. They have their
   own page, `/stocks`, which opens from settings and works with a TV remote.
 - News headlines start switched off, and go off once on screens that already show
