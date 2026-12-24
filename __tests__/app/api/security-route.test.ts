@@ -6,11 +6,6 @@ let jar: Record<string, string>;
 let session: object | null;
 let workos: jest.Mock;
 
-jest.mock("next/headers", () => ({
-  cookies: async () => ({
-    get: (name: string) => (jar[name] ? { value: jar[name] } : undefined),
-  }),
-}));
 jest.mock("@/lib/auth/workos", () => ({
   ...jest.requireActual("@/lib/auth/workos"),
   getAuthConfig: () => ({ clientId: "client", familyIds: ["org_one"] }),
@@ -18,8 +13,17 @@ jest.mock("@/lib/auth/workos", () => ({
 }));
 
 const url = "https://home.example/api/security";
+const ask = (init?: { method: string; body: string }) =>
+  new NextRequest(url, {
+    ...init,
+    headers: {
+      cookie: Object.entries(jar)
+        .map((pair) => pair.join("="))
+        .join("; "),
+    },
+  });
 const post = (body: object) =>
-  POST(new NextRequest(url, { method: "POST", body: JSON.stringify(body) }));
+  POST(ask({ method: "POST", body: JSON.stringify(body) }));
 const answers = (data: object) =>
   workos.mockImplementation(async () => Response.json({ data }));
 const sent = () => {
@@ -37,7 +41,7 @@ beforeEach(() => {
 
 it("asks WorkOS nothing without a sign-in", async () => {
   session = null;
-  const get = await GET(new NextRequest(url));
+  const get = await GET(ask());
   expect([get.status, (await post({ action: "send-code" })).status]).toEqual([
     401, 401,
   ]);
@@ -55,7 +59,7 @@ it("reads with the person's own token", async () => {
     passkeys: [{ id: "p1", createdAt: "2026-01-01", lastVerifiedAt: null }],
     authenticationSettings: { mfaEnabled: true },
   });
-  const response = await GET(new NextRequest(url));
+  const response = await GET(ask());
   expect(await response.json()).toEqual({
     name: "Gogo",
     email: "gogo@example.com",
@@ -136,5 +140,5 @@ it("fails, instead of guessing, when WorkOS refuses the token", async () => {
       errors: [{ extensions: { code: "UNAUTHENTICATED" } }],
     }),
   );
-  expect((await GET(new NextRequest(url))).status).toBe(500);
+  expect((await GET(ask())).status).toBe(500);
 });

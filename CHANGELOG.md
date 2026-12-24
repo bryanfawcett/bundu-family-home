@@ -239,6 +239,9 @@
 
 ### Security
 
+- Trying to sign in over and over from one internet address is stopped for a minute, and
+  nothing sent to the app may be endless.
+- Every page that needs a sign-in now asks for it in one shared place.
 - Pages may only load what the app uses: its own scripts, pictures and fonts, the
   weather, place names and error reports. No other site can show the app inside its own
   page, and the rest of Mzizi's security headers are on every answer.

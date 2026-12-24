@@ -29,6 +29,7 @@ export const resetRooms = () => {
 };
 
 export const env = {
+  SIGN_IN_LIMIT: { limit: jest.fn(async () => ({ success: true })) },
   SERVERS_API: { fetch: serversApi },
   FAMILY_ROOM: {
     getByName(name: string) {
