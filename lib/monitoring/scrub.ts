@@ -37,6 +37,7 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
     platform: event.platform,
     level: event.level,
     release: event.release,
+    dist: event.dist,
     environment: event.environment,
     sdk: event.sdk,
     debug_meta: event.debug_meta,
