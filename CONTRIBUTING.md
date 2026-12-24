@@ -111,6 +111,9 @@ commit from the PR title (`feat:` is a minor, anything else a patch) and
 publishes the GitHub release. A major is only ever made by hand: run
 `Release` from the Actions tab with `bump: major`.
 
+The TV app has its own versions, tagged `tv-v…`, because most changes to the website
+reach the TV without an app update. See [tv/README.md](tv/README.md#releasing).
+
 ## Testing
 
 - Tests live in `__tests__/` mirroring the source structure

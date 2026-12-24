@@ -4,6 +4,8 @@
 
 ### Added
 
+- A new app icon: a homestead under a baobab at sunset. It is on both TV apps, and
+  the website now has it in browser tabs and on phone and tablet home screens.
 - A screen saver. When nobody has touched a TV for four minutes, the family home
   becomes a moving picture with the time on it, and any button brings it back. It is
   on in the TV apps and off in a browser, with a switch in settings. Android TVs that
@@ -74,6 +76,8 @@
 
 ### Changed
 
+- A merged change to the TV app releases it by itself: it gets a version, notes on
+  GitHub, and new builds for the Google TV and Apple TV testers.
 - Share prices and exchange rates have left the family's display. They have their
   own page, `/stocks`, which opens from settings and works with a TV remote.
 - News headlines start switched off, and go off once on screens that already show

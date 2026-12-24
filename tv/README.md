@@ -48,13 +48,19 @@ pnpm prebuild   # writes android/ and ios/, which are not kept in git
 
 ## Releasing
 
-Run the Expo workflow `.eas/workflows/submit-android.yml`. It builds the app from
-GitHub with the `production` profile, then sends it to the internal testing track in
-Play Console. Nothing runs it automatically. The Play Store key and the signing key
-stay in Expo.
+Merging a change to `tv/` releases it. GitHub tags the version `tv-v…`, and that tag
+starts the Expo workflow `.eas/workflows/release.yml`, which builds the apps and sends
+them to Google Play's internal testing track and to TestFlight.
 
-There is no release workflow for Apple TV yet. These profiles build it for the Apple TV
-simulator:
+- The pull request's title decides the version: `feat:` raises the middle number,
+  anything else the last. A major is made by hand, by running **Release TV app** from
+  the Actions tab with `bump: major`.
+- Expo counts the build numbers. Leave `version` in `app.json` alone.
+- The Expo project's GitHub base directory must be `tv`, or the tag starts nothing.
+
+The store keys and signing keys stay in Expo.
+
+Two more profiles build the Apple TV app for the simulator:
 
 - `preview` opens the real family home.
 - `sample` has made-up data, so every screen can be tried without a family's account.
