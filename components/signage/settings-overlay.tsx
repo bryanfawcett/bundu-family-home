@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { X, LogOut, Maximize, Monitor, MapPin } from "lucide-react";
+import {
+  X,
+  LogOut,
+  Maximize,
+  Monitor,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
@@ -59,6 +66,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
   const [locationInput, setLocationInput] = useState(
     store.weatherLocation?.name || "",
   );
+  const [locationStatus, setLocationStatus] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   useRemoteNavigation(panelRef);
@@ -66,6 +74,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
   useEffect(() => closeRef.current?.focus(), []);
 
   const handleSetLocation = async () => {
+    setLocationStatus("");
     if (!locationInput.trim()) {
       store.setWeatherLocation(null);
       return;
@@ -83,9 +92,11 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
           // Manual choices are sticky: the display never re-detects over them.
           source: "manual",
         });
+      } else {
+        setLocationStatus("No place found with that name.");
       }
     } catch {
-      // Location lookup failed silently
+      setLocationStatus("Couldn't look that up. Try again.");
     }
   };
 
@@ -207,6 +218,9 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
                 Set
               </button>
             </div>
+            <div role="status" className="text-base text-stone-50">
+              {locationStatus}
+            </div>
             {store.weatherLocation && (
               <div className="mt-2 text-base text-stone-300">
                 Current: {store.weatherLocation.name}
@@ -234,6 +248,11 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
                 {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
               </button>
             )}
+
+            <a href="/privacy" data-remote-row className={cn(PILL, "w-full")}>
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              Privacy policy
+            </a>
 
             <button
               type="button"

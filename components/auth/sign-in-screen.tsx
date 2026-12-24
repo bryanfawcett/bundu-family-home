@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { ProblemScreen } from "@/components/ui/problem-screen";
 import { rememberFamily } from "@/lib/auth/device-family";
 
 interface SignInCode {
@@ -135,69 +136,68 @@ export function SignInScreen({
     setAttempt((n) => n + 1);
   };
 
+  if (problem) {
+    return (
+      <ProblemScreen
+        {...PROBLEMS[problem]}
+        actions={[
+          {
+            label: problem === "unavailable" ? "Try again" : "Get a new code",
+            onSelect: retry,
+          },
+        ]}
+      />
+    );
+  }
+
   return (
     <main
       id="main-content"
       className="flex min-h-screen items-center justify-center bg-page-auth px-[5vw] py-[5vmin] text-stone-50"
     >
-      {problem ? (
-        <div role="alert" className="max-w-3xl text-center">
-          <h1 className={HEADING}>{PROBLEMS[problem].title}</h1>
-          <p className={`mt-[3vmin] ${BODY}`}>{PROBLEMS[problem].detail}</p>
-          <button
-            type="button"
-            autoFocus
-            onClick={retry}
-            className="mt-10 min-h-14 rounded-full bg-stone-50 px-[5vmin] text-[clamp(1.125rem,3.4vmin,3rem)] font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-purple-300 focus:ring-offset-4 focus:ring-offset-page-auth"
+      <div className="grid items-center gap-[6vmin] landscape:grid-cols-[auto_1fr]">
+        <div className="landscape:max-w-[90vmin]">
+          <h1 className={HEADING}>Sign in to your family home</h1>
+          <ol
+            className={`mt-[4vmin] list-decimal space-y-[2.5vmin] pl-[1.5em] ${BODY}`}
           >
-            {problem === "unavailable" ? "Try again" : "Get a new code"}
-          </button>
+            <li>
+              Scan the code with your phone
+              {code && (
+                <>
+                  , or go to{" "}
+                  <strong className="[overflow-wrap:anywhere]">
+                    {code.verificationUri.replace(/^https:\/\//, "")}
+                  </strong>
+                </>
+              )}
+              .
+            </li>
+            <li>Sign in there with your family account.</li>
+            <li>
+              Submit this code when your phone asks for it:
+              <output
+                aria-live="polite"
+                className="block min-h-[1.25em] whitespace-nowrap font-mono text-[clamp(2.25rem,9vmin,8rem)] font-semibold leading-tight tracking-wider"
+              >
+                {code ? code.userCode : "Getting a code"}
+              </output>
+            </li>
+          </ol>
+          <p className={`mt-[2.5vmin] ${BODY}`}>
+            This screen then opens on its own.
+          </p>
         </div>
-      ) : (
-        <div className="grid items-center gap-[6vmin] landscape:grid-cols-[auto_1fr]">
-          <div className="landscape:max-w-[90vmin]">
-            <h1 className={HEADING}>Sign in to your family home</h1>
-            <ol
-              className={`mt-[4vmin] list-decimal space-y-[2.5vmin] pl-[1.5em] ${BODY}`}
-            >
-              <li>
-                Scan the code with your phone
-                {code && (
-                  <>
-                    , or go to{" "}
-                    <strong className="[overflow-wrap:anywhere]">
-                      {code.verificationUri.replace(/^https:\/\//, "")}
-                    </strong>
-                  </>
-                )}
-                .
-              </li>
-              <li>Sign in there with your family account.</li>
-              <li>
-                Submit this code when your phone asks for it:
-                <output
-                  aria-live="polite"
-                  className="block min-h-[1.25em] whitespace-nowrap font-mono text-[clamp(2.25rem,9vmin,8rem)] font-semibold leading-tight tracking-wider"
-                >
-                  {code ? code.userCode : "Getting a code"}
-                </output>
-              </li>
-            </ol>
-            <p className={`mt-[2.5vmin] ${BODY}`}>
-              This screen then opens on its own.
-            </p>
-          </div>
-          <div className="order-first aspect-square w-[52vmin] justify-self-center rounded-2xl bg-white p-[3vmin]">
-            {code && (
-              <QRCodeSVG
-                value={code.verificationUriComplete}
-                title="Sign-in link for your phone"
-                className="h-full w-full"
-              />
-            )}
-          </div>
+        <div className="order-first aspect-square w-[52vmin] justify-self-center rounded-2xl bg-white p-[3vmin]">
+          {code && (
+            <QRCodeSVG
+              value={code.verificationUriComplete}
+              title="Sign-in link for your phone"
+              className="h-full w-full"
+            />
+          )}
         </div>
-      )}
+      </div>
     </main>
   );
 }

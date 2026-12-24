@@ -59,7 +59,7 @@ describe("using the display with a remote", () => {
     press("ArrowRight");
     reached.add(focused());
 
-    for (const control of dialog.querySelectorAll("button, input")) {
+    for (const control of dialog.querySelectorAll("button, input, a")) {
       expect(reached).toContain(control);
     }
   });
@@ -81,6 +81,27 @@ describe("using the display with a remote", () => {
     expect(focused()).toHaveTextContent("24h");
     press("ArrowLeft");
     expect(focused()).toHaveTextContent("12h");
+  });
+
+  it("gives the focus back to a remote that lost it", () => {
+    render(<SignageDashboard />);
+    act(() => (focused() as HTMLElement).blur());
+    press("ArrowDown");
+    expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+    act(() => (focused() as HTMLElement).blur());
+    press("Enter");
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  });
+
+  it("says so when a place can't be found", async () => {
+    const realFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue({ json: async () => [] });
+    openSettings();
+    const box = screen.getByLabelText("Weather location");
+    fireEvent.change(box, { target: { value: "Nowhere at all" } });
+    fireEvent.click(screen.getByRole("button", { name: "Set" }));
+    expect(await screen.findByText(/no place found/i)).toBeVisible();
+    global.fetch = realFetch;
   });
 
   it("does not take letters typed into the weather box as shortcuts", () => {

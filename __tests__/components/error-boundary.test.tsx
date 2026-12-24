@@ -37,17 +37,17 @@ describe("ErrorBoundary", () => {
     );
 
     expect(screen.getByText("Something went wrong")).toBeInTheDocument();
-    expect(screen.getByText("Test error")).toBeInTheDocument();
+    // What broke is for the log, not for a family in front of a TV.
+    expect(screen.queryByText("Test error")).toBeNull();
   });
 
-  it("should display reload button", () => {
+  it("puts the remote on the reload button", () => {
     render(
       <ErrorBoundary>
         <ThrowError />
       </ErrorBoundary>,
     );
 
-    const reloadButton = screen.getByText("Reload Page");
-    expect(reloadButton).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload" })).toHaveFocus();
   });
 });
