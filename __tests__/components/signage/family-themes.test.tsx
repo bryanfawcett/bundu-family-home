@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Providers } from "@/app/providers";
+import { SettingsPage } from "@/components/settings/settings-page";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
 import { ThemeManager } from "@/components/themes/family/theme-manager";
 import type { SavedTheme } from "@/lib/family-themes/theme";
@@ -58,9 +59,13 @@ const open = (screenToShow: React.ReactNode) =>
   render(<Providers>{screenToShow}</Providers>);
 
 it("shows an uploaded theme that someone picks in settings", async () => {
-  const { container } = open(<SignageDashboard />);
-  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  window.location.hash = "theme";
+  const settings = open(<SettingsPage />);
   fireEvent.click(await screen.findByRole("button", { name: "Rainy day" }));
+  settings.unmount();
+  window.location.hash = "";
+  const { container } = open(<SignageDashboard />);
+  await screen.findByText(/to the rain|Rain!/);
   expect(container.innerHTML).toContain("/api/themes/pictures/v1/0");
   const copies = container.querySelectorAll('[style*="pictures/v1/1"]');
   expect(copies).toHaveLength(5);

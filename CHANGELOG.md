@@ -4,6 +4,10 @@
 
 ### Added
 
+- A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a
+  honeycomb card with your name, and tabs. Profile has You and My family. Settings has
+  General, Privacy and Security, and works the same on a phone and a computer. Only
+  parents see an email address or the links to other Bundu apps.
 - The phone, tablet and Apple TV apps look and work like the website: the same header with
   search, call and profile, the same sidebar, mineral strip, floating bar, page design,
   colours and icons. Search is in the phone and tablet app too.

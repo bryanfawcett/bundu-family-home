@@ -23,6 +23,37 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 const names = new Intl.ListFormat("en", { type: "conjunction" });
 
+/** What the family calls everyone who is in, and who still waits for that. */
+export function WhoIsIn({
+  here,
+  waiting = [],
+}: {
+  /** Missing until it is known. */
+  here?: string[];
+  waiting?: string[];
+}) {
+  if (!here) return null;
+  return (
+    <SettingsCard title="Who is in">
+      {here.length > 0 ? (
+        <ul className="flex flex-wrap gap-2.5">
+          {here.map((name, i) => (
+            <li
+              key={i}
+              className="rounded-full border border-control-border bg-background px-4 py-1.5 font-medium"
+            >
+              {name}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Nobody yet. A parent goes first, then everyone else.</p>
+      )}
+      {waiting.length > 0 && <p>Waiting: {names.format(waiting)}</p>}
+    </SettingsCard>
+  );
+}
+
 /** Who is signed in here, who is in their family, and where to go next. */
 export function FamilyStatusCards({ room }: { room?: FamilyRoomView }) {
   const { data: status, isError } = useFamilyStatus();
@@ -31,7 +62,6 @@ export function FamilyStatusCards({ room }: { room?: FamilyRoomView }) {
   const here = room?.me.joined
     ? room.circle.map(({ name }) => name)
     : status?.here;
-  const waiting = status?.waiting ?? [];
   const nickname = room?.circle.find(({ id }) => id === room.me.id)?.name;
 
   return (
@@ -66,25 +96,7 @@ export function FamilyStatusCards({ room }: { room?: FamilyRoomView }) {
         )}
       </SettingsCard>
 
-      {here && (
-        <SettingsCard title="Who is in">
-          {here.length > 0 ? (
-            <ul className="flex flex-wrap gap-2.5">
-              {here.map((name, i) => (
-                <li
-                  key={i}
-                  className="rounded-full border border-control-border bg-background px-4 py-1.5 font-medium"
-                >
-                  {name}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Nobody yet. A parent goes first, then everyone else.</p>
-          )}
-          {waiting.length > 0 && <p>Waiting: {names.format(waiting)}</p>}
-        </SettingsCard>
-      )}
+      <WhoIsIn here={here} waiting={status?.waiting} />
 
       <SettingsCard title="More">
         <SettingsRows>

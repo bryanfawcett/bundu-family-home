@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { messageTime } from "@/components/family/message-item";
 import { ReadingPage } from "@/components/layout/reading-page";
-import { PROFILE_PATH, settingsPath } from "@/components/settings/sections";
+import { settingsPath } from "@/components/settings/sections";
 import {
   BookOpen,
   MessageCircle,
@@ -40,8 +40,8 @@ const HREFS: Partial<Record<Target, string>> = {
   theme: settingsPath("theme"),
   display: settingsPath("display"),
   weather: settingsPath("weather"),
-  "two-step": `${PROFILE_PATH}#two-step`,
-  passkeys: `${PROFILE_PATH}#passkeys`,
+  "two-step": settingsPath("two-step"),
+  passkeys: settingsPath("passkeys"),
   install: INSTALL_PATH,
   privacy: "/privacy",
   support: "/support",
