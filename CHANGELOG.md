@@ -4,6 +4,9 @@
 
 ### Added
 
+- A guide at `/help/getting-started` for the family home itself: the TV app,
+  signing in, the remote, settings and calls. The help and support pages are
+  plainer, and nothing on them mentions Mukoko any more.
 - Family video calls. A phone, tablet or computer joins at `/calls` with its camera
   and microphone, and the TV shows everyone in a grid at `/calls/tv`, reached with
   the remote. Sound stays on the phones, so the TV causes no echo. Calls are never
@@ -70,6 +73,9 @@
 
 ### Removed
 
+- The Mukoko marketing page, and the portfolio, account settings, device setup and
+  device pairing pages, which only said that they were being rebuilt. `/` opens the
+  display.
 - The Vercel settings, the Python health check (now part of the app) and the
   price update schedule, which had no database to update.
 
