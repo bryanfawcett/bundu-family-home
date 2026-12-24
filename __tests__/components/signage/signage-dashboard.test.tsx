@@ -5,6 +5,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 
 jest.mock("@/lib/stores/signage-store", () => {
   const mockState = {
+    theme: "mzizi",
     clockFormat: "12h",
     widgetVisibility: {
       weather: true,

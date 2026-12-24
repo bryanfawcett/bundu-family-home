@@ -4,6 +4,7 @@ import {
   persistableLocation,
   type SignageLocation,
 } from "@/lib/signage/location";
+import { DEFAULT_THEME, knownTheme, type ThemeId } from "@/lib/themes";
 
 export interface WidgetVisibility {
   weather: boolean;
@@ -16,6 +17,7 @@ export interface WidgetVisibility {
 type WeatherLocation = SignageLocation;
 
 interface SignageSettings {
+  theme: ThemeId;
   clockFormat: "12h" | "24h";
   widgetVisibility: WidgetVisibility;
   // null until set in settings or auto-detected (GPS, then IP)
@@ -25,6 +27,7 @@ interface SignageSettings {
 }
 
 interface SignageState extends SignageSettings {
+  setTheme: (theme: ThemeId) => void;
   setClockFormat: (format: "12h" | "24h") => void;
   toggleWidget: (widget: keyof WidgetVisibility) => void;
   setWeatherLocation: (location: WeatherLocation | null) => void;
@@ -33,13 +36,15 @@ interface SignageState extends SignageSettings {
 }
 
 const DEFAULT_SETTINGS: SignageSettings = {
+  theme: DEFAULT_THEME,
   clockFormat: "12h",
   widgetVisibility: {
     weather: true,
     stocks: true,
     clock: true,
     rates: true,
-    news: true,
+    // Headlines aren't written for children, so an adult turns them on.
+    news: false,
   },
   weatherLocation: null,
   keepScreenOn: null,
@@ -49,12 +54,20 @@ const DEFAULT_SETTINGS: SignageSettings = {
  * v6 drops state that only served retired services or device pairing
  * (calendar, tasks, photos, portfolio, onboarding, temperature unit, stock
  * symbols, news preferences). Keep only what the display still reads.
+ *
+ * v8 turns news off on screens that had it on by default. Someone can turn it
+ * back on in settings.
  */
-export function migrateSignageSettings(persisted: unknown): SignageSettings {
+export function migrateSignageSettings(
+  persisted: unknown,
+  version: number,
+): SignageSettings {
   const old = (persisted ?? {}) as Partial<{
     clockFormat: unknown;
     widgetVisibility: Record<string, unknown>;
     weatherLocation: unknown;
+    theme: unknown;
+    keepScreenOn: unknown;
   }>;
   const widgetVisibility = { ...DEFAULT_SETTINGS.widgetVisibility };
   for (const key of Object.keys(widgetVisibility) as Array<
@@ -63,7 +76,9 @@ export function migrateSignageSettings(persisted: unknown): SignageSettings {
     const value = old.widgetVisibility?.[key];
     if (typeof value === "boolean") widgetVisibility[key] = value;
   }
+  if (version < 8) widgetVisibility.news = false;
   return {
+    theme: knownTheme(old.theme),
     clockFormat:
       old.clockFormat === "24h" || old.clockFormat === "12h"
         ? old.clockFormat
@@ -74,7 +89,10 @@ export function migrateSignageSettings(persisted: unknown): SignageSettings {
     weatherLocation: persistableLocation(
       (old.weatherLocation as WeatherLocation | null | undefined) ?? null,
     ),
-    keepScreenOn: DEFAULT_SETTINGS.keepScreenOn,
+    keepScreenOn:
+      typeof old.keepScreenOn === "boolean"
+        ? old.keepScreenOn
+        : DEFAULT_SETTINGS.keepScreenOn,
   };
 }
 
@@ -83,6 +101,7 @@ export const useSignageStore = create<SignageState>()(
     (set) => ({
       ...DEFAULT_SETTINGS,
 
+      setTheme: (theme) => set({ theme }),
       setClockFormat: (format) => set({ clockFormat: format }),
       toggleWidget: (widget) =>
         set((state) => ({
@@ -97,10 +116,14 @@ export const useSignageStore = create<SignageState>()(
     }),
     {
       name: "bundu-signage-settings",
-      // v7: run the migration once more to drop a saved London fallback.
-      version: 7,
-      migrate: (persisted) => migrateSignageSettings(persisted),
+      version: 8,
+      migrate: migrateSignageSettings,
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<SignageSettings> | undefined;
+        return { ...current, ...saved, theme: knownTheme(saved?.theme) };
+      },
       partialize: (state) => ({
+        theme: state.theme,
         clockFormat: state.clockFormat,
         widgetVisibility: state.widgetVisibility,
         // Never persist a fallback: it would stick and hide the real location.

@@ -63,9 +63,9 @@ export function NewsWidget() {
   if (headlines.length === 0) return null;
 
   return (
-    <div className="flex h-full w-full flex-col rounded-2xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
+    <div className="flex h-full w-full flex-col rounded-2xl bg-display-panel p-6 backdrop-blur-md drop-shadow-lg">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-lg font-bold text-white/50">
+        <div className="flex items-center gap-2 text-lg font-bold text-display-muted">
           <Newspaper className="h-5 w-5" />
           News
         </div>
@@ -81,7 +81,7 @@ export function NewsWidget() {
               {REGION_FLAGS[r]}
             </span>
           ))}
-          <span className="text-sm font-semibold text-white/50">
+          <span className="text-sm font-semibold text-display-muted">
             {REGION_LABELS[activeRegion]}
           </span>
         </div>
@@ -97,7 +97,7 @@ export function NewsWidget() {
             <div className="line-clamp-2 text-xl font-semibold leading-tight text-white/90">
               {headline.title}
             </div>
-            <div className="mt-1 flex items-center gap-2 text-sm font-medium text-white/40">
+            <div className="mt-1 flex items-center gap-2 text-sm font-medium text-display-muted">
               {headline.source && <span>{headline.source}</span>}
               {headline.publishedAt &&
                 (() => {
@@ -113,7 +113,7 @@ export function NewsWidget() {
           </div>
         ))}
         {filtered.length === 0 && (
-          <div className="flex w-full flex-1 items-center justify-center text-sm font-semibold text-white/30">
+          <div className="flex w-full flex-1 items-center justify-center text-sm font-semibold text-display-muted">
             No headlines
           </div>
         )}

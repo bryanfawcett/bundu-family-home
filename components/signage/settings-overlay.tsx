@@ -13,6 +13,7 @@ import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
+import { THEMES } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -26,6 +27,7 @@ const WIDGET_LABELS: Record<string, string> = {
 const FOCUS =
   "outline-none focus:ring-4 focus:ring-purple-300 focus:ring-offset-2 focus:ring-offset-stone-950";
 const PILL = `flex min-h-12 items-center gap-3 rounded-full bg-stone-800 px-5 text-left text-base text-stone-50 hover:bg-stone-700 ${FOCUS}`;
+const CHOSEN = "bg-stone-50 font-semibold text-stone-950 hover:bg-stone-200";
 
 function Switch({
   checked,
@@ -145,6 +147,26 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
         </div>
 
         <div className="flex flex-col gap-6">
+          {/* Theme */}
+          <div role="group" aria-labelledby="theme">
+            <div id="theme" className="mb-2 text-base text-stone-300">
+              Theme
+            </div>
+            <div data-remote-row className="flex flex-wrap gap-3">
+              {THEMES.map(({ id, name }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={store.theme === id}
+                  onClick={() => store.setTheme(id)}
+                  className={cn(PILL, store.theme === id && CHOSEN)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Clock Format */}
           <div role="group" aria-labelledby="clock-format">
             <div id="clock-format" className="mb-2 text-base text-stone-300">
@@ -157,11 +179,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
                   type="button"
                   aria-pressed={store.clockFormat === fmt}
                   onClick={() => store.setClockFormat(fmt)}
-                  className={cn(
-                    PILL,
-                    store.clockFormat === fmt &&
-                      "bg-stone-50 font-semibold text-stone-950 hover:bg-stone-200",
-                  )}
+                  className={cn(PILL, store.clockFormat === fmt && CHOSEN)}
                 >
                   {fmt}
                 </button>
