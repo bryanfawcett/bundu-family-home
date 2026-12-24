@@ -19,14 +19,15 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   );
 
   return (
-    // Some TVs cut off the outer 5% of the picture.
+    // Some TVs cut off the outer 5% of the picture. An upright phone has room
+    // for one column, which scrolls, with space below for the buttons.
     <div
-      className={`pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden ${tvApp ? "px-16 py-9" : "p-8"}`}
+      className={`pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden max-md:portrait:pointer-events-auto max-md:portrait:overflow-y-auto max-md:portrait:pb-28 ${tvApp ? "px-16 py-9" : "p-8"}`}
     >
       {/* Three-column layout */}
-      <div className="flex min-h-0 flex-1 gap-6">
+      <div className="flex min-h-0 flex-1 gap-6 max-md:portrait:flex-none max-md:portrait:flex-col">
         {/* Left column: clock and date, then whatever the theme puts below. */}
-        <div className="flex w-full sm:w-96 md:w-[28%] shrink-0 flex-col gap-4 overflow-hidden">
+        <div className="flex w-full sm:w-96 md:w-[28%] shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">
           <div className="shrink-0">
             {visibility.clock && (
               <ComponentErrorBoundary name="Clock">
@@ -45,7 +46,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
         </div>
 
         {/* Center column: News, several headlines rotating ZW / US / SG */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden max-md:portrait:order-last max-md:portrait:flex-none">
           {!visibility.news && picture}
           {visibility.news && (
             <div className="min-h-0 flex-1 overflow-hidden">
@@ -57,7 +58,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
         </div>
 
         {/* Right column: Weather */}
-        <div className="flex w-full sm:w-80 md:w-[24%] shrink-0 flex-col gap-4 overflow-hidden">
+        <div className="flex w-full sm:w-80 md:w-[24%] shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">
           {visibility.weather && (
             <div className="shrink-0">
               <ComponentErrorBoundary name="Weather">
