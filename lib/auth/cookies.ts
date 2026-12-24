@@ -5,6 +5,8 @@ export const ACCESS_COOKIE = "family_access";
 export const REFRESH_COOKIE = "family_refresh";
 /** Holds the secret half of a sign-in in progress; scripts can't read it. */
 export const DEVICE_COOKIE = "family_device";
+/** Ties a sign-in on WorkOS's page to the browser that started it. */
+export const LOGIN_COOKIE = "family_login";
 /** Proof that the person has just read a code sent to their email. */
 export const ELEVATED_COOKIE = "family_elevated";
 
@@ -43,6 +45,36 @@ export function setElevatedCookie(
     path: SECURITY_PATH,
     expires: new Date(expiresAt),
   });
+}
+
+const LOGIN_PATH = "/api/auth/callback";
+const LOGIN_MAX_AGE = 60 * 60;
+
+export interface PendingLogin {
+  state: string;
+  codeVerifier: string;
+  returnTo: string;
+}
+
+export function setLoginCookie(response: NextResponse, login: PendingLogin) {
+  // Lax, because the person comes back from WorkOS's site.
+  response.cookies.set(LOGIN_COOKIE, JSON.stringify(login), {
+    ...base,
+    path: LOGIN_PATH,
+    maxAge: LOGIN_MAX_AGE,
+  });
+}
+
+export function readLoginCookie(value: string | undefined) {
+  try {
+    return JSON.parse(value ?? "null") as PendingLogin | null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearLoginCookie(response: NextResponse) {
+  response.cookies.delete({ name: LOGIN_COOKIE, path: LOGIN_PATH });
 }
 
 const DEVICE_PATH = "/api/auth/device";

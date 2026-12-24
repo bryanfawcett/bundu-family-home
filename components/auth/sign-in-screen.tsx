@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ProblemScreen } from "@/components/ui/problem-screen";
-import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { rememberFamily } from "@/lib/auth/device-family";
 
 interface SignInCode {
@@ -90,6 +89,7 @@ async function waitForApproval(
   }
 }
 
+/** For TVs: a code to approve on a phone, because a remote can't type. */
 export function SignInScreen({
   returnTo,
   onSignedIn = (path) => window.location.replace(path),
@@ -97,7 +97,6 @@ export function SignInScreen({
   returnTo: string;
   onSignedIn?: (path: string) => void;
 }) {
-  const tvApp = useTvApp();
   const [attempt, setAttempt] = useState(0);
   const [code, setCode] = useState<SignInCode | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -160,17 +159,6 @@ export function SignInScreen({
       <div className="grid items-center gap-[6vmin] landscape:grid-cols-[auto_1fr]">
         <div className="landscape:max-w-[90vmin]">
           <h1 className={HEADING}>Sign in to your family home</h1>
-          {/* A phone or tablet can't scan its own screen. */}
-          {!tvApp && code && (
-            <a
-              href={code.verificationUriComplete}
-              target="_blank"
-              rel="noreferrer"
-              className={`mt-[3vmin] inline-flex min-h-12 items-center rounded-full bg-stone-50 px-[1.5em] font-semibold text-stone-950 outline-none focus-visible:ring-4 focus-visible:ring-purple-300 ${BODY}`}
-            >
-              Sign in on this device
-            </a>
-          )}
           <ol
             className={`mt-[4vmin] list-decimal space-y-[2.5vmin] pl-[1.5em] ${BODY}`}
           >

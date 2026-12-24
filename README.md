@@ -39,8 +39,10 @@ of a phone, tablet or computer, and the TV (`/calls/tv`) shows everyone in a gri
 without sound so that it causes no echo. Cloudflare Realtime carries the pictures;
 each family has its own room (`worker/call-room.ts`), and nothing is recorded.
 
-**Signing in** comes first. A new device shows a code and a QR code; you approve
-it on your phone and the device opens. Accounts live in WorkOS, and each family
+**Signing in** comes first. A phone, tablet or computer goes to WorkOS's sign-in
+page and comes back to `/api/auth/callback`, which is listed as a redirect address
+on this app's own application in WorkOS. A TV shows a code and a QR code instead;
+you approve it on your phone and the TV opens. Accounts live in WorkOS, and each family
 is one WorkOS organization. `proxy.ts` lets a device in only when its verified
 token was issued to this app and names an organization listed in
 `FAMILY_ORGANIZATION_IDS`. Until `WORKOS_CLIENT_ID` and that list are set, the
@@ -57,18 +59,18 @@ How to use it, and how to make a theme, is written for families at
 
 ## Architecture
 
-| Concern        | Choice                                                          |
-| -------------- | --------------------------------------------------------------- |
-| Framework      | Next.js 16 App Router, React 19, TypeScript strict              |
-| Hosting        | Cloudflare Worker, built with vinext                            |
-| Styling        | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base) |
-| Client state   | Zustand, persisted                                              |
-| Server state   | TanStack Query                                                  |
-| Relational     | Supabase / PostgreSQL (retiring) — stock price history          |
-| Document store | Apache CouchDB via `nano` — stock metadata                      |
-| Auth           | WorkOS device sign-in, one organization per family              |
-| AI             | None until the rebuild (Shamwari)                               |
-| Testing        | Jest 30 (jsdom and node)                                        |
+| Concern        | Choice                                                                  |
+| -------------- | ----------------------------------------------------------------------- |
+| Framework      | Next.js 16 App Router, React 19, TypeScript strict                      |
+| Hosting        | Cloudflare Worker, built with vinext                                    |
+| Styling        | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base)         |
+| Client state   | Zustand, persisted                                                      |
+| Server state   | TanStack Query                                                          |
+| Relational     | Supabase / PostgreSQL (retiring) — stock price history                  |
+| Document store | Apache CouchDB via `nano` — stock metadata                              |
+| Auth           | WorkOS: its sign-in page, or a code on TVs; one organization per family |
+| AI             | None until the rebuild (Shamwari)                                       |
+| Testing        | Jest 30 (jsdom and node)                                                |
 
 MongoDB was the original store and has been
 removed — there is no `mongoose` or `mongodb` dependency left, and `lib/db/`

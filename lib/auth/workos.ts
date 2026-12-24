@@ -1,7 +1,9 @@
-import { createRemoteJWKSet, errors, jwtVerify } from "jose";
+import { createRemoteJWKSet, decodeJwt, errors, jwtVerify } from "jose";
 
 /**
- * Sign-in through WorkOS, using the standard TV device flow (RFC 8628).
+ * Sign-in through WorkOS. Phones, tablets and computers go to its sign-in page
+ * and come back (authorization code with PKCE); TVs show a code to approve on a
+ * phone (the device flow, RFC 8628). Neither needs a secret.
  *
  * The WorkOS environment is shared with other apps and other organizations, so
  * a valid account is not enough: every token must also have been issued to this
@@ -235,6 +237,58 @@ export function renewSession(
     refreshing.set(refreshToken, renewal);
   }
   return renewal;
+}
+
+/** WorkOS's sign-in page, which sends the person back to `redirectUri`. */
+export function signInUrl(
+  config: AuthConfig,
+  options: { redirectUri: string; state: string; codeChallenge: string },
+): string {
+  return `${USER_MANAGEMENT}/authorize?${new URLSearchParams({
+    response_type: "code",
+    client_id: config.clientId,
+    provider: "authkit",
+    redirect_uri: options.redirectUri,
+    state: options.state,
+    code_challenge: options.codeChallenge,
+    code_challenge_method: "S256",
+  })}`;
+}
+
+/** Null when the code is spent, too old or not for this browser. */
+export async function redeemSignInCode(
+  config: AuthConfig,
+  code: string,
+  codeVerifier: string,
+): Promise<Tokens | null> {
+  const { ok, body } = await request("authenticate", {
+    grant_type: "authorization_code",
+    client_id: config.clientId,
+    code,
+    code_verifier: codeVerifier,
+  });
+  return ok ? readTokens(body) : null;
+}
+
+/**
+ * Where a browser goes to be signed out of WorkOS too, so the next person on a
+ * shared tablet is asked who they are. Null when the token names no session.
+ */
+export function signOutUrl(
+  accessToken: string,
+  returnTo: string,
+): string | null {
+  let sessionId: unknown;
+  try {
+    sessionId = decodeJwt(accessToken).sid;
+  } catch {
+    return null;
+  }
+  if (typeof sessionId !== "string") return null;
+  return `${USER_MANAGEMENT}/sessions/logout?${new URLSearchParams({
+    session_id: sessionId,
+    return_to: returnTo,
+  })}`;
 }
 
 export async function startDeviceSignIn(
