@@ -13,9 +13,14 @@ const customJestConfig = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
   },
-  // The Cloudflare rebuild (mukoko-home#30) has its own tests in edge/.
-  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/edge/"],
-  modulePathIgnorePatterns: ["<rootDir>/edge/"],
+  // The Cloudflare rebuild (mukoko-home#30) has its own tests in edge/, and
+  // the Google TV app has its own in tv/.
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    "<rootDir>/edge/",
+    "<rootDir>/tv/",
+  ],
+  modulePathIgnorePatterns: ["<rootDir>/edge/", "<rootDir>/tv/"],
   testMatch: [
     "**/__tests__/**/*.(test|spec).[jt]s?(x)",
     "**/?(*.)+(spec|test).[jt]s?(x)",

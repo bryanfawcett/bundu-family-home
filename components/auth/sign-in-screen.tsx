@@ -138,7 +138,7 @@ export function SignInScreen({
   return (
     <main
       id="main-content"
-      className="flex min-h-screen items-center justify-center bg-page-auth p-[5vmin] text-stone-50"
+      className="flex min-h-screen items-center justify-center bg-page-auth px-[5vw] py-[5vmin] text-stone-50"
     >
       {problem ? (
         <div role="alert" className="max-w-3xl text-center">

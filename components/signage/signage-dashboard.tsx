@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { Settings } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
+import { useTvApp } from "@/lib/hooks/use-tv-app";
+import { tellTvApp } from "@/lib/signage/tv-app";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { WidgetOverlay } from "./widget-overlay";
 import { SettingsOverlay } from "./settings-overlay";
@@ -17,46 +20,47 @@ const BASE_WIDTH = 1280;
 export function SignageDashboard() {
   const { toggle: toggleFullscreen } = useFullscreen();
   const setWeatherLocation = useSignageStore((s) => s.setWeatherLocation);
-  useWakeLock();
+  const tvApp = useTvApp();
+  // A TV app must let the TV's own screen saver start unless someone chose
+  // otherwise. A browser display stays on, as it always has.
+  const keepScreenOn = useSignageStore((s) => s.keepScreenOn) ?? !tvApp;
+  useWakeLock(keepScreenOn);
 
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [cursorHidden, setCursorHidden] = useState(false);
+  const [idle, setIdle] = useState(false);
   const [scale, setScale] = useState(1);
 
   // Calculate scale based on screen width
   useEffect(() => {
     const updateScale = () => {
       const width = window.innerWidth;
-      const newScale = Math.max(1, width / BASE_WIDTH);
-      setScale(newScale);
+      // A 1080p TV can report only 960 pixels, so the TV app also scales down.
+      setScale(tvApp ? width / BASE_WIDTH : Math.max(1, width / BASE_WIDTH));
     };
 
     updateScale();
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
-  }, []);
+  }, [tvApp]);
 
-  // Hide cursor after inactivity
+  // Hide the cursor and the settings button after inactivity
   useEffect(() => {
     let timer: NodeJS.Timeout;
 
-    const resetCursor = () => {
-      setCursorHidden(false);
+    const wake = () => {
+      setIdle(false);
       clearTimeout(timer);
-      timer = setTimeout(
-        () => setCursorHidden(true),
-        SIGNAGE_CONFIG.CURSOR_HIDE_MS,
-      );
+      timer = setTimeout(() => setIdle(true), SIGNAGE_CONFIG.CURSOR_HIDE_MS);
     };
 
-    resetCursor();
-    window.addEventListener("mousemove", resetCursor);
-    window.addEventListener("mousedown", resetCursor);
+    wake();
+    const events = ["mousemove", "mousedown", "keydown"] as const;
+    for (const event of events) window.addEventListener(event, wake);
 
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("mousemove", resetCursor);
-      window.removeEventListener("mousedown", resetCursor);
+      for (const event of events) window.removeEventListener(event, wake);
     };
   }, []);
 
@@ -113,6 +117,7 @@ export function SignageDashboard() {
   // Keyboard shortcuts
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement && e.key !== "Escape") return;
       if (e.key === "f" || e.key === "F") {
         toggleFullscreen();
       } else if (e.key === "s" || e.key === "S") {
@@ -129,10 +134,23 @@ export function SignageDashboard() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
+  // OK on a remote opens settings, because this button holds the focus
+  // whenever settings are closed.
+  useEffect(() => {
+    if (!showSettings) settingsButtonRef.current?.focus();
+    // The app's Back button closes settings first, and leaves only after that.
+    tellTvApp({ type: "settings", open: showSettings });
+  }, [showSettings]);
+
+  useEffect(() => {
+    // Until the TV app is detected, keepScreenOn still holds a browser's default.
+    if (tvApp) tellTvApp({ type: "keep-awake", on: keepScreenOn });
+  }, [tvApp, keepScreenOn]);
+
   // Main signage display
   return (
     <div
-      className={`relative h-full w-full ${cursorHidden ? "cursor-none" : ""}`}
+      className={`relative h-full w-full ${idle ? "cursor-none" : ""}`}
       style={{
         // @ts-expect-error CSS custom property
         "--signage-scale": scale,
@@ -149,12 +167,24 @@ export function SignageDashboard() {
           height: `${100 / scale}%`,
         }}
       >
-        <WidgetOverlay />
+        <WidgetOverlay tvApp={tvApp} />
+        <button
+          ref={settingsButtonRef}
+          type="button"
+          onClick={() => setShowSettings(true)}
+          className={`absolute bottom-9 left-1/2 z-20 flex min-h-12 -translate-x-1/2 items-center gap-3 rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none transition-opacity focus:ring-4 focus:ring-purple-300 ${idle || showSettings ? "opacity-0" : ""}`}
+        >
+          <Settings className="h-5 w-5" aria-hidden="true" />
+          {tvApp ? "Press OK for settings" : "Settings"}
+        </button>
       </div>
 
       {/* Settings overlay */}
       {showSettings && (
-        <SettingsOverlay onClose={() => setShowSettings(false)} />
+        <SettingsOverlay
+          scale={Math.max(1, scale)}
+          onClose={() => setShowSettings(false)}
+        />
       )}
     </div>
   );

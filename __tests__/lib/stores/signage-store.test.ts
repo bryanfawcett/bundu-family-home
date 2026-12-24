@@ -130,6 +130,7 @@ describe("Signage Store", () => {
       expect(migrated).toEqual({
         clockFormat: "24h",
         weatherLocation: { lat: 1, lon: 2, name: "Harare" },
+        keepScreenOn: null,
         widgetVisibility: {
           weather: false,
           stocks: true,
@@ -144,6 +145,7 @@ describe("Signage Store", () => {
       expect(migrateSignageSettings(undefined)).toEqual({
         clockFormat: "12h",
         weatherLocation: null,
+        keepScreenOn: null,
         widgetVisibility: {
           weather: true,
           stocks: true,

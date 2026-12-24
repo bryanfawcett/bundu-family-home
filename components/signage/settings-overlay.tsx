@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X, LogOut, Maximize, Monitor, MapPin } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
-import { Button } from "@/components/ui/button";
+import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
+import { useTvApp } from "@/lib/hooks/use-tv-app";
+import { cn } from "@/lib/utils";
 
 const WIDGET_LABELS: Record<string, string> = {
   weather: "Weather",
@@ -14,16 +16,54 @@ const WIDGET_LABELS: Record<string, string> = {
   news: "News Headlines",
 };
 
-interface SettingsOverlayProps {
-  onClose: () => void;
+const FOCUS =
+  "outline-none focus:ring-4 focus:ring-purple-300 focus:ring-offset-2 focus:ring-offset-stone-950";
+const PILL = `flex min-h-12 items-center gap-3 rounded-full bg-stone-800 px-5 text-left text-base text-stone-50 hover:bg-stone-700 ${FOCUS}`;
+
+function Switch({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={onChange}
+      data-remote-row
+      className={cn(PILL, "w-full justify-between")}
+    >
+      {children}
+      <span aria-hidden="true" className="font-semibold text-stone-300">
+        {checked ? "On" : "Off"}
+      </span>
+    </button>
+  );
 }
 
-export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
+interface SettingsOverlayProps {
+  onClose: () => void;
+  /** Makes the panel larger on screens that report more pixels. */
+  scale?: number;
+}
+
+export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
   const store = useSignageStore();
+  const tvApp = useTvApp();
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   const [locationInput, setLocationInput] = useState(
     store.weatherLocation?.name || "",
   );
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useRemoteNavigation(panelRef);
+
+  useEffect(() => closeRef.current?.focus(), []);
 
   const handleSetLocation = async () => {
     if (!locationInput.trim()) {
@@ -54,39 +94,63 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
     if (response.ok) window.location.replace("/sign-in");
   };
 
+  // The TV app lets the TV sleep unless the family asks it not to; a browser
+  // display has always stayed on.
+  const keepScreenOn = store.keepScreenOn ?? !tvApp;
+
   return (
     <div className="pointer-events-auto absolute inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
       {/* Panel */}
-      <div className="relative z-10 h-full w-80 overflow-y-auto bg-slate-900/95 p-6 backdrop-blur-xl">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Monitor className="h-5 w-5 text-purple-400" />
-            <h2 className="text-lg font-semibold text-white">Settings</h2>
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        style={{ zoom: scale }}
+        className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-stone-950 px-12 py-8 text-stone-50"
+      >
+        <div
+          data-remote-row
+          className="mb-6 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-3">
+            <Monitor className="h-6 w-6 text-purple-300" aria-hidden="true" />
+            <h2 id="settings-title" className="text-xl font-semibold">
+              Settings
+            </h2>
           </div>
-          <button onClick={onClose} className="text-white/50 hover:text-white">
-            <X className="h-5 w-5" />
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            className={PILL}
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+            Close
           </button>
         </div>
 
         <div className="flex flex-col gap-6">
           {/* Clock Format */}
-          <div>
-            <label className="mb-2 block text-sm text-white/70">
+          <div role="group" aria-labelledby="clock-format">
+            <div id="clock-format" className="mb-2 text-base text-stone-300">
               Clock format
-            </label>
-            <div className="flex gap-2">
+            </div>
+            <div data-remote-row className="flex gap-3">
               {(["12h", "24h"] as const).map((fmt) => (
                 <button
                   key={fmt}
+                  type="button"
+                  aria-pressed={store.clockFormat === fmt}
                   onClick={() => store.setClockFormat(fmt)}
-                  className={`rounded-lg px-4 py-2 text-sm ${
-                    store.clockFormat === fmt
-                      ? "bg-purple-600 text-white"
-                      : "bg-white/10 text-white/50 hover:bg-white/20"
-                  }`}
+                  className={cn(
+                    PILL,
+                    store.clockFormat === fmt &&
+                      "bg-stone-50 font-semibold text-stone-950 hover:bg-stone-200",
+                  )}
                 >
                   {fmt}
                 </button>
@@ -95,94 +159,110 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
           </div>
 
           {/* Widget Visibility */}
-          <div>
-            <label className="mb-2 block text-sm text-white/70">Widgets</label>
-            <div className="flex flex-col gap-2">
+          <div role="group" aria-labelledby="widgets">
+            <div id="widgets" className="mb-2 text-base text-stone-300">
+              Widgets
+            </div>
+            <div className="flex flex-col gap-3">
               {(
                 Object.keys(store.widgetVisibility) as Array<
                   keyof typeof store.widgetVisibility
                 >
               ).map((widget) => (
-                <label
+                <Switch
                   key={widget}
-                  className="flex items-center gap-3 text-sm text-white/80"
+                  checked={store.widgetVisibility[widget]}
+                  onChange={() => store.toggleWidget(widget)}
                 >
-                  <input
-                    type="checkbox"
-                    checked={store.widgetVisibility[widget]}
-                    onChange={() => store.toggleWidget(widget)}
-                    className="rounded accent-purple-500"
-                  />
-                  {WIDGET_LABELS[widget] ||
-                    widget.charAt(0).toUpperCase() + widget.slice(1)}
-                </label>
+                  {WIDGET_LABELS[widget]}
+                </Switch>
               ))}
             </div>
           </div>
 
           {/* Weather Location */}
-          <div>
-            <label className="mb-2 block text-sm text-white/70">
-              <MapPin className="mr-1 inline h-3 w-3" />
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSetLocation();
+            }}
+          >
+            <label
+              htmlFor="weather-location"
+              className="mb-2 block text-base text-stone-300"
+            >
+              <MapPin className="mr-1 inline h-4 w-4" aria-hidden="true" />
               Weather location
             </label>
-            <div className="flex gap-2">
+            <div data-remote-row className="flex gap-3">
               <input
+                id="weather-location"
                 type="text"
                 value={locationInput}
                 onChange={(e) => setLocationInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSetLocation()}
                 placeholder="Enter city name..."
-                className="flex-1 rounded-lg bg-white/10 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:bg-white/15"
+                className={`min-h-12 min-w-0 flex-1 rounded-lg bg-stone-800 px-4 text-base text-stone-50 placeholder-stone-300 ${FOCUS}`}
               />
-              <Button variant="outline" size="sm" onClick={handleSetLocation}>
+              <button type="submit" className={PILL}>
                 Set
-              </Button>
+              </button>
             </div>
             {store.weatherLocation && (
-              <div className="mt-1 text-xs text-white/40">
+              <div className="mt-2 text-base text-stone-300">
                 Current: {store.weatherLocation.name}
               </div>
             )}
+          </form>
+
+          <div className="flex flex-col gap-3">
+            <Switch
+              checked={keepScreenOn}
+              onChange={() => store.setKeepScreenOn(!keepScreenOn)}
+            >
+              Keep the screen on
+            </Switch>
+
+            {/* The TV app always fills the screen. */}
+            {!tvApp && (
+              <button
+                type="button"
+                data-remote-row
+                onClick={toggleFullscreen}
+                className={cn(PILL, "w-full")}
+              >
+                <Maximize className="h-5 w-5" aria-hidden="true" />
+                {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+              </button>
+            )}
+
+            <button
+              type="button"
+              data-remote-row
+              onClick={handleSignOut}
+              className={cn(PILL, "w-full")}
+            >
+              <LogOut className="h-5 w-5" aria-hidden="true" />
+              Sign out of this family
+            </button>
           </div>
 
-          {/* Fullscreen */}
-          <Button
-            variant="outline"
-            className="w-full justify-start gap-2"
-            onClick={toggleFullscreen}
-          >
-            <Maximize className="h-4 w-4" />
-            {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
-          </Button>
-
-          <Button
-            variant="outline"
-            className="w-full justify-start gap-2"
-            onClick={handleSignOut}
-          >
-            <LogOut className="h-4 w-4" />
-            Sign out of this family
-          </Button>
-
-          {/* Keyboard shortcuts */}
-          <div className="border-t border-white/10 pt-4">
-            <div className="text-xs text-white/30">
+          {!tvApp && (
+            <div className="border-t border-stone-700 pt-4 text-base text-stone-300">
               <div className="mb-1">Keyboard shortcuts:</div>
-              <div>
-                <kbd className="rounded bg-white/10 px-1 font-mono">F</kbd>{" "}
-                Fullscreen
-              </div>
-              <div>
-                <kbd className="rounded bg-white/10 px-1 font-mono">S</kbd>{" "}
-                Settings
-              </div>
-              <div>
-                <kbd className="rounded bg-white/10 px-1 font-mono">Esc</kbd>{" "}
-                Close
-              </div>
+              {[
+                ["F", "Fullscreen"],
+                ["S", "Settings"],
+                ["Esc", "Close"],
+              ].map(([key, action]) => (
+                <div key={key}>
+                  <kbd className="rounded bg-stone-800 px-1 font-mono">
+                    {key}
+                  </kbd>{" "}
+                  {action}
+                </div>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

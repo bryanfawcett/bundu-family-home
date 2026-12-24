@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Bundu Family Home",
+    "slug": "bundu-family-home",
+    "owner": "nyuchi-web-services",
+    "version": "1.0.0",
+    "platforms": ["android"],
+    "orientation": "landscape",
+    "backgroundColor": "#1a0a2e",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "family.bundu.home",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "extra": {
+      "eas": { "projectId": "bd59ad2a-a707-4dc9-b579-4e3e959ff123" }
+    },
+    "plugins": [
+      [
+        "@react-native-tvos/config-tv",
+        {
+          "isTV": true,
+          "androidTVRequired": true,
+          "androidTVBanner": "./assets/banner.png",
+          "androidTVIcon": "./assets/icon.png"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#1a0a2e"
+        }
+      ]
+    ]
+  }
+}
