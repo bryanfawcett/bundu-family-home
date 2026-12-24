@@ -102,7 +102,7 @@ export default function GettingStartedGuide() {
         <p>
           <strong>Home</strong> has the time, the weather and the newest
           messages. <strong>Family</strong> is for reading and writing.{" "}
-          <strong>Call</strong> opens the family call in your browser for now.
+          <strong>Call</strong> joins the family call with your camera.{" "}
           <strong>Themes</strong> changes how Home looks, and{" "}
           <strong>Profile</strong> has your settings and signing out.
         </p>

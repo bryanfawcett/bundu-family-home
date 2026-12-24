@@ -108,8 +108,11 @@ export default function PrivacyPolicyPage() {
         <Section title="Video calls">
           <p>
             Your camera and microphone stay off until you turn them on for a
-            call. Everyone in your family who joins can see and hear you, and a
-            TV can show the call too. The call always tells you when one does.
+            call. The phone and tablet apps ask for them the first time you do,
+            and you can take that back in the device&apos;s settings. The TV
+            apps never use a camera or microphone. Everyone in your family who
+            joins can see and hear you, and a TV can show the call too. The call
+            always tells you when one does.
           </p>
           <p>
             Cloudflare carries the pictures and sound between you. Calls are
