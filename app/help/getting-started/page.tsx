@@ -101,7 +101,8 @@ export default function GettingStartedGuide() {
             <strong>OK</strong> opens settings.
           </li>
           <li>
-            <strong>Right</strong>, then OK, opens the family call.
+            <strong>Right</strong> moves to Family messages, then to the family
+            call. OK opens the one with the ring.
           </li>
           <li>
             In settings, <strong>up and down</strong> move through the list.{" "}
@@ -154,6 +155,17 @@ export default function GettingStartedGuide() {
         <p>
           Settings also has a page with share prices and exchange rates, and the
           button to sign out.
+        </p>
+      </Section>
+
+      <Section title="Write to your family">
+        <p>
+          You write from a phone or tablet, and the TV shows the messages around
+          the family campfire. The{" "}
+          <Link href="/help/family-messages" className={LINK}>
+            family messages guide
+          </Link>{" "}
+          shows how.
         </p>
       </Section>
 

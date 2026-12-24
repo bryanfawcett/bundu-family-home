@@ -71,6 +71,14 @@ export default function PrivacyPolicyPage() {
               and your family&apos;s number stay on the device.
             </li>
             <li>
+              <strong>Your family&apos;s messages.</strong> The name you choose,
+              what you write in the chat or on the message board, and when you
+              wrote it. Messages are kept in Mukoko&apos;s database, which we
+              also run. We use them only to show them to your family. The last
+              messages are also copied onto each phone, tablet or TV that shows
+              them, so that they open quickly.
+            </li>
+            <li>
               <strong>Themes you upload.</strong> The pictures and words in a
               theme are kept by Cloudflare, which hosts the app, and only your
               family can see them. They stay until someone in your family
@@ -125,7 +133,13 @@ export default function PrivacyPolicyPage() {
               <strong>WorkOS</strong> handles sign-in, as described above.
             </li>
             <li>
-              <strong>Cloudflare</strong> hosts the app and carries its traffic.
+              <strong>Cloudflare</strong> hosts the app, carries its traffic and
+              passes your family&apos;s messages between your screens. It also
+              stores the name each person chose.
+            </li>
+            <li>
+              <strong>MongoDB</strong> hosts the Mukoko database where your
+              family&apos;s messages are kept.
             </li>
             <li>
               <strong>Sentry</strong> receives a report when something breaks,
@@ -153,7 +167,9 @@ export default function PrivacyPolicyPage() {
           <p>
             Everything travels over an encrypted connection. Only people who
             have been added to a family can sign in to it, and one family never
-            sees another&apos;s.
+            sees another&apos;s. Everyone in the family can read its messages,
+            and the TV shows them to anyone in the room. The few people who look
+            after Mukoko&apos;s database could also read them there.
           </p>
         </Section>
 
@@ -163,6 +179,15 @@ export default function PrivacyPolicyPage() {
               Signing out in settings removes your sign-in from the TV. Removing
               the app, or clearing its data in the TV&apos;s settings, removes
               everything on it.
+            </li>
+            <li>
+              Messages stay until someone removes them. You can remove your own
+              at any time, and a parent can remove anyone&apos;s. They disappear
+              for the whole family at once. The words of a chat message are
+              deleted. A notice taken off the board stays in the database, where
+              no family can see it, until you ask us to delete it. Backups can
+              hold both a while longer. Signing out removes the copy on that
+              device.
             </li>
             <li>
               Anyone in your family can remove an uploaded theme at
@@ -184,9 +209,15 @@ export default function PrivacyPolicyPage() {
           </p>
           <p>
             For a child we keep the same few things as for an adult, listed
-            above, and nothing more. A parent or guardian can ask to see,
-            correct or delete a child&apos;s account at any time by writing to{" "}
-            {email}.
+            above, including the messages they write, and nothing more. A parent
+            or guardian can ask to see, correct or delete a child&apos;s account
+            at any time by writing to {email}.
+          </p>
+          <p>
+            A child can write only to their own family, never to strangers. A
+            parent can turn writing off for a child, and remove any message.
+            Before anyone writes for the first time, the app explains how to
+            stay safe.
           </p>
         </Section>
 

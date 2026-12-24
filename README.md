@@ -28,6 +28,12 @@ of that code remains.
 exchange rates have their own page, `/stocks`, opened from settings. Settings live in the display's browser storage. It is built to
 be left running, unattended, on a wall.
 
+**Family messages** (`/family`) is a live chat and a message board. People write
+on a phone or tablet, where the page installs to the home screen; the TV shows
+the messages. A family is a private circle in Mukoko, and the chat is its campfire,
+reached through the servers API (`lib/family/campfire.ts`).
+`worker/family-room.ts` tells each family's screens when something changed. A parent can remove any message or turn writing
+off for someone.
 **Family calls** (`/calls`) are live video calls. Each person joins with the camera
 of a phone, tablet or computer, and the TV (`/calls/tv`) shows everyone in a grid,
 without sound so that it causes no echo. Cloudflare Realtime carries the pictures;
@@ -73,9 +79,10 @@ holds only `couchdb.ts` and `supabase.ts`. Some documentation and
 
 ```text
 app/
-  api/              signage (stocks, rates, news, location), prices, cron
+  api/              signage (stocks, rates, news, location), family, prices, cron
   signage/          The digital wall
   calls/            Video calls, and the TV's view of them
+  family/           Chat and message board
   help/ support/ privacy/
 components/
   signage/          Dashboard, widgets, settings
@@ -83,7 +90,7 @@ components/
 lib/
   db/               couchdb.ts, supabase.ts
   api/ config/ data/ hooks/ services/ stores/ types/ utils/
-worker/             The Worker's entry and the call rooms
+worker/             The Worker's entry, family rooms and call rooms
 cloudflare.config.ts  The Worker: name, address, settings it needs
 ```
 

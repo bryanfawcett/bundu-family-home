@@ -4,6 +4,20 @@
 
 ### Added
 
+- A family chat and message board at `/family`. Messages arrive on every screen at
+  once. People write on a phone or tablet, where the page can be added to the home
+  screen, and the TV shows the messages with a code to scan. Links are never
+  clickable.
+- Parents can remove any message and turn writing off for someone. The first
+  parent to open it starts the family's circle. Every
+  other parent in WorkOS becomes a parent here too. Anyone else gives their name and
+  waits until a parent lets them in, and the app explains how to stay safe first.
+- A family is a private circle in Mukoko, its chat is that circle's campfire and its
+  board is what people post to the circle, through the servers API. This needs
+  `SERVERS_API_KEY`.
+- The display has a campfire: the family in a circle around the fire, with the
+  latest chat and notices, live. Settings can hide it.
+- Phones and tablets keep a copy of the last messages, which signing out removes.
 - A profile page at `/profile`, opened from settings on phones, tablets and
   computers. Each person sees how they sign in, turns two-step sign-in on or off, and
   removes passkeys. Changes need a code sent to their email. It uses the person's own

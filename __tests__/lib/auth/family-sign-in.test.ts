@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { POST as poll } from "@/app/api/auth/device/poll/route";
 import { POST as start } from "@/app/api/auth/device/route";
 import { POST as signOut } from "@/app/api/auth/sign-out/route";
+import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
 import { proxy } from "@/proxy";
 
 const CLIENT = "client_family_app";
@@ -31,11 +32,13 @@ async function token(
     clientId?: string;
     issuer?: string;
     expires?: string;
+    claims?: Record<string, unknown>;
   } = {},
 ) {
   return new SignJWT({
     client_id: overrides.clientId ?? CLIENT,
     ...(organizationId && { org_id: organizationId }),
+    ...overrides.claims,
   })
     .setProtectedHeader({ alg: "RS256", kid: "k1" })
     .setSubject("user_1")
@@ -184,6 +187,22 @@ describe("getting past the front door", () => {
     process.env.FAMILY_ORGANIZATION_IDS = FAMILY_A;
     expect(isLetIn(await visit(accessToken))).toBe(false);
   });
+
+  it.each([
+    [{ role: "guardian" }, true],
+    [{ role: "member", roles: ["member", "guardian"] }, true],
+    [{ role: "admin" }, false],
+    [{}, false],
+  ])(
+    "knows a parent by WorkOS's Guardian role: %j",
+    async (claims, expected) => {
+      const session = await verifyAccessToken(
+        getAuthConfig()!,
+        await token(FAMILY_A, { claims }),
+      );
+      expect(session?.isGuardian).toBe(expected);
+    },
+  );
 
   it.each(["WORKOS_CLIENT_ID", "FAMILY_ORGANIZATION_IDS"])(
     "stays shut for everyone without %s",

@@ -12,6 +12,7 @@ import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 const USER_MANAGEMENT = "https://api.workos.com/user_management";
 const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const TIMEOUT_MS = 10_000;
+const GUARDIAN = "guardian";
 
 export interface AuthConfig {
   clientId: string;
@@ -21,6 +22,8 @@ export interface AuthConfig {
 export interface FamilySession {
   userId: string;
   organizationId: string;
+  /** Holds the Guardian role in WorkOS, so may start the family's circle. */
+  isGuardian: boolean;
 }
 
 export interface Tokens {
@@ -58,7 +61,8 @@ export function getAuthConfig(): AuthConfig | null {
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
-  return clientId && familyIds.length > 0 ? { clientId, familyIds } : null;
+  if (!clientId || familyIds.length === 0) return null;
+  return { clientId, familyIds };
 }
 
 async function request(
@@ -160,7 +164,12 @@ export async function verifyAccessToken(
     ) {
       return null;
     }
-    return { userId: payload.sub, organizationId };
+    return {
+      userId: payload.sub,
+      organizationId,
+      // WorkOS sends `roles` as well when someone holds more than one.
+      isGuardian: [payload.role, payload.roles].flat().includes(GUARDIAN),
+    };
   } catch (error) {
     if (TOKEN_ERRORS.some((TokenError) => error instanceof TokenError)) {
       return null;

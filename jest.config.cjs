@@ -11,6 +11,7 @@ const customJestConfig = {
   setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
   testEnvironment: "jest-environment-jsdom",
   moduleNameMapper: {
+    "^cloudflare:workers$": "<rootDir>/__tests__/cloudflare-workers.ts",
     "^@/(.*)$": "<rootDir>/$1",
   },
   // The Cloudflare rebuild (mukoko-home#30) has its own tests in edge/, and
