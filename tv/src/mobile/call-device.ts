@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import InCallManager from "react-native-incall-manager";
 import { mediaDevices, registerGlobals } from "react-native-webrtc";
-import type { CallDevice } from "../../../lib/calls/client";
+import type { CallClient, CallDevice } from "../../../lib/calls/client";
 import { CALL_SOCKET_PATH } from "../../../lib/calls/protocol";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
@@ -19,28 +19,60 @@ registerGlobals();
 const SOCKET_URL = HOME_ORIGIN.replace(/^http/, "ws") + CALL_SOCKET_PATH;
 
 /** As on the website. More would only cost data and battery. */
-const MEDIA = {
-  audio: true,
-  video: { facingMode: "user", width: 640, height: 360, frameRate: 24 },
-};
+const CAMERA = { facingMode: "user", width: 640, height: 360, frameRate: 24 };
 
-/** Turns the camera off for good. Stopping alone keeps its memory in use. */
-export function stop(media: MediaStream) {
-  for (const track of media.getTracks()) track.stop();
-  (media as MediaStream & { release: () => void }).release();
+/** Stopping alone keeps a camera's memory in use. */
+interface Released {
+  release: (tracksToo?: boolean) => void;
 }
 
-/** Asks for both the first time. Null when the person said no to either. */
-export async function openCamera(): Promise<MediaStream | null> {
-  // The library's own types leave out parts that are only in a browser.
-  const media = await mediaDevices.getUserMedia(MEDIA).catch((error) => {
+/** Turns the camera and microphone off for good. */
+export function stop(media: MediaStream) {
+  for (const track of media.getTracks()) track.stop();
+  (media as MediaStream & Released).release();
+}
+
+/** Asks for them the first time. Null when the person said no to any. */
+async function open(wanted: { audio?: true; video?: typeof CAMERA }) {
+  const media = await mediaDevices.getUserMedia(wanted).catch((error) => {
     if (error?.name === "SecurityError") return null;
     throw error;
   });
+  // The library's own types leave out parts that are only in a browser.
   const stream = media as unknown as MediaStream | null;
-  if (!stream || stream.getTracks().length === 2) return stream;
+  if (!stream || stream.getTracks().length === Object.keys(wanted).length) {
+    return stream;
+  }
   stop(stream);
   return null;
+}
+
+/** The microphone, and the camera for a video call. */
+export const openMedia = (video: boolean) =>
+  open({ audio: true, ...(video && { video: CAMERA }) });
+
+/**
+ * Turns the camera on or off during a call. False when the person said no to
+ * the camera. `stillHere` keeps it off once they have left.
+ */
+export async function switchCamera(
+  client: CallClient,
+  media: MediaStream,
+  on: boolean,
+  stillHere: () => boolean,
+): Promise<boolean> {
+  const opened = on ? await open({ video: CAMERA }) : null;
+  if (on && !opened) return false;
+  if (!stillHere()) {
+    if (opened) stop(opened);
+    return true;
+  }
+  const before = media.getVideoTracks();
+  client.setCamera(opened?.getVideoTracks()[0] ?? null);
+  // The call holds the new camera now, so only its first holder goes.
+  (opened as (MediaStream & Released) | null)?.release(false);
+  for (const track of before) (track as MediaStreamTrack & Released).release();
+  return true;
 }
 
 /**

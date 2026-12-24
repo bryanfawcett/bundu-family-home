@@ -23,9 +23,11 @@ press() {
     adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
     spot=$(adb shell cat /sdcard/screen.xml 2> /dev/null | NAME="$1" node -e '
       const xml = require("fs").readFileSync(0, "utf8");
-      const node = (xml.match(/<node [^>]*>/g) ?? []).find((each) =>
+      const named = (xml.match(/<node [^>]*>/g) ?? []).filter((each) =>
         ["text", "content-desc"].some((key) =>
           each.toLowerCase().includes(` ${key}="${process.env.NAME.toLowerCase()}"`)));
+      // A field has the same name as the words above it.
+      const node = named.find((each) => each.includes("EditText")) ?? named[0];
       const edges = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (edges) {
         const [left, top, right, bottom] = edges.slice(1).map(Number);
@@ -44,13 +46,15 @@ press() {
 }
 
 adb wait-for-device
+# The keyboard would cover the buttons below the name.
+adb shell settings put secure show_ime_with_hard_keyboard 0
 adb install -r "$APK"
 adb logcat -c
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 
 press "Sign in"
 press "Call"
-press "Turn on my camera"
+press "Video call"
 sleep 2
 picture 1-first-question
 press "While using the app"
@@ -61,19 +65,21 @@ press "Join the call"
 sleep 8
 picture 3-on-the-call
 press "Mute"
-press "Hide me"
+press "Stop video"
 sleep 2
 picture 4-muted-and-hidden
-press "Show me"
+press "Start video"
+sleep 8
+picture 5-camera-on-again
 adb shell input keyevent KEYCODE_HOME
 sleep 5
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
   "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP" | tail -1 | tr -d '\r')"
 sleep 6
-picture 5-back-from-another-app
+picture 6-back-from-another-app
 press "Leave"
 sleep 2
-picture 6-after-the-call
+picture 7-after-the-call
 
 adb logcat -d > "$OUT/log.txt"
 if grep -A 20 "FATAL EXCEPTION\|Fatal signal" "$OUT/log.txt"; then

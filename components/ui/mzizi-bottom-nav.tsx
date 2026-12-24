@@ -1,6 +1,6 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@/components/ui/icons";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ export interface BottomNavItem {
   id: string;
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: Icon;
 }
 
 interface MziziBottomNavProps {

@@ -8,7 +8,7 @@ import {
   Flag,
   Pin,
   Video,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { AppNav } from "@/components/layout/app-nav";
 import { HomeLink } from "@/components/layout/home-link";
 import { Button } from "@/components/ui/button";

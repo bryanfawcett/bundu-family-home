@@ -31,6 +31,9 @@
 
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
+- A family call starts as a voice call or a video call, in the app and on the website.
+  Anyone can turn their camera on or off during the call, and a voice call never asks
+  for the camera. The others and the TV see the first letter of the name meanwhile.
 - A page to install the Android app: a button on the device itself, and a QR code and
   link for any other one, with numbered steps for phones, tablets and Google TV. It
   shows once after signing in, and stays under Profile. Only signed-in family members
@@ -175,6 +178,7 @@
 
 ### Changed
 
+- The website's icons are Mzizi's own, from one list that the apps can share.
 - The people around the fire in the northern Christmas and New Year's themes, and the
   snowman, keep still. They used to hop and sway, which looked creepy.
 - The guides, support, privacy, themes and install pages share one layout, in the same
@@ -183,8 +187,10 @@
   that shows on tablets, computers and TVs, and a list that leads to each section on a
   phone. Links go straight to a section, Back works, and every switch says what it
   does. The remote works as before.
-- The app is now called Bundu Family, instead of Bundu Family Home. Its address and
-  package names stay the same. bundu.family and www.bundu.family lead to
+- The app is now called Bundu Family, instead of Bundu Family Home. The apps show it
+  under their icon, on their first screen and in the TV apps' pictures. Its address and
+  package names stay the same, so they update in place. bundu.family and
+  www.bundu.family lead to
   home.bundu.family.
 - The install page has the TestFlight steps for iPhone, iPad and Apple TV ready. They
   show once there is a link.

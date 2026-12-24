@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flag, Maximize2, Reply, Trash2 } from "lucide-react";
+import { Flag, Maximize, Reply, Trash } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { reactionsByKey } from "@/lib/family/reactions";
 import {
@@ -102,7 +102,7 @@ export function MessageActions({
             onClick={() => setEnlarged(true)}
             className={ACTION}
           >
-            <Maximize2 className="size-5" aria-hidden="true" />
+            <Maximize className="size-5" aria-hidden="true" />
             Larger
           </button>
         )}
@@ -112,7 +112,7 @@ export function MessageActions({
             onClick={remove}
             className={cn(ACTION, "text-destructive")}
           >
-            <Trash2 className="size-5" aria-hidden="true" />
+            <Trash className="size-5" aria-hidden="true" />
             Remove
           </button>
         )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus } from "@/components/ui/icons";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import { shrinkPhoto } from "@/lib/family/shrink-photo";
 import { hasReadPhotoReminder, PhotoReminder } from "./photo-reminder";

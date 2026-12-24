@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Star } from "lucide-react";
+import { Check, Star } from "@/components/ui/icons";
 import { questsFor, rankFor } from "@/lib/christmas";
 import { questKey, seasonScore, useQuestStore } from "@/lib/stores/quest-store";
 import { cn } from "@/lib/utils";
