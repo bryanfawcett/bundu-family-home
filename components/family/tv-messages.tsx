@@ -56,15 +56,18 @@ export function TvMessages({
   // A TV never asks for a name, and shows the family's messages without one.
   const isOpen = !!room && (room.me.joined || room.circle.length > 0);
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <BackToDisplay />
+    <div
+      data-mode="dark"
+      className="mzizi-page min-h-screen bg-background text-foreground"
+    >
+      <BackToDisplay onDark />
       <main
         id="main-content"
         className="px-[5vw] pb-[22vmin] pt-[5vmin] text-[clamp(1.125rem,3vmin,2.5rem)] leading-normal"
       >
         <header className="mb-[4vmin] flex items-center justify-between gap-[4vmin]">
           <div>
-            <h1 className="text-[2em] leading-tight">Family</h1>
+            <h1 className="font-serif! text-[2em] leading-tight">Family</h1>
             <p>To write something, scan this with your phone or tablet.</p>
             {isError && (
               <p role="status">Can&apos;t get new messages right now.</p>

@@ -20,7 +20,7 @@ import {
 } from "@/components/settings/sections";
 import { MziziSectionsPage } from "@/components/ui/mzizi-sections-page";
 import {
-  ActionRow,
+  SettingsLinkRow,
   ChoicePills,
   SettingsCard,
   SettingsRows,
@@ -142,7 +142,7 @@ function ThemeSettings({ tvApp }: { tvApp: boolean }) {
       {!tvApp && (
         <SettingsCard>
           <SettingsRows>
-            <ActionRow
+            <SettingsLinkRow
               icon={Palette}
               label="Add your own theme"
               href="/themes"
@@ -206,10 +206,10 @@ function DisplaySettings({ tvApp }: { tvApp: boolean }) {
           />
           {/* The TV app always fills the screen. */}
           {!tvApp && (
-            <ActionRow
+            <SettingsLinkRow
               icon={Maximize}
               label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
-              onSelect={toggleFullscreen}
+              onClick={toggleFullscreen}
             />
           )}
         </SettingsRows>
@@ -225,20 +225,20 @@ function MoreSettings({ tvApp }: { tvApp: boolean }) {
         <SettingsRows>
           {!tvApp && (
             <>
-              <ActionRow
+              <SettingsLinkRow
                 icon={Smartphone}
                 label="Install on another device"
                 href={INSTALL_PATH}
               />
-              <ActionRow icon={BookOpen} label="Guides" href="/help" />
+              <SettingsLinkRow icon={BookOpen} label="Guides" href="/help" />
             </>
           )}
-          <ActionRow
+          <SettingsLinkRow
             icon={TrendingUp}
             label="Stocks and exchange rates"
             href="/stocks"
           />
-          <ActionRow
+          <SettingsLinkRow
             icon={ShieldCheck}
             label="Privacy policy"
             href="/privacy"

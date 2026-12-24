@@ -40,7 +40,7 @@ function useAct() {
     }
   };
   const alert = (
-    <div role="alert" className="text-base text-error-text">
+    <div role="alert" className="text-destructive empty:hidden">
       {problem}
     </div>
   );

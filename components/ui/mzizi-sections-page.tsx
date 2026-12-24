@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, X, type Icon } from "@/components/ui/icons";
 import type { ReactNode, Ref } from "react";
 import { BOTTOM_NAV_CLEARANCE } from "@/components/ui/mzizi-bottom-nav";
-import { BUTTON } from "@/components/ui/settings-parts";
+import { InSection } from "@/components/ui/settings-parts";
+import { BACK_LINK, BUTTON } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
 /**
@@ -203,10 +204,7 @@ export function MziziSectionsPage<Id extends string>({
           )}
         >
           <div className="mx-auto max-w-3xl space-y-5">
-            <a
-              href={back.href}
-              className="-ml-2 inline-flex min-h-[45px] items-center gap-1 rounded-full pr-4 font-semibold text-primary outline-none focus-visible:ring-4 focus-visible:ring-ring md:hidden"
-            >
+            <a href={back.href} className={`${BACK_LINK} md:hidden`}>
               <ChevronLeft className="size-6" aria-hidden="true" />
               {back.label}
             </a>
@@ -224,7 +222,7 @@ export function MziziSectionsPage<Id extends string>({
             </div>
             {/* After the way back, which a remote never needs. */}
             <div data-remote-column className="space-y-5">
-              {children}
+              <InSection value>{children}</InSection>
             </div>
           </div>
         </div>

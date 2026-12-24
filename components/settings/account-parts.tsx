@@ -1,7 +1,7 @@
 "use client";
 
 import { LogOut } from "@/components/ui/icons";
-import { ActionRow } from "@/components/ui/settings-parts";
+import { SettingsLinkRow } from "@/components/ui/settings-parts";
 import { signOut } from "@/lib/auth/sign-out";
 import { useFamilyStatus } from "@/lib/family/status";
 
@@ -30,11 +30,11 @@ export function SignedInAs() {
 
 export function SignOutRow() {
   return (
-    <ActionRow
+    <SettingsLinkRow
       icon={LogOut}
       label="Sign out of this family"
-      destructive
-      onSelect={() => void signOut()}
+      tone="danger"
+      onClick={() => void signOut()}
     />
   );
 }
