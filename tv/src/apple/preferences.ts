@@ -19,6 +19,8 @@ export interface Preferences {
   clock: boolean;
   weather: boolean;
   news: boolean;
+  /** The family campfire: the chat and the message board. */
+  messages: boolean;
   /** Chosen in settings. Null follows where the TV is. */
   place: Place | null;
   screenSaver: boolean;
@@ -33,6 +35,7 @@ export const DEFAULTS: Preferences = {
   weather: true,
   // Headlines aren't written for children, so an adult turns them on.
   news: false,
+  messages: true,
   place: null,
   screenSaver: true,
   keepScreenOn: false,
@@ -65,6 +68,7 @@ export function readPreferences(raw: unknown): Preferences {
     clock: flag("clock"),
     weather: flag("weather"),
     news: flag("news"),
+    messages: flag("messages"),
     place: isPlace(saved.place) ? saved.place : null,
     screenSaver: flag("screenSaver"),
     keepScreenOn: flag("keepScreenOn"),

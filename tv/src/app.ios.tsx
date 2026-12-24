@@ -15,6 +15,7 @@ import { ScreenSaver } from "./apple/screen-saver";
 import { SettingsScreen } from "./apple/settings-screen";
 import { SignInScreen } from "./apple/sign-in-screen";
 import { Message } from "./apple/ui";
+import { useFamilyRoom } from "./apple/use-family-room";
 import { usePreferences } from "./apple/use-preferences";
 import { useRefreshed } from "./apple/use-refreshed";
 import { useBack, useKeepAwake, useScreenSaver } from "./apple/use-remote";
@@ -69,11 +70,13 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
     HALF_HOUR / 3,
     onError,
   );
+  const room = useFamilyRoom(preferences.messages, onError);
   const data = {
     place,
     weather: weather.data,
     weatherFailed: weather.failed,
     headlines: news.data ?? [],
+    room,
   };
 
   if (saver.showing) {

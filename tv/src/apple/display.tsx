@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../colors";
 import type { Headline, Weather } from "./api";
+import { CampfirePanel } from "./campfire-panel";
 import { christmasText, dateText, timeText } from "./clock";
+import type { FamilyRoom } from "./family";
 import { NewsPanel } from "./news-panel";
 import type { Place, Preferences } from "./preferences";
 import { Baobab, SavannaScene } from "./savanna-scene";
@@ -18,11 +20,16 @@ export const PANELS = {
   "african-christmas": "rgba(26, 0, 51, 0.88)",
 };
 
+/** The theme's --color-display-accent. */
+const ACCENTS = { mzizi: colors.focus, "african-christmas": "#ffd740" };
+
 export interface DisplayData {
   place: Place;
   weather: Weather | null;
   weatherFailed: boolean;
   headlines: Headline[];
+  /** Null until the family home has sent it, or when it is turned off. */
+  room: FamilyRoom | null;
 }
 
 export function Display({
@@ -38,6 +45,17 @@ export function Display({
   const [idle] = useIdle(HIDE_BUTTON_MS);
   const christmas = preferences.theme === "african-christmas";
   const panel = PANELS[preferences.theme];
+  const accent = ACCENTS[preferences.theme];
+  const campfire = data.room && (
+    <CampfirePanel
+      room={data.room}
+      clockFormat={preferences.clockFormat}
+      panel={panel}
+      accent={accent}
+    />
+  );
+  // The fire is in the middle, unless the tree or the news is.
+  const fireInMiddle = !christmas && !preferences.news;
 
   return (
     <View style={styles.screen}>
@@ -63,15 +81,21 @@ export function Display({
               </View>
               <Text style={styles.date}>{dateText(now)}</Text>
               {christmas && (
-                <Text style={styles.note}>{christmasText(now)}</Text>
+                <Text style={[styles.note, { color: accent }]}>
+                  {christmasText(now)}
+                </Text>
               )}
             </>
+          )}
+          {!fireInMiddle && campfire && (
+            <View style={styles.underClock}>{campfire}</View>
           )}
         </View>
         <View style={styles.middle}>
           {preferences.news && (
             <NewsPanel headlines={data.headlines} panel={panel} />
           )}
+          {fireInMiddle && campfire}
         </View>
         {preferences.weather && (
           <WeatherPanel
@@ -104,7 +128,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 80,
     paddingVertical: 60,
   },
-  left: { width: 500 },
+  left: { width: 500, height: "100%" },
+  underClock: { flex: 1, marginTop: 28 },
   middle: { flex: 1, height: 800 },
   time: { flexDirection: "row", alignItems: "baseline", gap: 14 },
   hours: {
@@ -116,7 +141,6 @@ const styles = StyleSheet.create({
   half: { color: colors.muted, fontSize: 48, fontWeight: "500" },
   date: { color: colors.muted, fontSize: 50, fontWeight: "500" },
   note: {
-    color: "#ffd740", // --color-display-accent in the theme
     fontSize: 38,
     fontWeight: "600",
     marginTop: 8,

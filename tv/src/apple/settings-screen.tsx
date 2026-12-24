@@ -17,6 +17,7 @@ const SWITCHES = [
   ["weather", "Weather"],
   ["clock", "Clock"],
   ["news", "News headlines"],
+  ["messages", "Family campfire"],
   ["screenSaver", "Screen saver"],
   ["keepScreenOn", "Keep the screen on"],
 ] as const;

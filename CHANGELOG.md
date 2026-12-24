@@ -4,6 +4,8 @@
 
 ### Added
 
+- The family campfire on Apple TV: who is around it, and the latest chat and notices
+  as they arrive. People write on a phone or tablet. It has a switch in settings.
 - A new app icon: a homestead under a baobab at sunset. It is on both TV apps, and
   the website now has it in browser tabs and on phone and tablet home screens.
 - A screen saver. When nobody has touched a TV for four minutes, the family home

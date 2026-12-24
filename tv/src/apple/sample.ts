@@ -1,3 +1,4 @@
+import type { FamilyRoom } from "./family";
 import type { Headline, SignInCode, Weather } from "./api";
 import type { Place } from "./preferences";
 
@@ -49,6 +50,42 @@ export const sampleHeadlines: Headline[] = [
     region: "US",
   },
 ];
+
+const said = (
+  hour: number,
+  name: string,
+  text: string,
+  kind: "chat" | "notice" = "chat",
+) => ({
+  id: `${kind}-${hour}`,
+  kind,
+  text,
+  dateCreated: `2026-12-24T${String(hour).padStart(2, "0")}:15:00Z`,
+  author: { id: name, name },
+});
+
+/** More than fits, with one message long enough to be cut. */
+export const sampleRoom: FamilyRoom = {
+  me: { joined: true },
+  chat: [
+    said(1, "Tariro", "This sample message is too old to fit on the TV"),
+    said(2, "Nomsa", "Good morning everyone"),
+    said(3, "Kuda", "Who is awake?"),
+    said(4, "Tariro", "Me! We are making pancakes"),
+    said(5, "Farai", "Save one for me please"),
+    said(
+      7,
+      "Nomsa",
+      "Sample message that goes on and on, about the drive, the rain on the road, the goats we stopped for, the song we sang four times, and everything else that happened before lunch today and yesterday",
+    ),
+    said(8, "Kuda", "See you all tomorrow"),
+  ],
+  notices: [said(6, "Gogo", "Lunch is at one o'clock on Friday", "notice")],
+  circle: ["Farai", "Gogo", "Kuda", "Nomsa", "Tariro"].map((name) => ({
+    id: name,
+    name,
+  })),
+};
 
 const day = (
   date: string,
