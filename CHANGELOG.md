@@ -4,6 +4,9 @@
 
 ### Added
 
+- A library for end-to-end encryption of the family chat (`seal/`), with keys that also
+  hold against a future quantum computer. The app does not use it yet: it is being
+  tried with a made-up family first.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.
