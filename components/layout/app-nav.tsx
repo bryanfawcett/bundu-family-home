@@ -22,6 +22,7 @@ import { SignOutRow } from "@/components/settings/account-parts";
 import { PROFILE_PATH, SETTINGS_PATH } from "@/components/settings/sections";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
+import { cn } from "@/lib/utils";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
@@ -126,8 +127,10 @@ function useInApp() {
 
 /** The floating bar of every signed-in page on a phone. Never in an app. */
 export function AppNav({
+  className,
+  dark,
+  inFlow,
   current,
-  ...look
 }: {
   className?: string;
   dark?: boolean;
@@ -136,7 +139,21 @@ export function AppNav({
 }) {
   const section = useSection(current);
   if (useInApp()) return null;
-  return <MziziBottomNav items={SECTIONS} activeId={section?.id} {...look} />;
+  return (
+    <div
+      data-mode={dark ? "dark" : undefined}
+      className={cn("mzizi-page contents", className)}
+    >
+      {/* TODO(mzizi): with 9 px between them, five names don't fit on a small phone. */}
+      <MziziBottomNav
+        label="Main"
+        items={SECTIONS}
+        activeId={section?.id ?? "none"}
+        inFlow={inFlow}
+        className="max-[389px]:gap-0.5 max-[389px]:px-1.5"
+      />
+    </div>
+  );
 }
 
 /**
