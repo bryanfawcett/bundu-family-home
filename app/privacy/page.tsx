@@ -180,11 +180,11 @@ export default function PrivacyPolicyPage() {
             </li>
           </ul>
           <p>
-            On the website, our server asks Mukoko Weather and OpenStreetMap for
-            you, so they don&apos;t see your internet address. The apps ask them
-            directly. The other services see it, as any website does. News,
-            exchange rates and share prices are fetched by our server, which
-            sends nothing about you.
+            Our server asks Mukoko Weather and OpenStreetMap for you, so they
+            don&apos;t see your internet address. Older versions of the apps ask
+            them directly, until they are updated. The other services see it, as
+            any website does. News, exchange rates and share prices are fetched
+            by our server, which sends nothing about you.
           </p>
         </Section>
 

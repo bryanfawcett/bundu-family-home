@@ -58,13 +58,19 @@ export async function signOut() {
   await home("/api/auth/sign-out", "POST");
 }
 
+/** The device's own time zone, which can put a guess of its place right. */
+const timeZone = () => {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return zone ? `?tz=${encodeURIComponent(zone)}` : "";
+};
+
 /** Where the TV is. It also tells whether the TV is signed in, and renews that. */
 export async function fetchPlace(): Promise<Place> {
   if (sample.SAMPLE) {
     if (sample.sampleSignedIn()) return sample.samplePlace;
     throw new SignedOutError();
   }
-  const place: unknown = await home("/api/signage/location");
+  const place: unknown = await home(`/api/signage/location${timeZone()}`);
   if (!isPlace(place)) throw new Error("The family home sent no place");
   return place;
 }
@@ -112,9 +118,7 @@ export interface Weather {
 
 export async function fetchWeather({ lat, lon }: Place): Promise<Weather> {
   if (sample.SAMPLE) return sample.sampleWeather;
-  return getJson(
-    `https://weather.mukoko.com/api/embed/current?lat=${lat}&lon=${lon}`,
-  );
+  return home(`/api/signage/weather?lat=${lat}&lon=${lon}`);
 }
 
 export type Town = Pick<Place, "lat" | "lon" | "name">;
@@ -122,27 +126,13 @@ export type Town = Pick<Place, "lat" | "lon" | "name">;
 /** The biggest towns in this TV's country, to pick from with the remote. */
 export async function fetchTowns(): Promise<Town[]> {
   if (sample.SAMPLE) return sample.sampleTowns;
-  return home("/api/signage/towns");
+  return home(`/api/signage/towns${timeZone()}`);
 }
 
-/** Every place by that name, as the site finds them. */
+/** Suburbs and towns by that name, as the site finds them. */
 export async function findPlaces(words: string): Promise<Town[]> {
-  const found: { lat: string; lon: string; display_name: string }[] =
-    await getJson(
-      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(words)}&format=json&limit=5&layer=address`,
-    );
-  const places = found.map(({ lat, lon, display_name }) => {
-    const parts = display_name.split(", ");
-    return {
-      // "Springfield, Illinois, United States" tells two towns apart.
-      name: [...new Set([parts[0], ...parts.slice(-2)])].join(", "),
-      lat: Number(lat),
-      lon: Number(lon),
-    };
-  });
-  return places.filter(
-    ({ name }, i) => places.findIndex((other) => other.name === name) === i,
-  );
+  if (sample.SAMPLE) return sample.sampleTowns;
+  return home(`/api/signage/places?q=${encodeURIComponent(words)}`);
 }
 
 /** Someone's own choice, which a guess never replaces. */
