@@ -60,6 +60,15 @@ export function openSampleCall(): WebSocket {
           sdp: message.sdp,
         });
         await incoming.setLocalDescription();
+        // TEMPORARY-CHECK
+        setInterval(async () => {
+          for (const [name, pc] of [["in", incoming], ["relay", outgoing]] as const) {
+            if (!pc || pc.connectionState === "closed") continue;
+            for (const s of [...(await pc.getStats()).values()] as Record<string, unknown>[])
+              if (String(s.type).endsWith("-rtp") && s.kind === "video")
+                console.log("CHECK", name, s.type, s.framesReceived, s.framesDecoded, s.framesEncoded, s.framesSent, s.packetsReceived, s.pliCount);
+          }
+        }, 2000);
         await settled();
         answer({
           type: "publish-answer",
