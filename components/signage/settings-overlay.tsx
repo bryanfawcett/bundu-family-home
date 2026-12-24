@@ -9,6 +9,7 @@ import {
   Smartphone,
   TrendingUp,
 } from "@/components/ui/icons";
+import { AppHeader } from "@/components/layout/app-nav";
 import { SignedInAs, SignOutRow } from "@/components/settings/account-parts";
 import {
   browserGroups,
@@ -26,6 +27,7 @@ import {
   ToggleRow,
 } from "@/components/ui/settings-parts";
 import { useSignageStore } from "@/lib/stores/signage-store";
+import { useSidebar } from "@/lib/hooks/use-sidebar";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { ThemeCards } from "./theme-cards";
@@ -75,6 +77,7 @@ export function SettingsOverlay({
   scale,
 }: SettingsOverlayProps) {
   const tvApp = useTvApp();
+  const sidebar = useSidebar();
   const [section, setSection] = useState<AnySection>(first);
   const pageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -83,7 +86,9 @@ export function SettingsOverlay({
   useEffect(() => {
     // A phone has no list beside the section, so the heading gets it there.
     headingRef.current?.focus();
-    pageRef.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
+    pageRef.current
+      ?.querySelector<HTMLElement>("[data-remote-column] [aria-current]")
+      ?.focus();
     // A page that opens on settings finds out only then that it is on a TV.
   }, [tvApp]);
 
@@ -98,6 +103,9 @@ export function SettingsOverlay({
       className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background"
     >
       <MziziSectionsPage
+        header={!tvApp && <AppHeader current="profile" sidebar={sidebar} />}
+        // A remote needs the names, and has nothing to open the list with.
+        sidebarOpen={tvApp || sidebar.open}
         title="Settings"
         titleId="settings-title"
         lead={!tvApp && <SignedInAs />}

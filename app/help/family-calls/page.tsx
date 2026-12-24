@@ -11,7 +11,7 @@ export default function FamilyCallsGuide() {
   return (
     <ReadingPage
       title="Family calls"
-      back="home"
+      signedOut
       intro={
         <p>
           Talk to your family from a phone or tablet, and see everyone together

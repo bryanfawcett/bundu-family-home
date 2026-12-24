@@ -16,8 +16,8 @@ import {
   PhoneOff,
   type Icon,
 } from "@/components/ui/icons";
-import { AppNav } from "@/components/layout/app-nav";
-import { HomeLink } from "@/components/layout/home-link";
+import { BOTTOM_NAV_CLEARANCE } from "@/components/ui/mzizi-bottom-nav";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import type { Joining } from "@/lib/calls/client";
 import { CALL_PROBLEMS } from "@/lib/calls/problems";
 import { MAX_NAME_LENGTH } from "@/lib/calls/protocol";
@@ -144,67 +144,72 @@ function Lobby({
   };
 
   return (
-    <main
-      id="main-content"
-      className="relative flex min-h-dvh items-center justify-center bg-stone-950 px-6 py-8 text-stone-50 max-md:pb-24"
-    >
-      <HomeLink className="absolute left-3 top-3 focus-visible:ring-purple-300 max-md:hidden" />
-      <AppNav dark />
-      <div className="grid w-full max-w-4xl items-center gap-8 md:grid-cols-2">
-        <div className="aspect-video overflow-hidden rounded-2xl bg-stone-800">
-          {media ? (
-            <video
-              ref={videoRef}
-              muted
-              playsInline
-              autoPlay
-              aria-label="Your camera"
-              className="h-full w-full -scale-x-100 object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center p-6 text-center text-lg">
-              Nobody can see or hear you yet.
-            </div>
-          )}
-        </div>
-        <div className="flex flex-col gap-5">
-          <h1 className="text-4xl leading-tight">Family call</h1>
-          {notice && (
-            <p role="alert" className="text-lg">
-              {notice}
-            </p>
-          )}
-          {media && (
-            <label className="block text-lg">
-              Your name
-              <input
-                autoComplete="given-name"
-                maxLength={MAX_NAME_LENGTH}
-                value={name}
-                onChange={(event) => setTypedName(event.target.value)}
-                className={`mt-2 block min-h-14 w-full rounded-2xl bg-stone-800 px-5 text-lg ${FOCUS}`}
+    <div className="flex min-h-dvh flex-col bg-stone-950 text-stone-50">
+      <AppHeader dark />
+      <main
+        id="main-content"
+        className={cn(
+          "flex flex-1 items-center justify-center px-6 py-8",
+          BOTTOM_NAV_CLEARANCE,
+        )}
+      >
+        <div className="grid w-full max-w-4xl items-center gap-8 md:grid-cols-2">
+          <div className="aspect-video overflow-hidden rounded-2xl bg-stone-800">
+            {media ? (
+              <video
+                ref={videoRef}
+                muted
+                playsInline
+                autoPlay
+                aria-label="Your camera"
+                className="h-full w-full -scale-x-100 object-cover"
               />
-            </label>
-          )}
-          <button
-            type="button"
-            onClick={media ? join : askForCamera}
-            disabled={asking || (media !== null && !name.trim())}
-            className={PRIMARY}
-          >
-            {media ? "Join the call" : "Turn on my camera"}
-          </button>
-          {problem && (
-            <p role="alert" className="text-lg">
-              {problem}
+            ) : (
+              <div className="flex h-full items-center justify-center p-6 text-center text-lg">
+                Nobody can see or hear you yet.
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col gap-5">
+            <h1 className="text-4xl leading-tight">Family call</h1>
+            {notice && (
+              <p role="alert" className="text-lg">
+                {notice}
+              </p>
+            )}
+            {media && (
+              <label className="block text-lg">
+                Your name
+                <input
+                  autoComplete="given-name"
+                  maxLength={MAX_NAME_LENGTH}
+                  value={name}
+                  onChange={(event) => setTypedName(event.target.value)}
+                  className={`mt-2 block min-h-14 w-full rounded-2xl bg-stone-800 px-5 text-lg ${FOCUS}`}
+                />
+              </label>
+            )}
+            <button
+              type="button"
+              onClick={media ? join : askForCamera}
+              disabled={asking || (media !== null && !name.trim())}
+              className={PRIMARY}
+            >
+              {media ? "Join the call" : "Turn on my camera"}
+            </button>
+            {problem && (
+              <p role="alert" className="text-lg">
+                {problem}
+              </p>
+            )}
+            <p className="text-base text-stone-300">
+              Only your family can join. Calls are never recorded.
             </p>
-          )}
-          <p className="text-base text-stone-300">
-            Only your family can join. Calls are never recorded.
-          </p>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+      <AppNav dark />
+    </div>
   );
 }
 

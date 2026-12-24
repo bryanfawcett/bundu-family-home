@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { AppNav } from "@/components/layout/app-nav";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import { SignedInAs, SignOutRow } from "@/components/settings/account-parts";
 import {
   browserGroups,
@@ -14,6 +14,7 @@ import type { AccountSecurity, Refusal } from "@/lib/auth/account-security";
 import { MziziSectionsPage } from "@/components/ui/mzizi-sections-page";
 import { BUTTON, INPUT, SettingsCard } from "@/components/ui/settings-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { useSidebar } from "@/lib/hooks/use-sidebar";
 import { cn } from "@/lib/utils";
 
 const PROBLEMS: Record<Refusal | "unreachable" | "signed-out", string> = {
@@ -94,6 +95,7 @@ export function ProfilePage() {
   const open = asked !== "";
   const section = open ? (asked as SignInSection) : "two-step";
 
+  const sidebar = useSidebar();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shown = useRef(asked);
   useEffect(() => {
@@ -105,6 +107,8 @@ export function ProfilePage() {
   return (
     <main id="main-content" className="mzizi-page bg-background">
       <MziziSectionsPage
+        header={<AppHeader sidebar={sidebar} />}
+        sidebarOpen={sidebar.open}
         title="Profile"
         lead={<SignedInAs />}
         groups={browserGroups("profile")}

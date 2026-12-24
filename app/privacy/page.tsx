@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
   return (
     <ReadingPage
       title="Bundu Family app privacy policy"
-      back="home"
+      signedOut
       forTv
       intro={
         <>
