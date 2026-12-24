@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/settings-parts";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView } from "@/lib/family/messages";
+import { Blocked } from "./blocked";
 import { Devices } from "./devices";
 import { FamilyStatusCards } from "./family-status";
 import { Reported } from "./reported";
@@ -35,6 +36,7 @@ export function People({
           )}
         </>
       )}
+      <Blocked room={room} />
       <Devices room={room} />
       <FamilyStatusCards room={room} />
     </PageBody>

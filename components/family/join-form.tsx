@@ -6,6 +6,7 @@ import { SettingsCard } from "@/components/ui/settings-parts";
 import { BUTTON, INPUT, LIST } from "@/components/ui/styles";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { MAX_NAME_LENGTH } from "@/lib/family/messages";
+import { hasRudeWord } from "@/lib/family/word-filter";
 import { FamilyStatusCards } from "./family-status";
 
 /** Asked once, before someone joins. It also says how to stay safe. */
@@ -17,6 +18,7 @@ export function JoinForm() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (hasRudeWord(name)) return setProblem("Choose another name.");
     setSaving(true);
     setProblem("");
     try {

@@ -84,6 +84,12 @@ export default function PrivacyPolicyPage() {
             message themselves. We don&apos;t get a copy.
           </li>
           <li>
+            <strong>Blocking.</strong> When you block someone, Cloudflare keeps
+            who blocked whom until you unblock them. The parents in your family
+            see it, unless it is them you blocked. Your device looks for rude
+            words itself, and tells nobody what it finds.
+          </li>
+          <li>
             <strong>Themes you upload.</strong> The pictures and words in a
             theme are kept by Cloudflare, which hosts the app, and only your
             family can see them. They stay until someone in your family removes

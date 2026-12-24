@@ -1,22 +1,18 @@
-import { Platform } from "react-native";
 import InCallManager from "react-native-incall-manager";
 import { mediaDevices, registerGlobals } from "react-native-webrtc";
 import type { CallClient, CallDevice } from "../../../lib/calls/client";
 import { CALL_SOCKET_PATH } from "../../../lib/calls/protocol";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
-import { HOME_ORIGIN } from "../home";
+import { openLiveSocket } from "../live-socket";
 import { report } from "../monitoring";
 import { checkSignedIn } from "./api";
-import { openLiveSocket } from "./live-socket";
 import { openSampleCall } from "./sample-call";
 
 /** The camera, microphone and connection of a phone, for lib/calls/client.ts. */
 
 // The call code is the website's, and looks for these where a browser has them.
 registerGlobals();
-
-const SOCKET_URL = HOME_ORIGIN.replace(/^http/, "ws") + CALL_SOCKET_PATH;
 
 /** As on the website. More would only cost data and battery. */
 const CAMERA = { facingMode: "user", width: 640, height: 360, frameRate: 24 };
@@ -102,12 +98,7 @@ export function callDevice(onSignedOut: () => void): CallDevice {
     },
     openSocket() {
       if (SAMPLE) return openSampleCall();
-      if (Platform.OS === "ios") return openLiveSocket(SOCKET_URL, HOME_ORIGIN);
-      // The site only answers its own pages, which a browser vouches for.
-      // @ts-expect-error React Native's types leave out these options.
-      return new WebSocket(SOCKET_URL, null, {
-        headers: { origin: HOME_ORIGIN },
-      }) as WebSocket;
+      return openLiveSocket(CALL_SOCKET_PATH);
     },
     // The call tries again by itself, and says so when that doesn't help.
     onInterrupted: (error) => console.warn("The call was interrupted", error),

@@ -11,9 +11,11 @@ import {
   LIVE_PATH,
   TYPING,
   TYPING_EVERY_MS,
+  type FamilyMessage,
   type FamilyRoomView,
   type LiveNews,
 } from "./messages";
+import { coverRudeWords } from "./word-filter";
 
 const CANNOT_LOAD = "Can't load your family's messages. Trying again soon.";
 const ROOM = ["family-room"];
@@ -46,8 +48,18 @@ async function loadRoom(chatLimit: number): Promise<FamilyRoomView> {
     typeof view.sealedFor === "string"
       ? await (await import("./sealed/browser")).openRoom(view)
       : view;
-  if (chatLimit === CHAT_PAGE) void saveLocalCopy(data);
-  return data;
+  // An app that doesn't have the filter yet can still send a rude word.
+  const cover = (message: FamilyMessage) => ({
+    ...message,
+    text: coverRudeWords(message.text),
+  });
+  const room = {
+    ...data,
+    chat: data.chat.map(cover),
+    notices: data.notices.map(cover),
+  };
+  if (chatLimit === CHAT_PAGE) void saveLocalCopy(room);
+  return room;
 }
 
 /**

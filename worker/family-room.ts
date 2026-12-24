@@ -48,6 +48,8 @@ export interface RoomState {
     /** A parent has dealt with it. It stays hidden for who reported it. */
     settled: boolean;
   }[];
+  /** Who doesn't want to see what someone writes. */
+  blocks: { by: string; person: string }[];
   photos: StoredPhoto[];
 }
 
@@ -61,7 +63,7 @@ export interface StoredPhoto extends Photo {
  * What one family's screens share that isn't a message: who is waiting to hear
  * of a change, which circle is theirs, what the family calls each person, whose
  * writing a parent has turned off, who may send photos, which messages were
- * reported, and where their photos are. Every family has its own, named by its
+ * reported, who blocked whom, and where their photos are. Every family has its own, named by its
  * WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
@@ -95,6 +97,11 @@ export class FamilyRoom extends DurableObject {
         author_id TEXT NOT NULL,
         settled INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (message_id, by_id)
+      );
+      CREATE TABLE IF NOT EXISTS block (
+        by_id TEXT NOT NULL,
+        person_id TEXT NOT NULL,
+        PRIMARY KEY (by_id, person_id)
       );
       CREATE TABLE IF NOT EXISTS photo_sender (
         member_id TEXT PRIMARY KEY
@@ -180,6 +187,13 @@ export class FamilyRoom extends DurableObject {
           by: row.by_id,
           settled: row.settled === 1,
         })),
+      blocks: this.ctx.storage.sql
+        .exec<{
+          by_id: string;
+          person_id: string;
+        }>("SELECT by_id, person_id FROM block ORDER BY rowid")
+        .toArray()
+        .map(({ by_id, person_id }) => ({ by: by_id, person: person_id })),
       photos: this.ctx.storage.sql
         .exec<{
           id: string;
@@ -255,6 +269,16 @@ export class FamilyRoom extends DurableObject {
     this.ctx.storage.sql.exec(
       "UPDATE report SET settled = 1 WHERE message_id = ?",
       messageId,
+    );
+  }
+
+  setBlocked(by: string, person: string, isBlocked: boolean) {
+    this.ctx.storage.sql.exec(
+      isBlocked
+        ? "INSERT OR IGNORE INTO block (by_id, person_id) VALUES (?, ?)"
+        : "DELETE FROM block WHERE by_id = ? AND person_id = ?",
+      by,
+      person,
     );
   }
 

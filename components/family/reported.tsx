@@ -36,7 +36,7 @@ function ReportedMessage({
       )}
       <p className="whitespace-pre-wrap rounded-xl bg-muted px-3.5 py-2 [overflow-wrap:anywhere]">
         {message?.text ??
-          `It isn't among the latest messages any more. It may be older, or ${author} removed it.`}
+          `It isn't among the messages you can see. It may be older, you may have blocked ${author}, or ${author} removed it.`}
       </p>
       <div className="flex flex-wrap gap-[9px]">
         {message && (

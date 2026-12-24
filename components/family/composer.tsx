@@ -15,6 +15,7 @@ import {
   type FamilyRoomView,
   type MessageKind,
 } from "@/lib/family/messages";
+import { hasRudeWord, RUDE_WORD } from "@/lib/family/word-filter";
 import { PhotoPicker } from "./photo-picker";
 
 const WORDS: Record<MessageKind, { label: string; send: string }> = {
@@ -67,6 +68,7 @@ export function Composer({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!canSend || sending) return;
+    if (hasRudeWord(text)) return setProblem(RUDE_WORD);
     setSending(true);
     setProblem("");
     try {
