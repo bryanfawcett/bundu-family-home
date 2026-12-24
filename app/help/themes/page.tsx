@@ -65,6 +65,12 @@ const SMALLEST = `{
   ]
 }`;
 
+const DAY_AND_NIGHT = `"layers": [
+  { "picture": "blue-sky.webp", "when": ["dawn", "day"] },
+  { "picture": "stars.webp", "when": ["dusk", "night"] },
+  { "picture": "hills.webp" }
+]`;
+
 const COUNTDOWN = `"countdown": {
   "date": "08-14",
   "to": "Gogo's birthday",
@@ -226,8 +232,25 @@ export default function ThemesGuide() {
               "drawings, beat",
               "For a picture that is a row of drawings, like a flip book. Say how many drawings, and how many seconds they take together. The size is for one drawing. The sample's elephants walk this way.",
             ],
+            [
+              "when",
+              'Shows the layer only at some times of the day: dawn, day, dusk or night. For example, ["dusk", "night"] for stars. Without it, the layer always shows.',
+            ],
           ]}
         />
+      </Section>
+
+      <Section title="Day and night">
+        <p>
+          A theme can follow the sun where the screen is. Give it a sky for each
+          time of day, each with its own <strong>when</strong>, and the screen
+          fades from one to the next at sunrise and sunset:
+        </p>
+        <Code>{DAY_AND_NIGHT}</Code>
+        <p>
+          Dawn and dusk last about an hour. Make sure every time of day has a
+          sky, or only the colours from <strong>sky</strong> will show.
+        </p>
       </Section>
 
       <Section title="Ready-made movements">

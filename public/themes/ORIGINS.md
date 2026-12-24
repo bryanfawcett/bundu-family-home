@@ -2,6 +2,9 @@
 
 Each theme's `card.webp` is a picture of the theme itself, for the list in settings.
 
+The folders `dawn/`, `day/`, `dusk/` and `night/` hold the same pictures in another
+light, by the same programs and from the same sources.
+
 ## African Christmas
 
 Everything in `african-christmas/` was made for this app and is under the

@@ -1,3 +1,4 @@
+import { LIGHTS, type Light } from "../signage/daylight";
 import { contrast } from "./contrast";
 import { pictureInfo, type PictureInfo } from "./picture-info";
 import {
@@ -281,6 +282,7 @@ function readLayers(
         "beat",
         "copies",
         "spread",
+        "when",
       ]);
       const picture = check.words(fields.picture, `${where}: picture`, 100);
       if (picture && !names.includes(picture)) names.push(picture);
@@ -348,6 +350,20 @@ function readLayers(
         );
       } else if (fields.spread !== undefined) {
         check.say(`${where} has a "spread" but no "copies".`);
+      }
+
+      if (fields.when !== undefined) {
+        layer.when = check
+          .list(fields.when, `${where}: when`, LIGHTS.length)
+          .filter((light): light is Light => LIGHTS.some((l) => l === light));
+        if (
+          layer.when.length !== (fields.when as unknown[]).length ||
+          !layer.when.length
+        ) {
+          check.say(
+            `${where}: when must be a list of ${LIGHTS.join(", ")}, like ["dusk", "night"].`,
+          );
+        }
       }
 
       const copies = layer.copies ?? 1;

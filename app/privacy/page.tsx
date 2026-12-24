@@ -121,11 +121,24 @@ export default function PrivacyPolicyPage() {
         <Section title="Location">
           <p>
             The app works out the area you are in, usually your city, from your
-            internet address. It uses this for the weather and nothing else. The
-            TV app never asks for your exact location. If you open the display
-            in a web browser, the browser may ask to share a more exact
-            location, and you can say no. You can type a different place in
-            settings at any time.
+            internet address. It uses this for the weather, and for sunrise and
+            sunset in the themes, and nothing else. The TV app never asks for
+            your location. If you open the display in a web browser, the browser
+            may ask to share it, and you can say no. If you say yes, the app
+            rounds it to about a kilometre before it keeps it or sends it
+            anywhere. You can choose a different place in settings at any time.
+          </p>
+          <p>
+            The place stays on that TV, phone or tablet. We don&apos;t save it
+            with your family, and the rest of the family can&apos;t see it.
+          </p>
+          <p>
+            The list of towns in settings comes from{" "}
+            <a href="https://www.geonames.org" className="underline">
+              GeoNames
+            </a>{" "}
+            (CC BY 4.0). It is part of the app, so opening it tells GeoNames
+            nothing.
           </p>
         </Section>
 
@@ -153,9 +166,9 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>OpenStreetMap</strong> receives the name of a place you
-              type in settings, to find it on the map. If you share an exact
-              location from a web browser, it receives that, to find the name of
-              the place.
+              type in settings, to find it on the map. If you share your
+              location from a web browser, it receives the rounded one, to find
+              the name of the place.
             </li>
           </ul>
           <p>

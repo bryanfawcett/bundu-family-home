@@ -24,6 +24,20 @@
   background-repeat: no-repeat;
 }
 
+/* The next light loads out of sight, then fades in over the one before */
+.daybreak {
+  animation: daybreak 16s linear both;
+}
+@keyframes daybreak {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 .scrim {
   position: absolute;
   inset: 0 auto auto 0;
@@ -32,6 +46,18 @@
   background: radial-gradient(
     farthest-side at 0 30%,
     color-mix(in srgb, var(--night) 88%, transparent) 45%,
+    transparent
+  );
+}
+
+/* A bright sky needs more of it. */
+[data-light="dawn"] .scrim,
+[data-light="day"] .scrim {
+  width: max(52%, 34rem);
+  height: 88%;
+  background: radial-gradient(
+    farthest-side at 0 26%,
+    color-mix(in srgb, var(--night) 92%, transparent) 55%,
     transparent
   );
 }

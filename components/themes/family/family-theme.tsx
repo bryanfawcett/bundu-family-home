@@ -14,6 +14,8 @@ import {
 import { countdownText } from "@/lib/family-themes/countdown";
 import { useFamilyTheme } from "@/lib/hooks/use-family-themes";
 import { useToday } from "@/lib/hooks/use-today";
+import { useLight } from "@/lib/hooks/use-light";
+import { Daylit } from "../daylit";
 import { PlainBackdrop } from "../plain-backdrop";
 import { place } from "../scene";
 
@@ -33,13 +35,20 @@ export function useFamilyColours(): CSSProperties | undefined {
 export function FamilyBackdrop() {
   const saved = useFamilyTheme();
   // Until it arrives, and after someone removes it.
-  return saved ? <FamilyScene saved={saved} /> : <PlainBackdrop />;
+  if (!saved) return <PlainBackdrop />;
+  const scene = <FamilyScene saved={saved} />;
+  return saved.theme.layers.some((layer) => layer.when) ? (
+    <Daylit>{scene}</Daylit>
+  ) : (
+    scene
+  );
 }
 
 /** An uploaded theme's painting. Decorative, so assistive tech skips it. */
 export function FamilyScene({ saved }: { saved: SavedTheme }) {
   const { theme, version } = saved;
   const movement = useMemo(() => movementCss(theme), [theme]);
+  const light = useLight();
   const { night, sky } = theme.colours;
   return (
     <div
@@ -55,15 +64,17 @@ export function FamilyScene({ saved }: { saved: SavedTheme }) {
       <style>{movement.css}</style>
       <div className="scene">
         {theme.layers.flatMap((layer, i) =>
-          Array.from({ length: layer.copies ?? 1 }, (_, copy) => (
-            <Piece
-              key={`${i}-${copy}`}
-              layer={layer}
-              copy={copy}
-              image={`url(${pictureUrl(version, layer.picture)})`}
-              movement={movement}
-            />
-          )),
+          layer.when && !(light && layer.when.includes(light))
+            ? []
+            : Array.from({ length: layer.copies ?? 1 }, (_, copy) => (
+                <Piece
+                  key={`${i}-${copy}`}
+                  layer={layer}
+                  copy={copy}
+                  image={`url(${pictureUrl(version, layer.picture)})`}
+                  movement={movement}
+                />
+              )),
         )}
       </div>
       {/* Shade behind the clock, so it reads over any picture */}

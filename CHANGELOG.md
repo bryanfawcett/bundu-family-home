@@ -4,6 +4,12 @@
 
 ### Added
 
+- The themes follow the sun where each screen is: dawn, day, dusk and night, each
+  painted for every theme, with stars, fireflies, birds and lamps to match. The
+  scene fades from one to the next. Uploaded themes can do the same with `when`.
+- Pick the place for the weather and the sun from a list of the biggest towns in the
+  country, with the remote alone. Typing a name offers every match, and "Find my
+  place for me" looks again.
 - Northern Christmas, New Year's and the family's own uploaded themes on Apple TV.
   Settings there show every theme as a picture card, with a mark on the one in use.
 - Settings on Apple TV follow Mzizi's standard settings page, with the same sections
@@ -106,6 +112,9 @@
 
 ### Changed
 
+- A device's place is rounded to about a kilometre before it is kept or looked up.
+  Places saved earlier are rounded too. When an internet guess disagrees with the
+  device's clock, the scene follows the clock.
 - Phones, tablets and computers sign in on WorkOS's own page and come straight back
   to where they were. The QR code and short code are for TVs only. Signing out in a
   browser also signs out of WorkOS, so the next person on a shared tablet is asked

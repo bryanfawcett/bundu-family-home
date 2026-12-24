@@ -2,7 +2,8 @@
  * New Year's (lib/themes.ts). It only sets values under its own name, so the
  * normal look never changes. Colours are Mzizi's, named after their token.
  */
-[data-theme="new-year"] {
+[data-theme="new-year"],
+[data-theme="new-year"] [data-light="night"] {
   --color-display-panel: rgba(26, 0, 51, 0.88); /* tanzanite container, dark */
   --color-display-muted: #dfc8f2; /* dusk text, dark */
   --color-display-accent: #ffd740; /* gold, dark */
@@ -15,6 +16,45 @@
   ); /* tanzanite container dark, then indigo light */
   --mango: #ffd740; /* gold, dark */
   --flame: #ff7043; /* sunset, dark */
+}
+
+/* By day everything dark is cobalt, so words still read over a bright sky */
+[data-theme="new-year"][data-light="day"],
+[data-theme="new-year"] [data-light="day"] {
+  --color-display-panel: rgba(0, 31, 63, 0.88); /* cobalt container, dark */
+  --color-display-muted: #b3e5fc; /* on cobalt container, dark */
+
+  --night: #002966; /* on cobalt container, light */
+  --sky: linear-gradient(
+    to bottom,
+    #0047ab 0%,
+    #00b0ff 40%,
+    #b3e5fc 60%,
+    #e3f2fd 62%
+  ); /* cobalt light, cobalt dark, then on cobalt container dark */
+}
+[data-theme="new-year"][data-light="dawn"],
+[data-theme="new-year"] [data-light="dawn"] {
+  --color-display-panel: rgba(13, 20, 66, 0.88); /* sodalite container, dark */
+  --color-display-muted: #c5cae9; /* on sodalite container, dark */
+
+  --night: #0d1442; /* sodalite container, dark */
+  --sky: linear-gradient(
+    to bottom,
+    #283593 0%,
+    #ba87e2 35%,
+    #ffd3c2 55%,
+    #ba87e2 62%
+  ); /* sodalite light, dusk dark, then on copper container dark */
+}
+[data-theme="new-year"][data-light="dusk"],
+[data-theme="new-year"] [data-light="dusk"] {
+  --sky: linear-gradient(
+    to bottom,
+    #1a0033 0%,
+    #932464 40%,
+    #d84315 58%
+  ); /* tanzanite container dark, protea, then sunset light */
 }
 
 /* The water is a tile that slides down behind the lip by its own height */
