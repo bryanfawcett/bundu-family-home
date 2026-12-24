@@ -11,7 +11,7 @@ export function withApiHandler(
       const message =
         error instanceof Error ? error.message : "Internal server error";
       logger.error("API error", error, {
-        url: request.url,
+        path: request.nextUrl.pathname,
         method: request.method,
       });
       const safeMessage =

@@ -4,6 +4,10 @@
 
 ### Added
 
+- Cloudflare now follows each request through the app and into the servers API, and
+  groups repeated faults into issues. Logs and traces leave out the query of every
+  address, which can hold a sign-in code, and an error's text no longer quotes what
+  someone wrote.
 - `/api/family/on-call` names who is on the family's call now, to someone who hasn't
   joined. The chat will use it to ask the others in.
 - Family calls inside the phone and tablet app, with the same call as the website. The

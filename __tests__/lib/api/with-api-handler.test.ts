@@ -64,7 +64,7 @@ describe("withApiHandler", () => {
       "API error",
       expect.any(Error),
       expect.objectContaining({
-        url: expect.any(String),
+        path: "/api/test",
         method: "GET",
       }),
     );

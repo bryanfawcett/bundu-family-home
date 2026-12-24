@@ -88,9 +88,12 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Technical records.</strong> Cloudflare, which hosts the
-              app, records requests to it for a few days so that we can fix
-              faults. A record can include your internet address and the rough
-              area it belongs to.
+              app, records each request to it and what our servers did to answer
+              it, so that we can fix faults. A record can include your internet
+              address, the rough area it belongs to, the kind of device and app
+              or browser you use, and which part of the app you opened. It does
+              not include your name, your messages or your sign-in. Records are
+              deleted after seven days.
             </li>
             <li>
               <strong>Faults.</strong> When something in the app breaks, a
@@ -116,7 +119,8 @@ export default function PrivacyPolicyPage() {
           </p>
           <p>
             Cloudflare carries the pictures and sound between you. Calls are
-            never recorded, and we keep nothing about them afterwards. The name
+            never recorded. Afterwards we keep only the technical records
+            described above, which show that a device joined a call. The name
             you type stays on your device, ready for the next call.
           </p>
         </Section>

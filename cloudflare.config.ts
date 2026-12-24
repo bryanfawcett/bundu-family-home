@@ -14,7 +14,15 @@ export default defineConfig({
       notFoundHandling: "none",
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
     },
-    observability: { enabled: true },
+    // Children use this app. Cloudflare hides cookies and sign-in headers itself,
+    // but not a sign-in code in an address, so no address keeps its query.
+    observability: {
+      redactQueryString: true,
+      logs: { enabled: true },
+      // Follows a request through the rooms and on into the servers API.
+      traces: { enabled: true },
+      issues: { enabled: true },
+    },
     exports: {
       // One per family: tells its screens when something changed.
       FamilyRoom: exports.durableObject({ storage: "sqlite" }),

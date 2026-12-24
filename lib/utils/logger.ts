@@ -1,4 +1,5 @@
 import { captureException } from "@sentry/core";
+import { scrubText } from "@/lib/monitoring/scrub";
 
 /**
  * Logging Utility
@@ -70,11 +71,12 @@ class Logger {
       error:
         error instanceof Error
           ? {
-              message: error.message,
-              stack: error.stack,
+              // Its text can quote what someone wrote, and logs are kept.
+              message: scrubText(error.message),
+              stack: error.stack?.match(/^\s+at .*$/gm)?.join("\n"),
               name: error.name,
             }
-          : error,
+          : error && scrubText(String(error)),
     };
     console.error(this.formatMessage(LogLevel.ERROR, message, errorContext));
     captureException(error ?? new Error(message), { tags: { where: message } });
