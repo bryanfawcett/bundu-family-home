@@ -17,5 +17,5 @@ export const INPUT = `min-h-12 min-w-0 rounded-full border border-control-border
 export const TEXTAREA = `block w-full rounded-[17px] border border-control-border bg-background px-4 py-3 text-foreground ${RING}`;
 
 export const LINK = "font-semibold text-primary underline";
-export const LIST = "list-disc space-y-3 pl-6";
-export const STEPS = "list-decimal space-y-3 pl-6";
+export const LIST = "list-disc space-y-3 pl-[1.4em]";
+export const STEPS = "list-decimal space-y-3 pl-[1.4em]";
