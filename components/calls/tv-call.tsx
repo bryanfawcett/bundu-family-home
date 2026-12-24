@@ -59,7 +59,8 @@ export function TvCall() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  useEffect(() => buttonRef.current?.focus(), [problem]);
+  const failed = problem !== null;
+  useEffect(() => buttonRef.current?.focus(), [failed]);
 
   const handleBlocked = useCallback(() => setBlocked(true), []);
   const handlePress = () => {
