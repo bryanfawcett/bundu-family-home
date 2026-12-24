@@ -23,6 +23,10 @@ export const SIGNAGE_CONFIG = {
   STOCKS_REFETCH_MS: 60 * 1000,
   CURSOR_HIDE_MS: 3000,
   DEFAULT_STOCK_SYMBOLS: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
+  /** Each one is a request to the share price source. */
+  MAX_STOCK_SYMBOLS: 30,
+  /** How long a price or exchange rate source may take to answer. */
+  SOURCE_TIMEOUT_MS: 5_000,
   /** Headlines shown per news region in the centre column. */
   NEWS_HEADLINES_SHOWN: 5,
   /** Browser geolocation: answer timeout and how old a cached fix may be. */

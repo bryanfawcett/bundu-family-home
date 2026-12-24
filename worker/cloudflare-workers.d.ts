@@ -62,6 +62,9 @@ declare module "cloudflare:workers" {
 
   export const env: {
     FAMILY_ROOM: { getByName(name: string): Stub<FamilyRoom> };
+    SIGN_IN_LIMIT: {
+      limit(options: { key: string }): Promise<{ success: boolean }>;
+    };
     SERVERS_API: { fetch(request: Request): Promise<Response> };
     CALL_ROOM: {
       getByName(name: string): {

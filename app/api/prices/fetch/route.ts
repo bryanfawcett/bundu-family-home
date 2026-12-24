@@ -5,6 +5,7 @@ import {
   fetchAllStockPrices,
 } from "@/lib/services/price-fetcher";
 import { isCronAuthorized } from "@/lib/api/cron-auth";
+import { logger } from "@/lib/utils/logger";
 
 /**
  * POST /api/prices/fetch
@@ -57,8 +58,10 @@ export async function POST(request: NextRequest) {
       });
     }
   } catch (error: unknown) {
-    console.error("Error in price fetch:", error);
-    const message = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    logger.error("Could not fetch prices", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

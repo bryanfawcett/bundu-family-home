@@ -1,13 +1,19 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { BodyTooLargeError } from "@/lib/api/read-body";
+import { reply } from "@/lib/api/reply";
 import { logger } from "@/lib/utils/logger";
 
-export function withApiHandler(
-  handler: (request: NextRequest) => Promise<Response>,
+/** Runs a route. What went wrong is logged, never told to the caller. */
+export function withApiHandler<Context = void>(
+  handler: (request: NextRequest, context: Context) => Promise<Response>,
 ) {
-  return async (request: NextRequest) => {
+  return async (request: NextRequest, context: Context) => {
     try {
-      return await handler(request);
+      return await handler(request, context);
     } catch (error: unknown) {
+      if (error instanceof BodyTooLargeError) {
+        return reply({ error: "That is too big to send" }, 413);
+      }
       const message =
         error instanceof Error ? error.message : "Internal server error";
       logger.error("API error", error, {
@@ -19,7 +25,7 @@ export function withApiHandler(
         process.env.NODE_ENV === "production"
           ? "Internal server error"
           : message;
-      return NextResponse.json({ error: safeMessage }, { status: 500 });
+      return reply({ error: safeMessage }, 500);
     }
   };
 }

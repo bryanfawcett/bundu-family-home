@@ -50,6 +50,12 @@ export default defineConfig({
         worker: "bundu-family-home",
         exportName: "ThemeBox",
       }),
+      // How often one internet address may ask to sign in, a minute. A waiting
+      // TV asks twelve times. The number is this Worker's own in the account.
+      SIGN_IN_LIMIT: bindings.rateLimit({
+        namespace: "20261224",
+        simple: { limit: 120, period: 60 },
+      }),
       // Created on the first deploy.
       VINEXT_KV_CACHE: bindings.kv(),
       // Set in Cloudflare, not here: which families may sign in is nobody

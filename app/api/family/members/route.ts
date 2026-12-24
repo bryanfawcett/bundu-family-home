@@ -1,4 +1,6 @@
-import { readBody, reply, withFamily } from "@/lib/family/session";
+import { readBody } from "@/lib/api/read-body";
+import { reply } from "@/lib/api/reply";
+import { withFamily } from "@/lib/family/session";
 
 /** PUT /api/family/members {id, canWrite}: a parent turns writing off or on. */
 export const PUT = withFamily(async (request, family) => {

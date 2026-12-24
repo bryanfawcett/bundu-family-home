@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { withApiHandler } from "@/lib/api/with-api-handler";
+import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+import { logger } from "@/lib/utils/logger";
 
 export interface ExchangeRate {
   pair: string;
@@ -16,7 +19,10 @@ async function fetchCurrencyRates(): Promise<ExchangeRate[]> {
     // Fetch SGD and CNY to USD rates
     const res = await fetch(
       "https://api.frankfurter.dev/v1/latest?base=USD&symbols=SGD,CNY",
-      { next: { revalidate: 300 } },
+      {
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 300 },
+      },
     );
 
     if (res.ok) {
@@ -37,7 +43,7 @@ async function fetchCurrencyRates(): Promise<ExchangeRate[]> {
       }
     }
   } catch (err) {
-    console.error("Currency rate fetch error:", err);
+    logger.error("Could not read currency rates", err);
   }
 
   return rates;
@@ -51,6 +57,7 @@ async function fetchZigRate(): Promise<ExchangeRate | null> {
       "https://query1.finance.yahoo.com/v8/finance/chart/ZWD=X?interval=1d&range=2d",
       {
         headers: { "User-Agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
         next: { revalidate: 300 },
       },
     );
@@ -76,7 +83,7 @@ async function fetchZigRate(): Promise<ExchangeRate | null> {
       }
     }
   } catch (err) {
-    console.error("ZIG rate fetch error:", err);
+    logger.error("Could not read the ZiG rate", err);
   }
 
   return null;
@@ -96,6 +103,7 @@ async function fetchCommodityPrices(): Promise<ExchangeRate[]> {
         `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=2d`,
         {
           headers: { "User-Agent": "Mozilla/5.0" },
+          signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
           next: { revalidate: 300 },
         },
       );
@@ -121,32 +129,20 @@ async function fetchCommodityPrices(): Promise<ExchangeRate[]> {
         }
       }
     } catch (err) {
-      console.error(`${label} price fetch error:`, err);
+      logger.error(`Could not read the price of ${label}`, err);
     }
   }
 
   return rates;
 }
 
-export async function GET() {
-  try {
-    const [currencies, zig, commodities] = await Promise.all([
-      fetchCurrencyRates(),
-      fetchZigRate(),
-      fetchCommodityPrices(),
-    ]);
-
-    const rates: ExchangeRate[] = [
-      ...currencies,
-      ...(zig ? [zig] : []),
-      ...commodities,
-    ];
-
-    return NextResponse.json({ rates });
-  } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Failed to fetch rates";
-    console.error("Rates API error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-}
+export const GET = withApiHandler(async () => {
+  const [currencies, zig, commodities] = await Promise.all([
+    fetchCurrencyRates(),
+    fetchZigRate(),
+    fetchCommodityPrices(),
+  ]);
+  return NextResponse.json({
+    rates: [...currencies, ...(zig ? [zig] : []), ...commodities],
+  });
+});
