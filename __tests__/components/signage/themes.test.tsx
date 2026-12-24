@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
@@ -90,6 +92,15 @@ describe("African Christmas", () => {
     ).toBeVisible();
     press("ArrowDown");
     expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+  });
+
+  it("has every picture the scene asks for", () => {
+    const { container } = render(<SignageDashboard />);
+    const pictures = container.innerHTML.match(/\/themes\/[\w/-]+\.webp/g)!;
+    expect(pictures.length).toBeGreaterThan(20);
+    for (const picture of new Set(pictures)) {
+      expect(existsSync(join(process.cwd(), "public", picture))).toBe(true);
+    }
   });
 
   it("gives OK back to settings when nobody has pressed a key", () => {

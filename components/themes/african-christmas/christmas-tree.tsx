@@ -14,14 +14,14 @@ export function ChristmasTree() {
   return <Baobab ornaments={seasonScore(done, today).finished} />;
 }
 
-/** The day's quests. Upright screens have room for the tree here as well. */
+/** The day's quests. On an upright phone the tree stands on top of them. */
 export function ChristmasQuests() {
   const today = useToday();
   if (!today) return null;
 
   return (
     <div className="flex h-full flex-col gap-3">
-      <div className="min-h-0 flex-1 landscape:hidden">
+      <div className="-mb-4 min-h-0 flex-1 md:hidden landscape:hidden">
         <ChristmasTree />
       </div>
       {isSeason(today) && <QuestPanel today={today} />}
