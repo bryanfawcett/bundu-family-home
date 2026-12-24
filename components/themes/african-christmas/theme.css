@@ -22,50 +22,6 @@
   --protea: #932464; /* protea light, dark */
 }
 
-/*
- * The scene is a 16:9 painting that covers the screen from the bottom up, so
- * the ground is always in view. --w is one hundredth of its width. Only
- * transform and opacity ever move, because a TV has little power to spare.
- */
-.scene {
-  --stage: max(100vw, 177.78vh);
-  --w: calc(var(--stage) / 100);
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: var(--stage);
-  aspect-ratio: 16 / 9;
-  margin-left: calc(var(--stage) / -2);
-}
-
-.scene span {
-  position: absolute;
-  display: block;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-
-.scrim {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: max(46%, 32rem);
-  height: 62%;
-  background: radial-gradient(
-    farthest-side at 0 30%,
-    color-mix(in srgb, var(--night) 88%, transparent) 45%,
-    transparent
-  );
-}
-
-/* A strip of drawings, shown one at a time */
-.scene .sprite {
-  overflow: hidden;
-}
-.scene .sprite > span {
-  inset: 0 auto 0 0;
-  animation: strip linear infinite;
-}
-
 .scene .walker {
   left: 0;
   bottom: 0;
@@ -93,9 +49,6 @@
   opacity: 0;
   animation: lightning 23s linear -14s infinite;
 }
-.scene .twinkle {
-  animation: shimmer 7s ease-in-out infinite alternate;
-}
 .scene .rays {
   transform-origin: 50% 100%;
   animation: rays 19s ease-in-out infinite alternate;
@@ -105,18 +58,6 @@
 }
 .scene .glint-b {
   animation: shimmer 2.3s ease-in-out -2.3s infinite alternate-reverse;
-}
-.scene .sway {
-  transform-origin: 50% 100%;
-  animation: sway 7s ease-in-out infinite alternate;
-}
-.scene .grass {
-  transform-origin: 50% 100%;
-  animation: grass 5s ease-in-out infinite alternate;
-}
-.scene .puff {
-  opacity: 0;
-  animation: rise linear infinite;
 }
 .scene .hippo {
   animation: surface 31s ease-in-out infinite;
@@ -185,11 +126,6 @@
   }
 }
 
-@keyframes strip {
-  to {
-    transform: translateX(-100%);
-  }
-}
 @keyframes cross {
   0% {
     transform: translateX(calc(var(--w) * -40));
@@ -252,14 +188,6 @@
     opacity: 0;
   }
 }
-@keyframes shimmer {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes rays {
   from {
     opacity: 0.45;
@@ -270,41 +198,12 @@
     transform: rotate(3deg);
   }
 }
-@keyframes sway {
-  from {
-    transform: skewX(-0.9deg);
-  }
-  to {
-    transform: skewX(0.9deg);
-  }
-}
-@keyframes grass {
-  from {
-    transform: skewX(-1.6deg);
-  }
-  to {
-    transform: skewX(1.6deg);
-  }
-}
 @keyframes rustle {
   from {
     transform: rotate(-0.35deg) skewX(-0.4deg);
   }
   to {
     transform: rotate(0.35deg) skewX(0.4deg);
-  }
-}
-@keyframes rise {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.45);
-  }
-  25% {
-    opacity: var(--thick);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(35%, -95%) scale(1.15);
   }
 }
 @keyframes surface {
@@ -338,17 +237,13 @@
   }
 }
 
-/* Everything stands still in its place, still lit */
 @media (prefers-reduced-motion: reduce) {
-  .scene span,
-  .scene .sprite > span,
   .scene .flash > span,
   .tree-layer,
   .ornament {
     animation: none;
   }
-  .scene .firefly,
-  .scene .puff {
+  .scene .firefly {
     opacity: 0.6;
   }
 }
