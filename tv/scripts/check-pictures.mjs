@@ -83,10 +83,56 @@ function difference(a, b) {
 const unpack = (app, name) =>
   execFileSync("unzip", ["-p", app, name], { maxBuffer: 2 ** 28 });
 
-function googleTv(app) {
-  // The icon is one for phones too, which Expo stores as WebP in many sizes.
+/** Half the size, with every see-through point laid over black. */
+function halved({ width, height, pixels }) {
+  const half = { width: width / 2, height: height / 2 };
+  const small = Buffer.alloc(half.width * half.height * 4);
+  for (let i = 0; i < small.length; i++) {
+    const at = i >> 2;
+    const x = (at % half.width) * 2;
+    const y = Math.floor(at / half.width) * 2;
+    let sum = 0;
+    for (const [dx, dy] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ]) {
+      const from = ((y + dy) * width + x + dx) * 4;
+      sum += (pixels[from + (i % 4)] * pixels[from + 3]) / 255;
+    }
+    small[i] = sum / 4;
+  }
+  return { ...half, pixels: small };
+}
+
+function overBlack({ width, height, pixels }) {
+  return {
+    width,
+    height,
+    pixels: pixels.map((value, i) => (value * pixels[i | 3]) / 255),
+  };
+}
+
+/** TVs show the banner on the home screen, and the icon in lists of apps. */
+function android(app) {
   const banner = readPng(unpack(app, "base/res/drawable/tv_banner.png"));
-  return [["banner", banner, asset("banner.png")]];
+  // Expo names these files WebP, but they are PNG.
+  const layer = (name) =>
+    readPng(unpack(app, `base/res/mipmap-xxxhdpi*/ic_launcher_${name}.webp`));
+  return [
+    ["banner", banner, asset("banner.png")],
+    [
+      "front of the icon",
+      overBlack(layer("foreground")),
+      halved(asset("android/icon-front.png")),
+    ],
+    [
+      "back of the icon",
+      overBlack(layer("background")),
+      halved(asset("android/icon-back.png")),
+    ],
+  ];
 }
 
 /** The finished icon in each size, from Apple's catalogue of pictures. */
@@ -146,7 +192,7 @@ const app = process.argv[2];
 let wrong = false;
 for (const [what, inApp, expected] of app.endsWith(".ipa")
   ? appleTv(app)
-  : googleTv(app)) {
+  : android(app)) {
   const off = difference(inApp, expected);
   wrong ||= off > ALLOWED;
   console.log(
