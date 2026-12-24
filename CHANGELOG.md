@@ -154,7 +154,7 @@
 ### Changed
 
 - The app is now called Bundu Family, instead of Bundu Family Home. The apps show it
-  under their icon and on their first screen. Its address and package names stay the
+  under their icon, on their first screen and in the TV apps' pictures. Its address and package names stay the
   same, so they update in place. bundu.family and www.bundu.family lead to
   home.bundu.family.
 - The install page has the TestFlight steps for iPhone, iPad and Apple TV ready. They
