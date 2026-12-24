@@ -7,7 +7,6 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
 
 **Home:** [home.bundu.family](https://home.bundu.family) | **Runs on:** a
@@ -48,9 +47,6 @@ token was issued to this app and names an organization listed in
 `FAMILY_ORGANIZATION_IDS`. Until `WORKOS_CLIENT_ID` and that list are set, the
 app stays closed.
 
-Stock price history comes from `/api/cron/prices`, which nothing calls on a
-schedule: it needs CouchDB, and this app has none.
-
 How to use it, and how to make a theme, is written for families at
 [home.bundu.family/help](https://home.bundu.family/help). Change those guides in
 `app/help/` whenever the app changes.
@@ -59,29 +55,25 @@ How to use it, and how to make a theme, is written for families at
 
 ## Architecture
 
-| Concern        | Choice                                                                  |
-| -------------- | ----------------------------------------------------------------------- |
-| Framework      | Next.js 16 App Router, React 19, TypeScript strict                      |
-| Hosting        | Cloudflare Worker, built with vinext                                    |
-| Styling        | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base)         |
-| Client state   | Zustand, persisted                                                      |
-| Server state   | TanStack Query                                                          |
-| Relational     | Supabase / PostgreSQL (retiring) — stock price history                  |
-| Document store | Apache CouchDB via `nano` — stock metadata                              |
-| Auth           | WorkOS: its sign-in page, or a code on TVs; one organization per family |
-| AI             | None until the rebuild (Shamwari)                                       |
-| Testing        | Jest 30 (jsdom and node)                                                |
+| Concern      | Choice                                                                  |
+| ------------ | ----------------------------------------------------------------------- |
+| Framework    | Next.js 16 App Router, React 19, TypeScript strict                      |
+| Hosting      | Cloudflare Worker, built with vinext                                    |
+| Styling      | Tailwind CSS 4 design tokens, shadcn/ui primitives (stone base)         |
+| Client state | Zustand, persisted                                                      |
+| Server state | TanStack Query                                                          |
+| Auth         | WorkOS: its sign-in page, or a code on TVs; one organization per family |
+| AI           | None until the rebuild (Shamwari)                                       |
+| Testing      | Jest 30 (jsdom and node)                                                |
 
-MongoDB was the original store and has been
-removed — there is no `mongoose` or `mongodb` dependency left, and `lib/db/`
-holds only `couchdb.ts` and `supabase.ts`. Some documentation and
-`.env.example` still carry `MONGODB_URI` as a legacy entry.
+The app has no database of its own. Messages live in Mukoko, behind the servers API;
+themes and calls live in the Worker's Durable Objects.
 
 ### Layout
 
 ```text
 app/
-  api/              signage (stocks, rates, news, location), family, prices, cron
+  api/              signage (stocks, rates, news, location), family
   signage/          The digital wall
   calls/            Video calls, and the TV's view of them
   family/           Chat and message board
@@ -90,8 +82,7 @@ components/
   signage/          Dashboard, widgets, settings
   layout/ ui/
 lib/
-  db/               couchdb.ts, supabase.ts
-  api/ config/ data/ hooks/ services/ stores/ types/ utils/
+  api/ config/ data/ hooks/ stores/ types/ utils/
 worker/             The Worker's entry, family rooms and call rooms
 cloudflare.config.ts  The Worker: name, address, settings it needs
 ```
@@ -108,10 +99,8 @@ pnpm dev
 
 Then open <http://localhost:3073>.
 
-No environment values are required: the app builds and runs with none set.
-CouchDB, Supabase and the other optional keys unlock the corresponding
-features; `CRON_SECRET` is required for the price cron (it returns 401
-without it). `.env.example` lists the names.
+The app builds with no environment values set, but nobody can sign in until
+`WORKOS_CLIENT_ID` and `FAMILY_ORGANIZATION_IDS` are. `.env.example` lists the names.
 
 ## Commands
 

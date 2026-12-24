@@ -19,12 +19,12 @@ const BACK_ROW = [
   { name: "person-2", box: [776, 780, 127, 125] },
   { name: "person-3", box: [456, 754, 116, 114] },
   { name: "person-4", box: [711, 751, 120, 116] },
-  { name: "person-5", box: [539, 766, 84, 86], child: true },
-  { name: "person-6", box: [663, 768, 83, 84], child: true },
+  { name: "person-5", box: [539, 766, 84, 86] },
+  { name: "person-6", box: [663, 768, 83, 84] },
 ] satisfies Person[];
 const FRONT_ROW = [
   { name: "person-7", box: [445, 853, 116, 111] },
-  { name: "person-8", box: [716, 868, 100, 97], child: true },
+  { name: "person-8", box: [716, 868, 100, 97] },
 ] satisfies Person[];
 
 /** The top of each chimney, and how wide its smoke is. */
@@ -117,7 +117,7 @@ function Snow() {
           style={{ animationDelay: "-2.4s" }}
         />
         <Layer name="star" box={[890, 250, 240, 240]} motion="tree-star" />
-        <Layer name="snowman" box={[1250, 700, 184, 240]} motion="sway" />
+        <Layer name="snowman" box={[1250, 700, 184, 240]} />
         {light !== "day" && (
           <Layer name="glow" box={[290, 679, 700, 420]} motion="firelight" />
         )}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Trash2, Upload } from "lucide-react";
-import { BackToDisplay } from "@/components/layout/back-to-display";
+import { ReadingPage, Section } from "@/components/layout/reading-page";
 import {
   familyThemeId,
   LIMITS,
@@ -15,14 +15,7 @@ import {
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { ThemeCards } from "@/components/signage/theme-cards";
 import { DEFAULT_THEME } from "@/lib/themes";
-import { cn } from "@/lib/utils";
-
-const FOCUS =
-  "outline-none focus-visible:ring-4 focus-visible:ring-tanzanite focus-visible:ring-offset-2";
-const PILL = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold disabled:opacity-60 ${FOCUS}`;
-const DARK = "bg-tanzanite text-stone-50 hover:bg-purple-700";
-const LIGHT =
-  "border border-stone-500 bg-white text-stone-950 hover:bg-stone-100";
+import { BUTTON } from "@/components/ui/styles";
 
 type Outcome =
   | { kind: "working" }
@@ -81,101 +74,86 @@ export function ThemeManager() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-950">
-      <BackToDisplay inBrowser />
-      <main
-        id="main-content"
-        className="mx-auto max-w-2xl space-y-10 px-6 pb-40 pt-12 text-lg leading-relaxed"
-      >
-        <header className="space-y-4">
-          <h1 className="text-4xl font-semibold leading-tight">Themes</h1>
-          <p>
-            Choose how the family home looks on this screen. Your TV and other
-            devices keep their own, in their settings.
-          </p>
-        </header>
+    <ReadingPage
+      back="display"
+      title="Themes"
+      intro={
+        <p>
+          Choose how the family home looks on this screen. Your TV and other
+          devices keep their own, in their settings.
+        </p>
+      }
+    >
+      <section aria-label="Choose a theme">
+        <ThemeCards uploaded={themes ?? []} value={theme} onChange={setTheme} />
+      </section>
 
-        <section aria-label="Choose a theme" className="mzizi-page">
-          <ThemeCards
-            uploaded={themes ?? []}
-            value={theme}
-            onChange={setTheme}
-          />
-        </section>
+      <Section title="Add your own">
+        <p>
+          Add a theme you made, then choose it on any of your screens. Only your
+          family can see it.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            disabled={outcome?.kind === "working"}
+            onClick={() => fileRef.current?.click()}
+            className={BUTTON.primary}
+          >
+            <Upload className="h-5 w-5" aria-hidden="true" />
+            {outcome?.kind === "working"
+              ? "Checking your theme…"
+              : "Choose a zip"}
+          </button>
+          <a href="/help/themes" className={BUTTON.outline}>
+            How to make one
+          </a>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".zip,application/zip"
+          aria-label="Theme zip"
+          hidden
+          onChange={(event) => {
+            const input = event.target;
+            void upload(input.files?.[0]);
+            // Lets someone fix the zip and choose the same name again.
+            input.value = "";
+          }}
+        />
+        <div role="status">
+          {outcome && outcome.kind !== "working" && (
+            <Result outcome={outcome} />
+          )}
+        </div>
+      </Section>
 
-        <section aria-labelledby="add" className="space-y-4">
-          <h2 id="add" className="text-2xl font-semibold">
-            Add your own
-          </h2>
-          <p>
-            Add a theme you made, then choose it on any of your screens. Only
-            your family can see it.
-          </p>
-          <div className="flex flex-wrap gap-3">
+      <Section title="Themes you have">
+        {isError ? (
+          <div className="space-y-4">
+            <p>Your themes can&apos;t be shown right now.</p>
             <button
               type="button"
-              disabled={outcome?.kind === "working"}
-              onClick={() => fileRef.current?.click()}
-              className={cn(PILL, DARK)}
+              onClick={() => void refetch()}
+              className={BUTTON.outline}
             >
-              <Upload className="h-5 w-5" aria-hidden="true" />
-              {outcome?.kind === "working"
-                ? "Checking your theme…"
-                : "Choose a zip"}
+              Try again
             </button>
-            <a href="/help/themes" className={cn(PILL, LIGHT)}>
-              How to make one
-            </a>
           </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".zip,application/zip"
-            aria-label="Theme zip"
-            hidden
-            onChange={(event) => {
-              const input = event.target;
-              void upload(input.files?.[0]);
-              // Lets someone fix the zip and choose the same name again.
-              input.value = "";
-            }}
-          />
-          <div role="status">
-            {outcome && outcome.kind !== "working" && (
-              <Result outcome={outcome} />
-            )}
-          </div>
-        </section>
-
-        <section aria-labelledby="yours" className="space-y-4">
-          <h2 id="yours" className="text-2xl font-semibold">
-            Themes you have
-          </h2>
-          {isError ? (
-            <div className="space-y-4">
-              <p>Your themes can&apos;t be shown right now.</p>
-              <button
-                type="button"
-                onClick={() => void refetch()}
-                className={cn(PILL, LIGHT)}
-              >
-                Try again
-              </button>
-            </div>
-          ) : !themes ? (
-            <p>Looking for your themes…</p>
-          ) : themes.length === 0 ? (
-            <p>None yet. The first one you add will show here.</p>
-          ) : (
-            <ul className="space-y-4">
-              {themes.map((saved) => (
-                <ThemeRow key={saved.id} saved={saved} onRemoved={refresh} />
-              ))}
-            </ul>
-          )}
-        </section>
-      </main>
-    </div>
+        ) : !themes ? (
+          <p>Looking for your themes…</p>
+        ) : themes.length === 0 ? (
+          <p>None yet. The first one you add will show here.</p>
+        ) : (
+          <ul className="space-y-4">
+            {themes.map((saved) => (
+              <ThemeRow key={saved.id} saved={saved} onRemoved={refresh} />
+            ))}
+          </ul>
+        )}
+      </Section>
+    </ReadingPage>
   );
 }
 
@@ -251,7 +229,7 @@ function ThemeRow({
   };
 
   return (
-    <li className="space-y-4 rounded-2xl border border-stone-300 bg-white p-5">
+    <li className="space-y-4 rounded-[14px] border border-border bg-card p-5">
       <h3 className="break-words text-xl font-semibold">{theme.name}</h3>
       {asking ? (
         <div className="space-y-4">
@@ -264,14 +242,14 @@ function ThemeRow({
               ref={keepRef}
               type="button"
               onClick={() => setAsking(false)}
-              className={cn(PILL, LIGHT)}
+              className={BUTTON.outline}
             >
               Keep it
             </button>
             <button
               type="button"
               onClick={() => void remove()}
-              className={cn(PILL, "bg-error-text text-stone-50")}
+              className={BUTTON.destructive}
             >
               Remove it
             </button>
@@ -280,7 +258,7 @@ function ThemeRow({
       ) : (
         <div className="flex flex-wrap gap-3">
           {chosen ? (
-            <a href="/signage" className={cn(PILL, DARK)}>
+            <a href="/signage" className={BUTTON.primary}>
               <Check className="h-5 w-5" aria-hidden="true" />
               On this screen. See it
             </a>
@@ -288,7 +266,7 @@ function ThemeRow({
             <button
               type="button"
               onClick={() => setTheme(familyThemeId(id))}
-              className={cn(PILL, DARK)}
+              className={BUTTON.primary}
             >
               Use on this screen
             </button>
@@ -297,7 +275,7 @@ function ThemeRow({
             type="button"
             aria-label={`Remove ${theme.name}`}
             onClick={() => setAsking(true)}
-            className={cn(PILL, LIGHT)}
+            className={BUTTON.outline}
           >
             <Trash2 className="h-5 w-5" aria-hidden="true" />
             Remove

@@ -1,39 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ReadingPage, Section } from "@/components/layout/reading-page";
+import { LINK, LIST, STEPS } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
   title: "Family messages | Bundu Family",
   description: "How to write to your family, and what parents can control.",
 };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-4">
-      <h2 className="text-2xl">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-const STEPS = "list-decimal space-y-3 pl-6";
-const LIST = "list-disc space-y-3 pl-6";
-const LINK = "font-semibold text-tanzanite underline";
-
 export default function FamilyMessagesGuide() {
   return (
-    <main
-      id="main-content"
-      className="mx-auto min-h-screen max-w-2xl space-y-10 px-6 py-12 text-lg leading-relaxed"
-    >
-      <header className="space-y-4">
-        <h1 className="text-4xl leading-tight">Family messages</h1>
+    <ReadingPage
+      title="Family messages"
+      back="home"
+      intro={
         <p>
           Write to your family from a phone or tablet. Everyone sees it straight
           away, on the TV too. Only people in your family can read it.
         </p>
-      </header>
-
+      }
+    >
       <Section title="Put it on a phone or tablet">
         <p>
           In the phone and tablet app, press <strong>Family</strong> and type
@@ -166,6 +152,6 @@ export default function FamilyMessagesGuide() {
           </li>
         </ul>
       </Section>
-    </main>
+    </ReadingPage>
   );
 }

@@ -70,9 +70,3 @@ of calls.
 Each family has its own `CallRoom`, named after its WorkOS organization, which
 knows who is on the call and forgets them when they leave. A call stops after
 four hours, in case someone leaves a device on.
-
-## Scheduled price updates
-
-`/api/cron/prices` still works, but nothing calls it on a schedule. It stores
-prices for a list of shares kept in CouchDB, which this app has not been given.
-The share prices on the display come straight from the source and don't use it.

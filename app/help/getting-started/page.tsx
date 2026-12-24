@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import {
   AndroidSteps,
   InstallProblems,
@@ -8,6 +7,8 @@ import {
   TvSteps,
 } from "@/components/install/install-steps";
 import { INSTALL_PATH } from "@/lib/install/links";
+import { ReadingPage, Section } from "@/components/layout/reading-page";
+import { LINK, LIST, STEPS } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
   title: "Start here | Bundu Family",
@@ -15,34 +16,19 @@ export const metadata: Metadata = {
     "Set up the family home on a TV, phone or tablet, and find your way around.",
 };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-4">
-      <h2 className="text-2xl">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-const STEPS = "list-decimal space-y-3 pl-6";
-const LIST = "list-disc space-y-3 pl-6";
-const LINK = "font-semibold text-tanzanite underline";
-
 export default function GettingStartedGuide() {
   return (
-    <main
-      id="main-content"
-      className="mx-auto min-h-screen max-w-2xl space-y-10 px-6 py-12 text-lg leading-relaxed"
-    >
-      <header className="space-y-4">
-        <h1 className="text-4xl leading-tight">Start here</h1>
+    <ReadingPage
+      title="Start here"
+      back="home"
+      intro={
         <p>
           The family home turns your TV into a screen for the whole family, with
           the time, the weather, moving scenes and family calls. It works on
           phones, tablets and computers too.
         </p>
-      </header>
-
+      }
+    >
       <Section title="Before you start">
         <p>
           Ask the person who set up your family to add your email address. Until
@@ -237,10 +223,9 @@ export default function GettingStartedGuide() {
       <Section title="Keep your sign-in safe">
         <p>
           On a phone, press <strong>Profile</strong>. On a tablet or computer,
-          open settings, then <strong>Account</strong>, then{" "}
-          <strong>Your profile</strong>. You can turn two-step sign-in on or off
-          there, and remove passkeys you don&apos;t use. We email you a code
-          before anything changes.
+          open settings. Under <strong>Your sign-in</strong> you can turn
+          two-step sign-in on or off, and remove passkeys you don&apos;t use. We
+          email you a code before anything changes.
         </p>
         <p>
           Getting a new phone? Turn two-step sign-in off before you give up the
@@ -274,8 +259,8 @@ export default function GettingStartedGuide() {
               It asks for a code from an app, and you don&apos;t have the app
             </strong>
             : if you are still signed in on another phone, tablet or computer,
-            open Your profile there and turn two-step sign-in off. If not, ask
-            the person who set up your family to reset it. Your next sign-in
+            open Two-step sign-in there and turn two-step sign-in off. If not,
+            ask the person who set up your family to reset it. Your next sign-in
             then needs only the emailed code.
           </li>
           <li>
@@ -287,6 +272,6 @@ export default function GettingStartedGuide() {
           </li>
         </ul>
       </Section>
-    </main>
+    </ReadingPage>
   );
 }
