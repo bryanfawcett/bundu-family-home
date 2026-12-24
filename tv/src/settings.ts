@@ -1,6 +1,12 @@
 import { useState } from "react";
-import { clockDisagrees } from "../../lib/signage/daylight";
-import { chosenPlace, fetchTowns, findPlaces, type Town } from "./apple/api";
+import { clockDisagrees, couldBeHere } from "../../lib/signage/daylight";
+import {
+  chosenPlace,
+  fetchOwnPlaces,
+  fetchTowns,
+  findPlaces,
+  type Town,
+} from "./apple/api";
 import type { Place, Preferences } from "./apple/preferences";
 import { useRefreshed } from "./apple/use-refreshed";
 
@@ -22,6 +28,9 @@ function about(place: Place): string {
   if (place.source === "fallback") {
     return `Your place could not be found, so this shows ${place.name}. Choose yours below.`;
   }
+  if (place.source === "home") {
+    return "This shows the weather at your home, from your profile.";
+  }
   if (clockDisagrees(new Date(), place)) {
     return `This shows ${place.name}, but the clock here is set for somewhere else. Choose your place below.`;
   }
@@ -33,12 +42,19 @@ function about(place: Place): string {
     : `This shows ${place.name}.`;
 }
 
-/** Choosing where this device is, for the weather and the light in the themes. */
+const HALF_HOUR = 30 * 60_000;
+
+/**
+ * Choosing where this device is, for the weather and the light in the themes.
+ * `followsHome` is for a device that shows the home in the profile on its own.
+ */
 export function usePlaceChoice(
   place: Place,
   onChange: ChangeProps["onChange"],
+  followsHome: boolean,
 ) {
   const towns = useRefreshed(fetchTowns, DAY).data ?? [];
+  const own = useRefreshed(fetchOwnPlaces, HALF_HOUR).data;
   const [words, setWords] = useState("");
   const [found, setFound] = useState<Town[]>([]);
   const [status, setStatus] = useState("");
@@ -49,6 +65,19 @@ export function usePlaceChoice(
     setWords("");
     setStatus(`Now showing ${town.name}.`);
   };
+
+  // Followed rather than copied, so that a new address reaches this device.
+  const chooseHome = (home: Town) => {
+    if (!followsHome || !couldBeHere(home)) return choose(home);
+    onChange({ place: null });
+    setFound([]);
+    setStatus("Now showing your home.");
+  };
+
+  const ownPlaces = [
+    ...(own?.home ? [{ ...own.home, choose: chooseHome }] : []),
+    ...(own?.work ? [{ ...own.work, choose }] : []),
+  ].map((each) => ({ name: each.name, choose: () => each.choose(each) }));
 
   const find = async () => {
     if (!words.trim()) return;
@@ -70,12 +99,13 @@ export function usePlaceChoice(
 
   const follow = () => {
     onChange({ place: null });
-    setStatus("Now following your internet connection.");
+    setStatus("Now finding your place for you.");
   };
 
   return {
     about: about(place),
     towns,
+    ownPlaces,
     words,
     setWords,
     found,

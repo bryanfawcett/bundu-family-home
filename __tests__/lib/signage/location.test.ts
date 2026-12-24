@@ -188,3 +188,34 @@ describe("shouldReplaceLocation", () => {
     ).toBe(true);
   });
 });
+
+describe("a home from a profile", () => {
+  const home = {
+    lat: -17.79,
+    lon: 31.05,
+    name: "Home",
+    source: "home" as const,
+  };
+  const guess = {
+    lat: -20.15,
+    lon: 28.58,
+    name: "Bulawayo",
+    source: "ip" as const,
+  };
+
+  it("goes when it leaves the profile, but not when that can't be read", () => {
+    expect(shouldReplaceLocation(home, guess)).toBe(true);
+    expect(shouldReplaceLocation(home, { ...guess, unsure: true })).toBe(false);
+  });
+
+  it("gives way to the device's own position and to a choice by hand", () => {
+    expect(shouldReplaceLocation({ ...home, source: "gps" }, home)).toBe(false);
+    expect(shouldReplaceLocation({ ...home, source: "manual" }, home)).toBe(
+      false,
+    );
+  });
+
+  it("is never left in a browser that others may use", () => {
+    expect(persistableLocation(home)).toBeNull();
+  });
+});

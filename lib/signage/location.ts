@@ -3,18 +3,22 @@
  *
  * Someone's own choice wins. Without one, a browser that already may share its
  * location is asked for it, and the guess from `/api/signage/location` covers
- * the wait and everything else, TVs included. A `fallback` location is shown but never persisted, so a
- * display that once failed to detect is retried on the next load.
+ * the wait and everything else, TVs included. That route answers with the home
+ * in someone's profile when they have one. A `fallback` location is shown but
+ * never persisted, so a display that once failed to detect is retried on the
+ * next load.
  */
 
 /** Where a signage location came from. Missing = saved before sources existed. */
-export type LocationSource = "manual" | "gps" | "ip" | "fallback";
+export type LocationSource = "manual" | "gps" | "home" | "ip" | "fallback";
 
 export interface SignageLocation {
   lat: number;
   lon: number;
   name: string;
   source?: LocationSource;
+  /** A guess, because the profile that may hold a home couldn't be read. */
+  unsure?: boolean;
 }
 
 /** Shown when nothing better is known. Never persisted. */
@@ -57,6 +61,7 @@ export function shouldRedetect(saved: SignageLocation | null): boolean {
     case "manual":
       return false;
     case "gps":
+    case "home":
     case "ip":
     case "fallback":
       return true;
@@ -68,6 +73,8 @@ export function shouldRedetect(saved: SignageLocation | null): boolean {
 const DETECTION_RANK: Record<LocationSource, number> = {
   manual: Infinity,
   gps: 3,
+  // The same route sends both, so a home taken out of a profile goes away.
+  home: 2,
   ip: 2,
   fallback: 1,
 };
@@ -83,16 +90,21 @@ export function shouldReplaceLocation(
   incoming: SignageLocation,
 ): boolean {
   if (!current || isLegacyFallback(current)) return true;
+  if (current.source === "home" && incoming.unsure) return false;
   const currentRank = current.source ? DETECTION_RANK[current.source] : 0;
   const incomingRank = incoming.source ? DETECTION_RANK[incoming.source] : 0;
   return incomingRank >= currentRank;
 }
 
-/** What the store may write to localStorage: never a fallback location. */
+/**
+ * What the store may write to localStorage: never a fallback location, nor a
+ * home, which belongs to whoever is signed in and not to the browser.
+ */
 export function persistableLocation(
   location: SignageLocation | null,
 ): SignageLocation | null {
-  if (!location || location.source === "fallback") return null;
+  if (!location) return null;
+  if (location.source === "fallback" || location.source === "home") return null;
   if (isLegacyFallback(location)) return null;
   return approximate(location);
 }

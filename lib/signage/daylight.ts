@@ -58,10 +58,21 @@ const clockHours = (now: Date) => -now.getTimezoneOffset() / 60;
  * set for another part of the world. Someone's own choice is never doubted.
  */
 export function clockDisagrees(now: Date, place: Place): boolean {
-  if (place.source !== "ip") return false;
-  const apart = Math.abs(clockHours(now) - place.lon / 15) % 24;
+  return place.source === "ip" && isFarFromClock(clockHours(now), place);
+}
+
+/** Whether a clock this many hours ahead of UTC can't belong to this place. */
+export function isFarFromClock(
+  hours: number,
+  { lon }: Pick<Place, "lon">,
+): boolean {
+  const apart = Math.abs(hours - lon / 15) % 24;
   return Math.min(apart, 24 - apart) > MAX_CLOCK_DRIFT;
 }
+
+/** Whether this device's own clock could be the one at this place. */
+export const couldBeHere = (place: Pick<Place, "lon">, now = new Date()) =>
+  !isFarFromClock(clockHours(now), place);
 
 /** With no place to go by, the clock says how far round the world it is. */
 const placeFromClock = (now: Date) => ({ lat: 0, lon: clockHours(now) * 15 });

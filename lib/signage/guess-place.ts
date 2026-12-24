@@ -34,6 +34,25 @@ function clockIn(timeZone: string, now: Date): string | null {
   }
 }
 
+/** Hours ahead of UTC that a clock in this time zone is now. */
+export function hoursAhead(timeZone: string, now = new Date()): number | null {
+  try {
+    const offset = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      timeZoneName: "longOffset",
+    })
+      .formatToParts(now)
+      .find(({ type }) => type === "timeZoneName")?.value;
+    // "GMT+05:30", or "GMT" alone.
+    const parts = /^GMT(?:([+-])(\d\d):(\d\d))?/.exec(offset ?? "");
+    if (!parts) return null;
+    const [, sign, hours = 0, minutes = 0] = parts;
+    return (sign === "-" ? -1 : 1) * (Number(hours) + Number(minutes) / 60);
+  } catch {
+    return null; // Not a time zone, or one newer than this server's list.
+  }
+}
+
 export interface Guess {
   place: SignageLocation;
   /** Two letters, when it is known. */

@@ -92,10 +92,8 @@ function WeatherSettings({
   whereIAm,
   onChange,
 }: ChangeProps & { place: Place; whereIAm: WhereIAm }) {
-  const { towns, words, setWords, found, status, ...finder } = usePlaceChoice(
-    place,
-    onChange,
-  );
+  const { towns, ownPlaces, words, setWords, found, status, ...finder } =
+    usePlaceChoice(place, onChange, whereIAm.following !== "on");
 
   const follow = async () => {
     if (whereIAm.following === "refused") return void Linking.openSettings();
@@ -139,6 +137,11 @@ function WeatherSettings({
             onPress={() => finder.choose(town)}
           >
             {town.name}
+          </Button>
+        ))}
+        {ownPlaces.map(({ name, choose }) => (
+          <Button key={name} kind="outline" onPress={choose}>
+            {name}
           </Button>
         ))}
         {(preferences.place || !whereIAm.place) && (

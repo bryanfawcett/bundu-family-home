@@ -75,6 +75,7 @@ async function callApi<T>(
   method: string,
   path: string,
   body?: object,
+  timeout = TIMEOUT_MS,
 ): Promise<T> {
   // The binding decides where this goes; the host is never looked up.
   const response = await env.SERVERS_API.fetch(
@@ -86,7 +87,7 @@ async function callApi<T>(
         ...(body && { "Content-Type": "application/json" }),
       },
       body: body && JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     }),
   );
   if (response.ok) {
@@ -118,6 +119,33 @@ export async function readOwnName(accessToken: string): Promise<string | null> {
     "identity/person/me/profile",
   );
   return realName(data.name);
+}
+
+interface Point {
+  lat: number;
+  lon: number;
+}
+
+/** A display waits for this, and has a guess to show without it. */
+const PLACES_TIMEOUT_MS = 3_000;
+
+/**
+ * Where the person's own home and work are, to about a kilometre. The API
+ * never says the address itself here, and has neither for a child.
+ */
+export async function readOwnPlaces(
+  accessToken: string,
+): Promise<{ home: Point | null; work: Point | null }> {
+  const { data } = await callApi<{
+    data: { home: Point | null; work: Point | null };
+  }>(
+    accessToken,
+    "GET",
+    "identity/person/me/address-positions",
+    undefined,
+    PLACES_TIMEOUT_MS,
+  );
+  return data;
 }
 
 /** Changes the person's own name in every Mukoko app. */

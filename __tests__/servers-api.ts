@@ -25,6 +25,11 @@ const read = new Map<string, Map<string, string>>();
 export const sessions = new Map<string, { org: string; isGuardian: boolean }>();
 /** What every Mukoko app calls someone. Nobody has said, to begin with. */
 export const sharedNames = new Map<string, string>();
+/** Where each person's home and work are. "broken" when it can't be read. */
+export const positions = new Map<
+  string,
+  Record<"home" | "work", { lat: number; lon: number } | null> | "broken"
+>();
 export const accounts = new Map<string, string>();
 const families = new Map<string, string>();
 let count = 0;
@@ -36,7 +41,16 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
-  const kept = [circles, chats, posts, read, families, accounts, sharedNames];
+  const kept = [
+    circles,
+    chats,
+    posts,
+    read,
+    families,
+    accounts,
+    sharedNames,
+    positions,
+  ];
   for (const all of kept) all.clear();
   conflicts = 0;
 }
@@ -82,6 +96,10 @@ export async function serversApi(request: Request): Promise<Response> {
     return answer(200, {
       data: { id: person, name: sharedNames.get(person) ?? null },
     });
+  }
+  if (pathname === "/v1/identity/person/me/address-positions") {
+    const data = positions.get(person) ?? { home: null, work: null };
+    return data === "broken" ? answer(503) : answer(200, { data });
   }
   if (circleId === "family" && method === "PUT") {
     const session = sessions.get(token);
