@@ -88,7 +88,7 @@ function Toggle({
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={cn(
-        "flex min-h-14 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-base font-semibold sm:flex-none sm:px-6",
+        "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap py-2 sm:flex-row sm:gap-2 rounded-full px-3 text-base font-semibold sm:flex-none sm:px-6",
         on ? "bg-stone-800 text-stone-50" : "bg-stone-50 text-stone-950",
         FOCUS,
       )}
@@ -352,7 +352,7 @@ function OnCall({
         <button
           type="button"
           onClick={() => onLeave()}
-          className={`flex min-h-14 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-red-700 px-3 text-base font-semibold text-stone-50 sm:flex-none sm:px-6 ${FOCUS}`}
+          className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap py-2 sm:flex-row sm:gap-2 rounded-full bg-red-700 px-3 text-base font-semibold text-stone-50 sm:flex-none sm:px-6 ${FOCUS}`}
         >
           <PhoneOff className="h-5 w-5 shrink-0" aria-hidden="true" />
           Leave
