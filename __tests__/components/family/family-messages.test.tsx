@@ -1,7 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { FamilyMessages } from "@/components/family/family-messages";
 import type { FamilyRoomView } from "@/lib/family/messages";
+import type { FamilyStatus } from "@/lib/family/status";
 
 type TvWindow = { ReactNativeWebView?: { postMessage: jest.Mock } };
 
@@ -17,6 +24,7 @@ class Socket {
 }
 
 let room: FamilyRoomView;
+let status: FamilyStatus;
 let sent: { method: string; url: string; body: unknown }[];
 let writeStatus: number;
 
@@ -32,6 +40,14 @@ beforeEach(() => {
   delete (window as TvWindow).ReactNativeWebView;
   sent = [];
   writeStatus = 201;
+  status = {
+    name: "Tariro Moyo",
+    email: "tari@example.com",
+    familyName: "The Moyos",
+    isParent: false,
+    here: [],
+    waiting: ["Rudo"],
+  };
   room = {
     me: {
       id: "Tari",
@@ -49,6 +65,9 @@ beforeEach(() => {
   global.WebSocket = Socket as unknown as typeof WebSocket;
   global.fetch = jest.fn(async (url: string, init: RequestInit = {}) => {
     const method = init.method ?? "GET";
+    if (method === "GET" && url === "/api/family/me") {
+      return { ok: true, status: 200, json: async () => ({ data: status }) };
+    }
     if (method === "GET") {
       return { ok: true, status: 200, json: async () => ({ data: room }) };
     }
@@ -101,9 +120,10 @@ it("never makes a link, and offers a child only their own Remove", async () => {
   room.chat.push(chatMessage("2", "mine", "Tari"));
   open();
   await screen.findByText("mine");
-  expect(screen.queryByRole("link")).toBeNull();
+  expect(within(screen.getByRole("list")).queryByRole("link")).toBeNull();
   expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
-  expect(screen.queryByRole("button", { name: "People" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "People" }));
+  expect(screen.queryByRole("switch")).toBeNull();
 });
 
 it("explains how to stay safe before someone joins", async () => {
@@ -124,6 +144,39 @@ it("tells someone who is waiting what happens next", async () => {
   open();
   expect(await screen.findByText("A parent goes first")).toBeVisible();
   expect(screen.queryByLabelText("Your name")).toBeNull();
+  // Who they are, what they are here, their family, and who else is waiting.
+  expect(await screen.findByText("tari@example.com")).toBeVisible();
+  for (const text of ["Family member", "The Moyos", "Waiting: Rudo"]) {
+    expect(screen.getByText(text)).toBeVisible();
+  }
+  expect(screen.getByRole("link", { name: /How family/ })).toHaveAttribute(
+    "href",
+    "/help/family-messages",
+  );
+  expect(screen.queryByText(/signed in as a parent/)).toBeNull();
+});
+
+it("offers a parent who is kept waiting another try", async () => {
+  room.me = { ...room.me, joined: false, isWaiting: true };
+  status.isParent = true;
+  open();
+  expect(
+    await screen.findByRole("button", { name: "Sign out and try again" }),
+  ).toBeVisible();
+});
+
+it("has the way to every other page at the bottom, but not on a TV", async () => {
+  const { unmount } = open();
+  const bar = screen.getByRole("navigation", { name: "Main" });
+  expect(
+    within(bar)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href")),
+  ).toEqual(["/signage", "/family", "/calls", "/themes", "/profile"]);
+  unmount();
+  (window as TvWindow).ReactNativeWebView = { postMessage: jest.fn() };
+  open();
+  expect(screen.queryByRole("navigation")).toBeNull();
 });
 
 it("lets a parent turn writing off for a child", async () => {

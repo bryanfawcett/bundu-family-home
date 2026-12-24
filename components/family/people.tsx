@@ -1,12 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView } from "@/lib/family/messages";
+import { FamilyStatusCards } from "./family-status";
 
-/** Where a parent turns someone's writing off or on. */
+/** Who is in the family. A parent can also turn someone's writing off or on. */
 export function People({ room }: { room: FamilyRoomView }) {
+  return (
+    <div className="mx-auto w-full max-w-lg space-y-6 overflow-y-auto p-6 text-lg leading-normal">
+      {room.me.isGuardian && <Writing room={room} />}
+      <FamilyStatusCards room={room} />
+    </div>
+  );
+}
+
+function Writing({ room }: { room: FamilyRoomView }) {
   const act = useFamilyAction();
   const [problem, setProblem] = useState("");
   const others = room.members.filter(({ id }) => id !== room.me.id);
@@ -19,7 +28,7 @@ export function People({ room }: { room: FamilyRoomView }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-4 overflow-y-auto p-6 text-lg leading-normal">
+    <div className="space-y-4">
       <div role="alert" className="text-base text-error-text">
         {problem}
       </div>

@@ -94,6 +94,10 @@ export default function GettingStartedGuide() {
           <li>You come straight back, and your family home opens.</li>
         </ol>
         <p>
+          On a phone, the bar at the bottom goes to Home, Family, Call, Themes
+          and Profile. Settings for the phone are under Profile.
+        </p>
+        <p>
           You only see a QR code on a TV. If you share a tablet or computer,
           press Sign out in settings when you are done, so the next person signs
           in as themselves.
@@ -189,10 +193,11 @@ export default function GettingStartedGuide() {
 
       <Section title="Keep your sign-in safe">
         <p>
-          On a phone, tablet or computer, open settings, then{" "}
-          <strong>Account</strong>, then <strong>Your profile</strong>. You can
-          turn two-step sign-in on or off there, and remove passkeys you
-          don&apos;t use. We email you a code before anything changes.
+          On a phone, press <strong>Profile</strong>. On a tablet or computer,
+          open settings, then <strong>Account</strong>, then{" "}
+          <strong>Your profile</strong>. You can turn two-step sign-in on or off
+          there, and remove passkeys you don&apos;t use. We email you a code
+          before anything changes.
         </p>
         <p>
           Getting a new phone? Turn two-step sign-in off before you give up the

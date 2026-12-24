@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import { MessageCircle, Settings, Video } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useLight } from "@/lib/hooks/use-light";
@@ -10,11 +11,13 @@ import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useScreenSaver } from "@/lib/hooks/use-screen-saver";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
+import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useFamilyColours } from "@/components/themes/family/family-theme";
 import { themeParts } from "@/components/themes/theme-parts";
+import { AppNav } from "@/components/layout/app-nav";
 import { WidgetOverlay } from "./widget-overlay";
 import { ScreenSaver } from "./screen-saver";
 import { SettingsOverlay } from "./settings-overlay";
@@ -45,7 +48,9 @@ export function SignageDashboard() {
 
   const displayRef = useRef<HTMLDivElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
-  const [showSettings, setShowSettings] = useState(false);
+  // The profile page links straight to settings.
+  const askedForSettings = useSearchParams()?.has("settings") ?? false;
+  const [showSettings, setShowSettings] = useState(askedForSettings);
   const [idle, setIdle] = useState(false);
   const [scale, setScale] = useState(1);
 
@@ -61,6 +66,11 @@ export function SignageDashboard() {
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
   }, [tvApp]);
+
+  // Asked for once: the display reloads itself, and must not open them again.
+  useEffect(() => {
+    if (askedForSettings) window.history.replaceState(null, "", DISPLAY_PATH);
+  }, [askedForSettings]);
 
   // Hide the cursor and the settings button after inactivity
   useEffect(() => {
@@ -210,7 +220,7 @@ export function SignageDashboard() {
         <WidgetOverlay tvApp={tvApp} />
         <div
           data-remote-row
-          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 max-md:portrait:w-full max-md:portrait:flex-wrap max-md:portrait:justify-center max-md:portrait:px-4 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
+          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 max-md:bottom-20 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
         >
           <button
             ref={settingsButtonRef}
@@ -221,11 +231,15 @@ export function SignageDashboard() {
             <Settings className="h-5 w-5" aria-hidden="true" />
             {tvApp ? "Press OK for settings" : "Settings"}
           </button>
-          <a href={MESSAGES_PATH} className={PILL}>
+          {/* A phone has these two in the bar below. */}
+          <a href={MESSAGES_PATH} className={`${PILL} max-md:hidden`}>
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             Family messages
           </a>
-          <a href={tvApp ? TV_CALL_PATH : CALL_PATH} className={PILL}>
+          <a
+            href={tvApp ? TV_CALL_PATH : CALL_PATH}
+            className={`${PILL} max-md:hidden`}
+          >
             <Video className="h-5 w-5" aria-hidden="true" />
             Family call
           </a>
@@ -239,6 +253,7 @@ export function SignageDashboard() {
           onClose={() => setShowSettings(false)}
         />
       )}
+      <AppNav dark={!showSettings} />
     </div>
   );
 }
