@@ -83,9 +83,7 @@ class Logger {
               stack: stackFrames(error),
               name: error.name,
             }
-          : typeof error === "string"
-            ? scrubText(error)
-            : error,
+          : error && scrubText(String(error)),
     };
     console.error(this.formatMessage(LogLevel.ERROR, message, errorContext));
     captureException(error ?? new Error(message), { tags: { where: message } });

@@ -13,6 +13,7 @@ test("an error keeps where it broke, but not what someone wrote", () => {
 
   logger.error("Call failed", error);
   logger.error("Sign-in failed", new Error("No seat for tariro@example.com"));
+  logger.error("Not an error", { note: "Meet me at the river" });
 
   const written = output.mock.calls.join("\n");
   expect(written).toContain("Call failed");

@@ -147,6 +147,9 @@
 
 ### Changed
 
+- Cloudflare's records of the app no longer hold anyone's internet address or map
+  position, and traces keep the path of an address without its query, as logs do.
+- The privacy page says which records of a call are kept.
 - The display fits each browser: on an upright phone or tablet the clock and weather
   share the top with the campfire right below, and large computer screens show more
   instead of everything bigger. TVs keep their layout.
