@@ -1,5 +1,12 @@
-import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TVFocusGuideView,
+  View,
+} from "react-native";
 import { colors } from "../colors";
 import { findPlace } from "./api";
 import { THEMES, type Place, type Preferences } from "./preferences";
@@ -13,6 +20,15 @@ const SWITCHES = [
   ["screenSaver", "Screen saver"],
   ["keepScreenOn", "Keep the screen on"],
 ] as const;
+
+/** Catches the remote anywhere on the line, or Down from Close skips it. */
+function ChoiceRow({ children }: { children: ReactNode }) {
+  return (
+    <TVFocusGuideView autoFocus style={styles.row}>
+      {children}
+    </TVFocusGuideView>
+  );
+}
 
 function PlaceInput({
   place,
@@ -89,7 +105,7 @@ export function SettingsScreen({
 
         <View style={styles.group}>
           <Text style={styles.label}>Theme</Text>
-          <View style={styles.row}>
+          <ChoiceRow>
             {THEMES.map(({ id, name }) => (
               <Button
                 key={id}
@@ -99,12 +115,12 @@ export function SettingsScreen({
                 {name}
               </Button>
             ))}
-          </View>
+          </ChoiceRow>
         </View>
 
         <View style={styles.group}>
           <Text style={styles.label}>Clock format</Text>
-          <View style={styles.row}>
+          <ChoiceRow>
             {(["12h", "24h"] as const).map((format) => (
               <Button
                 key={format}
@@ -114,7 +130,7 @@ export function SettingsScreen({
                 {format}
               </Button>
             ))}
-          </View>
+          </ChoiceRow>
         </View>
 
         <View style={styles.group}>

@@ -43,7 +43,8 @@ show
 picture 01-sign-in 4
 show
 picture 02-home 25
-press select
+# The first press shows where settings are, and the second opens them.
+press select select
 picture 03-settings
 press down right select
 picture 04-theme-chosen
