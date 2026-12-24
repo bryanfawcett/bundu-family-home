@@ -1,4 +1,5 @@
 import type { SavedTheme } from "../../../lib/family-themes/theme";
+import { sunAt } from "../../../lib/signage/daylight";
 import type { FamilyRoom } from "./family";
 import type { Headline, SignInCode, Weather } from "./api";
 import type { Place } from "./preferences";
@@ -31,7 +32,36 @@ export function sampleSignOut() {
   checks = 0;
 }
 
-export const samplePlace: Place = { lat: -17.83, lon: 31.05, name: "Harare" };
+export const samplePlace: Place = {
+  lat: -17.83,
+  lon: 31.05,
+  name: "Harare",
+  source: "ip",
+};
+
+/** Where on the equator the sun is nearest this height at the moment. */
+function sunPlace(name: string, height: number, rising: boolean) {
+  const now = new Date();
+  const apart = (lon: number) => {
+    const sun = sunAt(now, { lat: 0, lon });
+    return Math.abs(sun.height - height) + (sun.rising === rising ? 0 : 360);
+  };
+  const lons = Array.from({ length: 3600 }, (_, i) => i / 10 - 180);
+  const lon = lons.reduce((a, b) => (apart(b) < apart(a) ? b : a));
+  return { name, lat: 0, lon };
+}
+
+/** Made-up towns in every light, and one where dusk ends in two minutes. */
+export const sampleTowns = [
+  sunPlace("Dawn town", -3, true),
+  sunPlace("Day town", 40, true),
+  sunPlace("Dusk town", 3, false),
+  sunPlace("Night town", -40, false),
+  sunPlace("Last light", -5.5, false),
+  ...["Harare", "Bulawayo", "Chitungwiza", "Mutare", "Gweru", "Kwekwe"].map(
+    (name, i) => ({ name, lat: -17.83 - i / 2, lon: 31.05 - i / 2 }),
+  ),
+];
 
 export const sampleHeadlines: Headline[] = [
   {
@@ -113,7 +143,13 @@ export const sampleThemes: SavedTheme[] = [
         { picture: 0, at: [0, 0], size: [1920, 1080] },
         { picture: 3, at: [900, 339], size: [542, 285], move: "drift" },
         { picture: 1, at: [0, 542], size: [1920, 538] },
-        { picture: 4, at: [1390, 680], size: [441, 211], move: "sway" },
+        {
+          picture: 4,
+          at: [1390, 680],
+          size: [441, 211],
+          move: "sway",
+          when: ["dusk", "night"],
+        },
         {
           picture: 2,
           at: [700, 716],

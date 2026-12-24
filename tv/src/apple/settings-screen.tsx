@@ -7,8 +7,9 @@ import LogOut from "lucide-react-native/icons/log-out";
 import Monitor from "lucide-react-native/icons/monitor";
 import Palette from "lucide-react-native/icons/palette";
 import type { SavedTheme } from "../../../lib/family-themes/theme";
+import { clockDisagrees } from "../../../lib/signage/daylight";
 import { mzizi } from "../colors";
-import { findPlace } from "./api";
+import { chosenPlace, fetchTowns, findPlaces, type Town } from "./api";
 import type { Place, Preferences } from "./preferences";
 import {
   ActionRow,
@@ -20,6 +21,7 @@ import {
   ToggleRow,
 } from "./settings-parts";
 import { ThemeCards } from "./theme-cards";
+import { useRefreshed } from "./use-refreshed";
 import { useBack } from "./use-remote";
 
 const SECTIONS = [
@@ -80,54 +82,116 @@ function DisplaySettings({ preferences, onChange }: ChangeProps) {
   );
 }
 
+const DAY = 24 * 60 * 60_000;
+
+/** What the site says about a device's place, for a TV. */
+function aboutPlace(place: Place): string {
+  if (place.source === "fallback") {
+    return `This TV's place could not be found, so this shows ${place.name}. Choose yours below.`;
+  }
+  if (clockDisagrees(new Date(), place)) {
+    return `This shows ${place.name}, but this TV's clock is set for somewhere else. Choose your place below.`;
+  }
+  return place.source === "ip"
+    ? `This shows ${place.name}, a guess from your internet connection. If you live somewhere else, choose your place below.`
+    : `This shows ${place.name}.`;
+}
+
+/** Where this TV is, for the weather and for the light in the themes. */
 function WeatherSettings({
   preferences,
   place,
   onChange,
 }: ChangeProps & { place: Place }) {
-  const [text, setText] = useState(preferences.place?.name ?? "");
+  const towns = useRefreshed(fetchTowns, DAY).data ?? [];
+  const [words, setWords] = useState("");
+  const [found, setFound] = useState<Town[]>([]);
   const [status, setStatus] = useState("");
   const [focused, setFocused] = useState(false);
 
+  const choose = (town: Town) => {
+    onChange({ place: chosenPlace(town) });
+    setFound([]);
+    setWords("");
+    setStatus(`Now showing ${town.name}.`);
+  };
+
   const find = async () => {
-    setStatus("");
-    if (!text.trim()) {
-      onChange({ place: null });
-      return;
-    }
+    if (!words.trim()) return;
+    setStatus("Looking...");
+    setFound([]);
     try {
-      const found = await findPlace(text.trim());
-      if (found) onChange({ place: found });
-      else setStatus("No place found with that name.");
+      const places = await findPlaces(words.trim());
+      if (places.length === 1) return choose(places[0]);
+      setFound(places);
+      setStatus(
+        places.length > 0
+          ? "Which one is it?"
+          : "No place found with that name.",
+      );
     } catch {
       setStatus("Couldn't look that up. Try again.");
     }
   };
 
   return (
-    <SettingsCard
-      title="Weather"
-      description={`Now showing the weather for ${place.name}. Leave the place empty to follow this TV.`}
-    >
-      <Text style={styles.text}>Weather location</Text>
-      <View style={styles.place}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          onSubmitEditing={find}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          placeholder="Town or city"
-          placeholderTextColor={mzizi.muted}
-          accessibilityLabel="Weather location"
-          style={[styles.input, focused && styles.inputFocused]}
-        />
-        <PillButton primary onPress={() => void find()}>
-          Set
-        </PillButton>
-      </View>
-      {status !== "" && <Text style={styles.text}>{status}</Text>}
-    </SettingsCard>
+    <>
+      <SettingsCard title="Your place" description={aboutPlace(place)}>
+        <Text style={styles.text}>
+          The weather is for this place, and the themes follow its sunrise and
+          sunset. Each TV, phone and tablet has its own.
+        </Text>
+        <View style={styles.place}>
+          <TextInput
+            value={words}
+            onChangeText={setWords}
+            onSubmitEditing={find}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder="Type a town or city"
+            placeholderTextColor={mzizi.muted}
+            accessibilityLabel="Type a town or city"
+            style={[styles.input, focused && styles.inputFocused]}
+          />
+          <PillButton primary onPress={() => void find()}>
+            Find
+          </PillButton>
+        </View>
+        {status !== "" && <Text style={styles.text}>{status}</Text>}
+        {found.map((town) => (
+          <View key={town.name} style={styles.found}>
+            <PillButton onPress={() => choose(town)}>{town.name}</PillButton>
+          </View>
+        ))}
+        {preferences.place && (
+          <View style={styles.found}>
+            <PillButton
+              onPress={() => {
+                onChange({ place: null });
+                setStatus("Now following your internet connection.");
+              }}
+            >
+              Find my place for me
+            </PillButton>
+          </View>
+        )}
+      </SettingsCard>
+      {towns.length > 0 && (
+        <SettingsCard
+          title="Or pick a town near you"
+          description="These are the biggest towns in your country. The closest one is fine."
+        >
+          <ChoicePills
+            options={towns.map(({ name }) => ({ id: name, name }))}
+            value={preferences.place?.name}
+            onChange={(name) => {
+              const town = towns.find((each) => each.name === name);
+              if (town) choose(town);
+            }}
+          />
+        </SettingsCard>
+      )}
+    </>
   );
 }
 
@@ -226,5 +290,6 @@ const styles = StyleSheet.create({
     color: mzizi.text,
     fontSize: 32,
   },
+  found: { flexDirection: "row" },
   inputFocused: { borderColor: mzizi.ring },
 });

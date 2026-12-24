@@ -1,69 +1,49 @@
-import { memo } from "react";
+import { memo, useContext } from "react";
 import { Animated, View } from "react-native";
 import { isFireworksHour } from "../../../lib/new-year";
+import { Daylit } from "./daylit";
+import { LightContext } from "./light";
 import { frames, useCycle } from "./motion";
-import { Backdrop, Embers, place, sceneParts, Scrim, useMoving } from "./scene";
+import {
+  Backdrop,
+  Embers,
+  place,
+  sceneParts,
+  Scrim,
+  useMoving,
+  type Person,
+} from "./scene";
 import { useNow } from "./use-now";
 
 /**
  * The site's New Year's backdrop (components/themes/new-year): a family around
- * a campfire above Victoria Falls.
+ * a campfire above Victoria Falls. The bow in the spray is the sun's by day, and
+ * a full moon's at night.
  */
-const PICTURES = {
-  burstFlame: require("../../../public/themes/new-year/burst-flame.webp"),
-  burstGold: require("../../../public/themes/new-year/burst-gold.webp"),
-  burstGreen: require("../../../public/themes/new-year/burst-green.webp"),
-  burstLilac: require("../../../public/themes/new-year/burst-lilac.webp"),
-  falling: require("../../../public/themes/new-year/falling.webp"),
-  flame: require("../../../public/themes/new-year/flame.webp"),
-  fog: require("../../../public/themes/new-year/fog.webp"),
-  glow: require("../../../public/themes/new-year/glow.webp"),
-  grass: require("../../../public/themes/new-year/grass.webp"),
-  hearth: require("../../../public/themes/new-year/hearth.webp"),
-  ledge: require("../../../public/themes/new-year/ledge.webp"),
-  lip: require("../../../public/themes/new-year/lip.webp"),
-  mist: require("../../../public/themes/new-year/mist.webp"),
-  moonbow: require("../../../public/themes/new-year/moonbow.webp"),
-  person1: require("../../../public/themes/new-year/person-1.webp"),
-  person10: require("../../../public/themes/new-year/person-10.webp"),
-  person2: require("../../../public/themes/new-year/person-2.webp"),
-  person3: require("../../../public/themes/new-year/person-3.webp"),
-  person4: require("../../../public/themes/new-year/person-4.webp"),
-  person5: require("../../../public/themes/new-year/person-5.webp"),
-  person6: require("../../../public/themes/new-year/person-6.webp"),
-  person7: require("../../../public/themes/new-year/person-7.webp"),
-  person8: require("../../../public/themes/new-year/person-8.webp"),
-  person9: require("../../../public/themes/new-year/person-9.webp"),
-  sky: require("../../../public/themes/new-year/sky.webp"),
-  spark: require("../../../public/themes/new-year/spark.webp"),
-  twinkle: require("../../../public/themes/new-year/twinkle.webp"),
-};
-
 const { Layer, People, Puffs, Strip, Swaying, Glowing, Firelight } =
-  sceneParts(PICTURES);
+  sceneParts("new-year");
 
-type People = Parameters<typeof People>[0]["row"];
 /** Everyone around the fire, back row first. */
-const BACK_ROW: People = [
-  { name: "person1", box: [684, 709, 142, 121] },
-  { name: "person2", box: [1109, 706, 124, 122] },
-  { name: "person3", box: [766, 684, 112, 109] },
-  { name: "person4", box: [1043, 687, 116, 104] },
-  { name: "person5", box: [852, 697, 82, 80], child: true },
-  { name: "person6", box: [994, 701, 80, 76], child: true },
+const BACK_ROW: Person[] = [
+  { name: "person-1", box: [684, 709, 142, 121] },
+  { name: "person-2", box: [1109, 706, 124, 122] },
+  { name: "person-3", box: [766, 684, 112, 109] },
+  { name: "person-4", box: [1043, 687, 116, 104] },
+  { name: "person-5", box: [852, 697, 82, 80], child: true },
+  { name: "person-6", box: [994, 701, 80, 76], child: true },
 ];
-const FRONT_ROW: People = [
-  { name: "person7", box: [713, 757, 130, 117] },
-  { name: "person8", box: [810, 803, 88, 87], child: true },
-  { name: "person9", box: [1023, 802, 92, 88], child: true },
-  { name: "person10", box: [1087, 752, 124, 122] },
+const FRONT_ROW: Person[] = [
+  { name: "person-7", box: [713, 757, 130, 117] },
+  { name: "person-8", box: [810, 803, 88, 87], child: true },
+  { name: "person-9", box: [1023, 802, 92, 88], child: true },
+  { name: "person-10", box: [1087, 752, 124, 122] },
 ];
 
 const COLOURS = [
-  "burstGold",
-  "burstLilac",
-  "burstFlame",
-  "burstGreen",
+  "burst-gold",
+  "burst-lilac",
+  "burst-flame",
+  "burst-green",
 ] as const;
 /** The middle of each burst, and how wide it is. */
 const ROCKETS = [
@@ -175,9 +155,12 @@ function Firework({
   );
 }
 
-/** A burst every 12 seconds, or about one a second in the year's first hour. */
+/** After dark, a burst every 12 seconds, or about one a second in the year's first hour. */
 function Fireworks() {
+  const light = useContext(LightContext);
   const party = isFireworksHour(useNow());
+  // Midnight can be light near the poles, and the party still goes on.
+  if (!party && (light === "day" || light === "dawn")) return null;
   const count = party ? ROCKETS.length : 2;
   const turn = party ? 14 : 24;
   return ROCKETS.slice(0, count).map(([x, y, width], i) => (
@@ -212,24 +195,37 @@ function FallingWater() {
 
 export const FallsScene = memo(function FallsScene() {
   return (
+    <Daylit>
+      <Falls />
+    </Daylit>
+  );
+});
+
+function Falls() {
+  const light = useContext(LightContext);
+  return (
     <Backdrop>
       <Layer name="sky" />
-      <Glowing
-        name="twinkle"
-        box={[0, 0, 1896, 362]}
-        seconds={7}
-        from={0.15}
-        to={1}
-      />
+      {(light === "dusk" || light === "night") && (
+        <Glowing
+          name="twinkle"
+          box={[0, 0, 1896, 362]}
+          seconds={7}
+          from={0.15}
+          to={1}
+        />
+      )}
       <FallingWater />
       <Layer name="lip" box={[0, 424, 1920, 51]} />
-      <Glowing
-        name="moonbow"
-        box={[430, 300, 1100, 560]}
-        seconds={13}
-        from={0.35}
-        to={1}
-      />
+      {(light === "day" || light === "night") && (
+        <Glowing
+          name="moonbow"
+          box={[430, 300, 1100, 560]}
+          seconds={13}
+          from={0.35}
+          to={1}
+        />
+      )}
       <Layer name="fog" box={[0, 548, 1920, 330]} />
       {[90, 560, 1130, 1600].map((x, i) => (
         <Puffs
@@ -243,7 +239,7 @@ export const FallsScene = memo(function FallsScene() {
       ))}
       <Fireworks />
       <Layer name="ledge" box={[0, 656, 1920, 424]} />
-      <Firelight name="glow" box={[610, 600, 700, 420]} />
+      {light !== "day" && <Firelight name="glow" box={[610, 600, 700, 420]} />}
       <People row={BACK_ROW} />
       <Layer name="hearth" box={[910, 807, 101, 42]} />
       <View style={place([905, 686, 110, 150])}>
@@ -265,7 +261,7 @@ export const FallsScene = memo(function FallsScene() {
         seconds={5}
         degrees={1.6}
       />
-      <Scrim night="#1a0033" />
+      <Scrim />
     </Backdrop>
   );
-});
+}

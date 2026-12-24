@@ -1,11 +1,9 @@
 import { useContext, type ReactNode } from "react";
-import {
-  Animated,
-  StyleSheet,
-  View,
-  type ImageSourcePropType,
-} from "react-native";
+import { Animated, StyleSheet, View } from "react-native";
+import { themePicture, type PaintedTheme } from "../../../lib/theme-light";
+import { LightContext, NIGHT } from "./light";
 import { frames, MotionContext, strip, useCycle, useSwing } from "./motion";
+import { themeFile } from "./pictures";
 
 /**
  * What painted scenes are built from, for a TV without a web view. They follow
@@ -34,8 +32,8 @@ export interface StripPosition {
 }
 
 /** Someone by the fire. The children bounce. */
-export interface Person<Name> {
-  name: Name;
+export interface Person {
+  name: string;
   box: Box;
   child?: boolean;
 }
@@ -112,22 +110,23 @@ export function Embers({ x, y }: { x: number; y: number }) {
   );
 }
 
-/** The building blocks, drawing from one theme's pictures. */
-export function sceneParts<Name extends string>(
-  pictures: Record<Name, ImageSourcePropType>,
-) {
+/** The building blocks, drawing one theme's pictures in the light outside. */
+export function sceneParts(theme: PaintedTheme) {
+  const usePicture = (name: string) =>
+    themeFile(themePicture(theme, useContext(LightContext), name));
+
   function Layer({
     name,
     box = FULL,
     motion,
   }: {
-    name: Name;
+    name: string;
     box?: Box;
     motion?: Motion;
   }) {
     return (
       <Animated.Image
-        source={pictures[name]}
+        source={usePicture(name)}
         resizeMode="stretch"
         fadeDuration={0}
         style={[place(box), motion as object]}
@@ -146,7 +145,7 @@ export function sceneParts<Name extends string>(
     offset,
     ...drawing
   }: StripPosition & {
-    name: Name;
+    name: string;
     count: number;
     width: number;
     height: number;
@@ -166,7 +165,7 @@ export function sceneParts<Name extends string>(
         }}
       >
         <Animated.Image
-          source={pictures[name]}
+          source={usePicture(name)}
           resizeMode="stretch"
           fadeDuration={0}
           style={{ width: width * count, height, transform: [{ translateX }] }}
@@ -182,7 +181,7 @@ export function sceneParts<Name extends string>(
     offset,
     thick,
   }: {
-    name: Name;
+    name: string;
     box: [x: number, y: number, width: number];
     seconds: number;
     offset: number;
@@ -229,7 +228,7 @@ export function sceneParts<Name extends string>(
     seconds,
     thick,
   }: {
-    name: Name;
+    name: string;
     box: [x: number, y: number, width: number];
     count: number;
     seconds: number;
@@ -253,7 +252,7 @@ export function sceneParts<Name extends string>(
     seconds,
     degrees,
   }: {
-    name: Name;
+    name: string;
     box: Box;
     seconds: number;
     degrees: number;
@@ -277,7 +276,7 @@ export function sceneParts<Name extends string>(
     seconds,
     offset,
   }: {
-    name: Name;
+    name: string;
     box: Box;
     seconds: number;
     offset: number;
@@ -310,7 +309,7 @@ export function sceneParts<Name extends string>(
     );
   }
 
-  const People = ({ row }: { row: Person<Name>[] }) =>
+  const People = ({ row }: { row: Person[] }) =>
     row.map(({ name, box, child }, i) =>
       child ? (
         <Bouncing
@@ -339,7 +338,7 @@ export function sceneParts<Name extends string>(
     from,
     to,
   }: {
-    name: Name;
+    name: string;
     box: Box;
     seconds: number;
     from: number;
@@ -358,7 +357,7 @@ export function sceneParts<Name extends string>(
     box,
     seconds = 3.1,
   }: {
-    name: Name;
+    name: string;
     box: Box;
     seconds?: number;
   }) {
@@ -379,14 +378,23 @@ export function sceneParts<Name extends string>(
 /** False for people who turned on Reduce Motion. */
 export const useMoving = () => useContext(MotionContext);
 
-/** Keeps the clock readable over any picture. `night` is "#rrggbb". */
-export function Scrim({ night }: { night: string }) {
+/**
+ * Keeps the clock readable over any picture. A bright sky needs more of it.
+ * `night` is "#rrggbb", and the painted themes have their own for each light.
+ */
+export function Scrim({ night }: { night?: string }) {
+  const light = useContext(LightContext);
+  const dark = night ?? NIGHT[light];
+  const bright = light === "day" || light === "dawn";
   return (
     <View
       style={[
         styles.scrim,
+        bright && styles.brightScrim,
         {
-          backgroundImage: `radial-gradient(farthest-side at 0% 30%, ${night}e0 45%, ${night}00)`,
+          backgroundImage: bright
+            ? `radial-gradient(farthest-side at 0% 26%, ${dark}eb 55%, ${dark}00)`
+            : `radial-gradient(farthest-side at 0% 30%, ${dark}e0 45%, ${dark}00)`,
         },
       ]}
     />
@@ -412,4 +420,5 @@ const styles = StyleSheet.create({
     width: 883,
     height: 670,
   },
+  brightScrim: { width: 998, height: 950 },
 });

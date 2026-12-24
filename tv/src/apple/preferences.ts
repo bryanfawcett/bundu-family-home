@@ -2,6 +2,10 @@ import {
   isFamilyThemeId,
   type FamilyThemeId,
 } from "../../../lib/family-themes/theme.ts";
+import {
+  approximate,
+  type SignageLocation,
+} from "../../../lib/signage/location.ts";
 import type { ClockFormat } from "./clock";
 
 /** The same built-in looks as the site (lib/themes.ts). */
@@ -21,11 +25,8 @@ const knownTheme = (id: unknown): ThemeId =>
     ? id
     : (THEMES.find((theme) => theme.id === id)?.id ?? DEFAULTS.theme);
 
-export interface Place {
-  lat: number;
-  lon: number;
-  name: string;
-}
+/** `source` tells a guess from the internet from someone's own choice. */
+export type Place = SignageLocation;
 
 export interface Preferences {
   theme: ThemeId;
@@ -83,7 +84,7 @@ export function readPreferences(raw: unknown): Preferences {
     weather: flag("weather"),
     news: flag("news"),
     messages: flag("messages"),
-    place: isPlace(saved.place) ? saved.place : null,
+    place: isPlace(saved.place) ? approximate(saved.place) : null,
     screenSaver: flag("screenSaver"),
     keepScreenOn: flag("keepScreenOn"),
   };

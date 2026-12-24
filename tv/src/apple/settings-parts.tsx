@@ -191,7 +191,8 @@ export function ChoicePills<T extends string>({
   onChange,
 }: {
   options: readonly { id: T; name: string }[];
-  value: T;
+  /** Missing when none of them is chosen. */
+  value?: T;
   onChange: (id: T) => void;
 }) {
   return (

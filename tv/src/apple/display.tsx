@@ -38,7 +38,7 @@ export function Display({
   const [idle] = useIdle(HIDE_BUTTON_MS);
   const { panel, accent, muted, note } = look;
   // The fire is in the middle, unless it would hide a painting or the news.
-  const fireInMiddle = !look.scene && !preferences.news;
+  const fireInMiddle = !look.painted && !preferences.news;
   const campfire = data.room && (
     <CampfirePanel
       room={data.room}
@@ -107,7 +107,7 @@ export function Display({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#0f172a" /* slate-900, as the site */ },
+  screen: { flex: 1 },
   // Apple keeps this much clear, because some TVs cut off the edge.
   columns: {
     flex: 1,

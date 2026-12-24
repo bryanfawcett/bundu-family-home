@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
+import { lightAt } from "../../lib/signage/daylight";
 import {
   fetchNews,
   fetchPlace,
@@ -9,6 +10,7 @@ import {
   SignedOutError,
 } from "./apple/api";
 import { Display } from "./apple/display";
+import { LightContext } from "./apple/light";
 import { MotionContext } from "./apple/motion";
 import type { Place } from "./apple/preferences";
 import { ScreenSaver } from "./apple/screen-saver";
@@ -18,6 +20,7 @@ import { Message } from "./apple/ui";
 import { themeLook } from "./apple/theme-look";
 import { useFamilyRoom } from "./apple/use-family-room";
 import { useFamilyThemes } from "./apple/use-family-themes";
+import { useNow } from "./apple/use-now";
 import { usePreferences } from "./apple/use-preferences";
 import { useRefreshed } from "./apple/use-refreshed";
 import { useBack, useKeepAwake, useScreenSaver } from "./apple/use-remote";
@@ -74,7 +77,15 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
   );
   const room = useFamilyRoom(preferences.messages, onError);
   const themes = useFamilyThemes(settingsOpen, onError);
-  const look = themeLook(preferences.theme, themes);
+  const light = lightAt(useNow(), place);
+  const look = themeLook(
+    // The plain look has no scenery, so its screen saver borrows the savanna.
+    saver.showing && preferences.theme === "mzizi"
+      ? "african-christmas"
+      : preferences.theme,
+    themes,
+    light,
+  );
   const data = {
     place,
     weather: weather.data,
@@ -85,33 +96,36 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
 
   if (saver.showing) {
     return (
-      <ScreenSaver
-        preferences={preferences}
-        look={look}
-        data={data}
-        onWake={saver.wake}
-      />
-    );
-  }
-  if (settingsOpen) {
-    return (
-      <SettingsScreen
-        preferences={preferences}
-        themes={themes}
-        place={place}
-        onChange={change}
-        onClose={() => setSettingsOpen(false)}
-        onSignOut={() => signOut().then(onSignedOut)}
-      />
+      <LightContext value={light}>
+        <ScreenSaver
+          preferences={preferences}
+          look={look}
+          data={data}
+          onWake={saver.wake}
+        />
+      </LightContext>
     );
   }
   return (
-    <Display
-      preferences={preferences}
-      look={look}
-      data={data}
-      onOpenSettings={() => setSettingsOpen(true)}
-    />
+    <LightContext value={light}>
+      {settingsOpen ? (
+        <SettingsScreen
+          preferences={preferences}
+          themes={themes}
+          place={place}
+          onChange={change}
+          onClose={() => setSettingsOpen(false)}
+          onSignOut={() => signOut().then(onSignedOut)}
+        />
+      ) : (
+        <Display
+          preferences={preferences}
+          look={look}
+          data={data}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+    </LightContext>
   );
 }
 

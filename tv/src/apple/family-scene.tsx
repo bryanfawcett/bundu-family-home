@@ -7,7 +7,9 @@ import {
   type SavedTheme,
 } from "../../../lib/family-themes/theme";
 import { familyPicture } from "./api";
+import { Daylit } from "./daylit";
 import { movementFrames } from "./family-movement";
+import { LightContext } from "./light";
 import { frames, MotionContext, strip, useCycle } from "./motion";
 import { Backdrop, Scrim, type Motion } from "./scene";
 
@@ -118,6 +120,16 @@ export const FamilyScene = memo(function FamilyScene({
   saved: SavedTheme;
   size?: number;
 }) {
+  const painting = <Painting saved={saved} size={size} />;
+  return saved.theme.layers.some(({ when }) => when) ? (
+    <Daylit>{painting}</Daylit>
+  ) : (
+    painting
+  );
+});
+
+function Painting({ saved, size }: { saved: SavedTheme; size: number }) {
+  const light = useContext(LightContext);
   const { colours, layers } = saved.theme;
   // A gradient needs two colours, and a theme may have one.
   const sky = [...colours.sky, colours.sky[colours.sky.length - 1]];
@@ -132,17 +144,19 @@ export const FamilyScene = memo(function FamilyScene({
         }}
       />
       {layers.flatMap((layer, i) =>
-        Array.from({ length: layer.copies ?? 1 }, (_, copy) => (
-          <Piece
-            key={`${i}-${copy}`}
-            saved={saved}
-            layer={layer}
-            copy={copy}
-            size={size}
-          />
-        )),
+        layer.when && !layer.when.includes(light)
+          ? []
+          : Array.from({ length: layer.copies ?? 1 }, (_, copy) => (
+              <Piece
+                key={`${i}-${copy}`}
+                saved={saved}
+                layer={layer}
+                copy={copy}
+                size={size}
+              />
+            )),
       )}
       {size === 1 && <Scrim night={colours.night} />}
     </Backdrop>
   );
-});
+}

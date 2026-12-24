@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { countdownAt, newYearAt, sleepsToNewYear } from "../../../lib/new-year";
 import { colors } from "../colors";
+import { LightContext, NIGHT } from "./light";
 
 const GREETINGS = [
   { language: "sn", text: "Goredzva rakanaka" },
@@ -17,17 +18,37 @@ export function NewYearCountdown({ accent }: { accent: string }) {
   }, []);
   const { kind, year } = newYearAt(now);
   const { value, label } = countdownAt(now);
+  // Sparks pass behind these words, so the words carry their own night.
+  const dark = NIGHT[useContext(LightContext)];
+  const night = {
+    textShadowColor: dark,
+    textShadowRadius: 20,
+    textShadowOffset: { width: 0, height: 0 },
+  };
+  const shade = (
+    <View
+      style={[
+        styles.shade,
+        {
+          backgroundImage: `radial-gradient(closest-side, ${dark}75 70%, ${dark}00)`,
+        },
+      ]}
+    />
+  );
 
   if (kind === "greeting") {
     return (
       <View style={styles.words}>
-        <Text style={[styles.label, { color: accent }]}>Happy New Year</Text>
-        <Text style={styles.value}>{year}</Text>
+        {shade}
+        <Text style={[night, styles.label, { color: accent }]}>
+          Happy New Year
+        </Text>
+        <Text style={[night, styles.value]}>{year}</Text>
         {GREETINGS.map(({ language, text }) => (
           <Text
             key={language}
             accessibilityLanguage={language}
-            style={styles.greeting}
+            style={[night, styles.greeting]}
           >
             {text}
           </Text>
@@ -42,25 +63,25 @@ export function NewYearCountdown({ accent }: { accent: string }) {
       accessible
       accessibilityLabel={`${sleepsToNewYear(now)} sleeps to ${year}`}
     >
-      <Text style={[styles.value, value.length > 3 && styles.time]}>
+      {shade}
+      <Text style={[night, styles.value, value.length > 3 && styles.time]}>
         {value}
       </Text>
-      <Text style={[styles.label, { color: accent }]}>{label}</Text>
+      <Text style={[night, styles.label, { color: accent }]}>{label}</Text>
     </View>
   );
 }
 
-// Sparks pass behind these words, so the words carry their own night.
-const night = {
-  textShadowColor: "#1a0033", // --night in the theme
-  textShadowRadius: 20,
-  textShadowOffset: { width: 0, height: 0 },
-};
-
 const styles = StyleSheet.create({
   words: { alignItems: "center" },
+  // As on the site (.sky-scrim), wherever the words are.
+  shade: {
+    position: "absolute",
+    top: -233,
+    width: 1037,
+    height: 672,
+  },
   value: {
-    ...night,
     color: colors.text,
     fontSize: 200,
     lineHeight: 210,
@@ -68,6 +89,6 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   time: { fontSize: 160, lineHeight: 170 },
-  label: { ...night, fontSize: 54, fontWeight: "600" },
-  greeting: { ...night, color: colors.text, fontSize: 38, lineHeight: 50 },
+  label: { fontSize: 54, fontWeight: "600" },
+  greeting: { color: colors.text, fontSize: 38, lineHeight: 50 },
 });

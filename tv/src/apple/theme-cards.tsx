@@ -12,9 +12,11 @@ import {
   familyThemeId,
   type SavedTheme,
 } from "../../../lib/family-themes/theme";
+import type { PaintedTheme } from "../../../lib/theme-light";
 import { mzizi } from "../colors";
 import { FamilyScene } from "./family-scene";
 import { MotionContext } from "./motion";
+import { themeFile } from "./pictures";
 import { THEMES, type BuiltInThemeId, type ThemeId } from "./preferences";
 
 const PICTURE = { width: 320, height: 180 };
@@ -29,19 +31,19 @@ function PlainPicture() {
   );
 }
 
-const painting = (source: number) => (
-  <Image source={source} style={PICTURE} fadeDuration={0} />
+const painting = (theme: PaintedTheme) => (
+  <Image
+    source={themeFile(`/themes/${theme}/card.webp`)}
+    style={PICTURE}
+    fadeDuration={0}
+  />
 );
 
 const PICTURES: Record<BuiltInThemeId, ReactNode> = {
   mzizi: <PlainPicture />,
-  "african-christmas": painting(
-    require("../../../public/themes/african-christmas/card.webp"),
-  ),
-  "northern-christmas": painting(
-    require("../../../public/themes/northern-christmas/card.webp"),
-  ),
-  "new-year": painting(require("../../../public/themes/new-year/card.webp")),
+  "african-christmas": painting("african-christmas"),
+  "northern-christmas": painting("northern-christmas"),
+  "new-year": painting("new-year"),
 };
 
 /** Every look this TV can have, as pictures to choose from. */
