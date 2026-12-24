@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 import { POST as join } from "@/app/api/family/join/route";
+import { PUT as rename } from "@/app/api/family/name/route";
 import { PUT as setMember } from "@/app/api/family/members/route";
 import { DELETE, GET, POST } from "@/app/api/family/messages/route";
 import type { FamilySession } from "@/lib/auth/workos";
@@ -13,6 +14,7 @@ import {
   KEY,
   resetServersApi,
   sessions,
+  sharedNames,
   startCircle,
 } from "../../servers-api";
 
@@ -94,7 +96,7 @@ it("shares a message with the family and with no other family", async () => {
 });
 
 it("lets nobody in without a sign-in", async () => {
-  for (const handler of [GET, POST, DELETE, join, setMember]) {
+  for (const handler of [GET, POST, DELETE, join, rename, setMember]) {
     expect((await call(handler, "nobody")).status).toBe(401);
   }
 });
@@ -157,7 +159,7 @@ describe("joining", () => {
   it("shows the board and chat to everyone in the family, and lets them write once they give a name", async () => {
     await write("child", "a message");
     await write("child", "a notice", "notice");
-    for (const name of ["", " ", undefined, "x".repeat(31)]) {
+    for (const name of ["", " ", undefined, "x".repeat(121)]) {
       expect((await call(join, "newcomer", "", { name })).status).toBe(400);
     }
     const before = await view("newcomer");
@@ -282,6 +284,52 @@ describe("joining", () => {
     const refused = await enter("no-profile");
     expect(refused.status).toBe(403);
     expect((await refused.json()).error).toMatch(/no Mukoko profile/);
+  });
+});
+
+describe("names", () => {
+  const authorOf = async (who: string) =>
+    (await view(who)).chat.at(-1)?.author.name;
+
+  it("gives Mukoko the name someone typed here before it was shared", async () => {
+    sharedNames.clear();
+    later();
+    await view("child");
+    expect(sharedNames.get("child")).toBe("Tari");
+    // Nobody can do it for someone else.
+    expect(sharedNames.has("parent")).toBe(false);
+  });
+
+  it("shows the name from Mukoko, and never replaces it with one typed here", async () => {
+    await write("child", "hi");
+    sharedNames.set("child", "Tariro Moyo");
+    later();
+    expect(await authorOf("parent")).toBe("Tariro Moyo");
+    await enter("child");
+    expect(sharedNames.get("child")).toBe("Tariro Moyo");
+    expect(await authorOf("child")).toBe("Tariro Moyo");
+  });
+
+  it("doesn't take an email address or a stand-in for a name", async () => {
+    await write("child", "hi");
+    for (const name of ["tari@example.com", "Family member"]) {
+      sharedNames.set("child", name);
+      later();
+      expect(await authorOf("parent")).toBe("Tari");
+    }
+  });
+
+  it("changes someone's name everywhere at once", async () => {
+    await write("child", "hi");
+    const response = await call(rename, "child", "", {
+      name: " Tariro  Moyo ",
+    });
+    expect(await response.json()).toEqual({ data: { name: "Tariro Moyo" } });
+    expect(sharedNames.get("child")).toBe("Tariro Moyo");
+    expect(await authorOf("parent")).toBe("Tariro Moyo");
+    for (const name of ["", " ", 5, "a@example.com", "x".repeat(121)]) {
+      expect((await call(rename, "child", "", { name })).status).toBe(400);
+    }
   });
 });
 

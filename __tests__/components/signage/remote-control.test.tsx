@@ -196,7 +196,7 @@ it("keeps a browser display on, as before", () => {
 describe("settings in a browser", () => {
   it("leads to the sign-in sections of the profile", () => {
     openSettings();
-    for (let i = 0; i < 3; i += 1) press("ArrowDown");
+    for (let i = 0; i < 4; i += 1) press("ArrowDown");
     expect(focused()).toBe(
       screen.getByRole("link", { name: "Two-step sign-in" }),
     );

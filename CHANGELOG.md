@@ -10,6 +10,10 @@
   holds nothing readable. The keys also hold against a future quantum computer. Under
   People, a parent compares a code before letting a phone, tablet or TV in, and can take
   one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
+- One name for the family and for every Mukoko app. Change it under Profile, "Your
+  name". Someone whose account has no name is asked for it once after signing in on the
+  website, and can skip it. A name typed in the chat before is kept, and becomes the
+  shared one only when there was none.
 - A Christmas train in the northern Christmas theme. It steams along the far shore of
   the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser

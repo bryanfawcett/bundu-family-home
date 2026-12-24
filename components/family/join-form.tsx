@@ -3,12 +3,17 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useFamilyAction } from "@/lib/family/use-family-room";
-import { MAX_NAME_LENGTH } from "@/lib/family/messages";
+import { PROFILE_PATH } from "@/components/settings/sections";
+import { MAX_NAME_LENGTH } from "@/lib/family/names";
+import { useFamilyStatus } from "@/lib/family/status";
 
 /** Asked once, before someone joins. It also says how to stay safe. */
 export function JoinForm() {
   const act = useFamilyAction();
-  const [name, setName] = useState("");
+  const { data: status } = useFamilyStatus();
+  const known = status?.name;
+  const [typed, setName] = useState("");
+  const name = known ?? typed;
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -29,20 +34,37 @@ export function JoinForm() {
       onSubmit={submit}
       className="mx-auto w-full max-w-lg space-y-6 p-6 text-lg leading-normal"
     >
-      <h2 className="text-2xl">What does your family call you?</h2>
+      <h2 className="text-2xl">
+        {known ? `Hello, ${known}` : "What is your name?"}
+      </h2>
       <div>
-        <label htmlFor="family-name" className="mb-2 block">
-          Your name
-        </label>
-        <input
-          id="family-name"
-          autoComplete="given-name"
-          maxLength={MAX_NAME_LENGTH}
-          required
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          className="min-h-12 w-full rounded-lg border border-stone-500 bg-card px-4 outline-none focus:ring-2 focus:ring-ring"
-        />
+        {known ? (
+          <p>
+            Your family sees this name beside what you write. You can{" "}
+            <a
+              href={`${PROFILE_PATH}#name`}
+              className="font-semibold text-primary underline"
+            >
+              change it
+            </a>
+            .
+          </p>
+        ) : (
+          <>
+            <label htmlFor="family-name" className="mb-2 block">
+              Your name
+            </label>
+            <input
+              id="family-name"
+              autoComplete="name"
+              maxLength={MAX_NAME_LENGTH}
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className="min-h-12 w-full rounded-lg border border-stone-500 bg-card px-4 outline-none focus:ring-2 focus:ring-ring"
+            />
+          </>
+        )}
         <div role="alert" className="mt-2 text-base text-error-text">
           {problem}
         </div>
@@ -58,7 +80,7 @@ export function JoinForm() {
       </div>
       <Button
         type="submit"
-        disabled={!name.trim() || saving}
+        disabled={!status || !name.trim() || saving}
         className="w-full text-lg"
       >
         I understand, let me in

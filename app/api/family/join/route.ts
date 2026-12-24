@@ -1,6 +1,7 @@
 import { readBody } from "@/lib/api/read-body";
 import { reply } from "@/lib/api/reply";
-import { MAX_NAME_LENGTH, readText } from "@/lib/family/messages";
+import { readText } from "@/lib/family/messages";
+import { MAX_NAME_LENGTH } from "@/lib/family/names";
 import { withFamily } from "@/lib/family/session";
 
 /** POST /api/family/join {name}: takes their place in the family. */

@@ -22,7 +22,8 @@ export type SettingsSection =
   | "account"
   | "more";
 export type SignInSection = "two-step" | "passkeys";
-export type AnySection = SettingsSection | SignInSection;
+export type ProfileSection = "name" | SignInSection;
+export type AnySection = SettingsSection | ProfileSection;
 
 const SCREEN: PageSection<SettingsSection>[] = [
   { id: "theme", label: "Theme", icon: Palette },
@@ -38,6 +39,12 @@ const SIGN_IN: PageSection<SignInSection>[] = [
   { id: "two-step", label: "Two-step sign-in", icon: ShieldCheck },
   { id: "passkeys", label: "Passkeys", icon: Key },
 ];
+
+const YOU: PageSection<ProfileSection> = {
+  id: "name",
+  label: "Your name",
+  icon: User,
+};
 
 /** The whole room shares the account on a TV, so it can only sign out there. */
 export const TV_GROUPS: SectionGroup<AnySection>[] = [
@@ -64,8 +71,8 @@ export function browserGroups(
   return [
     { label: "This screen", sections: SCREEN.map(settings) },
     {
-      label: "Your sign-in",
-      sections: SIGN_IN.map((section) => ({
+      label: "You",
+      sections: [YOU, ...SIGN_IN].map((section) => ({
         ...section,
         href: `${on === "profile" ? "" : PROFILE_PATH}#${section.id}`,
       })),

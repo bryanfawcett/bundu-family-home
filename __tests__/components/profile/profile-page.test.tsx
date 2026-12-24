@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
 import { ProfilePage } from "@/components/profile/profile-page";
+import { WelcomePage } from "@/components/profile/welcome-page";
 
 const realFetch = global.fetch;
 let account: {
@@ -62,7 +63,10 @@ afterEach(() => {
   global.fetch = realFetch;
 });
 
-const open = () => render(<ProfilePage />, { wrapper: Providers });
+const open = (section = "two-step") => {
+  window.location.hash = section;
+  return render(<ProfilePage />, { wrapper: Providers });
+};
 /** jsdom follows a link to a part of the page only after a moment. */
 const goTo = (hash: string) =>
   act(() => {
@@ -135,4 +139,55 @@ it("moves to the section in the address, and drops what was half done", async ()
     "href",
     "/signage?settings=weather",
   );
+});
+
+describe("their name", () => {
+  let saved: string[];
+  let refuses: boolean;
+  beforeEach(() => {
+    saved = [];
+    refuses = false;
+    global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/family/me") {
+        return json({ data: { name: saved.at(-1) ?? "Ada", here: [] } });
+      }
+      if (url !== "/api/family/name") return json(account);
+      if (refuses) return json({ error: "Type your name" }, 400);
+      saved.push(JSON.parse(init!.body as string).name);
+      return json({ data: {} });
+    }) as unknown as typeof fetch;
+  });
+  const change = async (name: string) => {
+    const field = await screen.findByRole("textbox", { name: "Your name" });
+    await screen.findByDisplayValue("Ada");
+    fireEvent.change(field, { target: { value: name } });
+    await click("Save");
+  };
+
+  it("shows it and changes it for every Mukoko app", async () => {
+    open("");
+    await change("Ada Moyo");
+    expect(await screen.findByText(/now use this name/)).toBeVisible();
+    expect(saved).toEqual(["Ada Moyo"]);
+    expect(await screen.findByDisplayValue("Ada Moyo")).toBeVisible();
+  });
+
+  it("keeps what they typed when it can't be saved", async () => {
+    refuses = true;
+    open("");
+    await change("ada@example.com");
+    expect(await screen.findByText("Type your name")).toBeVisible();
+    expect(screen.getByDisplayValue("ada@example.com")).toBeVisible();
+  });
+});
+
+it("lets a new person go on without giving a name", () => {
+  render(<WelcomePage next="/family" />, { wrapper: Providers });
+  expect(screen.getByRole("link", { name: "Not now" })).toHaveAttribute(
+    "href",
+    "/family",
+  );
+  expect(
+    screen.getByRole("button", { name: "Save and continue" }),
+  ).toBeDisabled();
 });

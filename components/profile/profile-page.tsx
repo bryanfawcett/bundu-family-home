@@ -8,12 +8,14 @@ import { SignedInAs, SignOutRow } from "@/components/settings/account-parts";
 import {
   browserGroups,
   PROFILE_PATH,
+  type ProfileSection,
   type SignInSection,
 } from "@/components/settings/sections";
 import type { AccountSecurity, Refusal } from "@/lib/auth/account-security";
 import { MziziSectionsPage } from "@/components/ui/mzizi-sections-page";
 import { BUTTON, INPUT, SettingsCard } from "@/components/ui/settings-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { NameForm } from "./name-form";
 import { cn } from "@/lib/utils";
 
 const PROBLEMS: Record<Refusal | "unreachable" | "signed-out", string> = {
@@ -69,7 +71,8 @@ type Step =
   | { kind: "confirm"; challengeId: string; then: Action }
   | { kind: "scan"; challengeId: string; secret: string; uri: string };
 
-const DESCRIPTIONS: Record<SignInSection, string> = {
+const DESCRIPTIONS: Record<ProfileSection, string> = {
+  name: "What your family and your other Mukoko apps call you.",
   "two-step": "A second check when you sign in.",
   passkeys: "Signing in with your face, fingerprint or device PIN.",
 };
@@ -92,7 +95,7 @@ export function ProfilePage() {
   const asked = useSyncExternalStore(onHashChange, sectionInAddress, () => "");
   // A phone shows the list until someone picks from it.
   const open = asked !== "";
-  const section = open ? (asked as SignInSection) : "two-step";
+  const section = open ? (asked as ProfileSection) : "name";
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shown = useRef(asked);
@@ -117,10 +120,32 @@ export function ProfilePage() {
         headingRef={headingRef}
       >
         {/* Leaving a section drops whatever was half done in it. */}
-        <SignInSettings key={section} section={section} />
+        {section === "name" ? (
+          <NameSettings />
+        ) : (
+          <SignInSettings key={section} section={section} />
+        )}
       </MziziSectionsPage>
       <AppNav />
     </main>
+  );
+}
+
+function NameSettings() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <>
+      <div role="status" className="empty:hidden">
+        {saved && (
+          <p className="rounded-2xl border border-success-text bg-success-bg p-5 font-semibold text-success-text">
+            Saved. Your family and your other Mukoko apps now use this name.
+          </p>
+        )}
+      </div>
+      <SettingsCard title="Your name">
+        <NameForm button="Save" onSaved={() => setSaved(true)} />
+      </SettingsCard>
+    </>
   );
 }
 

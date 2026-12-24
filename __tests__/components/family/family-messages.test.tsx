@@ -186,6 +186,7 @@ it("offers the way back down to someone reading older messages", async () => {
 
 it("explains how to stay safe before someone joins", async () => {
   room.me.joined = false;
+  status.name = null;
   open();
   expect(await screen.findByText("Before you write")).toBeVisible();
   expect(screen.queryByLabelText("Write a message")).toBeNull();
@@ -195,6 +196,15 @@ it("explains how to stay safe before someone joins", async () => {
   fireEvent.click(screen.getByRole("button", { name: /let me in/ }));
   await waitFor(() => expect(sent[0]?.url).toBe("/api/family/join"));
   expect(sent[0].body).toEqual({ name: "Tari" });
+});
+
+it("doesn't ask for a name it already has", async () => {
+  room.me.joined = false;
+  open();
+  expect(await screen.findByText("Hello, Tariro Moyo")).toBeVisible();
+  expect(screen.queryByLabelText("Your name")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /let me in/ }));
+  await waitFor(() => expect(sent[0]?.body).toEqual({ name: "Tariro Moyo" }));
 });
 
 it("tells someone who is waiting what happens next", async () => {

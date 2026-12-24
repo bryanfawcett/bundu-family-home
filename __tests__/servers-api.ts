@@ -19,6 +19,8 @@ const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
 /** Who WorkOS says is in which family. */
 export const sessions = new Map<string, { org: string; isGuardian: boolean }>();
+/** What every Mukoko app calls someone. Nobody has said, to begin with. */
+export const sharedNames = new Map<string, string>();
 export const accounts = new Map<string, string>();
 const families = new Map<string, string>();
 let count = 0;
@@ -30,7 +32,8 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
-  for (const all of [circles, chats, posts, families, accounts]) all.clear();
+  for (const all of [circles, chats, posts, families, accounts, sharedNames])
+    all.clear();
   conflicts = 0;
 }
 
@@ -70,6 +73,12 @@ export async function serversApi(request: Request): Promise<Response> {
   const active = me?.membershipStatus === "active";
   const isStaff = active && me.role !== "member";
   if (person === "no-profile") return answer(403, { code: "person_not_found" });
+  if (pathname === "/v1/identity/person/me/profile") {
+    if (method === "PATCH") sharedNames.set(person, body.name);
+    return answer(200, {
+      data: { id: person, name: sharedNames.get(person) ?? null },
+    });
+  }
   if (circleId === "family" && method === "PUT") {
     const session = sessions.get(token);
     if (!session) return answer(403, {});
@@ -91,6 +100,10 @@ export async function serversApi(request: Request): Promise<Response> {
     return answer(200, {
       circle: { _id: id },
       membership: { ...seat, memberPersonId: person },
+      people: [...(seats?.keys() ?? [])].map((_id) => ({
+        _id,
+        name: sharedNames.get(_id) ?? null,
+      })),
     });
   }
   // A secret circle is not there at all for anyone who isn't in it.

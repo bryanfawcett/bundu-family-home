@@ -12,12 +12,12 @@ import Circle from "lucide-react-native/icons/circle";
 import CircleCheck from "lucide-react-native/icons/circle-check";
 import SendHorizontal from "lucide-react-native/icons/send-horizontal";
 import {
-  MAX_NAME_LENGTH,
   MAX_TEXT_LENGTH,
   type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
 } from "../../../lib/family/messages";
+import { MAX_NAME_LENGTH } from "../../../lib/family/names";
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
 import { useNow } from "../apple/use-now";
