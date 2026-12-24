@@ -98,9 +98,9 @@ export default function FamilyMessagesGuide() {
           </li>
           <li>
             <strong>Block</strong> hides everything that person writes from you.
-            They aren&apos;t told, but the parents in your family can see it. To
-            see them again, press your family&apos;s name and then{" "}
-            <strong>Unblock</strong>.
+            They aren&apos;t told, but the parents in your family can see it and
+            undo it. To see them again yourself, press your family&apos;s name
+            and then <strong>Unblock</strong>.
           </li>
         </ul>
         <p>

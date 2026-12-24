@@ -263,6 +263,21 @@ it("blocks someone only after saying what happens, and can undo it", async () =>
   );
 });
 
+it("lets a parent undo what someone else blocked", async () => {
+  room.me = { ...room.me, isGuardian: true };
+  room.blocks = [
+    { by: { id: "7", name: "Kuda" }, person: { id: "8", name: "Rudo" } },
+  ];
+  open();
+  fireEvent.click(await screen.findByRole("button", { name: /people|person/ }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Unblock Rudo for Kuda" }),
+  );
+  await waitFor(() =>
+    expect(sent.at(-1)?.url).toBe("/api/family/blocks?id=8&by=7"),
+  );
+});
+
 it("sends no rude word, keeps what was written, and covers one that came", async () => {
   room.chat = [chatMessage("1", "you shit", "Mum")];
   open();
@@ -286,7 +301,9 @@ it("shows a parent what was reported", async () => {
     await screen.findByRole("button", { name: "2 messages were reported" }),
   );
   expect(screen.getByText("see https://example.com")).toBeVisible();
-  expect(screen.getByText(/isn't among the messages you can see/)).toBeVisible();
+  expect(
+    screen.getByText(/isn't among the messages you can see/),
+  ).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Leave it" }));
   await waitFor(() =>
     expect(sent.at(-1)?.url).toBe("/api/family/reports?id=1"),

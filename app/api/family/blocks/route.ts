@@ -13,11 +13,15 @@ export const POST = withFamily(async (request, family) => {
   return reply({ message: "blocked" }, 201);
 }, "You can't block that person");
 
-/** DELETE /api/family/blocks?id=...: the caller sees them again. */
+/**
+ * DELETE /api/family/blocks?id=...: the caller sees them again. With `&by=...`
+ * a parent undoes what that person blocked.
+ */
 export const DELETE = withFamily(async (request, family) => {
-  const id = request.nextUrl.searchParams.get("id");
+  const { searchParams } = request.nextUrl;
+  const id = searchParams.get("id");
   if (!id) return reply(CHOOSE, 400);
-  await family.unblock(id);
+  await family.unblock(id, searchParams.get("by") ?? undefined);
   await family.announce();
   return reply({ message: "saved" });
-});
+}, "Only a parent can do this");

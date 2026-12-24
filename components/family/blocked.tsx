@@ -6,61 +6,82 @@ import { BUTTON } from "@/components/ui/styles";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView } from "@/lib/family/messages";
 
-/** Who this person has blocked, and for a parent who the others have. */
-export function Blocked({ room }: { room: FamilyRoomView }) {
+interface Row {
+  text: string;
+  /** What the button does, for a screen reader. */
+  label: string;
+  query: Record<string, string>;
+}
+
+function BlockList({
+  title,
+  description,
+  rows,
+}: {
+  title: string;
+  description: string;
+  rows: Row[];
+}) {
   const act = useFamilyAction();
   const [problem, setProblem] = useState("");
-  const { blocked = [], blocks = [], circle } = room;
-  const mine = circle.filter(({ id }) => blocked.includes(id));
+  if (rows.length === 0) return null;
 
-  const unblock = (id: string) => {
+  const unblock = (query: Row["query"]) => {
     setProblem("");
-    act("DELETE", `blocks?id=${encodeURIComponent(id)}`).catch((error: Error) =>
-      setProblem(error.message),
+    act("DELETE", `blocks?${new URLSearchParams(query)}`).catch(
+      (error: Error) => setProblem(error.message),
     );
   };
 
   return (
+    <SettingsCard title={title} description={description}>
+      <div role="alert" className="text-destructive empty:hidden">
+        {problem}
+      </div>
+      <ul className="space-y-3.5">
+        {rows.map(({ text, label, query }) => (
+          <li key={label} className="flex items-center justify-between gap-3">
+            <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>
+            <button
+              type="button"
+              aria-label={label}
+              onClick={() => unblock(query)}
+              className={`${BUTTON.outline} shrink-0`}
+            >
+              Unblock
+            </button>
+          </li>
+        ))}
+      </ul>
+    </SettingsCard>
+  );
+}
+
+/** Who this person has blocked, and for a parent who the others have. */
+export function Blocked({ room }: { room: FamilyRoomView }) {
+  const { blocked = [], blocks = [], circle } = room;
+  return (
     <>
-      {mine.length > 0 && (
-        <SettingsCard
-          title="People you blocked"
-          description="You don't see what they write."
-        >
-          <div role="alert" className="text-destructive empty:hidden">
-            {problem}
-          </div>
-          <ul className="space-y-3.5">
-            {mine.map(({ id, name }) => (
-              <li key={id} className="flex items-center justify-between gap-3">
-                {name}
-                <button
-                  type="button"
-                  aria-label={`Unblock ${name}`}
-                  onClick={() => unblock(id)}
-                  className={BUTTON.outline}
-                >
-                  Unblock
-                </button>
-              </li>
-            ))}
-          </ul>
-        </SettingsCard>
-      )}
-      {blocks.length > 0 && (
-        <SettingsCard
-          title="Who blocked whom"
-          description="Something may have happened between them. Only the person who blocked can undo it."
-        >
-          <ul className="space-y-3.5">
-            {blocks.map(({ by, person }) => (
-              <li key={`${by} ${person}`}>
-                {by} blocked {person}
-              </li>
-            ))}
-          </ul>
-        </SettingsCard>
-      )}
+      <BlockList
+        title="People you blocked"
+        description="You don't see what they write."
+        rows={circle
+          .filter(({ id }) => blocked.includes(id))
+          .map(({ id, name }) => ({
+            text: name,
+            label: `Unblock ${name}`,
+            query: { id },
+          }))}
+      />
+      <BlockList
+        title="Who blocked whom"
+        description="Something may have happened between them, so talk to them before you undo it."
+        rows={blocks.map(({ by, person }) => ({
+          text: `${by.name} blocked ${person.name}`,
+          label: `Unblock ${person.name} for ${by.name}`,
+          query: { id: person.id, by: by.id },
+        }))}
+      />
     </>
   );
 }

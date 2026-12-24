@@ -499,16 +499,32 @@ describe("blocking someone", () => {
     await enter("newcomer");
     await send("child", "newcomer");
     expect((await view("parent")).blocks).toEqual([
-      { by: "Tari", person: "newcomer" },
+      {
+        by: { id: "child", name: "Tari" },
+        person: { id: "newcomer", name: "newcomer" },
+      },
     ]);
     const other = await view("newcomer");
     expect([other.blocks, other.blocked]).toEqual([[], []]);
     expect((await view("child")).blocks).toEqual([]);
   });
 
+  it("lets a parent undo it, and nobody else", async () => {
+    await enter("newcomer");
+    await send("child", "newcomer");
+    const undo = (who: string) => call(unblock, who, "?id=newcomer&by=child");
+    expect((await undo("newcomer")).status).toBe(403);
+    expect((await view("child")).blocked).toEqual(["newcomer"]);
+    expect((await undo("parent")).status).toBe(200);
+    expect((await view("child")).blocked).toEqual([]);
+  });
+
   it("never tells a parent that they were blocked", async () => {
     await send("child", "parent");
     expect((await view("parent")).blocks).toEqual([]);
+    const undo = await call(unblock, "parent", "?id=parent&by=child");
+    expect(undo.status).toBe(403);
+    expect((await view("child")).blocked).toEqual(["parent"]);
   });
 
   it("blocks nobody outside the family, and not themselves", async () => {

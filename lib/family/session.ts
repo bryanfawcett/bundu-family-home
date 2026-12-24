@@ -197,8 +197,8 @@ export class Family {
         ? blocks
             .filter(({ by, person }) => by !== me.id && person !== me.id)
             .map(({ by, person }) => ({
-              by: names.get(by) ?? "Someone",
-              person: names.get(person) ?? "Someone",
+              by: { id: by, name: names.get(by) ?? "Someone" },
+              person: { id: person, name: names.get(person) ?? "Someone" },
             }))
         : [],
       // A parent isn't told who reported what they wrote themselves.
@@ -364,9 +364,16 @@ export class Family {
     await this.room.setBlocked(me.id, memberId, true);
   }
 
-  async unblock(memberId: string) {
-    if (!this.me) throw new RefusedError("They gave no name");
-    await this.room.setBlocked(this.me.id, memberId, false);
+  /** Undoes a block of their own or, for a parent, one that `by` made. */
+  async unblock(memberId: string, by?: string) {
+    const { me } = this;
+    if (!me) throw new RefusedError("They gave no name");
+    if (by && by !== me.id) {
+      await this.checkIsParent();
+      // Nobody tells a parent that they were blocked, so this doesn't either.
+      if (memberId === me.id) throw new RefusedError("Not theirs to undo");
+    }
+    await this.room.setBlocked(by ?? me.id, memberId, false);
   }
 
   /** A parent has looked at it and leaves it where it is. */

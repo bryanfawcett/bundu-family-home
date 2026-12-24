@@ -44,8 +44,8 @@ export function BlockDialog({
           can still read what you write to the family.
         </p>
         <p>
-          The parents in your family can see that you blocked {name}. You can
-          change it under People.
+          The parents in your family can see that you blocked {name}, and can
+          undo it. So can you, under People.
         </p>
         <div role="alert" className="text-destructive empty:hidden">
           {problem}

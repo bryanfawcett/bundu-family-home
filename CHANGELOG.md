@@ -5,7 +5,8 @@
 ### Added
 
 - Block someone in the family chat. What they write and how they react disappears for
-  whoever blocked them. They aren't told, and the family's parents see it under People.
+  whoever blocked them. They aren't told. The family's parents see it under People, and
+  can undo it.
 - A filter for rude words in English, Afrikaans, Shona and Ndebele. It works on the
   device, so also in an encrypted chat. A message with one isn't sent, and one that
   arrives shows stars instead (`lib/family/word-filter.ts`, for the apps too).
