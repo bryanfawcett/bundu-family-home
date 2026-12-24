@@ -66,15 +66,18 @@ function Quote({
   message,
   color,
   onPress,
+  onHold,
 }: {
   message?: FamilyMessage;
   color: string;
   onPress?: () => void;
+  onHold: () => void;
 }) {
   return (
     <Pressable
       disabled={!onPress}
       onPress={onPress}
+      onLongPress={onHold}
       style={[styles.quote, { borderColor: color }]}
     >
       {message && (
@@ -188,7 +191,12 @@ function Bubble({
           </Words>
         )}
         {message.replyTo && (
-          <Quote message={answers} color={color} onPress={answers && onQuote} />
+          <Quote
+            message={answers}
+            color={color}
+            onPress={answers && onQuote}
+            onHold={onChoose}
+          />
         )}
         {message.seal === "locked" && <Key size={18} color={color} />}
         <MessagePhoto message={message} onPress={onPhoto} onHold={onChoose} />

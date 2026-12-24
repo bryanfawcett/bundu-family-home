@@ -18,11 +18,10 @@ press() {
       const named = (xml.match(/<node [^>]*>/g) ?? []).filter((each) =>
         ["text", "content-desc"].some((key) =>
           fits(each.toLowerCase().match(` ${key}="([^"]*)"`)?.[1])));
-      // Words above a field or a button can have the same name as it. A message
-      // comes before its answers, which quote it.
+      // Words above a field or a button can have the same name as it. The chat
+      // has its newest message first, so an answer comes before what it quotes.
       const node =
-        named.find((each) => each.includes("EditText")) ??
-        named.at(process.env.HOLD ? 0 : -1);
+        named.find((each) => each.includes("EditText")) ?? named.at(-1);
       const edges = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (edges) {
         const [left, top, right, bottom] = edges.slice(1).map(Number);
