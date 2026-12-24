@@ -36,6 +36,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
 
+  # The same checks that release-tv.yml runs, without the website's packages, so
+  # that a pull request can't merge and then stop the release of the apps.
+  apps:
+    name: TV, phone and tablet apps
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tv
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          package_json_file: tv/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: tv/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
   build:
     name: Build
     runs-on: ubuntu-latest
