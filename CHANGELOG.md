@@ -59,6 +59,8 @@
   usual season is no longer shown as today's weather.
 - The TV, phone and tablet apps get the weather and places through the family home too,
   so they find suburbs and no other service sees their internet address.
+- The phone and tablet app can show the weather where you are. It asks after a tap, for
+  a rough position, and only while the app is open.
 - Towns to pick with a remote across Singapore, not only two.
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
@@ -210,6 +212,8 @@
 
 ### Changed
 
+- Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look
+  and work as before with the remote.
 - The top of the website and its menu show the wild dog and "Family". The app is still
   called Bundu Family everywhere else.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in

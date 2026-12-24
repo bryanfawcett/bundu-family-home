@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * The list of everywhere in the app, opened by the icon in the header. It
- * slides over the page. TODO(mzizi): this follows the mzizi-sidebar that Mzizi
- * is about to release, with the same names. Swap it for theirs then.
+ * slides over the page. It follows Mzizi's mzizi-sidebar (4.59.0), with the same
+ * names, without the shadcn sidebar that theirs is built on.
  */
 export interface SidebarItem {
   label: string;

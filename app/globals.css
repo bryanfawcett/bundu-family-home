@@ -5,6 +5,7 @@
 
 @import "tailwindcss";
 @import "../components/ui/mzizi-profile.css";
+@import "../components/ui/mzizi-tv-settings.css";
 @import "../components/themes/scene.css";
 @import "../components/themes/african-christmas/theme.css";
 @import "../components/themes/new-year/theme.css";
@@ -166,10 +167,11 @@ h6 {
   --color-control-border: #787774;
   --color-ring: #4e342e;
 
-  /* What mzizi-profile.css calls them. The minerals are the same in dark. */
+  /* What Mzizi's own stylesheets call them. The minerals are the same in dark. */
   --background: var(--color-background);
   --foreground: var(--color-foreground);
   --card: var(--color-card);
+  --card-foreground: var(--color-card-foreground);
   --muted: var(--color-muted);
   --muted-foreground: var(--color-muted-foreground);
   --primary: var(--color-primary);
@@ -192,6 +194,7 @@ h6 {
   --radius-unit: 7px;
   --space-card-dense: 0.875rem;
   --space-control-gap: 0.5625rem;
+  --z-overlay: 50;
 }
 
 .mzizi-page[data-mode="dark"] {

@@ -11,7 +11,7 @@ import type { Place } from "./preferences";
 export const SAMPLE = !!process.env.EXPO_PUBLIC_SAMPLE;
 
 /** The `store` build's made-up family reads well in the app stores' pictures. */
-const STORE = process.env.EXPO_PUBLIC_SAMPLE === "store";
+export const STORE = process.env.EXPO_PUBLIC_SAMPLE === "store";
 
 /** Long enough to look at the sign-in screen, which then opens on its own. */
 const CHECKS_BEFORE_APPROVAL = 5;
