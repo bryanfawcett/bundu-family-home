@@ -5,6 +5,8 @@ export const ACCESS_COOKIE = "family_access";
 export const REFRESH_COOKIE = "family_refresh";
 /** Holds the secret half of a sign-in in progress; scripts can't read it. */
 export const DEVICE_COOKIE = "family_device";
+/** Proof that the person has just read a code sent to their email. */
+export const ELEVATED_COOKIE = "family_elevated";
 
 /** WorkOS decides when a session ends; the cookie only has to outlive it. */
 const SESSION_MAX_AGE = 60 * 60 * 24 * 365;
@@ -24,6 +26,23 @@ export function setSessionCookies(response: NextResponse, tokens: Tokens) {
 export function clearSessionCookies(response: NextResponse) {
   response.cookies.delete(ACCESS_COOKIE);
   response.cookies.delete(REFRESH_COOKIE);
+  response.cookies.delete({ name: ELEVATED_COOKIE, path: SECURITY_PATH });
+}
+
+const SECURITY_PATH = "/api/security";
+
+/** Lets this device change how the person signs in, until WorkOS's limit. */
+export function setElevatedCookie(
+  response: NextResponse,
+  elevatedToken: string,
+  expiresAt: string,
+) {
+  response.cookies.set(ELEVATED_COOKIE, elevatedToken, {
+    ...base,
+    sameSite: "strict",
+    path: SECURITY_PATH,
+    expires: new Date(expiresAt),
+  });
 }
 
 const DEVICE_PATH = "/api/auth/device";

@@ -72,6 +72,7 @@
   --color-border: var(--color-stone-200);
   --color-input: var(--color-stone-200);
   --color-ring: var(--color-tanzanite);
+  --color-control-border: var(--color-stone-500);
 
   /* ── Sidebar tokens ── */
   --color-sidebar: var(--color-stone-50);
@@ -181,4 +182,43 @@ h5,
 h6 {
   font-family: "Noto Sans", sans-serif;
   font-weight: 600;
+}
+
+/*
+ * Settings and profile use Mzizi's own colours, whatever theme the display has.
+ * From mzizi-registry at 4b0ccc9 (mzizi-tokens-globals.css), with this app's
+ * tanzanite as the brand colour.
+ */
+.mzizi-page {
+  color-scheme: light;
+  --color-background: #f3f3f1;
+  --color-foreground: #373635;
+  --color-card: #eeeeec;
+  --color-card-foreground: #373635;
+  --color-muted: #e5e4e1;
+  --color-muted-foreground: #504f4e;
+  --color-primary: #4b0082;
+  --color-primary-foreground: #ffffff;
+  --color-destructive: #98201a;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e7e5e0;
+  --color-control-border: #787774;
+  --color-ring: #0047ab;
+}
+
+.mzizi-page[data-mode="dark"] {
+  color-scheme: dark;
+  --color-background: #0e0d0c;
+  --color-foreground: #e5e5e3;
+  --color-card: #131211;
+  --color-card-foreground: #e5e5e3;
+  --color-muted: #1e1d1a;
+  --color-muted-foreground: #ccccca;
+  --color-primary: #dcc8ff;
+  --color-primary-foreground: #0e0d0c;
+  --color-destructive: #f3c0bd;
+  --color-destructive-foreground: #0e0d0c;
+  --color-border: #2a2927;
+  --color-control-border: #818180;
+  --color-ring: #86dcff;
 }
