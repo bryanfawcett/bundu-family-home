@@ -10,7 +10,7 @@ on:
 
 jobs:
   build_android:
-    name: Build for Google TV
+    name: Build for Google TV, and Android phones and tablets
     type: build
     env:
       TV_APP_VERSION: ${{ replaceAll(github.ref_name, 'tv-v', '') }}
@@ -65,3 +65,21 @@ jobs:
     params:
       profile: production
       build_id: ${{ needs.build_ios.outputs.build_id }}
+  # Expo keeps one App Store profile per app id and makes a new one when Apple's
+  # platform changes, so the two Apple builds must never run together.
+  build_iphone:
+    name: Build for iPhone and iPad
+    needs: [build_ios]
+    type: build
+    env:
+      TV_APP_VERSION: ${{ replaceAll(github.ref_name, 'tv-v', '') }}
+    params:
+      platform: ios
+      profile: production-mobile
+  submit_iphone:
+    name: Send the iPhone and iPad app to TestFlight
+    needs: [build_iphone]
+    type: submit
+    params:
+      profile: production
+      build_id: ${{ needs.build_iphone.outputs.build_id }}

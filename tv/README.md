@@ -3,10 +3,9 @@
 One Expo project for TVs, phones and tablets, with one store listing on each store.
 
 - **Phones and tablets.** `src/mobile/` draws its own screens for Android, iPhone and
-  iPad: home, chat and board, and settings. Wide screens get two columns. It shares
+  iPad: home, family, themes and profile. Wide screens get two columns. It shares
   the themes, the weather and the clock with Apple TV (`src/apple/`). Calls and the
-  profile page still open in the browser.
-
+  two-step sign-in still open in the browser.
 - **Google TV and Android TV.** It shows `home.bundu.family` and nothing else, so what
   the family sees changes with the website, not with an app update.
 - **Apple TV.** Apple TV has no web view, so this app draws its own screens and gets
@@ -73,6 +72,8 @@ them to Google Play's internal testing track and to TestFlight.
 - The pull request's title decides the version: `feat:` raises the middle number,
   anything else the last. A major is made by hand, by running **Release TV app** from
   the Actions tab with `bump: major`.
+- The iPhone and iPad build waits for the Apple TV one. Expo keeps one App Store
+  profile per app id, and swaps it for the other platform's in between.
 - Expo counts the build numbers. Leave `version` in `app.json` alone.
 - The Expo project's GitHub base directory must be `tv`, or the tag starts nothing.
 
