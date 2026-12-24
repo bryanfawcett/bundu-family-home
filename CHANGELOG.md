@@ -23,6 +23,10 @@
   Year, then the hours and seconds on the last day. At midnight it wishes everyone
   a happy New Year in English, Shona and Ndebele, with an hour of fireworks. It
   stands still on devices set to reduce motion.
+- A northern Christmas theme: a snowy village under the northern lights, with the
+  family round a fire beside a lit tree. Snow falls, chimneys smoke, the tree lights
+  take turns, and Father Christmas crosses the sky. It counts the sleeps to
+  Christmas, and stands still on devices set to reduce motion.
 - Families can add their own themes. Someone uploads a zip at `/themes` on a phone or
   computer, and it appears in settings on every screen of that family. A theme is
   pictures, colours, movement and a countdown, described in a `theme.json`, and never

@@ -30,21 +30,6 @@
 .scene .moonbow {
   animation: moonbow 13s ease-in-out infinite alternate;
 }
-.scene .firelight {
-  animation: firelight 3.1s ease-in-out infinite;
-}
-.scene .bounce {
-  transform-origin: 50% 100%;
-  animation: bounce 1.2s ease-in-out infinite;
-}
-.scene .ember {
-  width: calc(var(--w) * 0.22);
-  height: calc(var(--w) * 0.22);
-  border-radius: 50%;
-  background: radial-gradient(var(--mango) 25%, var(--flame) 45%, transparent);
-  opacity: 0;
-  animation: ember 5s ease-out infinite;
-}
 
 /*
  * A rocket climbs, bursts, droops and fades in the first fifth of its turn,
@@ -102,46 +87,6 @@
     opacity: 1;
   }
 }
-@keyframes firelight {
-  0%,
-  100% {
-    opacity: 0.8;
-  }
-  22% {
-    opacity: 1;
-  }
-  41% {
-    opacity: 0.72;
-  }
-  63% {
-    opacity: 0.95;
-  }
-  80% {
-    opacity: 0.7;
-  }
-}
-@keyframes bounce {
-  0%,
-  100% {
-    transform: none;
-  }
-  45% {
-    transform: translateY(-5%) rotate(2deg);
-  }
-}
-@keyframes ember {
-  0% {
-    opacity: 0;
-    transform: none;
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--w) * var(--drift)), calc(var(--w) * -14));
-  }
-}
 @keyframes rocket {
   0% {
     opacity: 0;
@@ -193,8 +138,7 @@
   .new-year-greeting {
     animation: none;
   }
-  .scene .burst,
-  .scene .ember {
+  .scene .burst {
     opacity: 0.8;
   }
 }

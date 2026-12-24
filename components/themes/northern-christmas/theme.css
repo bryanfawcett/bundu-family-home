@@ -1,0 +1,113 @@
+/*
+ * Northern Christmas (lib/themes.ts). It only sets values under its own name,
+ * so the normal look never changes. Colours are Mzizi's, named after their
+ * token.
+ */
+[data-theme="northern-christmas"] {
+  --color-display-panel: rgba(26, 0, 51, 0.88); /* tanzanite container, dark */
+  --color-display-muted: #dfc8f2; /* dusk text, dark */
+  --color-display-accent: #ffd740; /* gold, dark */
+
+  --night: #1a0033; /* tanzanite container, dark */
+  --sky: linear-gradient(
+    to bottom,
+    #1a0033 0%,
+    #4527a0 60%
+  ); /* tanzanite container dark, then indigo light */
+  --mango: #ffd740; /* gold, dark */
+  --flame: #ff7043; /* sunset, dark */
+}
+
+/* Two curtains of light that brighten and drift past each other */
+.scene .aurora-a {
+  transform-origin: 50% 100%;
+  animation: aurora 17s ease-in-out infinite alternate;
+}
+.scene .aurora-b {
+  transform-origin: 50% 100%;
+  animation: aurora 23s ease-in-out -9s infinite alternate-reverse;
+}
+
+/* At rest it hangs over the mountains, which is where reduced motion leaves it */
+.scene .sleigh {
+  transform: translate(calc(var(--w) * 44), 0);
+  animation: sleigh 70s linear -6s infinite;
+}
+
+/* The two sets of tree lights take turns, slowly: nothing here may flash */
+.scene .lights {
+  animation: lights 4.8s ease-in-out infinite;
+}
+.scene .tree-star {
+  animation: tree-star 5s ease-in-out infinite alternate;
+}
+
+.scene .wind {
+  inset: 0;
+  animation: wind 11s ease-in-out infinite alternate;
+}
+/* A picture is half the painting wide, and 8/9 of its height */
+.scene .snowfall {
+  top: -88.89%;
+  left: -5%;
+  width: 110%;
+  height: 188.89%;
+  background-size: calc(var(--w) * 50) calc(var(--w) * 50);
+  background-repeat: repeat;
+  animation: snowfall linear infinite;
+}
+
+@keyframes aurora {
+  from {
+    opacity: 0.6;
+    transform: translateX(-2.5%) scaleY(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(2.5%) scaleY(1.04);
+  }
+}
+@keyframes sleigh {
+  0% {
+    transform: translate(calc(var(--w) * -20), calc(var(--w) * 5)) rotate(-5deg);
+  }
+  20% {
+    transform: translate(calc(var(--w) * 42), calc(var(--w) * -3));
+  }
+  40%,
+  100% {
+    transform: translate(calc(var(--w) * 104), calc(var(--w) * 3)) rotate(5deg);
+  }
+}
+@keyframes lights {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes tree-star {
+  from {
+    opacity: 0.8;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes wind {
+  from {
+    transform: translateX(-1.8%);
+  }
+  to {
+    transform: translateX(1.8%);
+  }
+}
+@keyframes snowfall {
+  to {
+    transform: translateY(47.06%);
+  }
+}

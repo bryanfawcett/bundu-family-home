@@ -30,6 +30,31 @@ export interface StripPosition {
   offset: number;
 }
 
+/** Someone by the fire. The children bounce. */
+export interface Person {
+  name: string;
+  box: Box;
+  child?: boolean;
+}
+
+const EMBERS = Array.from({ length: 9 }, (_, i) => ({
+  left: ((i * 7) % 32) / 10,
+  "--drift": `${((i * 5) % 9) - 4}`,
+  animationDelay: `${-i * 0.61}s`,
+  animationDuration: `${4 + ((i * 3) % 4)}s`,
+}));
+
+/** Sparks rising from a fire. Its left edge and top, in percent. */
+export function Embers({ x, y }: { x: number; y: number }) {
+  return EMBERS.map(({ left, ...style }, i) => (
+    <span
+      key={i}
+      className="ember"
+      style={{ left: `${x + left}%`, top: `${y}%`, ...style } as CSSProperties}
+    />
+  ));
+}
+
 /** The building blocks, drawing from one theme's folder of pictures. */
 export function sceneParts(theme: string) {
   const picture = (name: string) => `url(/themes/${theme}/${name}.webp)`;
@@ -123,5 +148,22 @@ export function sceneParts(theme: string) {
     ));
   }
 
-  return { picture, Layer, Strip, Puffs };
+  function People({ row }: { row: Person[] }) {
+    return row.map(({ name, box, child }, i) => (
+      <Layer
+        key={name}
+        name={name}
+        box={box}
+        motion={child ? "bounce" : "sway"}
+        style={{
+          animationDelay: `${-i * 0.43}s`,
+          animationDuration: child
+            ? `${1.1 + (i % 3) * 0.12}s`
+            : `${3 + i / 2}s`,
+        }}
+      />
+    ));
+  }
+
+  return { picture, Layer, People, Strip, Puffs };
 }
