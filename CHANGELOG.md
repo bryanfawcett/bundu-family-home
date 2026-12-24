@@ -176,6 +176,10 @@
 
 ### Changed
 
+- A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
+  one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
+  pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows
+  the dog alone, and round icons on Android keep the dog inside the circle.
 - A TV opens with a floating bar: Home, Family, Call, Themes and Profile, with Home
   chosen. Left of it a sidebar slides in with everything else, and right or Back closes
   it. The bar fades after ten seconds, and any button brings it back.
