@@ -72,6 +72,7 @@ export const X = icon("close");
 
 // TODO(mzizi): Mzizi has not drawn these yet. Swap each one when it has.
 export {
+  Ban,
   CloudDrizzle,
   CloudFog,
   CloudLightning,

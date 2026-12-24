@@ -4,6 +4,10 @@ import { POST as join } from "@/app/api/family/join/route";
 import { PUT as setMember } from "@/app/api/family/members/route";
 import { DELETE, GET, POST } from "@/app/api/family/messages/route";
 import {
+  DELETE as unblock,
+  POST as block,
+} from "@/app/api/family/blocks/route";
+import {
   DELETE as takeBack,
   PUT as react,
 } from "@/app/api/family/reactions/route";
@@ -109,7 +113,7 @@ it("shares a message with the family and with no other family", async () => {
 
 it("lets nobody in without a sign-in", async () => {
   const all = [GET, POST, DELETE, join, setMember];
-  const more = [react, takeBack, report, leaveReport, markSeen];
+  const more = [react, takeBack, report, leaveReport, markSeen, block, unblock];
   const pictures = [openPhoto, sendPhoto];
   for (const handler of [...all, ...more, ...pictures]) {
     expect((await call(handler, "nobody")).status).toBe(401);
@@ -466,6 +470,68 @@ describe("reporting a message", () => {
     expect((await send("stranger", id)).status).toBe(403);
     expect((await send("parent", "nothing")).status).toBe(403);
     expect((await send("parent", id, "other")).status).toBe(400);
+  });
+});
+
+describe("blocking someone", () => {
+  const send = (who: string, id: string) => call(block, who, "", { id });
+
+  it("hides what they write and how they react, only for who blocked", async () => {
+    await enter("newcomer");
+    await write("newcomer", "something unkind");
+    await write("newcomer", "on the board", "notice");
+    await write("parent", "hello");
+    const { chat } = await view("child");
+    await call(react, "newcomer", "", { messageId: chat[1].id, key: "🎉" });
+    expect((await send("child", "newcomer")).status).toBe(201);
+
+    const child = await view("child");
+    expect(child.chat).toMatchObject([{ text: "hello", reactions: [] }]);
+    expect(child.notices).toEqual([]);
+    expect(child.blocked).toEqual(["newcomer"]);
+    expect((await view("parent")).chat).toHaveLength(2);
+
+    await call(unblock, "child", "?id=newcomer");
+    expect((await view("child")).chat).toHaveLength(2);
+  });
+
+  it("tells the parents, but neither the others nor whoever was blocked", async () => {
+    await enter("newcomer");
+    await send("child", "newcomer");
+    expect((await view("parent")).blocks).toEqual([
+      {
+        by: { id: "child", name: "Tari" },
+        person: { id: "newcomer", name: "newcomer" },
+      },
+    ]);
+    const other = await view("newcomer");
+    expect([other.blocks, other.blocked]).toEqual([[], []]);
+    expect((await view("child")).blocks).toEqual([]);
+  });
+
+  it("lets a parent undo it, and nobody else", async () => {
+    await enter("newcomer");
+    await send("child", "newcomer");
+    const undo = (who: string) => call(unblock, who, "?id=newcomer&by=child");
+    expect((await undo("newcomer")).status).toBe(403);
+    expect((await view("child")).blocked).toEqual(["newcomer"]);
+    expect((await undo("parent")).status).toBe(200);
+    expect((await view("child")).blocked).toEqual([]);
+  });
+
+  it("never tells a parent that they were blocked", async () => {
+    await send("child", "parent");
+    expect((await view("parent")).blocks).toEqual([]);
+    const undo = await call(unblock, "parent", "?id=parent&by=child");
+    expect(undo.status).toBe(403);
+    expect((await view("child")).blocked).toEqual(["parent"]);
+  });
+
+  it("blocks nobody outside the family, and not themselves", async () => {
+    for (const id of ["stranger", "child", "nobody"]) {
+      expect((await send("child", id)).status).toBe(403);
+    }
+    expect((await call(block, "child", "", {})).status).toBe(400);
   });
 });
 

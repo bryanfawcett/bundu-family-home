@@ -96,7 +96,10 @@ function Conversation({
   const messages = inChat ? room.chat : room.notices;
   const newest = room.chat.at(-1)?.id ?? "";
   const writers = room.circle
-    .filter(({ id }) => id !== room.me.id && typing.includes(id))
+    .filter(
+      ({ id }) =>
+        id !== room.me.id && typing.includes(id) && !room.blocked?.includes(id),
+    )
     .map(({ name }) => name);
 
   const atNewest = leftAt === null;
