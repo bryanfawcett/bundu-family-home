@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Maximize, Monitor, MapPin } from "lucide-react";
+import { X, LogOut, Maximize, Monitor, MapPin } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,11 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
     } catch {
       // Location lookup failed silently
     }
+  };
+
+  const handleSignOut = async () => {
+    const response = await fetch("/api/auth/sign-out", { method: "POST" });
+    if (response.ok) window.location.replace("/sign-in");
   };
 
   return (
@@ -149,6 +154,15 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
           >
             <Maximize className="h-4 w-4" />
             {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+          </Button>
+
+          <Button
+            variant="outline"
+            className="w-full justify-start gap-2"
+            onClick={handleSignOut}
+          >
+            <LogOut className="h-4 w-4" />
+            Sign out of this family
           </Button>
 
           {/* Keyboard shortcuts */}

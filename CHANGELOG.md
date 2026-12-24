@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- A new device signs in with a code or a QR code that you approve on your phone.
+  Only members of an approved family organization in WorkOS get in, and nothing
+  else in the app opens before that. Set `WORKOS_CLIENT_ID` and
+  `FAMILY_ORGANIZATION_IDS`, or the app stays closed.
+- Settings has a button to sign the device out. Moving a device to another family
+  clears the settings the last one left on it.
+
 ### Fixed
 
 - The support form no longer claims to have sent a message it dropped. It opens
