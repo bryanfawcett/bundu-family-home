@@ -61,6 +61,11 @@ picture 4-themes
 press "Home"
 sleep 6
 picture 6-home-in-a-theme
+press "Profile"
+sleep 3
+picture 7-profile
+press "Home"
+sleep 2
 press "Family call"
 press "Video call"
 sleep 4
