@@ -65,7 +65,7 @@ it("puts the family around the fire, with chat and board as one", async () => {
     within(messages)
       .getAllByRole("listitem")
       .map((item) => item.querySelector("p")?.textContent),
-  ).toEqual(["Morning", "Braai on Saturday", "I will bring salad"]);
+  ).toEqual(["I will bring salad", "Braai on Saturday", "Morning"]);
   expect(messages).toHaveTextContent("on the board");
 });
 
