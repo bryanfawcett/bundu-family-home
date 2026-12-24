@@ -100,6 +100,11 @@ function invitation(room: FamilyRoomView | null, problem: string | null) {
   return "No messages yet. Tap to say hello!";
 }
 
+/** While it can still be asked for, or the last try found nothing. */
+const offersWhereIAm = ({ following, place, search }: WhereIAm) =>
+  following === "can-ask" ||
+  (following === "on" && !place && search !== "idle");
+
 /** The family home on a phone or tablet: the time, the campfire and the weather. */
 export function HomeScreen({
   wide,
@@ -227,9 +232,11 @@ export function HomeScreen({
           </Text>
         </>
       )}
-      {!preferences.place && whereIAm.following === "can-ask" && (
+      {!preferences.place && offersWhereIAm(whereIAm) && (
         <Pressable
           accessibilityRole="button"
+          accessibilityState={{ disabled: whereIAm.search === "looking" }}
+          disabled={whereIAm.search === "looking"}
           onPress={() => void whereIAm.follow()}
           style={({ pressed }) => [
             styles.whereIAm,
@@ -237,9 +244,15 @@ export function HomeScreen({
             pressed && styles.pressed,
           ]}
         >
-          <Text style={styles.text}>Show the weather where I am</Text>
+          <Text style={styles.text}>
+            {whereIAm.search === "looking"
+              ? "Finding where you are"
+              : "Show the weather where I am"}
+          </Text>
           <Text style={[styles.small, { color: look.muted }]}>
-            Uses your rough position, only while the app is open.
+            {whereIAm.search === "lost"
+              ? "This device couldn't tell where it is. Try again, or choose a place in your profile."
+              : "Uses your rough position, only while the app is open."}
           </Text>
         </Pressable>
       )}

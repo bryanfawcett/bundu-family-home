@@ -135,7 +135,7 @@ function WeatherSettings({
             {town.name}
           </Button>
         ))}
-        {(preferences.place || whereIAm.following !== "on") && (
+        {(preferences.place || !whereIAm.place) && (
           <>
             <Button kind="outline" onPress={() => void follow()}>
               {whereIAm.following === "refused"

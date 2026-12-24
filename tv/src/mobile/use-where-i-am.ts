@@ -50,6 +50,8 @@ async function permission(
 export function useWhereIAm() {
   const [following, setFollowing] = useState<Following>("unknown");
   const [place, setPlace] = useState<Place | null>(null);
+  /** "looking" only after a tap. "lost" when the last try found nothing. */
+  const [search, setSearch] = useState<"idle" | "looking" | "lost">("idle");
 
   const look = useCallback(
     async (ask: typeof getForegroundPermissionsAsync) => {
@@ -58,9 +60,11 @@ export function useWhereIAm() {
       setFollowing(next);
       if (next !== "on") {
         setPlace(null);
+        setSearch("idle");
         return null;
       }
       const spot = placeAt((await position())?.coords);
+      setSearch(spot ? "idle" : "lost");
       if (!spot) return null;
       // At once, for the weather. The name can take a moment.
       setPlace((last) => (sameSpot(last, spot) ? last : spot));
@@ -87,11 +91,11 @@ export function useWhereIAm() {
   }, [look]);
 
   /** Asks, the first time. Null when there is no position. */
-  const follow = useCallback(
-    () => look(requestForegroundPermissionsAsync),
-    [look],
-  );
-  return { place, following, follow };
+  const follow = useCallback(() => {
+    setSearch("looking");
+    return look(requestForegroundPermissionsAsync);
+  }, [look]);
+  return { place, following, search, follow };
 }
 
 export type WhereIAm = ReturnType<typeof useWhereIAm>;
