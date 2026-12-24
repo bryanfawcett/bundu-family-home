@@ -1,0 +1,38 @@
+name: Try the location question on an iPhone
+
+# Refuses and then allows the question about where the phone is, on an iPhone
+# simulator, with a `sample-mobile` build of the same commit. Run it by hand.
+# Expo's hosted simulators can't do this: they have no position.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    name: Build the sample
+    type: build
+    params:
+      platform: ios
+      profile: sample-mobile
+  where:
+    name: Refuse, then allow
+    needs: [build]
+    runs_on: macos-medium
+    image: latest
+    steps:
+      - uses: eas/checkout
+      - uses: eas/download_build
+        id: app
+        with:
+          build_id: ${{ needs.build.outputs.build_id }}
+          extensions: [app]
+      - name: Refuse, then allow
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          mkdir -p /tmp/pictures
+          ./scripts/where-on-iphone.sh "${{ steps.app.outputs.artifact_path }}" /tmp/pictures
+      - uses: eas/upload_artifact
+        if: ${{ always() }}
+        with:
+          type: other
+          name: where-on-iphone
+          path: /tmp/pictures/*

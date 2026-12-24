@@ -23,20 +23,33 @@ import { placeAt, sameSpot } from "./where";
 
 const HALF_HOUR = 30 * 60_000;
 const TIMEOUT_MS = 15_000;
+const GPS_TIMEOUT_MS = 30_000;
 
 /** "refused" is for good: only the device's own settings can change it. */
 export type Following = "unknown" | "can-ask" | "on" | "refused";
 
-const orNothing = <T>(work: Promise<T>): Promise<T | null> =>
+const orNothing = <T>(
+  work: Promise<T>,
+  timeout = TIMEOUT_MS,
+): Promise<T | null> =>
   Promise.race([
     work.catch(() => null),
-    new Promise<null>((resolve) => setTimeout(resolve, TIMEOUT_MS, null)),
+    new Promise<null>((resolve) => setTimeout(resolve, timeout, null)),
   ]);
 
+/**
+ * From Wi-Fi and phone masts, which is quick. Where those can't tell, such as
+ * far from a town, from GPS. The device blurs that too, as nobody is asked for
+ * more than a rough position.
+ */
 async function position(): Promise<LocationObject | null> {
   return (
     (await orNothing(getLastKnownPositionAsync({ maxAge: HALF_HOUR / 2 }))) ??
-    (await orNothing(getCurrentPositionAsync({ accuracy: Accuracy.Low })))
+    (await orNothing(getCurrentPositionAsync({ accuracy: Accuracy.Low }))) ??
+    (await orNothing(
+      getCurrentPositionAsync({ accuracy: Accuracy.High }),
+      GPS_TIMEOUT_MS,
+    ))
   );
 }
 

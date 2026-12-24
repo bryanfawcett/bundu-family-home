@@ -17,9 +17,9 @@ finish() {
 }
 trap finish EXIT
 
-# Whether these words are anywhere on the screen, within half a minute.
+# Whether these words are anywhere on the screen, within a minute or so.
 shows() {
-  for _ in $(seq 15); do
+  for _ in $(seq 25); do
     adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
     if adb shell cat /sdcard/screen.xml | grep -oE "$1"; then return; fi
     sleep 1
