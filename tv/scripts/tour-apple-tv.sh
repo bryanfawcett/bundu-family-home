@@ -27,13 +27,21 @@ picture() {
 launch() {
   xcrun simctl launch --terminate-running-process "$tv" "$id"
 }
+# Brings the running app back to the front without restarting it. Stopping the
+# app while the remote is attached sends the TV to its own home screen.
+show() {
+  xcrun simctl launch "$tv" "$id"
+}
 
 # The first command prepares the remote, which takes minutes.
 agent open "$id"
 agent snapshot -i || true
 
 launch
-picture 01-sign-in 8
+sleep 4
+show
+picture 01-sign-in 4
+show
 picture 02-home 25
 press select
 picture 03-settings
@@ -57,4 +65,6 @@ picture 10-news
 press back
 picture 11-apple-tv-home 4
 launch
+sleep 4
+show
 picture 12-opened-again 35
