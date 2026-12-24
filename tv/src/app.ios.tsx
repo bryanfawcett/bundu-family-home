@@ -14,7 +14,7 @@ import { LightContext } from "./apple/light";
 import { MotionContext } from "./apple/motion";
 import type { Place } from "./apple/preferences";
 import { ScreenSaver } from "./apple/screen-saver";
-import { SettingsScreen } from "./apple/settings-screen";
+import { SettingsScreen, type SettingsSection } from "./apple/settings-screen";
 import { SignInScreen } from "./apple/sign-in-screen";
 import { Message } from "./apple/ui";
 import { themeLook } from "./apple/theme-look";
@@ -47,7 +47,7 @@ function useReducedMotion() {
 /** The family home, for a TV that has signed in. */
 function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
   const [preferences, change] = usePreferences();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<SettingsSection | null>(null);
   const saver = useScreenSaver(preferences.screenSaver);
   useKeepAwake(preferences.keepScreenOn || saver.holdsScreen);
   useBack(saver.showing ? saver.wake : null);
@@ -76,7 +76,7 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
     onError,
   );
   const room = useFamilyRoom(preferences.messages, onError);
-  const themes = useFamilyThemes(settingsOpen, onError);
+  const themes = useFamilyThemes(settings !== null, onError);
   const light = lightAt(useNow(), place);
   const look = themeLook(
     // The plain look has no scenery, so its screen saver borrows the savanna.
@@ -108,13 +108,14 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
   }
   return (
     <LightContext value={light}>
-      {settingsOpen ? (
+      {settings ? (
         <SettingsScreen
           preferences={preferences}
           themes={themes}
           place={place}
+          first={settings}
           onChange={change}
-          onClose={() => setSettingsOpen(false)}
+          onClose={() => setSettings(null)}
           onSignOut={() => signOut().then(onSignedOut)}
         />
       ) : (
@@ -122,7 +123,7 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
           preferences={preferences}
           look={look}
           data={data}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenSettings={setSettings}
         />
       )}
     </LightContext>

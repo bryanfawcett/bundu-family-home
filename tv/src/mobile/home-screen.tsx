@@ -21,6 +21,8 @@ import { WeatherIcon } from "../apple/weather-panel";
 import { colors } from "../colors";
 import { CallBar } from "./family-screen";
 import type { WhereIAm } from "./use-where-i-am";
+import { headerHeight } from "./navigation";
+import { FootContext } from "./parts";
 import { coverScreen } from "./words";
 
 const MESSAGES = 3;
@@ -263,10 +265,10 @@ export function HomeScreen({
           styles.page,
           wide && styles.widePage,
           {
-            paddingTop: insets.top + 24,
-            paddingRight: insets.right + 20,
-            // On a tablet, the navigation is there already.
-            paddingLeft: wide ? 28 : insets.left + 20,
+            paddingTop: insets.top + headerHeight(wide) + 7,
+            paddingRight: insets.right + (wide ? 28 : 17),
+            paddingBottom: useContext(FootContext),
+            paddingLeft: insets.left + (wide ? 28 : 21),
           },
         ]}
       >
@@ -302,7 +304,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   scenery: { overflow: "hidden", backgroundColor: colors.background },
   painting: { position: "absolute", width: 1920, height: 1080 },
-  page: { gap: 20, paddingBottom: 24 },
+  page: { gap: 21 },
   widePage: { flexDirection: "row", gap: 24 },
   wideColumn: { flex: 1, gap: 24 },
   time: { flexDirection: "row", alignItems: "baseline", gap: 8 },

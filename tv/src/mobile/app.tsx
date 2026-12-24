@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
   Keyboard,
   KeyboardAvoidingView,
-  Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -15,11 +14,6 @@ import {
 } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
-import CircleUser from "lucide-react-native/icons/circle-user";
-import House from "lucide-react-native/icons/house";
-import MessageCircle from "lucide-react-native/icons/message-circle";
-import Palette from "lucide-react-native/icons/palette";
-import Video from "lucide-react-native/icons/video";
 import { lightAt } from "../../../lib/signage/daylight";
 import {
   fetchNews,
@@ -30,18 +24,29 @@ import {
 import { LightContext } from "../apple/light";
 import { MotionContext } from "../apple/motion";
 import type { Place } from "../apple/preferences";
-import { fonts, Text } from "../apple/text";
 import { themeLook } from "../apple/theme-look";
 import { useFamilyThemes } from "../apple/use-family-themes";
 import { useNow } from "../apple/use-now";
 import { useRefreshed } from "../apple/use-refreshed";
+import { colors } from "../colors";
 import { endSession, fetchOnCall, fetchStatus } from "./api";
 import { CallScreen } from "./call-screen";
 import { FamilyScreen } from "./family-screen";
 import { HomeScreen } from "./home-screen";
 import { ColoursProvider, DarkColours, useColours } from "./look";
-import { Button, PageTitle, Words } from "./parts";
-import { ProfileScreen } from "./profile-screen";
+import {
+  barClearance,
+  BottomBar,
+  Header,
+  MineralStrip,
+  Sidebar,
+  type Open,
+  type PageId,
+  type ProfileSection,
+} from "./navigation";
+import { Button, FootContext, PageTitle, Words } from "./parts";
+import { ProfileScreen, SignOutRow } from "./profile-screen";
+import { SearchScreen } from "./search-screen";
 import { SignInScreen } from "./sign-in-screen";
 import { forgetPerson, readPlace, savePlace } from "./storage";
 import { SitePages } from "./site-page";
@@ -59,16 +64,10 @@ const HALF_HOUR = 30 * 60_000;
 const STATUS_MS = 5 * 60_000;
 const RETRY_MS = 30_000;
 const ON_CALL_MS = 15_000;
-
-/** The same sections in the same order as the website (app-nav.tsx). */
-const PAGES = [
-  { id: "home", label: "Home", icon: House },
-  { id: "family", label: "Family", icon: MessageCircle },
-  { id: "call", label: "Call", icon: Video },
-  { id: "themes", label: "Themes", icon: Palette },
-  { id: "profile", label: "Profile", icon: CircleUser },
-] as const;
-type Page = (typeof PAGES)[number]["id"];
+/** Narrower screens have no room for the name beside the buttons. */
+const NAME_WIDTH = 384;
+/** From here, the chat and the board stand next to each other. */
+const COLUMNS_WIDTH = 700;
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -100,79 +99,6 @@ function useTyping() {
   return typing;
 }
 
-/** Along the bottom of a phone, and down the side of a tablet. */
-function Navigation({
-  page,
-  wide,
-  onOpen,
-}: {
-  page: Page;
-  wide: boolean;
-  onOpen: (page: Page) => void;
-}) {
-  const colours = useColours();
-  const insets = useSafeAreaInsets();
-  return (
-    <View
-      accessibilityRole="tablist"
-      style={[
-        { backgroundColor: colours.card, borderColor: colours.border },
-        wide
-          ? [
-              styles.side,
-              {
-                paddingTop: insets.top + 16,
-                paddingLeft: insets.left,
-                paddingBottom: insets.bottom,
-              },
-            ]
-          : [
-              styles.bottom,
-              {
-                paddingBottom: insets.bottom,
-                paddingLeft: insets.left,
-                paddingRight: insets.right,
-              },
-            ],
-      ]}
-    >
-      {PAGES.map(({ id, label, icon: Shape }) => {
-        const active = id === page;
-        const color = active ? colours.primary : colours.muted;
-        return (
-          <Pressable
-            key={id}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => onOpen(id)}
-            style={[styles.tab, !wide && styles.fill]}
-          >
-            <View
-              style={[
-                styles.tabIcon,
-                active && { backgroundColor: colours.open },
-              ]}
-            >
-              <Shape size={24} color={color} />
-            </View>
-            <Text
-              // Larger text would push the five of them off a phone.
-              maxFontSizeMultiplier={1.3}
-              style={[
-                styles.tabLabel,
-                { color },
-                active && { fontFamily: fonts.semibold },
-              ]}
-            >
-              {label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 function SignedIn({
   here,
   onSignedOut,
@@ -185,7 +111,10 @@ function SignedIn({
   const { width, height } = useWindowDimensions();
   const wide = isWide(width, height);
   const typing = useTyping();
-  const [page, setPage] = useState<Page>("home");
+  const [page, setPage] = useState<PageId>("home");
+  const [section, setSection] = useState<ProfileSection>("you");
+  const [people, setPeople] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [onCall, setOnCall] = useState(false);
   const [preferences, change] = usePreferences();
 
@@ -195,15 +124,25 @@ function SignedIn({
     return () => void deactivateKeepAwake();
   }, [preferences.keepScreenOn]);
 
+  const open = useCallback<Open>((next, at = "you") => {
+    Keyboard.dismiss();
+    setPage(next);
+    setSection(at);
+    // Someone who comes back to the family starts at the messages.
+    setPeople(false);
+  }, []);
+  const openCall = () => open("call");
+
   // Back goes to Home first, and leaves only from there.
   useEffect(() => {
     if (page === "home") return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
-      setPage("home");
+      if (people) setPeople(false);
+      else open("home");
       return true;
     });
     return () => back.remove();
-  }, [page]);
+  }, [page, people, open]);
 
   const onError = useCallback(
     (error: unknown) => {
@@ -248,22 +187,42 @@ function SignedIn({
   const light = lightAt(useNow(), place);
   const look = themeLook(preferences.theme, themes, light);
 
-  const bar = <Navigation wide={wide} page={page} onOpen={setPage} />;
-  const navigation = page === "home" ? <DarkColours>{bar}</DarkColours> : bar;
+  const signOut = async () => {
+    await endSession();
+    onSignedOut();
+  };
+
+  const isHome = page === "home";
+  const chatting =
+    page === "family" && family.room?.me.joined === true && !people;
+  // The chat on a phone has its own header, which leaves room for messages.
+  const hasHeader = !onCall && (wide || !chatting);
+  const hasBar = !wide && !typing && !onCall;
+  // The bar floats over a page, but the chat ends in somewhere to write.
+  const foot =
+    hasBar && !chatting ? barClearance(insets.bottom) : 28 + insets.bottom;
+  const Tone = isHome ? DarkColours : Fragment;
 
   return (
     <LightContext value={light}>
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={[
-          styles.fill,
-          { backgroundColor: colours.background },
-          wide && styles.row,
-        ]}
-      >
-        {wide && !onCall && navigation}
-        <View style={styles.fill}>
-          {page === "home" && (
+      <FootContext value={foot}>
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={[styles.fill, { backgroundColor: colours.background }]}
+        >
+          {hasHeader && (
+            <Tone>
+              <Header
+                page={page}
+                wide={wide}
+                nameless={width < NAME_WIDTH}
+                clear={isHome}
+                onOpen={open}
+                onMenu={() => setMenu(true)}
+              />
+            </Tone>
+          )}
+          {isHome && (
             <HomeScreen
               wide={wide}
               preferences={preferences}
@@ -275,8 +234,8 @@ function SignedIn({
               weather={weather}
               headlines={news.data ?? []}
               onCall={calling}
-              onOpenFamily={() => setPage("family")}
-              onOpenCall={() => setPage("call")}
+              onOpenFamily={() => open("family")}
+              onOpenCall={openCall}
             />
           )}
           <View
@@ -284,12 +243,12 @@ function SignedIn({
               styles.fill,
               // A call goes to the edges, and keeps clear of them by itself.
               !onCall && {
-                paddingTop: insets.top,
+                paddingTop: hasHeader ? 0 : insets.top,
                 paddingRight: insets.right,
-                paddingBottom: wide && !typing ? insets.bottom : 0,
-                paddingLeft: wide ? 0 : insets.left,
+                paddingBottom: chatting && wide && !typing ? insets.bottom : 0,
+                paddingLeft: insets.left,
               },
-              page === "home" && styles.away,
+              isHome && styles.away,
             ]}
           >
             {/* It stays, so nobody loses what they were writing. */}
@@ -298,10 +257,12 @@ function SignedIn({
                 family={family}
                 status={status}
                 onCall={calling}
-                shown={page === "family"}
-                wide={wide}
+                people={people}
+                // A phone on its side has the width for both, but not the height.
+                columns={width >= COLUMNS_WIDTH}
                 clockFormat={preferences.clockFormat}
-                onOpenCall={() => setPage("call")}
+                onPeople={setPeople}
+                onOpenCall={openCall}
               />
             </View>
             {page === "call" && (
@@ -327,17 +288,38 @@ function SignedIn({
                 room={family.room}
                 place={place}
                 whereIAm={whereIAm}
+                section={section}
+                onSection={setSection}
                 onChange={change}
-                onSignOut={async () => {
-                  await endSession();
-                  onSignedOut();
-                }}
+                onSignOut={signOut}
+              />
+            )}
+            {page === "search" && (
+              <SearchScreen
+                room={family.room}
+                clockFormat={preferences.clockFormat}
+                onOpen={open}
               />
             )}
           </View>
-        </View>
-        {!wide && !typing && !onCall && navigation}
-      </KeyboardAvoidingView>
+          {hasBar && (
+            <Tone>
+              <BottomBar page={page} inFlow={chatting} onOpen={open} />
+            </Tone>
+          )}
+          {!onCall && <MineralStrip />}
+          {menu && (
+            <Tone>
+              <Sidebar
+                page={page}
+                footer={<SignOutRow onSignOut={signOut} />}
+                onOpen={open}
+                onClose={() => setMenu(false)}
+              />
+            </Tone>
+          )}
+        </KeyboardAvoidingView>
+      </FootContext>
     </LightContext>
   );
 }
@@ -384,7 +366,9 @@ function Session() {
 
   switch (session.status) {
     case "checking":
-      return <View style={[styles.fill, { backgroundColor: "#1a0a2e" }]} />;
+      return (
+        <View style={[styles.fill, { backgroundColor: colors.background }]} />
+      );
     case "signed-out":
       return <SignInScreen onSignedIn={check} />;
     case "unreachable":
@@ -419,13 +403,7 @@ export default function MobileApp() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  row: { flexDirection: "row" },
   away: { display: "none" },
-  bottom: { flexDirection: "row", borderTopWidth: 1 },
-  side: { width: 104, gap: 8, borderRightWidth: 1 },
-  tab: { minHeight: 64, alignItems: "center", justifyContent: "center" },
-  tabIcon: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 16 },
-  tabLabel: { fontSize: 14, lineHeight: 20, fontFamily: fonts.medium },
   stuck: {
     flex: 1,
     alignItems: "center",

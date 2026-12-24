@@ -1,20 +1,35 @@
-import { messageTime } from "@/components/family/message-item";
-import { settingsPath } from "@/components/settings/sections";
-import { helpSections } from "@/lib/data/content";
-import { MESSAGES_PATH, type FamilyRoomView } from "@/lib/family/messages";
-import { THEMES } from "@/lib/themes";
+import { helpSections } from "./data/content";
+import type { FamilyMessage, FamilyRoomView } from "./family/messages";
+import { THEMES } from "./themes";
 
-export const SEARCH_PATH = "/search";
+/**
+ * Search on the device, for the website and the apps. Each knows by itself how
+ * to open what is found.
+ */
+
+export type Target =
+  | "chat"
+  | "theme"
+  | "display"
+  | "weather"
+  | "two-step"
+  | "passkeys"
+  | "install"
+  | "privacy"
+  | "support"
+  | "themes"
+  /** The address of a guide. */
+  | `/help/${string}`;
 
 export interface Found {
   id: string;
   title: string;
   note?: string;
-  href: string;
+  target: Target;
 }
 
 export interface FoundGroup {
-  title: string;
+  title: "People" | "Chat" | "Board" | "Settings" | "Themes" | "Guides";
   found: Found[];
 }
 
@@ -23,7 +38,7 @@ interface Place {
   title: string;
   note?: string;
   words?: string;
-  href: string;
+  target: Target;
 }
 
 const SETTINGS: Place[] = [
@@ -31,53 +46,54 @@ const SETTINGS: Place[] = [
     title: "Theme",
     note: "How the family home looks on this screen.",
     words: "look picture colour color scene background",
-    href: settingsPath("theme"),
+    target: "theme",
   },
   {
     title: "Display",
-    note: "The clock, what the screen shows and the screen saver.",
-    words: "settings widgets time 12h 24h news campfire sleep on fullscreen",
-    href: settingsPath("display"),
+    note: "The clock, and what the screen shows.",
+    words:
+      "settings widgets time 12h 24h news campfire screen saver sleep on fullscreen",
+    target: "display",
   },
   {
     title: "Weather",
     note: "The place this screen shows the weather for.",
     words: "settings location town city temperature celsius fahrenheit",
-    href: settingsPath("weather"),
+    target: "weather",
   },
   {
     title: "Two-step sign-in",
     note: "A code from your phone each time you sign in.",
     words: "settings security two-factor authenticator password",
-    href: "/profile#two-step",
+    target: "two-step",
   },
   {
     title: "Passkeys",
     note: "Sign in with your face, finger or phone.",
     words: "settings security fingerprint password",
-    href: "/profile#passkeys",
+    target: "passkeys",
   },
   {
     title: "Install on another device",
     note: "Get the app on a phone, tablet or TV.",
     words: "download android iphone ipad google play apple tv",
-    href: "/install",
+    target: "install",
   },
-  { title: "Privacy", words: "policy data", href: "/privacy" },
-  { title: "Write to us", words: "support help problem", href: "/support" },
+  { title: "Privacy", words: "policy data", target: "privacy" },
+  { title: "Write to us", words: "support help problem", target: "support" },
 ];
 
 const LOOKS: Place[] = [
   ...THEMES.map(({ name }) => ({
     title: name,
     words: "theme",
-    href: settingsPath("theme"),
+    target: "theme" as const,
   })),
   {
     title: "Your family's themes",
     note: "Add one you made.",
     words: "upload",
-    href: "/themes",
+    target: "themes",
   },
 ];
 
@@ -85,7 +101,7 @@ const GUIDES: Place[] = helpSections.map(({ name, description, href }) => ({
   title: name,
   note: description,
   words: "help guide how",
-  href,
+  target: href,
 }));
 
 /** Without capitals and accents, so "Chipo" finds "chipó". */
@@ -96,7 +112,12 @@ const plain = (text: string) =>
  * Looks only through what is given to it: the copy of the room this device
  * keeps, and the app's own pages. Every word typed has to be there somewhere.
  */
-export function search(typed: string, room?: FamilyRoomView): FoundGroup[] {
+export function search(
+  typed: string,
+  room: FamilyRoomView | undefined,
+  /** When a message was sent, as the rest of the app says it. */
+  time: (message: FamilyMessage) => string,
+): FoundGroup[] {
   const words = plain(typed).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   const has = (...texts: (string | undefined)[]) => {
@@ -106,8 +127,8 @@ export function search(typed: string, room?: FamilyRoomView): FoundGroup[] {
   const pages = (places: Place[]): Found[] =>
     places
       .filter(({ title, note, words: more }) => has(title, note, more))
-      .map(({ title, note, href }) => ({ id: title, title, note, href }));
-  const messages = (from: FamilyRoomView["chat"]): Found[] =>
+      .map(({ title, note, target }) => ({ id: title, title, note, target }));
+  const messages = (from: FamilyMessage[]): Found[] =>
     from
       .filter(
         (message) =>
@@ -115,17 +136,17 @@ export function search(typed: string, room?: FamilyRoomView): FoundGroup[] {
       )
       .map((message) => ({
         id: message.id,
-        title: `${message.author.name}, ${messageTime(message)}`,
+        title: `${message.author.name}, ${time(message)}`,
         note: message.text,
-        href: MESSAGES_PATH,
+        target: "chat",
       }));
 
-  return [
+  const groups: FoundGroup[] = [
     {
       title: "People",
       found: (room?.circle ?? [])
         .filter(({ name }) => has(name))
-        .map(({ id, name }) => ({ id, title: name, href: MESSAGES_PATH })),
+        .map(({ id, name }) => ({ id, title: name, target: "chat" })),
     },
     // Newest first, like the board already is.
     { title: "Chat", found: messages(room?.chat ?? []).reverse() },
@@ -133,5 +154,6 @@ export function search(typed: string, room?: FamilyRoomView): FoundGroup[] {
     { title: "Settings", found: pages(SETTINGS) },
     { title: "Themes", found: pages(LOOKS) },
     { title: "Guides", found: pages(GUIDES) },
-  ].filter(({ found }) => found.length > 0);
+  ];
+  return groups.filter(({ found }) => found.length > 0);
 }

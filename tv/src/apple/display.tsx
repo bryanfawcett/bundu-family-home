@@ -5,15 +5,13 @@ import { CampfirePanel } from "./campfire-panel";
 import { dateText, halfText, timeText } from "./clock";
 import type { FamilyRoom } from "./family";
 import { NewsPanel } from "./news-panel";
+import type { SettingsSection } from "./settings-screen";
+import { Navigation } from "./navigation";
 import type { Place, Preferences } from "./preferences";
 import type { ThemeLook } from "./theme-look";
-import { Button } from "./ui";
-import { useIdle } from "./use-remote";
 import { useNow } from "./use-now";
 import { WeatherPanel } from "./weather-panel";
 import { fonts, Text } from "./text";
-
-const HIDE_BUTTON_MS = 3000;
 
 export interface DisplayData {
   place: Place;
@@ -33,10 +31,9 @@ export function Display({
   preferences: Preferences;
   look: ThemeLook;
   data: DisplayData;
-  onOpenSettings: () => void;
+  onOpenSettings: (section: SettingsSection) => void;
 }) {
   const now = useNow();
-  const [idle] = useIdle(HIDE_BUTTON_MS);
   const { panel, accent, muted, note } = look;
 
   return (
@@ -95,12 +92,7 @@ export function Display({
           )}
         </View>
       </View>
-      {/* It keeps the highlight while hidden, so a press always opens it. */}
-      <View style={[styles.button, idle && styles.hidden]}>
-        <Button first chosen onPress={onOpenSettings}>
-          Press for settings
-        </Button>
-      </View>
+      <Navigation onOpen={onOpenSettings} />
     </View>
   );
 }
@@ -134,6 +126,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     marginTop: 8,
   },
-  button: { position: "absolute", bottom: 60, alignSelf: "center" },
-  hidden: { opacity: 0 },
 });

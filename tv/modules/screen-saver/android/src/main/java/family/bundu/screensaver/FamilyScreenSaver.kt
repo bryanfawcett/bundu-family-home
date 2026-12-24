@@ -17,7 +17,7 @@ import android.widget.FrameLayout
 import android.widget.TextClock
 
 private const val PAGE = "https://home.bundu.family/screensaver"
-private const val BACKGROUND = "#1a0a2e" // tv/src/colors.ts
+private const val BACKGROUND = "#0e0d0c" // tv/src/colors.ts
 private const val MOVE_CLOCK_MS = 60_000L
 
 /**

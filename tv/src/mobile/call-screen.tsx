@@ -12,17 +12,11 @@ import {
   BackHandler,
   Linking,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
 } from "react-native";
 import { RTCView } from "react-native-webrtc";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Mic from "lucide-react-native/icons/mic";
-import MicOff from "lucide-react-native/icons/mic-off";
-import PhoneOff from "lucide-react-native/icons/phone-off";
-import Video from "lucide-react-native/icons/video";
-import VideoOff from "lucide-react-native/icons/video-off";
 import {
   CallClient,
   EMPTY_CALL,
@@ -44,9 +38,17 @@ import {
   switchCamera,
 } from "./call-device";
 import { DarkColours, useColours } from "./look";
-import { Button, Card, Input, PageTitle, Problem, Words } from "./parts";
-import type { Icon } from "./parts";
+import { Button, Card, Input, Page, Problem, Words } from "./parts";
 import { readCaller, saveCaller } from "./storage";
+import {
+  Mic,
+  MicOff,
+  Phone,
+  PhoneOff,
+  Video,
+  VideoOff,
+  type Icon,
+} from "../icons";
 
 /** The family call, as on the website (components/calls/phone-call.tsx). */
 
@@ -164,26 +166,24 @@ function Lobby({
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.page}
-    >
-      <PageTitle>Family call</PageTitle>
-      <View style={[styles.preview, { backgroundColor: colours.open }]}>
-        {media ? (
-          <Picture
-            media={media}
-            mirrored
-            onSeen={() => {
-              setSeen(true);
-              setProblem("");
-            }}
-          />
-        ) : (
-          <Words style={styles.centred}>Nobody can see or hear you yet.</Words>
-        )}
-      </View>
+    <Page title="Family call">
       <Card>
+        <View style={[styles.preview, { backgroundColor: colours.open }]}>
+          {media ? (
+            <Picture
+              media={media}
+              mirrored
+              onSeen={() => {
+                setSeen(true);
+                setProblem("");
+              }}
+            />
+          ) : (
+            <Words style={styles.centred}>
+              Nobody can see or hear you yet.
+            </Words>
+          )}
+        </View>
         <View style={styles.field}>
           <Words bold>Your name</Words>
           <Input
@@ -202,7 +202,7 @@ function Lobby({
           <View style={styles.kinds}>
             <View style={styles.kind}>
               <Button
-                kind="outline"
+                icon={Phone}
                 disabled={asking || !name.trim()}
                 onPress={() => void start(false)}
               >
@@ -211,6 +211,7 @@ function Lobby({
             </View>
             <View style={styles.kind}>
               <Button
+                icon={Video}
                 disabled={asking || !name.trim()}
                 onPress={() => void start(true)}
               >
@@ -230,7 +231,7 @@ function Lobby({
           at any time. Only your family can join. Calls are never recorded.
         </Words>
       </Card>
-    </ScrollView>
+    </Page>
   );
 }
 
@@ -548,13 +549,6 @@ export function CallScreen({
 }
 
 const styles = StyleSheet.create({
-  page: {
-    width: "100%",
-    maxWidth: 640,
-    alignSelf: "center",
-    gap: 16,
-    padding: 20,
-  },
   preview: {
     aspectRatio: 16 / 9,
     justifyContent: "center",

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { messageTime } from "@/components/family/message-item";
 import { ReadingPage } from "@/components/layout/reading-page";
+import { PROFILE_PATH, settingsPath } from "@/components/settings/sections";
 import {
   BookOpen,
   MessageCircle,
@@ -19,17 +21,31 @@ import {
 } from "@/components/ui/settings-parts";
 import { INPUT } from "@/components/ui/styles";
 import { readLocalCopy } from "@/lib/family/local-copy";
-import type { FamilyRoomView } from "@/lib/family/messages";
-import { search } from "@/lib/search";
+import { MESSAGES_PATH, type FamilyRoomView } from "@/lib/family/messages";
+import { INSTALL_PATH } from "@/lib/install/links";
+import { search, type FoundGroup, type Target } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, Icon> = {
+const ICONS: Record<FoundGroup["title"], Icon> = {
   People: User,
   Chat: MessageCircle,
   Board: Star,
   Settings,
   Themes: Palette,
   Guides: BookOpen,
+};
+
+const HREFS: Partial<Record<Target, string>> = {
+  chat: MESSAGES_PATH,
+  theme: settingsPath("theme"),
+  display: settingsPath("display"),
+  weather: settingsPath("weather"),
+  "two-step": `${PROFILE_PATH}#two-step`,
+  passkeys: `${PROFILE_PATH}#passkeys`,
+  install: INSTALL_PATH,
+  privacy: "/privacy",
+  support: "/support",
+  themes: "/themes",
 };
 
 /** Nothing typed here leaves the device, and nothing is asked of a server. */
@@ -41,7 +57,7 @@ export function SearchPage() {
     void readLocalCopy().then((copy) => setRoom(copy ?? null));
   }, []);
 
-  const groups = search(typed, room ?? undefined);
+  const groups = search(typed, room ?? undefined, messageTime);
   const count = groups.reduce((sum, { found }) => sum + found.length, 0);
   const asked = typed.trim() !== "";
 
@@ -81,13 +97,13 @@ export function SearchPage() {
       {groups.map(({ title, found }) => (
         <SettingsCard key={title} title={title}>
           <SettingsRows>
-            {found.map(({ id, title: label, note, href }) => (
+            {found.map(({ id, title: label, note, target }) => (
               <SettingsLinkRow
                 key={id}
                 icon={ICONS[title]}
                 label={label}
                 value={note}
-                href={href}
+                href={HREFS[target] ?? target}
               />
             ))}
           </SettingsRows>

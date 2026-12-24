@@ -26,6 +26,7 @@ import {
   SettingsRows,
   ToggleRow,
 } from "@/components/ui/settings-parts";
+import { WIDGETS } from "@/lib/signage/widgets";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
@@ -34,19 +35,6 @@ import { WeatherSettings } from "./weather-settings";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { useFamilyThemes } from "@/lib/hooks/use-family-themes";
 import { INSTALL_PATH } from "@/lib/install/links";
-
-const WIDGETS: Record<string, { label: string; description: string }> = {
-  weather: { label: "Weather", description: "The weather at your place." },
-  clock: { label: "Clock", description: "The time and the date." },
-  news: {
-    label: "News Headlines",
-    description: "Not written for children, so it starts off.",
-  },
-  messages: {
-    label: "Family Campfire",
-    description: "The newest messages and notices.",
-  },
-};
 
 /** Under the heading of the section. */
 const DESCRIPTIONS: Partial<
@@ -161,9 +149,6 @@ function DisplaySettings({ tvApp }: { tvApp: boolean }) {
   // display has always stayed on.
   const keepScreenOn = store.keepScreenOn ?? !tvApp;
   const screenSaver = store.screenSaver ?? tvApp;
-  const widgets = Object.keys(store.widgetVisibility) as Array<
-    keyof typeof store.widgetVisibility
-  >;
   return (
     <>
       <SettingsCard title="Clock format">
@@ -179,12 +164,12 @@ function DisplaySettings({ tvApp }: { tvApp: boolean }) {
 
       <SettingsCard title="Widgets">
         <SettingsRows>
-          {widgets.map((widget) => (
+          {WIDGETS.map(({ id, ...words }) => (
             <ToggleRow
-              key={widget}
-              {...WIDGETS[widget]}
-              checked={store.widgetVisibility[widget]}
-              onChange={() => store.toggleWidget(widget)}
+              key={id}
+              {...words}
+              checked={store.widgetVisibility[id]}
+              onChange={() => store.toggleWidget(id)}
             />
           ))}
         </SettingsRows>

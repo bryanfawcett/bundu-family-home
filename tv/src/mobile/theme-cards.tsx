@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
-import CircleCheck from "lucide-react-native/icons/circle-check";
 import {
   familyThemeId,
   type SavedTheme,
@@ -14,6 +13,7 @@ import { fonts, Text } from "../apple/text";
 import { colors } from "../colors";
 import { Words } from "./parts";
 import { useColours } from "./look";
+import { CheckCircle } from "../icons";
 
 /** An uploaded theme draws itself in this size, so every card has it. */
 const PICTURE = { width: 240, height: 135 };
@@ -80,7 +80,7 @@ export function ThemeCards({
                 >
                   {name}
                 </Words>
-                {selected && <CircleCheck size={22} color={colours.primary} />}
+                {selected && <CheckCircle size={22} color={colours.primary} />}
               </View>
             </Pressable>
           );
