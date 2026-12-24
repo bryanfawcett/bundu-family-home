@@ -10,7 +10,7 @@
   let people choose a screen saver can also pick it from their own list.
 - An Apple TV app, in `tv/`. Apple TV has no web view, so it has its own screens for
   signing in, the time, weather, news and settings, with the Mzizi and African
-  Christmas themes. Family calls, quests, the New Year's theme, uploaded themes, share
+  Christmas themes. Family calls, quests, the other themes, uploaded themes, share
   prices and exchange rates are not in it yet.
 - Family video calls. A phone, tablet or computer joins at `/calls` with its camera
   and microphone, and the TV shows everyone in a grid at `/calls/tv`, reached with

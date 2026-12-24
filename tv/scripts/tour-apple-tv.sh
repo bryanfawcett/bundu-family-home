@@ -59,7 +59,10 @@ wait "$recording" || true
 picture 07-clock-moved 50
 press select
 picture 08-woken
-press select down down down down down select
+# The hint hides after three seconds. Wait for that, so the first press always
+# brings it back and the second always opens settings.
+sleep 5
+press select select down down down down down select
 picture 09-news-on
 press back
 picture 10-news

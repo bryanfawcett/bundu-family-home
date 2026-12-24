@@ -63,9 +63,9 @@ export default function TvGuide() {
         <p>
           Apple TV can&apos;t open web pages, so its app has its own screens. It
           shows the time, weather, news and two themes, Mzizi and African
-          Christmas. Family calls, family quests, the New Year&apos;s theme,
-          themes you uploaded, share prices and exchange rates are only on
-          Google TV and in a browser for now.
+          Christmas. Family calls, family quests, the other themes, themes you
+          uploaded, share prices and exchange rates are only on Google TV and in
+          a browser for now.
         </p>
       </Section>
     </main>
