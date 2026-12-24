@@ -4,6 +4,8 @@
 
 ### Added
 
+- A Christmas train in the northern Christmas theme. It steams along the far shore of
+  the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.

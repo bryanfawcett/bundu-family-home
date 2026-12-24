@@ -41,6 +41,17 @@ const SNOW = [
   { name: "snow-near", seconds: 15 },
 ];
 
+/** Steam from the chimney, left behind by the train as it goes. */
+const STEAM = Array.from({ length: 8 }, (_, i) => ({
+  animationDelay: `${-i * 0.7}s`,
+}));
+
+/** Where shooting stars start, in percent, and how long until the next. */
+const SHOOTING_STARS = [
+  { left: "46%", top: "7%", animationDuration: "23s", animationDelay: "-17s" },
+  { left: "74%", top: "4%", animationDuration: "37s", animationDelay: "-14s" },
+];
+
 export function SnowScene() {
   return (
     <Daylit>
@@ -76,6 +87,10 @@ function Snow() {
             />
           </>
         )}
+        {light === "night" &&
+          SHOOTING_STARS.map((style) => (
+            <span key={style.left} className="shooting-star" style={style} />
+          ))}
         {/* Father Christmas goes over every 70 seconds */}
         <span className="sleigh" style={place(0, 230, 340, 85)}>
           <Strip
@@ -89,6 +104,16 @@ function Snow() {
           />
         </span>
         <Layer name="land" box={[0, 330, 1920, 530]} />
+        {/* The Christmas train runs along the far shore, behind the village */}
+        <span className="train" style={place(0, 585, 456, 84)}>
+          <span
+            className="inset-0"
+            style={{ backgroundImage: picture("train") }}
+          />
+          {STEAM.map((style) => (
+            <span key={style.animationDelay} className="steam" style={style} />
+          ))}
+        </span>
         <Layer name="village" box={[0, 410, 1920, 670]} />
         {light !== "day" && (
           <Layer
