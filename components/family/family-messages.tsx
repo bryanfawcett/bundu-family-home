@@ -9,8 +9,7 @@ import {
   Pin,
   Video,
 } from "@/components/ui/icons";
-import { AppNav } from "@/components/layout/app-nav";
-import { HomeLink } from "@/components/layout/home-link";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import { Button } from "@/components/ui/button";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { CALL_PATH } from "@/lib/calls/protocol";
@@ -242,6 +241,10 @@ function Conversation({
   );
 }
 
+/** A phone on its side has room for the keyboard and little else. */
+const TYPING_SIDEWAYS =
+  "[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden";
+
 /** The family's name and who is in, the way to the call, and Chat or Board. */
 function Header({
   room,
@@ -267,10 +270,14 @@ function Header({
   );
 
   return (
-    // A phone on its side has room for the keyboard and little else.
-    <header className="[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden px-3 pb-[7px] pt-[max(0.625rem,env(safe-area-inset-top))] md:px-[17px]">
+    <header
+      className={cn(
+        TYPING_SIDEWAYS,
+        "px-3 pb-[7px] pt-[max(0.625rem,env(safe-area-inset-top))] md:px-[17px] md:pt-2.5",
+      )}
+    >
       <div className="flex flex-wrap items-center gap-[9px]">
-        {peopleOpen ? (
+        {peopleOpen && (
           <button
             type="button"
             aria-label="Back to messages"
@@ -279,8 +286,6 @@ function Header({
           >
             <ArrowLeft className="size-6" aria-hidden="true" />
           </button>
-        ) : (
-          <HomeLink className={cn(ROUND, "w-auto max-md:hidden")} />
         )}
         {joined && !peopleOpen ? (
           <button
@@ -331,7 +336,7 @@ function Header({
           href={CALL_PATH}
           aria-label="Family call"
           title="Family call"
-          className={cn(ROUND, "md:ml-auto")}
+          className={cn(ROUND, "md:hidden")}
         >
           <Video className="size-6" aria-hidden="true" />
         </a>
@@ -413,6 +418,8 @@ export function FamilyMessages() {
       ref={pageRef}
       className="mzizi-page flex h-dvh flex-col bg-background text-[1.0625rem] text-foreground"
     >
+      {/* A phone keeps the room for the chat, whose own header has the family. */}
+      <AppHeader className={cn(TYPING_SIDEWAYS, "max-md:hidden")} />
       <Header
         room={room}
         tab={tab}
@@ -479,7 +486,10 @@ export function FamilyMessages() {
       {/* While someone types, a phone's keyboard needs this space. It stays away
           for the whole form: back in the middle of a tap on the form's button,
           it would take the tap. */}
-      <AppNav className="static pointer-coarse:[:has(form:focus-within)>&]:hidden" />
+      <AppNav
+        inFlow
+        className="pointer-coarse:[:has(form:focus-within)>&]:hidden"
+      />
     </div>
   );
 }

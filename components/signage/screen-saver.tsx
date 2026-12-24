@@ -40,7 +40,7 @@ export function ScreenSaver() {
       data-theme={scene}
       data-light={light ?? undefined}
       data-testid="screen-saver"
-      className="relative h-full w-full cursor-none overflow-hidden"
+      className="fixed inset-0 z-[60] cursor-none overflow-hidden"
     >
       <Backdrop />
       {/* The baobab with its ornaments belongs to those who chose Christmas. */}

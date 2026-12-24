@@ -1,0 +1,84 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
+import { useTvApp } from "@/lib/hooks/use-tv-app";
+
+jest.mock("next/navigation", () => ({ usePathname: () => "/themes" }));
+jest.mock("@/lib/hooks/use-tv-app", () => ({ useTvApp: jest.fn() }));
+const onTv = jest.mocked(useTvApp);
+
+beforeEach(() => {
+  onTv.mockReturnValue(false);
+  // jsdom has no showModal and close.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+});
+
+describe("the header of every page", () => {
+  it("leads home, to the call and to the profile, and marks the open page", () => {
+    render(<AppHeader />);
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByRole("link", { name: "Bundu Family" })).toHaveAttribute(
+      "href",
+      "/signage",
+    );
+    const icons = header
+      .getAllByRole("link")
+      .filter((link) => link.hasAttribute("aria-label"))
+      .map((link) => link.getAttribute("aria-label"));
+    expect(icons).toEqual(["Family call", "Profile"]);
+    expect(header.getByRole("link", { name: "Themes" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("shows only the way home to someone who may not be signed in", () => {
+    render(<AppHeader signedOut />);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("opens a list of everything, and closes it again", () => {
+    render(<AppHeader />);
+    const button = screen.getByRole("button", { name: "Open the menu" });
+    fireEvent.click(button);
+    const menu = within(screen.getByRole("dialog", { name: "Menu" }));
+    expect(
+      menu.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "/signage",
+      "/family",
+      "/calls",
+      "/themes",
+      "/signage?settings=theme",
+      "/stocks",
+      "/profile",
+      "/install",
+      "/help",
+      "/privacy",
+    ]);
+    expect(menu.getByRole("link", { name: "Themes" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    menu.getByRole("button", { name: /Sign out/ });
+    fireEvent.click(menu.getByRole("button", { name: "Close the menu" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("stays off a TV, with the bar at the foot", () => {
+    onTv.mockReturnValue(true);
+    render(
+      <>
+        <AppHeader />
+        <AppNav />
+      </>,
+    );
+    expect(screen.queryAllByRole("link")).toEqual([]);
+  });
+});

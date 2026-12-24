@@ -11,7 +11,7 @@ export default function TvGuide() {
   return (
     <ReadingPage
       title="On your TV"
-      back="home"
+      signedOut
       intro={
         <p>
           There is one app for Google TV and Android TV, and one for Apple TV.

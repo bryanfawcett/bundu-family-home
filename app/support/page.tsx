@@ -28,7 +28,7 @@ export default function SupportPage() {
   return (
     <ReadingPage
       title="Write to us"
-      back="home"
+      signedOut
       intro={
         <p>
           The{" "}
