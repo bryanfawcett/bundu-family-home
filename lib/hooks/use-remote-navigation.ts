@@ -24,6 +24,9 @@ function landingIn(place: HTMLElement) {
 }
 
 const COLUMN = "[data-remote-column]";
+/** A column that nothing outside it leads into by going up or down. */
+const isAlone = (column?: HTMLElement) =>
+  column?.dataset.remoteColumn === "alone";
 const GRID = "[data-remote-grid]";
 
 /** Straight above or below, when both rows are in the same grid. */
@@ -46,11 +49,12 @@ export function moveFocus(panel: HTMLElement, key: string): boolean {
   const active = document.activeElement;
   const columns = Array.from(panel.querySelectorAll<HTMLElement>(COLUMN));
   const inColumn = columns.findIndex((column) => column.contains(active));
+  const here = columns[inColumn] ?? columns.find((column) => !isAlone(column));
   const rows = Array.from(
     panel.querySelectorAll<HTMLElement>("[data-remote-row]"),
   ).filter((candidate) => {
     const column = candidate.closest(COLUMN);
-    return !column || column === columns[Math.max(inColumn, 0)];
+    return column ? column === here : !isAlone(here);
   });
   const row = rows.findIndex((candidate) => candidate.contains(active));
 

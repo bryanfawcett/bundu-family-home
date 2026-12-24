@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
 import { settingsSectionFrom } from "@/components/settings/sections";
+import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
 const wakeLock = jest.fn();
@@ -149,6 +150,61 @@ describe("using the display with a remote", () => {
     fireEvent.keyDown(box, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+  });
+});
+
+describe("the TV's bar and sidebar", () => {
+  const walk = (...keys: string[]) =>
+    keys.map((key) => {
+      press(key);
+      return focused()?.textContent;
+    });
+
+  it("starts on Home and goes along the bar", () => {
+    asTvApp();
+    render(<SignageDashboard />, { wrapper: Providers });
+    expect(focused()).toHaveTextContent("Home");
+    expect(
+      walk("ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight"),
+    ).toEqual(["Family", "Call", "Themes", "Profile"]);
+    fireEvent.click(focused()!);
+    expect(screen.getByRole("heading", { name: "Account" })).toBeVisible();
+  });
+
+  it("opens the sidebar past the left end, and closes it with right or Back", () => {
+    const messages = asTvApp();
+    render(<SignageDashboard />, { wrapper: Providers });
+    const sidebar = screen.getByRole("navigation", {
+      name: "Everything in the app",
+    });
+    press("ArrowLeft");
+    expect(sidebar).toContainElement(focused() as HTMLElement);
+    expect(messages().at(-1)).toEqual({ type: "settings", open: true });
+    expect(walk(...Array<string>(6).fill("ArrowDown"))).toEqual([
+      "Family messages",
+      "Family call",
+      "Themes",
+      "Settings",
+      "Stock prices",
+      "Help",
+    ]);
+    expect(walk(...Array<string>(9).fill("ArrowUp")).at(-1)).toBe("Profile");
+    press("ArrowRight");
+    expect(sidebar).not.toContainElement(focused() as HTMLElement);
+    press("ArrowLeft");
+    press("Escape");
+    expect(sidebar).not.toContainElement(focused() as HTMLElement);
+    expect(messages().at(-1)).toEqual({ type: "settings", open: false });
+  });
+
+  it("goes away after a while, and the first press only brings it back", () => {
+    jest.useFakeTimers();
+    asTvApp();
+    render(<SignageDashboard />, { wrapper: Providers });
+    press("ArrowRight");
+    act(() => jest.advanceTimersByTime(SIGNAGE_CONFIG.TV_NAV_HIDE_MS));
+    expect(walk("ArrowRight", "ArrowRight")).toEqual(["Home", "Family"]);
+    jest.useRealTimers();
   });
 });
 
