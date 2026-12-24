@@ -149,26 +149,29 @@ function Bubble({
             {name}
           </Words>
         )}
-        <View style={styles.said}>
-          {/* Holding a message picks words to copy, unless it can be removed. */}
-          <Words
-            selectable={!canRemove}
-            style={[styles.shrink, mine && { color: colours.onPrimary }]}
-          >
-            {message.text}
-          </Words>
+        {/* Holding a message picks words to copy, unless it can be removed. */}
+        <Words
+          selectable={!canRemove}
+          style={mine && { color: colours.onPrimary }}
+        >
+          {message.text}
           {last && (
-            <Text
-              style={[
-                styles.time,
-                styles.timeEnd,
-                { color: mine ? colours.onPrimary : colours.muted },
-              ]}
-            >
-              {time}
+            <Text style={[styles.time, styles.room]}>
+              {` \u00a0${time.replace(/\s/g, "\u00a0")}`}
             </Text>
           )}
-        </View>
+        </Words>
+        {last && (
+          <Text
+            style={[
+              styles.time,
+              styles.timeEnd,
+              { color: mine ? colours.onPrimary : colours.muted },
+            ]}
+          >
+            {time}
+          </Text>
+        )}
       </Pressable>
       <Problem>{problem}</Problem>
     </View>
@@ -439,7 +442,6 @@ const NEAR = 7;
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  shrink: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
   empty: { padding: 28, textAlign: "center" },
   messages: { paddingHorizontal: INSET, paddingVertical: INSET },
@@ -453,15 +455,11 @@ const styles = StyleSheet.create({
     borderRadius: ROUND,
     borderWidth: 1,
   },
-  // The time sits after the last word, or below it when there is no room.
-  said: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "flex-end",
-    columnGap: 9,
-  },
   time: { fontSize: 14, lineHeight: 24 },
-  timeEnd: { marginLeft: "auto" },
+  // The time sits after the last word, or below it when there is no room: an
+  // unseen copy ends the words and keeps its place.
+  room: { color: "transparent" },
+  timeEnd: { position: "absolute", right: INSET, bottom: 9 },
   day: {
     alignSelf: "center",
     marginTop: INSET,
