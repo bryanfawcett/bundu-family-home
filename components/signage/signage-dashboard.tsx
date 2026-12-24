@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Settings } from "lucide-react";
+import { Settings, Video } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
+import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { THEME_PARTS } from "@/components/themes/theme-parts";
 import { WidgetOverlay } from "./widget-overlay";
@@ -18,6 +19,9 @@ import { detectSignageLocation } from "@/lib/signage/detect-location";
 // Base resolution the UI is designed for
 // Using a higher base to make text larger on all screens
 const BASE_WIDTH = 1280;
+
+const PILL =
+  "flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-purple-300";
 
 export function SignageDashboard() {
   const { toggle: toggleFullscreen } = useFullscreen();
@@ -189,16 +193,24 @@ export function SignageDashboard() {
         }}
       >
         <WidgetOverlay tvApp={tvApp} />
-        <button
-          ref={settingsButtonRef}
-          type="button"
+        <div
           data-remote-row
-          onClick={() => setShowSettings(true)}
-          className={`absolute bottom-9 left-1/2 z-20 flex min-h-12 -translate-x-1/2 items-center gap-3 rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none transition-opacity focus:ring-4 focus:ring-purple-300 ${idle || showSettings ? "opacity-0" : ""}`}
+          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
         >
-          <Settings className="h-5 w-5" aria-hidden="true" />
-          {tvApp ? "Press OK for settings" : "Settings"}
-        </button>
+          <button
+            ref={settingsButtonRef}
+            type="button"
+            onClick={() => setShowSettings(true)}
+            className={PILL}
+          >
+            <Settings className="h-5 w-5" aria-hidden="true" />
+            {tvApp ? "Press OK for settings" : "Settings"}
+          </button>
+          <a href={tvApp ? TV_CALL_PATH : CALL_PATH} className={PILL}>
+            <Video className="h-5 w-5" aria-hidden="true" />
+            Family call
+          </a>
+        </div>
       </div>
 
       {/* Settings overlay */}

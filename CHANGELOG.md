@@ -4,6 +4,12 @@
 
 ### Added
 
+- Family video calls. A phone, tablet or computer joins at `/calls` with its camera
+  and microphone, and the TV shows everyone in a grid at `/calls/tv`, reached with
+  the remote. Sound stays on the phones, so the TV causes no echo. Calls are never
+  recorded, and a phone always shows when a TV is showing the call. Set the four
+  `REALTIME_` secrets before deploying, or the deploy fails.
+- A button to sign in on the same phone or tablet, instead of scanning its screen.
 - Settings has a theme picker. Mzizi stays the normal look, and nothing changes
   until someone picks another. The first other theme is African Christmas: dusk
   over the savanna, a countdown, and a family baobab that gains an ornament for

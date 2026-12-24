@@ -1,10 +1,10 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, exports } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
     // Workers Builds deploys to the Worker of this name.
     name: "bundu-family-home",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-24",
     domains: ["home.bundu.family"],
     workersDev: false,
@@ -15,14 +15,27 @@ export default defineConfig({
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
     },
     observability: { enabled: true },
+    exports: {
+      // One per family: who is on its video call right now.
+      CallRoom: exports.durableObject({ storage: "sqlite" }),
+    },
     env: {
       ASSETS: bindings.assets(),
+      CALL_ROOM: bindings.durableObject({
+        worker: "bundu-family-home",
+        exportName: "CallRoom",
+      }),
       // Created on the first deploy.
       VINEXT_KV_CACHE: bindings.kv(),
       // Set in Cloudflare, not here: which families may sign in is nobody
       // else's business. Without both, the app stays closed.
       WORKOS_CLIENT_ID: bindings.secret(),
       FAMILY_ORGANIZATION_IDS: bindings.secret(),
+      // Cloudflare Realtime, which carries video calls.
+      REALTIME_APP_ID: bindings.secret(),
+      REALTIME_APP_SECRET: bindings.secret(),
+      REALTIME_TURN_KEY_ID: bindings.secret(),
+      REALTIME_TURN_KEY_SECRET: bindings.secret(),
     },
   }),
 });

@@ -79,6 +79,19 @@ export default function PrivacyPolicyPage() {
           </ul>
         </Section>
 
+        <Section title="Video calls">
+          <p>
+            Your camera and microphone stay off until you turn them on for a
+            call. Everyone in your family who joins can see and hear you, and a
+            TV can show the call too. The call always tells you when one does.
+          </p>
+          <p>
+            Cloudflare carries the pictures and sound between you. Calls are
+            never recorded, and we keep nothing about them afterwards. The name
+            you type stays on your device, ready for the next call.
+          </p>
+        </Section>
+
         <Section title="Location">
           <p>
             The app works out the area you are in, usually your city, from your

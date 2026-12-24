@@ -120,6 +120,12 @@ export const helpSections: HelpSection[] = [
   },
   {
     "@type": "WebPageElement",
+    name: "Family Calls",
+    description: "See your family on the TV while you talk.",
+    links: [{ href: "/help/family-calls", label: "Read the Guide" }],
+  },
+  {
+    "@type": "WebPageElement",
     name: "Accounts, Portfolio and Device Pairing",
     description: "Being rebuilt. These return with your Mukoko account.",
     links: [{ href: "/setup", label: "Learn More" }],
