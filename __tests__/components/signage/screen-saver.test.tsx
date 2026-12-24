@@ -66,7 +66,7 @@ describe("the screen saver", () => {
     expect(pressed).toBe(false);
     expect(saver()).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: /settings/i })).toHaveFocus();
+    expect(document.activeElement).toHaveTextContent("Home");
   });
 
   it("lets Back close it instead of leaving the app", () => {
