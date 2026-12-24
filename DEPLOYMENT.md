@@ -48,8 +48,11 @@ To start a family, someone with the Guardian role in its WorkOS organization ope
 `/family` and gives their name. That makes the circle, with them as its owner. To
 add a person, add them to the WorkOS organization. They open `/family` and give
 their name, and a parent chooses Let in under People. Until then they see nothing.
-Everyone needs a Mukoko profile for the account they sign in with. The circle's
-owner, admins and moderators are the parents.
+Everyone needs a Mukoko profile for the account they sign in with.
+
+Everyone with the Guardian role is a parent. The first parent's screens let the
+others in and make them admins of the circle by themselves, the next time one is
+open. Taking the role away in WorkOS does not undo that.
 
 Each family also has a Durable Object (`FamilyRoom`), named after its WorkOS
 organization. It tells the family's screens when something changed, and keeps the

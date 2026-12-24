@@ -76,6 +76,7 @@ class Family {
       const state = await this.room.look();
       return new Family(this.session, state, this.accessToken).view(chatLimit);
     }
+    await this.lookAfterParents(place?.role ?? null);
     const { me } = this;
     if (!place?.joined || !me) {
       return {
@@ -144,6 +145,57 @@ class Family {
       }
       await this.room.wait(this.userId, name);
       return false;
+    }
+  }
+
+  /**
+   * Everyone with the Guardian role in WorkOS looks after the circle, but only
+   * someone who already does can give them that place. So a parent who has no
+   * place yet is noted here, and the owner's or an admin's next look, on any of
+   * their screens, lets them in and then gives it.
+   */
+  private async lookAfterParents(role: string | null) {
+    const { members, waiting, parents } = this.state;
+    try {
+      if (role === null || role === "member" || role === "guest") {
+        const noted = parents.some(({ userId }) => userId === this.userId);
+        if (this.session.isGuardian && !noted) {
+          await this.room.setParent(this.userId, "seen");
+          await this.announce();
+        }
+        return;
+      }
+      if (role !== "owner" && role !== "admin") return;
+      for (const { userId, step } of parents) {
+        const member = members.find((one) => one.userId === userId);
+        if (member && step !== "keeper") {
+          await this.unlessRefused(() =>
+            this.lit.setRole(
+              member.id,
+              role === "owner" ? "admin" : "moderator",
+            ),
+          );
+          await this.room.setParent(userId, "keeper");
+          await this.announce();
+        } else if (step === "seen" && waiting.some(({ id }) => id === userId)) {
+          await this.unlessRefused(() => this.lit.invite(userId));
+          await this.room.setParent(userId, "invited");
+          await this.announce();
+        }
+      }
+    } catch (error) {
+      // The messages matter more. The next look tries again.
+      logger.error("Could not give a parent their place", error);
+    }
+  }
+
+  /** The API's no is final: asking again on every look would not change it. */
+  private async unlessRefused(act: () => Promise<void>) {
+    try {
+      await act();
+    } catch (error) {
+      if (!(error instanceof RefusedError)) throw error;
+      logger.error("The servers API refused a parent their place", error);
     }
   }
 

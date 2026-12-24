@@ -12,7 +12,12 @@ export interface RoomState {
   circleId: string | null;
   members: RoomMember[];
   waiting: WaitingPerson[];
+  /** Parents in WorkOS who weren't yet looking after the circle. */
+  parents: { userId: string; step: ParentStep }[];
 }
+
+/** How far a parent has come: seen, invited to the circle, or made a keeper. */
+export type ParentStep = "seen" | "invited" | "keeper";
 
 /**
  * What one family's screens share that isn't a message: who is waiting to hear
@@ -33,6 +38,10 @@ export class FamilyRoom extends DurableObject {
       CREATE TABLE IF NOT EXISTS waiting (
         user_id TEXT PRIMARY KEY,
         name TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS parent (
+        user_id TEXT PRIMARY KEY,
+        step TEXT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS circle (
         only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
@@ -59,6 +68,13 @@ export class FamilyRoom extends DurableObject {
         }>("SELECT user_id, name FROM waiting ORDER BY name")
         .toArray()
         .map(({ user_id, name }) => ({ id: user_id, name })),
+      parents: this.ctx.storage.sql
+        .exec<{
+          user_id: string;
+          step: ParentStep;
+        }>("SELECT user_id, step FROM parent")
+        .toArray()
+        .map(({ user_id, step }) => ({ userId: user_id, step })),
     };
   }
 
@@ -85,6 +101,15 @@ export class FamilyRoom extends DurableObject {
        ON CONFLICT (user_id) DO UPDATE SET name = excluded.name`,
       userId,
       name,
+    );
+  }
+
+  setParent(userId: string, step: ParentStep) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO parent (user_id, step) VALUES (?, ?)
+       ON CONFLICT (user_id) DO UPDATE SET step = excluded.step`,
+      userId,
+      step,
     );
   }
 

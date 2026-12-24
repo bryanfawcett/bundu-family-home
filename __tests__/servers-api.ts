@@ -72,6 +72,20 @@ export async function serversApi(request: Request): Promise<Response> {
     });
     return answer(201, {});
   }
+  if (part === "members") {
+    // PUT circles/{id}/members/{person}/role: only below the giver's own.
+    const ranks = ["guest", "member", "moderator", "admin", "owner"];
+    const them = circles.get(circleId)?.get(target);
+    if (
+      !them ||
+      ranks.indexOf(me.role) < ranks.indexOf("admin") ||
+      ranks.indexOf(body.role) >= ranks.indexOf(me.role)
+    ) {
+      return answer(403, {});
+    }
+    them.role = body.role;
+    return answer(200, {});
+  }
   if (part === "conversation") {
     return answer(200, {
       conversation: { _id: `chat-of-${circleId}` },

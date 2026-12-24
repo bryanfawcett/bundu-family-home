@@ -169,6 +169,36 @@ describe("joining", () => {
     expect((await view("newcomer")).me.joined).toBe(false);
   });
 
+  it("gives every WorkOS parent a parent's place, without being asked", async () => {
+    PEOPLE.father = ["org_a", true];
+    await enter("father");
+    expect((await view("father")).me.isWaiting).toBe(true);
+    await view("child");
+    expect((await view("father")).me.joined).toBe(false);
+    await view("parent");
+    expect((await view("father")).me).toMatchObject({
+      joined: true,
+      isGuardian: false,
+    });
+    await view("parent");
+    expect((await view("father")).me.isGuardian).toBe(true);
+
+    await enter("newcomer");
+    expect((await letIn("father", "newcomer")).status).toBe(200);
+    expect((await view("newcomer")).me).toMatchObject({
+      joined: true,
+      isGuardian: false,
+    });
+  });
+
+  it("makes someone a parent once WorkOS says they are", async () => {
+    PEOPLE.child = ["org_a", true];
+    await view("child");
+    await view("parent");
+    expect((await view("child")).me.isGuardian).toBe(true);
+    PEOPLE.child = ["org_a"];
+  });
+
   it("waits for a parent to start the family", async () => {
     await enter("early");
     expect((await view("early")).me).toMatchObject({

@@ -128,13 +128,20 @@ export class Campfire {
       return {
         joined,
         isInvited: viewerMembership?.membershipStatus === "invited",
+        role: joined ? viewerMembership.role : null,
         isKeeper: joined && KEEPERS.includes(viewerMembership.role),
       };
     } catch (error) {
       if (!(error instanceof RefusedError)) throw error;
       // The circle is a secret to anyone who isn't invited.
-      return { joined: false, isInvited: false, isKeeper: false };
+      return { joined: false, isInvited: false, role: null, isKeeper: false };
     }
+  }
+
+  /** The owner makes someone an admin. An admin can only make moderators. */
+  async setRole(personId: string, role: "admin" | "moderator") {
+    const id = encodeURIComponent(personId);
+    await this.call("PUT", `${this.circle}/members/${id}/role`, { role });
   }
 
   /** A keeper invites someone, by the account they sign in with. */

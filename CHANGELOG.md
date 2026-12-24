@@ -9,7 +9,8 @@
   screen, and the TV shows the messages with a code to scan. Links are never
   clickable.
 - Parents can remove any message and turn writing off for someone. The first
-  parent to open it starts the family's circle. Anyone else gives their name and
+  parent to open it starts the family's circle. Every
+  other parent in WorkOS becomes a parent here too. Anyone else gives their name and
   waits until a parent lets them in, and the app explains how to stay safe first.
 - A family is a private circle in Mukoko, its chat is that circle's campfire and its
   board is what people post to the circle, through the servers API. This needs
