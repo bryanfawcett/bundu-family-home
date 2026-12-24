@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { CallGrid } from "./call-grid";
 
 const FOCUS =
-  "outline-none focus-visible:ring-4 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950";
+  "outline-none focus-visible:ring-4 focus-visible:ring-display-ring focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950";
 const PRIMARY = `min-h-14 whitespace-nowrap rounded-full bg-stone-50 px-4 text-lg font-semibold text-stone-950 disabled:opacity-50 ${FOCUS}`;
 
 const MICROPHONE = { echoCancellation: true, noiseSuppression: true };

@@ -19,6 +19,9 @@
   --color-sodalite: #283593;
   --color-copper: #bf5a36;
 
+  /* ── Baobab, Bundu Family's main colour (Mzizi heritage) ── */
+  --color-baobab: #4e342e;
+
   /* ── Purple scale (Tanzanite brand) ── */
   --color-purple-50: #f5f3ff;
   --color-purple-100: #ede9fe;
@@ -56,14 +59,14 @@
   --color-stone-900: #1c1917;
   --color-stone-950: #0c0a09;
 
-  /* ── Semantic tokens (stone shell + tanzanite primary) ── */
+  /* ── Semantic tokens (stone shell + baobab primary) ── */
   --color-background: var(--color-stone-50);
   --color-foreground: var(--color-stone-950);
   --color-card: #ffffff;
   --color-card-foreground: var(--color-stone-950);
   --color-popover: #ffffff;
   --color-popover-foreground: var(--color-stone-950);
-  --color-primary: var(--color-tanzanite);
+  --color-primary: var(--color-baobab);
   --color-primary-foreground: var(--color-stone-50);
   --color-secondary: var(--color-stone-100);
   --color-secondary-foreground: var(--color-stone-900);
@@ -75,18 +78,8 @@
   --color-destructive-foreground: var(--color-stone-50);
   --color-border: var(--color-stone-200);
   --color-input: var(--color-stone-200);
-  --color-ring: var(--color-tanzanite);
+  --color-ring: var(--color-baobab);
   --color-control-border: var(--color-stone-500);
-
-  /* ── Sidebar tokens ── */
-  --color-sidebar: var(--color-stone-50);
-  --color-sidebar-foreground: var(--color-stone-950);
-  --color-sidebar-primary: var(--color-tanzanite);
-  --color-sidebar-primary-foreground: var(--color-stone-50);
-  --color-sidebar-accent: var(--color-stone-100);
-  --color-sidebar-accent-foreground: var(--color-stone-900);
-  --color-sidebar-border: var(--color-stone-200);
-  --color-sidebar-ring: var(--color-tanzanite);
 
   /* ── Status tokens ── */
   --color-error-bg: #fef2f2;
@@ -109,49 +102,14 @@
   /* ── Display panels, which a theme may change ── */
   --color-display-panel: rgba(0, 0, 0, 0.5);
   --color-display-muted: var(--color-stone-300);
-  --color-display-accent: var(--color-purple-300);
+  --color-display-accent: #d9cfcc; /* baobab, to read on dark */
+  /* The remote's place on a dark screen: baobab itself is too quiet for it. */
+  --color-display-ring: #d9cfcc;
 
   /* ── Page background variants ── */
   --color-page-light: var(--color-stone-50);
   --color-page-dark: #000000;
   --color-page-auth: #1a0a2e;
-
-  /* ── Gradient tokens ── */
-  --gradient-brand: linear-gradient(
-    to right,
-    var(--color-purple-600),
-    var(--color-blue-600)
-  );
-  --gradient-brand-hover: linear-gradient(
-    to right,
-    var(--color-purple-700),
-    var(--color-blue-700)
-  );
-  --gradient-hero: linear-gradient(
-    135deg,
-    var(--color-purple-50),
-    #ffffff,
-    var(--color-blue-50)
-  );
-  --gradient-hero-dark: linear-gradient(135deg, #1a0a2e, #0a1628);
-  --gradient-card-blue: linear-gradient(135deg, #3b82f6, #2563eb);
-  --gradient-card-purple: linear-gradient(135deg, #8b5cf6, #7c3aed);
-  --gradient-card-green: linear-gradient(135deg, #10b981, #059669);
-  --gradient-icon-bg: linear-gradient(
-    135deg,
-    var(--color-purple-100),
-    var(--color-blue-100)
-  );
-  --gradient-section-alt: linear-gradient(
-    135deg,
-    var(--color-stone-50),
-    var(--color-stone-100)
-  );
-  --gradient-cta: linear-gradient(
-    135deg,
-    var(--color-purple-50),
-    var(--color-blue-50)
-  );
 
   /* ── Border radius (large preset) ── */
   --radius: 0.625rem;
@@ -188,8 +146,8 @@ h6 {
 
 /*
  * Settings and profile use Mzizi's own colours, whatever theme the display has.
- * From mzizi-registry at 4b0ccc9 (mzizi-tokens-globals.css), with this app's
- * tanzanite as the brand colour.
+ * From mzizi-registry at 4b0ccc9 (mzizi-tokens-globals.css), with
+ * baobab as the brand colour, in the lighter tone Mzizi reads with on dark.
  */
 .mzizi-page {
   color-scheme: light;
@@ -199,13 +157,13 @@ h6 {
   --color-card-foreground: #373635;
   --color-muted: #e5e4e1;
   --color-muted-foreground: #504f4e;
-  --color-primary: #4b0082;
+  --color-primary: #4e342e;
   --color-primary-foreground: #ffffff;
   --color-destructive: #98201a;
   --color-destructive-foreground: #ffffff;
   --color-border: #e7e5e0;
   --color-control-border: #787774;
-  --color-ring: #0047ab;
+  --color-ring: #4e342e;
 }
 
 .mzizi-page[data-mode="dark"] {
@@ -216,11 +174,11 @@ h6 {
   --color-card-foreground: #e5e5e3;
   --color-muted: #1e1d1a;
   --color-muted-foreground: #ccccca;
-  --color-primary: #dcc8ff;
+  --color-primary: #d9cfcc;
   --color-primary-foreground: #0e0d0c;
   --color-destructive: #f3c0bd;
   --color-destructive-foreground: #0e0d0c;
   --color-border: #2a2927;
   --color-control-border: #818180;
-  --color-ring: #86dcff;
+  --color-ring: #d9cfcc;
 }

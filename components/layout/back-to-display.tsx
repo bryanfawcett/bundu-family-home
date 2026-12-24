@@ -50,7 +50,7 @@ export function BackToDisplay({ onDark }: { onDark?: boolean }) {
         className={cn(
           "min-h-12 rounded-full px-[1.5em] text-[clamp(1.125rem,3vmin,2.5rem)] font-semibold outline-none focus:ring-4 focus:ring-offset-2",
           onDark
-            ? "bg-stone-50 text-stone-950 focus:ring-purple-300 focus:ring-offset-stone-950"
+            ? "bg-stone-50 text-stone-950 focus:ring-display-ring focus:ring-offset-stone-950"
             : "bg-primary text-primary-foreground focus:ring-ring",
         )}
       >

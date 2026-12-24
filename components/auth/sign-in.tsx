@@ -10,7 +10,7 @@ import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { isTvApp } from "@/lib/signage/tv-app";
 
 const BUTTON =
-  "inline-flex min-h-[max(3.5rem,8vmin)] w-full items-center justify-center rounded-full px-8 text-[clamp(1.25rem,3.4vmin,3rem)] font-semibold outline-none focus-visible:ring-4 focus-visible:ring-purple-300 focus-visible:ring-offset-4 focus-visible:ring-offset-page-auth";
+  "inline-flex min-h-[max(3.5rem,8vmin)] w-full items-center justify-center rounded-full px-8 text-[clamp(1.25rem,3.4vmin,3rem)] font-semibold outline-none focus-visible:ring-4 focus-visible:ring-display-ring focus-visible:ring-offset-4 focus-visible:ring-offset-page-auth";
 
 const subscribe = () => () => {};
 
@@ -114,7 +114,7 @@ function SignInButton({
           <a
             href="/help/getting-started"
             data-remote-row
-            className="inline-flex min-h-12 items-center underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-purple-300"
+            className="inline-flex min-h-12 items-center underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-display-ring"
           >
             Need help signing in?
           </a>

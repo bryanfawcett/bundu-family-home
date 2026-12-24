@@ -154,8 +154,9 @@ function WeatherSettings({
             onChangeText={setWords}
             onSubmitEditing={() => void find()}
             returnKeyType="search"
-            placeholder="Type a town or city"
-            accessibilityLabel="Type a town or city"
+            placeholder="Type a suburb, town or city"
+            accessibilityLabel="Type a suburb, town or city"
+            maxLength={80}
             style={styles.fill}
           />
           <Button onPress={() => void find()}>Find</Button>

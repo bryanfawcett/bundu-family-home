@@ -27,6 +27,8 @@
 - Weather comes from Mukoko Weather over a private link between the two Workers. If it
   is slow or down, the last weather stays for up to three hours. An estimate from the
   usual season is no longer shown as today's weather.
+- The TV, phone and tablet apps get the weather and places through the family home too,
+  so they find suburbs and no other service sees their internet address.
 - Towns to pick with a remote across Singapore, not only two.
 
 - Nobody can create an account from the family's sign-in page. "Create one" there now
@@ -178,6 +180,10 @@
 
 ### Changed
 
+- Bundu Family's main colour is baobab, the brown of the tree's bark, instead of purple:
+  buttons, tabs, your own messages, the header and the ring around what you chose. Dark
+  screens use its lighter tone, so it can be read, and seen across a room. The themes
+  keep their own scenes. The header shows Bundu Family's mark, the wild dog.
 - Every page has the same Bundu header, with the app's name, its sections, the family
   call and the profile, and the seven mineral colours down its left edge. On a phone
   the menu at the foot floats over the page. The chat keeps its own smaller header on
