@@ -4,6 +4,8 @@ export const CALL_PATH = "/calls";
 export const TV_CALL_PATH = "/calls/tv";
 /** Where a device opens its connection to the family's call. */
 export const CALL_SOCKET_PATH = "/api/family/call";
+/** Says who is on the call, without joining it. */
+export const ON_CALL_PATH = "/api/family/on-call";
 
 /** More faces than this would be too small to see, on a TV or a phone. */
 export const MAX_PEOPLE = 12;
@@ -26,6 +28,11 @@ export interface CallRoster {
   people: CallPerson[];
   /** TVs showing the call. Everyone is told, so nobody is watched unseen. */
   screens: number;
+}
+
+/** What ON_CALL_PATH answers. Empty when there is no call. */
+export interface OnCall {
+  names: string[];
 }
 
 /** Large pictures when few people are on, small ones when there are many. */

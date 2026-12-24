@@ -66,6 +66,7 @@ declare module "cloudflare:workers" {
     CALL_ROOM: {
       getByName(name: string): {
         fetch(request: Request): Promise<Response>;
+        names(): Promise<string[]>;
       };
     };
     THEME_BOX: {

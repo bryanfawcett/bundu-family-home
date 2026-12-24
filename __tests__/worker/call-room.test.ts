@@ -201,6 +201,17 @@ describe("a family's call", () => {
     expect(tv.last("watch-offer")!.tracks).toEqual([]);
   });
 
+  it("names who is on the call to someone who isn't, without the TVs", async () => {
+    const { room, enter } = openRoom();
+    expect(room.names()).toEqual([]);
+    await enter("tv", "screen", 1);
+    await enter("rudo", "person", 3);
+    const tino = await enter("tino", "person", 2);
+    expect(room.names()).toEqual(["Name of tino", "Name of rudo"]);
+    tino.close();
+    expect(room.names()).toEqual(["Name of rudo"]);
+  });
+
   it("turns away a thirteenth person", async () => {
     const { enter } = openRoom();
     for (let i = 0; i < 12; i += 1) await enter(`p${i}`, "person");

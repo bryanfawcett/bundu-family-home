@@ -4,6 +4,8 @@
 
 ### Added
 
+- `/api/family/on-call` names who is on the family's call now, to someone who hasn't
+  joined. The chat will use it to ask the others in.
 - Family calls inside the phone and tablet app, with the same call as the website. The
   app asks for the camera and microphone the first time. The TV apps never ask.
 - Every pull request also checks the TV, phone and tablet apps on their own, the way
