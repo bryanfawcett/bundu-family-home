@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Animated,
   BackHandler,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -18,6 +18,9 @@ void SplashScreen.preventAutoHideAsync();
 
 /** How often to look for the family home again while it can't be reached. */
 const RETRY_MS = 30_000;
+
+/** The page takes the opening picture away itself. This is for when it can't. */
+const READY_MS = 5_000;
 
 const PROBLEMS = {
   unreachable: {
@@ -39,6 +42,7 @@ export default function App() {
   const webView = useRef<WebView<object>>(null);
   const settingsOpen = useRef(false);
   const [attempt, setAttempt] = useState(0);
+  const pictureOpacity = useRef(new Animated.Value(0)).current;
   const [opened, setOpened] = useState(false);
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
   const lastCrash = useRef<number | null>(null);
@@ -86,6 +90,7 @@ export default function App() {
   const handleMessage = ({ nativeEvent }: WebViewMessageEvent) => {
     if (!isHome(nativeEvent.url)) return;
     const message = readMessage(nativeEvent.data);
+    if (message?.type === "ready") setOpened(true);
     if (message?.type === "settings") settingsOpen.current = message.open;
     if (message?.type === "keep-awake") {
       if (message.on) void activateKeepAwakeAsync();
@@ -130,7 +135,7 @@ export default function App() {
           settingsOpen.current = false;
         }}
         onLoadEnd={() => {
-          setOpened(true);
+          setTimeout(() => setOpened(true), READY_MS);
           webView.current?.requestFocus();
         }}
         onError={() => giveUp("unreachable")}
@@ -142,13 +147,22 @@ export default function App() {
       {/* Android's own opening screen only has room for a small icon, so it
           stays plain until this picture can fill the screen. */}
       {!opened && (
-        <Image
-          source={require("../assets/opening.png")}
-          style={styles.opening}
-          resizeMode="cover"
-          fadeDuration={0}
-          onLoadEnd={() => SplashScreen.hide()}
-        />
+        <View style={[styles.opening, styles.plain]}>
+          <Animated.Image
+            source={require("../assets/opening.png")}
+            style={[styles.opening, { opacity: pictureOpacity }]}
+            resizeMode="cover"
+            fadeDuration={0}
+            onLoadEnd={() => {
+              SplashScreen.hide();
+              Animated.timing(pictureOpacity, {
+                toValue: 1,
+                duration: 400,
+                useNativeDriver: true,
+              }).start();
+            }}
+          />
+        </View>
       )}
     </View>
   );
@@ -157,6 +171,7 @@ export default function App() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   opening: { position: "absolute", width: "100%", height: "100%" },
+  plain: { backgroundColor: colors.background },
   problem: {
     flex: 1,
     alignItems: "center",

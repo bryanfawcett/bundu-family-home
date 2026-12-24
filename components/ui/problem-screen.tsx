@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
+import { tellTvAppReady } from "@/lib/signage/tv-app";
 
 type Action = { label: string } & (
   | { href: string; onSelect?: never }
@@ -28,6 +29,7 @@ export function ProblemScreen({
   const screenRef = useRef<HTMLElement>(null);
   useRemoteNavigation(screenRef);
 
+  useEffect(tellTvAppReady, []);
   useEffect(() => {
     rowRef.current?.querySelector<HTMLElement>("a, button")?.focus();
   }, []);
