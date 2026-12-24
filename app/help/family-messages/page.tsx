@@ -96,8 +96,9 @@ export default function FamilyMessagesGuide() {
           The display shows your family around a campfire, with the latest
           messages and notices. To read more, press right on the remote to reach
           Family messages, then OK. Up and down scroll. OK or Back returns to
-          the display. To hide the campfire on the display, open settings and
-          turn off Family Campfire.
+          the display. Any TV signed in with an account in your family shows
+          them, and nobody has to type a name on it. To hide the campfire on the
+          display, open settings and turn off Family Campfire.
         </p>
       </Section>
 

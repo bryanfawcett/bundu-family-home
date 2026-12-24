@@ -1,6 +1,7 @@
 /**
  * Stands in for the servers API's Circles and Campfire routes, answering as
- * nyuchi-servers-api does. A person's token, account and id are the same here.
+ * nyuchi-servers-api does. A person's token, account and id are the same here,
+ * unless `accounts` says whose other account it is.
  */
 interface Member {
   role: string;
@@ -18,6 +19,7 @@ const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
 /** Who WorkOS says is in which family. */
 export const sessions = new Map<string, { org: string; isGuardian: boolean }>();
+export const accounts = new Map<string, string>();
 const families = new Map<string, string>();
 let count = 0;
 let conflicts = 0;
@@ -28,7 +30,7 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
-  for (const all of [circles, chats, posts, families]) all.clear();
+  for (const all of [circles, chats, posts, families, accounts]) all.clear();
   conflicts = 0;
 }
 
@@ -53,8 +55,9 @@ const TIME = "2026-12-24T09:00:00.123000";
 export async function serversApi(request: Request): Promise<Response> {
   const { pathname, searchParams } = new URL(request.url);
   if (request.headers.get("x-nyuchi-internal-key") !== KEY) return answer(401);
-  const person =
+  const token =
     request.headers.get("authorization")?.replace("Bearer ", "") ?? "";
+  const person = accounts.get(token) ?? token;
   const [, , area, ...rest] = pathname.split("/").map(decodeURIComponent);
   const { method } = request;
   const body = request.headers.has("content-type") ? await request.json() : {};
@@ -68,7 +71,7 @@ export async function serversApi(request: Request): Promise<Response> {
   const isStaff = active && me.role !== "member";
   if (person === "no-profile") return answer(403, { code: "person_not_found" });
   if (circleId === "family" && method === "PUT") {
-    const session = sessions.get(person);
+    const session = sessions.get(token);
     if (!session) return answer(403, {});
     const { org, isGuardian } = session;
     if (!families.has(org)) {

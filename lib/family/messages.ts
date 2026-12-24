@@ -17,7 +17,7 @@ export interface FamilyMessage {
 export interface FamilyRoomView {
   me: {
     id: string;
-    /** False until they say what to call them. */
+    /** False until they say what to call them. They can read before that. */
     joined: boolean;
     /** They have said what to call them, but no parent has opened the family. */
     isWaiting: boolean;

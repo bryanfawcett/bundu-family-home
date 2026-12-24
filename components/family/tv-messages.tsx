@@ -52,6 +52,8 @@ export function TvMessages({
   room: FamilyRoomView | undefined;
   isError: boolean;
 }) {
+  // A TV never asks for a name, and shows the family's messages without one.
+  const isOpen = !!room && (room.me.joined || room.circle.length > 0);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <BackToDisplay />
@@ -74,14 +76,14 @@ export function TvMessages({
             className="h-[24vmin] w-[24vmin] shrink-0 rounded-xl bg-white"
           />
         </header>
-        {room && !room.me.joined && (
+        {room && !isOpen && (
           <p role="status">
             {room.me.isWaiting
               ? "Ask a parent to open Family on their phone first. Then the messages show here."
               : "Your phone will ask you to join your family first. Then the messages show here."}
           </p>
         )}
-        {room?.me.joined && (
+        {isOpen && (
           <div className="flex flex-col gap-[4vmin] landscape:flex-row">
             <List
               title="Board"
