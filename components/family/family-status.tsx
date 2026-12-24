@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { PageBody } from "@/components/layout/reading-page";
 import { BookOpen, Check, User, LogOut } from "@/components/ui/icons";
 import {
-  ActionRow,
+  SettingsLinkRow,
   SettingsCard,
   SettingsRows,
 } from "@/components/ui/settings-parts";
@@ -34,7 +35,7 @@ export function FamilyStatusCards({ room }: { room?: FamilyRoomView }) {
   const nickname = room?.circle.find(({ id }) => id === room.me.id)?.name;
 
   return (
-    <div className="mzizi-page space-y-5 text-[1.0625rem] text-foreground">
+    <>
       <SettingsCard title="You">
         {!status ? (
           <p>
@@ -87,20 +88,20 @@ export function FamilyStatusCards({ room }: { room?: FamilyRoomView }) {
 
       <SettingsCard title="More">
         <SettingsRows>
-          <ActionRow
+          <SettingsLinkRow
             icon={BookOpen}
             label="How family messages work"
             href="/help/family-messages"
           />
-          <ActionRow icon={User} label="Your profile" href="/profile" />
-          <ActionRow
+          <SettingsLinkRow icon={User} label="Your profile" href="/profile" />
+          <SettingsLinkRow
             icon={LogOut}
             label="Sign out"
-            onSelect={() => void signOut()}
+            onClick={() => void signOut()}
           />
         </SettingsRows>
       </SettingsCard>
-    </div>
+    </>
   );
 }
 
@@ -125,16 +126,17 @@ function Step({ done, children }: { done?: boolean; children: ReactNode }) {
 export function WaitingForParent() {
   const { data: status } = useFamilyStatus();
   return (
-    <div className="overflow-y-auto">
-      <div className="mx-auto max-w-lg space-y-6 p-6 text-lg leading-normal">
-        <div role="status" className="space-y-4">
-          <h2 className="text-2xl">A parent goes first</h2>
-          <p>
-            The family chat and board open when the first parent comes in. You
-            are ready, so there is nothing more for you to do.
-          </p>
-        </div>
-        <ol className="mzizi-page space-y-3.5">
+    <PageBody
+      title="A parent goes first"
+      intro={
+        <p role="status">
+          The family chat and board open when the first parent comes in. You are
+          ready, so there is nothing more for you to do.
+        </p>
+      }
+    >
+      <SettingsCard title="What happens next">
+        <ol className="space-y-3.5">
           <Step done>You signed in and gave your name.</Step>
           <Step>
             A parent opens Family on their own phone, signs in as themselves and
@@ -145,13 +147,13 @@ export function WaitingForParent() {
           </Step>
         </ol>
         {status?.isParent && (
-          <p className="mzizi-page rounded-[14px] border border-control-border bg-card p-5">
+          <p>
             You are a parent too. The parent who first opened this family has to
             come in before you.
           </p>
         )}
-        <FamilyStatusCards />
-      </div>
-    </div>
+      </SettingsCard>
+      <FamilyStatusCards />
+    </PageBody>
   );
 }

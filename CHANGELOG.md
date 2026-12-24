@@ -180,6 +180,10 @@
   one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
   pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows
   the dog alone, and round icons on Android keep the dog inside the circle.
+- Every page now has the same design: the same title, width, cards, rows, switches and
+  buttons as Settings. People, joining, waiting for a parent, starting a call, share
+  prices, themes and Help each had their own. Help is one short list, and a TV's family
+  page is dark like its other pages.
 - A TV opens with a floating bar: Home, Family, Call, Themes and Profile, with Home
   chosen. Left of it a sidebar slides in with everything else, and right or Back closes
   it. The bar fades after ten seconds, and any button brings it back.
