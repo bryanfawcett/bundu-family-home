@@ -11,7 +11,8 @@ export function withApiHandler(
       const message =
         error instanceof Error ? error.message : "Internal server error";
       logger.error("API error", error, {
-        url: request.url,
+        // Without its query, which can hold a sign-in code.
+        path: new URL(request.url).pathname,
         method: request.method,
       });
       const safeMessage =

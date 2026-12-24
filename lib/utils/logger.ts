@@ -1,9 +1,11 @@
 import { captureException } from "@sentry/core";
+import { scrubText } from "@/lib/monitoring/scrub";
 
 /**
  * Logging Utility
  *
  * Centralized logging with log levels and structured output.
+ * Cloudflare keeps the output for a week, so an error's own text is scrubbed.
  * Errors also go to Sentry, without their context (lib/monitoring).
  */
 
@@ -17,6 +19,13 @@ export enum LogLevel {
 interface LogContext {
   [key: string]: unknown;
 }
+
+/** Where it broke, without the message that a stack starts with. */
+const stackFrames = (error: Error) =>
+  error.stack
+    ?.split("\n")
+    .filter((line) => /^\s*at /.test(line))
+    .join("\n");
 
 class Logger {
   private isDevelopment: boolean;
@@ -70,11 +79,13 @@ class Logger {
       error:
         error instanceof Error
           ? {
-              message: error.message,
-              stack: error.stack,
+              message: scrubText(error.message),
+              stack: stackFrames(error),
               name: error.name,
             }
-          : error,
+          : typeof error === "string"
+            ? scrubText(error)
+            : error,
     };
     console.error(this.formatMessage(LogLevel.ERROR, message, errorContext));
     captureException(error ?? new Error(message), { tags: { where: message } });

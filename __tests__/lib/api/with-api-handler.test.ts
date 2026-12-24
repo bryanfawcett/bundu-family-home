@@ -50,7 +50,7 @@ describe("withApiHandler", () => {
     expect(body.error).toBeDefined();
   });
 
-  it("should log errors via structured logger", async () => {
+  it("should log errors without the address's query", async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { logger } = require("@/lib/utils/logger");
 
@@ -58,16 +58,14 @@ describe("withApiHandler", () => {
       throw new Error("Test error");
     });
 
-    await handler(createMockRequest());
-
-    expect(logger.error).toHaveBeenCalledWith(
-      "API error",
-      expect.any(Error),
-      expect.objectContaining({
-        url: expect.any(String),
-        method: "GET",
-      }),
+    await handler(
+      createMockRequest("http://localhost:3073/api/test?code=secret"),
     );
+
+    expect(logger.error).toHaveBeenCalledWith("API error", expect.any(Error), {
+      path: "/api/test",
+      method: "GET",
+    });
   });
 
   it("should handle non-Error throws", async () => {
