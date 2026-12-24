@@ -212,6 +212,21 @@ describe("joining", () => {
     expect((await view("early")).me.joined).toBe(true);
   });
 
+  it("never tells a parent that a parent has to go first", async () => {
+    const quiet = jest.spyOn(console, "error").mockImplementation();
+    const quietWarn = jest.spyOn(console, "warn").mockImplementation();
+    resetRooms();
+    resetServersApi();
+    // Their sign-in says they are a parent, and the API still says no.
+    belongs("parent", "org_a", false);
+    const response = await enter("parent");
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toContain("not in your account");
+    expect((await view("parent")).me.isWaiting).toBe(false);
+    quiet.mockRestore();
+    quietWarn.mockRestore();
+  });
+
   it("keeps the circle a parent started before", async () => {
     const circleId = startCircle("first");
     const room = env.FAMILY_ROOM.getByName("org_d") as FamilyRoom;

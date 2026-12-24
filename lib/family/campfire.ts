@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { logger } from "@/lib/utils/logger";
 import type { FamilyMessage, MessageKind } from "./messages";
 
 /**
@@ -27,8 +28,8 @@ export class RefusedError extends Error {
   override name = "RefusedError";
 }
 
-/** Someone else changed the same thing at the same moment. */
-class ConflictError extends Error {
+/** It doesn't fit what is already there, or someone changed it first. */
+export class ConflictError extends Error {
   override name = "ConflictError";
 }
 
@@ -89,11 +90,11 @@ async function callApi<T>(
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
   const problem = `Servers API: ${response.status} for ${method} ${path}`;
-  if (response.status === 409) throw new ConflictError(problem);
-  if (response.status !== 403 && response.status !== 404) {
-    throw new Error(problem);
+  if (![403, 404, 409].includes(response.status)) throw new Error(problem);
+  const { code, detail } = await response.json().catch(() => ({}));
+  if (response.status === 409) {
+    throw new ConflictError(`${problem}: ${detail ?? "no reason given"}`);
   }
-  const { code } = await response.json().catch(() => ({}));
   throw code === "person_not_found"
     ? new NoProfileError(problem)
     : new RefusedError(problem);
@@ -102,12 +103,14 @@ async function callApi<T>(
 /**
  * Gives this person their place in the circle that belongs to their WorkOS
  * organization, starting it if they are its first parent. WorkOS says who is in
- * the family and who is a parent. Returns null when only a parent can go first.
+ * the family and who is a parent. Returns null when another parent has to go
+ * first, which a parent is only told when one of them started the circle.
  * `circleId` is the one a parent here started before circles had a family.
  */
 export async function takePlace(
   accessToken: string,
   circleId: string | null,
+  isGuardian: boolean,
 ): Promise<{ circleId: string; personId: string } | null> {
   try {
     const { circle, membership } = await callApi<{
@@ -120,8 +123,10 @@ export async function takePlace(
     });
     return { circleId: circle._id, personId: membership.memberPersonId };
   } catch (error) {
-    if (error instanceof ConflictError) return null;
-    throw error;
+    if (!(error instanceof ConflictError)) throw error;
+    logger.warn(error.message, { isGuardian });
+    if (isGuardian && !circleId) throw error;
+    return null;
   }
 }
 
