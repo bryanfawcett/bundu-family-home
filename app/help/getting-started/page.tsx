@@ -105,8 +105,9 @@ export default function GettingStartedGuide() {
             call. OK opens the one with the ring.
           </li>
           <li>
-            In settings, the <strong>arrows</strong> move around and OK chooses.
-            A ring shows where you are.
+            In settings, <strong>up and down</strong> move through the list.{" "}
+            <strong>Right</strong> goes into what is beside it, left comes back,
+            and OK chooses. A ring shows where you are.
           </li>
           <li>
             <strong>Back</strong> closes what is open.
@@ -179,6 +180,19 @@ export default function GettingStartedGuide() {
         </p>
       </Section>
 
+      <Section title="Keep your sign-in safe">
+        <p>
+          On a phone, tablet or computer, open settings, then{" "}
+          <strong>Account</strong>, then <strong>Your profile</strong>. You can
+          turn two-step sign-in on or off there, and remove passkeys you
+          don&apos;t use. We email you a code before anything changes.
+        </p>
+        <p>
+          Getting a new phone? Turn two-step sign-in off before you give up the
+          old one, then turn it on again with the new one.
+        </p>
+      </Section>
+
       <Section title="If something goes wrong">
         <ul className={LIST}>
           <li>
@@ -193,6 +207,21 @@ export default function GettingStartedGuide() {
               &ldquo;Sign-in isn&apos;t available right now&rdquo;
             </strong>
             : check that the TV or phone is online, then try again.
+          </li>
+          <li>
+            <strong>
+              The sign-in page asks for a passkey you don&apos;t have
+            </strong>
+            : close it and choose to get a code by email instead.
+          </li>
+          <li>
+            <strong>
+              It asks for a code from an app, and you don&apos;t have the app
+            </strong>
+            : if you are still signed in on another phone, tablet or computer,
+            open Your profile there and turn two-step sign-in off. If not, ask
+            the person who set up your family to reset it. Your next sign-in
+            then needs only the emailed code.
           </li>
           <li>
             For anything else,{" "}

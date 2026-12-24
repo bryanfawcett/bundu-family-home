@@ -18,6 +18,15 @@
 - The display has a campfire: the family in a circle around the fire, with the
   latest chat and notices, live. Settings can hide it.
 - Phones and tablets keep a copy of the last messages, which signing out removes.
+- A profile page at `/profile`, opened from settings on phones, tablets and
+  computers. Each person sees how they sign in, turns two-step sign-in on or off, and
+  removes passkeys. Changes need a code sent to their email. It uses the person's own
+  sign-in, so the app still holds no WorkOS key. The guide says what to do when
+  someone is locked out.
+- Settings now use Mzizi's standard settings page, and the profile its standard
+  profile page, in Mzizi's own colours whatever theme the display has. Settings fill
+  the screen in five sections: Theme, Display, Weather, Account and More. With a
+  remote, up and down move through the sections, and right goes into one.
 - A new app icon: a homestead under a baobab at sunset. It is on both TV apps, and
   the website now has it in browser tabs and on phone and tablet home screens.
 - A screen saver. When nobody has touched a TV for four minutes, the family home
@@ -28,6 +37,10 @@
   signing in, the time, weather, news and settings, with the Mzizi and African
   Christmas themes. Family calls, quests, the other themes, uploaded themes, share
   prices and exchange rates are not in it yet.
+- The Google TV and Apple TV apps report their own crashes to Sentry too, under the
+  same rules as the website, plus the model of the TV and its software version.
+  Readable reports from them need a `SENTRY_AUTH_TOKEN` in Expo; without it they
+  build and report all the same.
 - Errors on the website go to Sentry, so a fault on a family's screen is noticed
   without anyone reporting it. Errors only: no timings, logs or recordings, and
   names, emails, messages, codes and addresses are taken out before anything is

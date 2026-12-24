@@ -31,6 +31,14 @@
     },
     "plugins": [
       [
+        "@sentry/react-native",
+        {
+          "url": "https://sentry.io/",
+          "organization": "nyuchitech",
+          "project": "family-home-tv"
+        }
+      ],
+      [
         "@react-native-tvos/config-tv",
         {
           "isTV": true,
