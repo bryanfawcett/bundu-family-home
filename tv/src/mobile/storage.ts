@@ -11,6 +11,7 @@ const FAMILY = "family";
 const PREFERENCES = "preferences";
 const MESSAGES = "messages";
 const PLACE = "place";
+const CALLER = "caller";
 
 /** Something wrong with the database must never keep the app from opening. */
 function safely<T>(work: () => T): T | null {
@@ -46,10 +47,17 @@ export const readPlace = () =>
 export const savePlace = (place: Place) =>
   safely(() => Storage.setItemSync(PLACE, JSON.stringify(place)));
 
+/** What the family calls the person who last joined a call here. */
+export const readCaller = () => safely(() => Storage.getItemSync(CALLER));
+
+export const saveCaller = (name: string) =>
+  safely(() => Storage.setItemSync(CALLER, name));
+
 /** Nobody is signed in any more. The settings belong to the phone, and stay. */
 export function forgetPerson() {
   safely(() => Storage.removeItemSync(MESSAGES));
   safely(() => Storage.removeItemSync(PLACE));
+  safely(() => Storage.removeItemSync(CALLER));
 }
 
 /** Another family on this phone starts with nothing of the last one's. */

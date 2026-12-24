@@ -85,6 +85,14 @@ export async function fetchStatus(): Promise<FamilyStatus> {
   return answer.data;
 }
 
+/** Renews an expired sign-in, before a live connection that can't. */
+export async function checkSignedIn() {
+  if (SAMPLE) return;
+  const { ok, status } = await ask("GET", "/api/family/signed-in");
+  if (status === 401) throw new SignedOutError();
+  if (!ok) throw new Error(`Signed in: ${status}`);
+}
+
 /** Changes something in the family. Rejects with words to show the person. */
 export async function changeRoom(
   method: Exclude<Method, "GET">,

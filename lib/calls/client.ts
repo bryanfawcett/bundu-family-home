@@ -1,12 +1,10 @@
 import {
-  CALL_SOCKET_PATH,
   pictureSize,
   type CallRoster,
   type ClientMessage,
   type PictureSize,
   type RoomMessage,
 } from "./protocol";
-import { logger } from "@/lib/utils/logger";
 
 export type CallStatus =
   | "connecting"
@@ -28,6 +26,17 @@ export interface CallSnapshot {
 export type Joining =
   | { role: "screen" }
   | { role: "person"; name: string; media: MediaStream };
+
+/** What a browser and the phone app do differently. */
+export interface CallDevice {
+  /**
+   * Loads something, which renews an expired sign-in: a live connection can't
+   * do that for itself. When signed out, the device also shows the sign-in.
+   */
+  checkSignIn: () => Promise<"signed-in" | "signed-out" | "unreachable">;
+  openSocket: () => WebSocket;
+  onInterrupted: (error: unknown) => void;
+}
 
 const PING_MS = 10_000;
 const RETRY_MS = 2_000;
@@ -86,7 +95,10 @@ export class CallClient {
   private micOn = true;
   private cameraOn = true;
 
-  constructor(private readonly joining: Joining) {
+  constructor(
+    private readonly joining: Joining,
+    private readonly device: CallDevice,
+  ) {
     void this.start();
   }
 
@@ -124,27 +136,16 @@ export class CallClient {
     }
   }
 
-  /**
-   * Loads something first: that renews an expired sign-in, which a live
-   * connection can't do for itself.
-   */
   private async start() {
     const attempt = this.failures;
-    const response = await fetch("/api/family/signed-in", {
-      cache: "no-store",
-    }).catch(() => null);
+    const signIn = await this.device.checkSignIn().catch(() => "unreachable");
     if (this.left || attempt !== this.failures) return;
-    if (response?.status === 401) {
-      const from = encodeURIComponent(window.location.pathname);
-      window.location.replace(`/sign-in?from=${from}`);
-    } else if (response?.ok) this.connect();
-    else this.retry();
+    if (signIn === "signed-in") this.connect();
+    else if (signIn === "unreachable") this.retry();
   }
 
   private connect() {
-    const url = new URL(CALL_SOCKET_PATH, window.location.href);
-    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    const socket = new WebSocket(url);
+    const socket = this.device.openSocket();
     this.socket = socket;
     this.lastPong = Date.now();
 
@@ -164,7 +165,7 @@ export class CallClient {
       }
       this.handle(JSON.parse(data)).catch((error: unknown) => {
         if (this.socket !== socket) return;
-        logger.error("The call was interrupted", error);
+        this.device.onInterrupted(error);
         this.retry();
       });
     });

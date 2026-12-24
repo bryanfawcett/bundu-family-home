@@ -183,13 +183,15 @@ function SignedIn({
   const wide = isWide(width, height);
   const typing = useTyping();
   const [page, setPage] = useState<Page>("home");
+  const [onCall, setOnCall] = useState(false);
   const [preferences, change] = usePreferences();
 
   useEffect(() => {
     if (!preferences.keepScreenOn) return;
     void activateKeepAwakeAsync();
     return () => void deactivateKeepAwake();
-  }, [preferences.keepScreenOn]);
+    // The end of a call also lets the screen sleep, so ask again after one.
+  }, [preferences.keepScreenOn, onCall]);
 
   // Back goes to Home first, and leaves only from there.
   useEffect(() => {
@@ -225,7 +227,9 @@ function SignedIn({
   );
   const family = useFamily(onSignedOut);
   const status = useRefreshed(
-    page === "family" || page === "profile" ? fetchStatus : null,
+    page === "family" || page === "profile" || page === "call"
+      ? fetchStatus
+      : null,
     STATUS_MS,
     onError,
   );
@@ -246,7 +250,7 @@ function SignedIn({
           wide && styles.row,
         ]}
       >
-        {wide && navigation}
+        {wide && !onCall && navigation}
         <View style={styles.fill}>
           {page === "home" && (
             <HomeScreen
@@ -264,7 +268,8 @@ function SignedIn({
           <View
             style={[
               styles.fill,
-              {
+              // A call goes to the edges, and keeps clear of them by itself.
+              !onCall && {
                 paddingTop: insets.top,
                 paddingRight: insets.right,
                 paddingBottom: wide && !typing ? insets.bottom : 0,
@@ -282,7 +287,13 @@ function SignedIn({
                 clockFormat={preferences.clockFormat}
               />
             </View>
-            {page === "call" && <CallScreen />}
+            {page === "call" && (
+              <CallScreen
+                name={status.data?.name ?? ""}
+                onCall={setOnCall}
+                onSignedOut={onSignedOut}
+              />
+            )}
             {page === "themes" && (
               <ThemesScreen
                 themes={themes}
@@ -306,7 +317,7 @@ function SignedIn({
             )}
           </View>
         </View>
-        {!wide && !typing && navigation}
+        {!wide && !typing && !onCall && navigation}
       </KeyboardAvoidingView>
     </LightContext>
   );
