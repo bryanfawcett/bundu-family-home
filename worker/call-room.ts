@@ -12,6 +12,7 @@ import {
   type PictureSize,
   type RoomMessage,
 } from "@/lib/calls/protocol";
+import { logger } from "@/lib/utils/logger";
 import { Realtime, type RealtimeEnv } from "./realtime";
 
 /** Longest a call may run, so a forgotten iPad can't stay on for days. */
@@ -80,7 +81,7 @@ export class CallRoom extends DurableObject {
   webSocketMessage(ws: RoomSocket, raw: string | ArrayBuffer) {
     const turn = (this.queues.get(ws) ?? Promise.resolve()).then(() =>
       this.handle(ws, raw).catch((error: unknown) => {
-        console.error("Call failed", error);
+        logger.error("Call failed", error);
         this.refuse(ws, "unavailable");
       }),
     );

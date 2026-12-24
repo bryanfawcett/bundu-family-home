@@ -4,6 +4,8 @@
 
 ### Added
 
+- A new app icon: a homestead under a baobab at sunset. It is on both TV apps, and
+  the website now has it in browser tabs and on phone and tablet home screens.
 - A screen saver. When nobody has touched a TV for four minutes, the family home
   becomes a moving picture with the time on it, and any button brings it back. It is
   on in the TV apps and off in a browser, with a switch in settings. Android TVs that
@@ -12,6 +14,11 @@
   signing in, the time, weather, news and settings, with the Mzizi and African
   Christmas themes. Family calls, quests, the other themes, uploaded themes, share
   prices and exchange rates are not in it yet.
+- Errors on the website go to Sentry, so a fault on a family's screen is noticed
+  without anyone reporting it. Errors only: no timings, logs or recordings, and
+  names, emails, messages, codes and addresses are taken out before anything is
+  sent (`lib/monitoring`). The privacy policy says so. Nothing is sent from a build
+  that Cloudflare didn't make.
 - A guide at `/help/getting-started` for the family home itself: the TV app,
   signing in, the remote, settings and calls. The help and support pages are
   plainer, and nothing on them mentions Mukoko any more.

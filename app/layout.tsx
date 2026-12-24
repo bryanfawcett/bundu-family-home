@@ -6,6 +6,14 @@ export const metadata: Metadata = {
   title: "Bundu Family Home",
   description:
     "A private home screen for one family's TVs, phones and tablets.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: { url: "/apple-icon.png", sizes: "180x180" },
+  },
 };
 
 export default function RootLayout({
