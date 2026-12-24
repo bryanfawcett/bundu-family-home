@@ -8,11 +8,14 @@ import { NewsWidget } from "./widgets/news-widget";
 import { ExchangeRatesWidget } from "./widgets/exchange-rates-widget";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
-export function WidgetOverlay() {
+export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden p-8">
+    // Some TVs cut off the outer 5% of the picture.
+    <div
+      className={`pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden ${tvApp ? "px-16 py-9" : "p-8"}`}
+    >
       {/* Three-column layout */}
       <div className="flex min-h-0 flex-1 gap-6">
         {/* Left column: Clock/Date. The space below is the slot the

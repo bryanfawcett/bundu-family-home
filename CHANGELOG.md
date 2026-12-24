@@ -4,6 +4,11 @@
 
 ### Added
 
+- A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
+  and the arrow keys work the way they do in other TV apps.
+- Everything in settings can be reached with a TV remote.
+- Settings has a switch to keep the screen on. It is off in the TV app, so the TV
+  sleeps as usual, and on in a browser.
 - A new device signs in with a code or a QR code that you approve on your phone.
   Only members of an approved family organization in WorkOS get in, and nothing
   else in the app opens before that. Set `WORKOS_CLIENT_ID` and

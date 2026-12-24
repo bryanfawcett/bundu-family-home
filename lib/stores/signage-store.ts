@@ -20,12 +20,15 @@ interface SignageSettings {
   widgetVisibility: WidgetVisibility;
   // null until set in settings or auto-detected (GPS, then IP)
   weatherLocation: WeatherLocation | null;
+  /** null until someone chooses: on in a browser, off in the TV app. */
+  keepScreenOn: boolean | null;
 }
 
 interface SignageState extends SignageSettings {
   setClockFormat: (format: "12h" | "24h") => void;
   toggleWidget: (widget: keyof WidgetVisibility) => void;
   setWeatherLocation: (location: WeatherLocation | null) => void;
+  setKeepScreenOn: (on: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -39,6 +42,7 @@ const DEFAULT_SETTINGS: SignageSettings = {
     news: true,
   },
   weatherLocation: null,
+  keepScreenOn: null,
 };
 
 /**
@@ -70,6 +74,7 @@ export function migrateSignageSettings(persisted: unknown): SignageSettings {
     weatherLocation: persistableLocation(
       (old.weatherLocation as WeatherLocation | null | undefined) ?? null,
     ),
+    keepScreenOn: DEFAULT_SETTINGS.keepScreenOn,
   };
 }
 
@@ -87,6 +92,7 @@ export const useSignageStore = create<SignageState>()(
           },
         })),
       setWeatherLocation: (location) => set({ weatherLocation: location }),
+      setKeepScreenOn: (on) => set({ keepScreenOn: on }),
       resetSettings: () => set({ ...DEFAULT_SETTINGS }),
     }),
     {
@@ -99,6 +105,7 @@ export const useSignageStore = create<SignageState>()(
         widgetVisibility: state.widgetVisibility,
         // Never persist a fallback: it would stick and hide the real location.
         weatherLocation: persistableLocation(state.weatherLocation),
+        keepScreenOn: state.keepScreenOn,
       }),
     },
   ),

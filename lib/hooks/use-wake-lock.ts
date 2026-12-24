@@ -6,7 +6,8 @@ function subscribe(callback: () => void) {
   return () => {};
 }
 
-export function useWakeLock() {
+/** Asks the browser to keep the screen on for as long as `enabled` is true. */
+export function useWakeLock(enabled: boolean) {
   const isSupported =
     typeof navigator !== "undefined" && "wakeLock" in navigator;
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -19,7 +20,7 @@ export function useWakeLock() {
   );
 
   useEffect(() => {
-    if (!isSupported) return;
+    if (!isSupported || !enabled) return;
 
     async function acquire() {
       try {
@@ -47,7 +48,7 @@ export function useWakeLock() {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       wakeLockRef.current?.release();
     };
-  }, [isSupported]);
+  }, [isSupported, enabled]);
 
   return { isSupported, isActive };
 }

@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     ".cloudflare/**",
     // The Cloudflare rebuild (mukoko-home#30) has its own checks in edge/.
     "edge/**",
+    // The Google TV app has its own checks in tv/.
+    "tv/**",
   ]),
 ]);
 
