@@ -16,6 +16,14 @@ export const PROBLEMS = {
       "Ask the person who set up your family to add you, or sign in with another account.",
     action: "Use another account",
   },
+  // WorkOS sends "Create one" on its sign-in page here: it is the sign-up
+  // address of this app's application there. It may open inside the phone app.
+  invite_only: {
+    title: "This family home is private",
+    detail:
+      "You can't join by yourself. Ask a parent in the family to add your email address, then sign in with it. In the phone or tablet app, close this page first.",
+    action: "Sign in",
+  },
   unavailable: {
     title: "Sign-in isn't available right now",
     detail: "Check that you are online, then try again.",

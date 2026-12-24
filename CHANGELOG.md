@@ -4,6 +4,8 @@
 
 ### Added
 
+- Nobody can create an account from the family's sign-in page. "Create one" there now
+  leads to a page that says the family is private and to ask a parent.
 - The chat works like the ones people know: your own messages on the right, everyone
   else's on the left, grouped by person and by day, with a button back to the newest.
   Its header has the family's name, how many are in and the call button. A bar says who
