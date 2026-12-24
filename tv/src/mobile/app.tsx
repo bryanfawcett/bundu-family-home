@@ -139,6 +139,7 @@ function SignedIn({
     if (page === "home") return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       if (people) setPeople(false);
+      else if (part === "name") open("profile");
       else if (page !== "settings") open("home");
       else if (part === "display" || part === "weather") open("settings");
       else open("profile");
@@ -174,8 +175,10 @@ function SignedIn({
   // Settings belong to the profile, which is where the bar shows them.
   const isOwn = page === "profile" || page === "settings";
   const barPage = isOwn ? "profile" : page;
+  // A new one asks again.
+  const [loadStatus, setLoadStatus] = useState(() => () => fetchStatus());
   const status = useRefreshed(
-    page === "family" || isOwn || page === "call" ? fetchStatus : null,
+    page === "family" || isOwn || page === "call" ? loadStatus : null,
     STATUS_MS,
     onError,
   );
@@ -287,10 +290,12 @@ function SignedIn({
             )}
             {page === "profile" && (
               <ProfileScreen
-                tab={part === "family" ? "family" : "you"}
+                part={part === "family" || part === "name" ? part : "you"}
                 person={{ status, room: family.room }}
                 place={place.name}
+                change={family.change}
                 onOpen={open}
+                onNamed={() => setLoadStatus(() => () => fetchStatus())}
               />
             )}
             {page === "settings" && (

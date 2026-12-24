@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { MAX_NAME_LENGTH } from "../../../lib/family/names";
 import {
   BookOpen,
   CloudSun,
@@ -7,11 +9,12 @@ import {
   ShieldCheck,
   User,
 } from "../icons";
-import type { Open, ProfileTab } from "./navigation";
+import type { Open, ProfilePart, ProfileTab } from "./navigation";
 import { Columns, OwnPage, Section, type PersonProps } from "./own-page";
-import { SettingsLinkRow } from "./parts";
+import { Button, Card, Input, Problem, SettingsLinkRow, Words } from "./parts";
 import { useOpenSite } from "./site-page";
-import { WhoIsIn } from "./status-cards";
+import { WhoIsIn, whoIs } from "./status-cards";
+import { useChange, type Change } from "./use-family";
 
 /** The website's Profile (components/profile/profile-page.tsx), in the same words. */
 
@@ -36,8 +39,8 @@ function You({
         <SettingsLinkRow
           icon={User}
           label="Your name"
-          value={person.status.data?.name}
-          onPress={() => openSite({ title: "Your name", path: "/profile" })}
+          value={whoIs(person).name}
+          onPress={() => onOpen("profile", "name")}
         />
         <SettingsLinkRow
           icon={CloudSun}
@@ -62,6 +65,44 @@ function You({
         />
       </Section>
     </Columns>
+  );
+}
+
+/** One name for the family and for every Mukoko app. */
+function NameForm({
+  current,
+  change,
+  onSaved,
+}: {
+  current?: string;
+  change: Change;
+  onSaved: () => void;
+}) {
+  const { busy, problem, run } = useChange(change);
+  /** Null until they type, so the name they have now can still arrive. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const name = typed ?? current ?? "";
+  const disabled = busy || !name.trim();
+  const save = async () => {
+    if (!disabled && (await run("PUT", "name", { name }))) onSaved();
+  };
+  return (
+    <Card>
+      <Words>Your family and your other Mukoko apps use this name.</Words>
+      <Input
+        accessibilityLabel="Your name"
+        autoComplete="name"
+        returnKeyType="done"
+        maxLength={MAX_NAME_LENGTH}
+        value={name}
+        onChangeText={setTyped}
+        onSubmitEditing={() => void save()}
+      />
+      <Problem>{problem}</Problem>
+      <Button disabled={disabled} onPress={() => void save()}>
+        {busy ? "Saving..." : "Save"}
+      </Button>
+    </Card>
   );
 }
 
@@ -94,27 +135,42 @@ function MyFamily({ person, onOpen }: { person: PersonProps; onOpen: Open }) {
 }
 
 export function ProfileScreen({
-  tab,
+  part,
   person,
   place,
+  change,
   onOpen,
+  onNamed,
 }: {
-  tab: ProfileTab;
+  part: ProfilePart;
   person: PersonProps;
   /** Where the weather is for. */
   place: string;
+  change: Change;
   onOpen: Open;
+  /** They have another name now. */
+  onNamed: () => void;
 }) {
   return (
     <OwnPage
       view="profile"
       person={person}
       tabs={TABS}
-      tab={tab}
+      tab={part === "family" ? "family" : "you"}
+      section={part === "name" ? "Your name" : undefined}
       onTab={(next) => onOpen("profile", next)}
       onSwitch={() => onOpen("settings")}
     >
-      {tab === "you" ? (
+      {part === "name" ? (
+        <NameForm
+          current={whoIs(person).name}
+          change={change}
+          onSaved={() => {
+            onNamed();
+            onOpen("profile");
+          }}
+        />
+      ) : part === "you" ? (
         <You person={person} place={place} onOpen={onOpen} />
       ) : (
         <MyFamily person={person} onOpen={onOpen} />

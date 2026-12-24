@@ -38,10 +38,11 @@ import { useOpenSite } from "./site-page";
 export type PageId =
   "home" | "family" | "call" | "themes" | "profile" | "settings" | "search";
 export type ProfileTab = "you" | "family";
+export type ProfilePart = ProfileTab | "name";
 export type SettingsTab = "general" | "privacy" | "security";
 export type SettingsPart = SettingsTab | "display" | "weather";
 /** Opens a page, on a part of it when it has some. Without one it is the first. */
-export type Part = "people" | ProfileTab | SettingsPart;
+export type Part = "people" | ProfilePart | SettingsPart;
 export type Open = (page: PageId, part?: Part) => void;
 
 interface Item {
