@@ -1,8 +1,10 @@
+import { Platform } from "react-native";
+import { openBrowserAsync } from "expo-web-browser";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status";
 import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
-import { SAMPLE } from "../apple/sample";
+import { SAMPLE, sampleSignOut } from "../apple/sample";
 import { HOME_ORIGIN } from "../home";
 import * as sample from "./sample";
 
@@ -46,6 +48,17 @@ export async function finishSignIn(
   });
   if (!ok || !answer) throw new Error(`Sign-in: ${status}`);
   return answer;
+}
+
+/** Signs this phone out. */
+export async function endSession() {
+  if (SAMPLE) return sampleSignOut();
+  const { ok, status, answer } = await ask("POST", "/api/auth/sign-out");
+  if (!ok) throw new Error(`Sign-out: ${status}`);
+  // Android signs in in the person's own browser, which would still know them.
+  if (Platform.OS === "android" && answer?.next) {
+    await openBrowserAsync(answer.next).catch(() => {});
+  }
 }
 
 /** Rejects with words to show the person. */

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   Alert,
   FlatList,
@@ -143,9 +143,22 @@ function Message({
   );
 }
 
-function Composer({ kind, change }: { kind: MessageKind; change: Change }) {
+/** What someone is writing, kept while they look at something else. */
+interface Draft {
+  text: string;
+  setText: Dispatch<SetStateAction<string>>;
+}
+
+function Composer({
+  kind,
+  change,
+  draft: { text, setText },
+}: {
+  kind: MessageKind;
+  change: Change;
+  draft: Draft;
+}) {
   const colours = useColours();
-  const [text, setText] = useState("");
   const { busy, problem, run } = useChange(change);
   const { label, send } = WRITE[kind];
   const { fontScale } = useWindowDimensions();
@@ -153,7 +166,10 @@ function Composer({ kind, change }: { kind: MessageKind; change: Change }) {
   const submit = async () => {
     if (!text.trim() || busy) return;
     // What they wrote stays in the box when it fails, ready to send again.
-    if (await run("POST", "messages", { kind, text })) setText("");
+    if (await run("POST", "messages", { kind, text })) {
+      // They may have started on the next one.
+      setText((now) => (now === text ? "" : now));
+    }
   };
 
   return (
@@ -192,11 +208,13 @@ function Conversation({
   kind,
   clockFormat,
   family,
+  draft,
 }: {
   room: FamilyRoomView;
   kind: MessageKind;
   clockFormat: ClockFormat;
   family: Family;
+  draft: Draft;
 }) {
   const colours = useColours();
   const now = useNow();
@@ -237,7 +255,7 @@ function Conversation({
         />
       )}
       {room.me.canWrite ? (
-        <Composer kind={kind} change={family.change} />
+        <Composer kind={kind} change={family.change} draft={draft} />
       ) : (
         <View
           style={[
@@ -412,6 +430,12 @@ export function FamilyScreen({
 }) {
   const colours = useColours();
   const [chosen, setTab] = useState<Tab>("chat");
+  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState("");
+  const drafts: Record<MessageKind, Draft> = {
+    chat: { text: message, setText: setMessage },
+    notice: { text: notice, setText: setNotice },
+  };
   const { room, problem, change } = family;
 
   const tabs: { id: Tab; name: string }[] = [
@@ -424,8 +448,6 @@ export function FamilyScreen({
     { id: "people" as const, name: "People" },
   ];
   const tab = tabs.some(({ id }) => id === chosen) ? chosen : "chat";
-  // Nothing of the family's to show, and a reason why.
-  const stuck = problem !== null && !room?.me.joined;
 
   const conversation = (kind: MessageKind) =>
     room && (
@@ -435,6 +457,7 @@ export function FamilyScreen({
         kind={kind}
         clockFormat={clockFormat}
         family={family}
+        draft={drafts[kind]}
       />
     );
 
@@ -463,7 +486,7 @@ export function FamilyScreen({
           </View>
         )}
       </View>
-      {room && problem !== null && !stuck && (
+      {room?.me.joined && problem !== null && (
         <View
           accessibilityLiveRegion="polite"
           style={[styles.stale, { backgroundColor: colours.open }]}
@@ -474,18 +497,19 @@ export function FamilyScreen({
           </Words>
         </View>
       )}
-      {!room && !stuck ? (
+      {!room && problem === null ? (
         <Words style={styles.notice}>Getting your family&apos;s messages</Words>
       ) : !room?.me.joined || tab === "people" ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.form}
         >
-          {stuck ? (
+          {!room?.me.joined && problem !== null && (
             <Words accessibilityLiveRegion="polite">{problem}</Words>
-          ) : room?.me.isWaiting ? (
+          )}
+          {!room ? null : room.me.isWaiting ? (
             <WaitingForParent isParent={status.data?.isParent === true} />
-          ) : !room?.me.joined ? (
+          ) : !room.me.joined ? (
             <JoinForm change={change} />
           ) : (
             room.me.isGuardian && <Writing room={room} change={change} />

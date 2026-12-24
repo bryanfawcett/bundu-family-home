@@ -39,7 +39,8 @@ async function signIn(): Promise<"signed_in" | Problem | null> {
   const result = await WebBrowser.openAuthSessionAsync(
     `${HOME_ORIGIN}/api/auth/login?${query}`,
     APP_SIGNED_IN_URL,
-    // Nothing is left in the browser for the next person on a shared tablet.
+    // Nothing is left in the browser for the next person on a shared iPad.
+    // Android has no such choice, so there signing out clears it (./api).
     { preferEphemeralSession: true },
   );
   if (result.type !== "success") return null;

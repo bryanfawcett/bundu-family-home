@@ -18,11 +18,17 @@ function reply(body: { status: AppSignInStatus; familyId?: string }) {
  *
  * Finishes a sign-in that the phone and tablet app started. The tokens go into
  * HTTP-only cookies, which the phone keeps for the app as a browser would.
+ *
+ * Only JSON counts: a browser never lets another website send that here, so no
+ * page can sign its visitors in as somebody else.
  */
 export const POST = withApiHandler(async (request) => {
   const config = getAuthConfig();
   if (!config) throw new AuthUnavailableError("Sign-in isn't set up");
 
+  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+    return reply({ status: "expired" });
+  }
   const body: unknown = await request.json().catch(() => null);
   const { code, codeVerifier } = (body ?? {}) as Record<string, unknown>;
   if (typeof code !== "string" || !code || !isAppSecret(codeVerifier)) {

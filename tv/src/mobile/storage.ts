@@ -1,14 +1,16 @@
 import Storage from "expo-sqlite/kv-store";
 import type { FamilyRoomView } from "../../../lib/family/messages";
+import type { Place } from "../apple/preferences";
 
 /**
  * A small database on the phone or tablet, as the browser's IndexedDB is for
- * the website: the settings, and the last messages, so that they open quickly
- * and without a connection.
+ * the website: the settings, the last messages and the last place, so that the
+ * family home opens without a connection.
  */
 const FAMILY = "family";
 const PREFERENCES = "preferences";
 const MESSAGES = "messages";
+const PLACE = "place";
 
 /** Something wrong with the database must never keep the app from opening. */
 function safely<T>(work: () => T): T | null {
@@ -36,8 +38,19 @@ export const readMessages = () =>
 export const saveMessages = (room: FamilyRoomView) =>
   safely(() => Storage.setItemSync(MESSAGES, JSON.stringify(room)));
 
-export const forgetMessages = () =>
+export const readPlace = () =>
+  safely(
+    () => JSON.parse(Storage.getItemSync(PLACE) ?? "null") as Place | null,
+  );
+
+export const savePlace = (place: Place) =>
+  safely(() => Storage.setItemSync(PLACE, JSON.stringify(place)));
+
+/** Nobody is signed in any more. The settings belong to the phone, and stay. */
+export function forgetPerson() {
   safely(() => Storage.removeItemSync(MESSAGES));
+  safely(() => Storage.removeItemSync(PLACE));
+}
 
 /** Another family on this phone starts with nothing of the last one's. */
 export function rememberFamily(familyId: string) {

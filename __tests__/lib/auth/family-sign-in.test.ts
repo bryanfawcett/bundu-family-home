@@ -510,10 +510,11 @@ describe("signing the phone and tablet app in", () => {
   const STATE = `app.${"s".repeat(43)}`;
   const CHALLENGE = createHash("sha256").update(VERIFIER).digest("base64url");
 
-  const finish = (body: unknown) =>
+  const finish = (body: unknown, type = "application/json") =>
     finishInApp(
       new NextRequest("https://home.example/api/auth/app", {
         method: "POST",
+        headers: { "Content-Type": type },
         body: JSON.stringify(body),
       }),
     );
@@ -592,6 +593,14 @@ describe("signing the phone and tablet app in", () => {
       expect(await response.json()).toEqual({ status: "expired" });
       expect(response.headers.get("set-cookie")).toBeNull();
     }
+  });
+
+  it("ignores a form that another website sends", async () => {
+    codes["code-1"] = { challenge: CHALLENGE, organizationId: FAMILY_A };
+    const body = { code: "code-1", codeVerifier: VERIFIER };
+    const response = await finish(body, "text/plain");
+    expect(await response.json()).toEqual({ status: "expired" });
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 
   it("refuses an account in no approved family", async () => {

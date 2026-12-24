@@ -90,8 +90,8 @@ function Panel({
   );
 }
 
-function invitation(room: FamilyRoomView | null) {
-  if (!room) return "Getting your family's messages";
+function invitation(room: FamilyRoomView | null, problem: string | null) {
+  if (!room) return problem ?? "Getting your family's messages";
   if (!room.me.joined) return "Tap to join your family's chat.";
   return "No messages yet. Tap to say hello!";
 }
@@ -102,6 +102,7 @@ export function HomeScreen({
   preferences,
   look,
   room,
+  problem,
   place,
   weather,
   headlines,
@@ -111,6 +112,8 @@ export function HomeScreen({
   preferences: Preferences;
   look: ThemeLook;
   room: FamilyRoomView | null;
+  /** Why the family can't be reached. */
+  problem: string | null;
   place: Place;
   weather: { data: Weather | null; failed: boolean };
   headlines: Headline[];
@@ -153,7 +156,7 @@ export function HomeScreen({
   const campfire = preferences.messages && (
     <Panel look={look} title="Family campfire" onPress={onOpenFamily}>
       {messages.length === 0 && (
-        <Text style={styles.text}>{invitation(room)}</Text>
+        <Text style={styles.text}>{invitation(room, problem)}</Text>
       )}
       {messages.map((message) => (
         <View key={message.id} style={styles.message}>
@@ -230,7 +233,12 @@ export function HomeScreen({
         contentContainerStyle={[
           styles.page,
           wide && styles.widePage,
-          { paddingTop: insets.top + 24, paddingRight: insets.right + 20 },
+          {
+            paddingTop: insets.top + 24,
+            paddingRight: insets.right + 20,
+            // On a tablet, the navigation is there already.
+            paddingLeft: wide ? 28 : insets.left + 20,
+          },
         ]}
       >
         {wide ? (
@@ -265,8 +273,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   scenery: { overflow: "hidden", backgroundColor: colors.background },
   painting: { position: "absolute", width: 1920, height: 1080 },
-  page: { gap: 20, paddingLeft: 20, paddingBottom: 24 },
-  widePage: { flexDirection: "row", gap: 24, paddingLeft: 28 },
+  page: { gap: 20, paddingBottom: 24 },
+  widePage: { flexDirection: "row", gap: 24 },
   wideColumn: { flex: 1, gap: 24 },
   time: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   hours: {

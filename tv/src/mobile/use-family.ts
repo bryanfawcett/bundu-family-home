@@ -10,7 +10,7 @@ import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
 import { HOME_ORIGIN } from "../home";
 import { changeRoom, fetchRoom } from "./api";
-import { forgetMessages, readMessages, saveMessages } from "./storage";
+import { readMessages, saveMessages } from "./storage";
 
 const LIVE_URL = HOME_ORIGIN.replace(/^http/, "ws") + LIVE_PATH;
 /** Catches anything a live connection missed without noticing. */
@@ -55,10 +55,8 @@ export function useFamily(onSignedOut: () => void): Family {
       if (chat === CHAT_PAGE && !SAMPLE) saveMessages(next);
     } catch (error) {
       if (turn !== asked.current) return;
-      if (error instanceof SignedOutError) {
-        forgetMessages();
-        onSignedOut();
-      } else setProblem((error as Error).message);
+      if (error instanceof SignedOutError) onSignedOut();
+      else setProblem((error as Error).message);
     }
   }, [onSignedOut]);
 

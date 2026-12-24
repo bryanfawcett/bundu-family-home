@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
@@ -25,7 +25,6 @@ import {
   fetchNews,
   fetchPlace,
   fetchWeather,
-  signOut,
   SignedOutError,
 } from "../apple/api";
 import { LightContext } from "../apple/light";
@@ -36,7 +35,7 @@ import { themeLook } from "../apple/theme-look";
 import { useFamilyThemes } from "../apple/use-family-themes";
 import { useNow } from "../apple/use-now";
 import { useRefreshed } from "../apple/use-refreshed";
-import { fetchStatus } from "./api";
+import { endSession, fetchStatus } from "./api";
 import { CallScreen } from "./call-screen";
 import { FamilyScreen } from "./family-screen";
 import { HomeScreen } from "./home-screen";
@@ -44,7 +43,7 @@ import { ColoursProvider, DarkColours, useColours } from "./look";
 import { Button, PageTitle, Words } from "./parts";
 import { ProfileScreen } from "./profile-screen";
 import { SignInScreen } from "./sign-in-screen";
-import { forgetMessages } from "./storage";
+import { forgetPerson, readPlace, savePlace } from "./storage";
 import { ThemesScreen } from "./themes-screen";
 import { useFamily } from "./use-family";
 import { usePreferences } from "./use-preferences";
@@ -255,6 +254,7 @@ function SignedIn({
               preferences={preferences}
               look={look}
               room={family.room}
+              problem={family.problem}
               place={place}
               weather={weather}
               headlines={news.data ?? []}
@@ -299,8 +299,7 @@ function SignedIn({
                 place={place}
                 onChange={change}
                 onSignOut={async () => {
-                  await signOut();
-                  forgetMessages();
+                  await endSession();
                   onSignedOut();
                 }}
               />
@@ -321,19 +320,29 @@ function Session() {
   const colours = useColours();
   const [session, setSession] = useState<Session>({ status: "checking" });
 
-  const check = useCallback(async () => {
-    try {
-      setSession({ status: "signed-in", here: await fetchPlace() });
-    } catch (error) {
-      setSession({
-        status: error instanceof SignedOutError ? "signed-out" : "unreachable",
-      });
-    }
+  const checks = useRef(0);
+
+  const handleSignedOut = useCallback(() => {
+    forgetPerson();
+    setSession({ status: "signed-out" });
   }, []);
-  const handleSignedOut = useCallback(
-    () => setSession({ status: "signed-out" }),
-    [],
-  );
+  const check = useCallback(async () => {
+    checks.current += 1;
+    const turn = checks.current;
+    try {
+      const here = await fetchPlace();
+      savePlace(here);
+      if (turn === checks.current) setSession({ status: "signed-in", here });
+    } catch (error) {
+      // A later check knows better.
+      if (turn !== checks.current) return;
+      if (error instanceof SignedOutError) return handleSignedOut();
+      const here = readPlace();
+      setSession(
+        here ? { status: "signed-in", here } : { status: "unreachable" },
+      );
+    }
+  }, [handleSignedOut]);
 
   useEffect(() => {
     if (session.status === "checking") void check();
