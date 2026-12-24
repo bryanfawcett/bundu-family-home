@@ -7,6 +7,7 @@ import {
 import { forgetLocalCopy, readLocalCopy, saveLocalCopy } from "./local-copy";
 import { CHAT_PAGE, LIVE_PATH, type FamilyRoomView } from "./messages";
 
+const CANNOT_LOAD = "Can't load your family's messages. Trying again soon.";
 const ROOM = ["family-room"];
 /** Catches anything a live connection missed without noticing. */
 const BACKSTOP_MS = 60_000;
@@ -23,7 +24,12 @@ async function loadRoom(chatLimit: number): Promise<FamilyRoomView> {
       `/sign-in?from=${encodeURIComponent(window.location.pathname)}`,
     );
   }
-  if (!response.ok) throw new Error(`Messages: ${response.status}`);
+  if (!response.ok) {
+    const { error } = await response.json().catch(() => ({}));
+    // These two come with words for the person; anything else is a fault.
+    const explained = response.status === 403 || response.status === 503;
+    throw new Error((explained && error) || CANNOT_LOAD);
+  }
   const { data }: { data: FamilyRoomView } = await response.json();
   if (chatLimit === CHAT_PAGE) void saveLocalCopy(data);
   return data;

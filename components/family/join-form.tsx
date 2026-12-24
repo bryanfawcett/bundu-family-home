@@ -27,7 +27,7 @@ export function JoinForm() {
   return (
     <form
       onSubmit={submit}
-      className="mx-auto w-full max-w-lg space-y-6 overflow-y-auto p-6 text-lg leading-normal"
+      className="mx-auto w-full max-w-lg space-y-6 p-6 text-lg leading-normal"
     >
       <h2 className="text-2xl">What does your family call you?</h2>
       <div>

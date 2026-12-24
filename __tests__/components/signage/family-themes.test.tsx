@@ -107,7 +107,9 @@ describe("the themes page", () => {
   it("asks before it removes a theme, and leaves the screen on Mzizi", async () => {
     act(() => useSignageStore.getState().setTheme("family:rain-id"));
     open(<ThemeManager />);
-    const row = (await screen.findByText("Rainy day")).closest("li")!;
+    const row = (
+      await screen.findByRole("heading", { name: "Rainy day" })
+    ).closest("li")!;
     fireEvent.click(within(row).getByRole("button", { name: /^Remove/ }));
     expect(request).not.toHaveBeenCalledWith("DELETE", expect.anything());
     fireEvent.click(within(row).getByRole("button", { name: "Remove it" }));
