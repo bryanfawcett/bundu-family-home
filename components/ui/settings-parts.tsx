@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@/components/ui/icons";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { BUTTON, INPUT, RING } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
@@ -130,7 +130,7 @@ export function ActionRow({
   destructive,
   ...target
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   label: string;
   destructive?: boolean;
 } & (

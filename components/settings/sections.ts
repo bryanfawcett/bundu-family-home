@@ -1,12 +1,12 @@
 import {
-  CircleUser,
+  User,
   CloudSun,
   Info,
-  KeyRound,
+  Key,
   Monitor,
   Palette,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import type {
   PageSection,
   SectionGroup,
@@ -36,7 +36,7 @@ const MORE: PageSection<SettingsSection> = {
 };
 const SIGN_IN: PageSection<SignInSection>[] = [
   { id: "two-step", label: "Two-step sign-in", icon: ShieldCheck },
-  { id: "passkeys", label: "Passkeys", icon: KeyRound },
+  { id: "passkeys", label: "Passkeys", icon: Key },
 ];
 
 /** The whole room shares the account on a TV, so it can only sign out there. */
@@ -44,7 +44,7 @@ export const TV_GROUPS: SectionGroup<AnySection>[] = [
   {
     sections: [
       ...SCREEN,
-      { id: "account", label: "Account", icon: CircleUser },
+      { id: "account", label: "Account", icon: User },
       MORE,
     ],
   },

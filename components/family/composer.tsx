@@ -7,7 +7,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { ArrowUp, X } from "lucide-react";
+import { ArrowUp, X } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import {
   MAX_TEXT_LENGTH,

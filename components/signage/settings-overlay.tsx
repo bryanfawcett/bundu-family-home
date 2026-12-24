@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Smartphone,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { SignedInAs, SignOutRow } from "@/components/settings/account-parts";
 import {
   browserGroups,

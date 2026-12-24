@@ -1,7 +1,7 @@
 "use client";
 
 import { isToday } from "date-fns";
-import { Flame, Pin, SquarePen, Video } from "lucide-react";
+import { Flame, Pin, Edit, Video } from "@/components/ui/icons";
 import { Reactions } from "@/components/family/reactions";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { useOnCall } from "@/lib/calls/use-on-call";
@@ -254,7 +254,7 @@ function WebCampfire({ room }: { room: FamilyRoomView }) {
           href={MESSAGES_PATH}
           className={`${LINK} border border-white/60 font-normal`}
         >
-          <SquarePen className="size-5" aria-hidden="true" />
+          <Edit className="size-5" aria-hidden="true" />
           {!room.me.joined
             ? "Join your family"
             : room.me.canWrite

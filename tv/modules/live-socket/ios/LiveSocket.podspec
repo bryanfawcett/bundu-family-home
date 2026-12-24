@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'A live connection that uses TLS 1.3'
   s.license        = 'Apache-2.0'
-  s.author         = 'Bundu Family Home'
+  s.author         = 'Bundu Family'
   s.homepage       = 'https://home.bundu.family'
   s.platforms      = { :ios => '16.4', :tvos => '16.4' }
   s.swift_version  = '5.9'

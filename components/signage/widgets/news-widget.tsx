@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Newspaper, Clock } from "lucide-react";
+import { Newspaper, Clock } from "@/components/ui/icons";
 import {
   format,
   formatDistanceToNow,
