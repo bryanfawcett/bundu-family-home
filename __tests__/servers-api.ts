@@ -30,6 +30,8 @@ export const positions = new Map<
   string,
   Record<"home" | "work", { lat: number; lon: number } | null> | "broken"
 >();
+/** What each person saved, exactly as this app sent it. */
+export const savedAddresses = new Map<string, Record<string, object | null>>();
 export const accounts = new Map<string, string>();
 const families = new Map<string, string>();
 let count = 0;
@@ -50,6 +52,7 @@ export function resetServersApi() {
     accounts,
     sharedNames,
     positions,
+    savedAddresses,
   ];
   for (const all of kept) all.clear();
   conflicts = 0;
@@ -100,6 +103,26 @@ export async function serversApi(request: Request): Promise<Response> {
   if (pathname === "/v1/identity/person/me/address-positions") {
     const data = positions.get(person) ?? { home: null, work: null };
     return data === "broken" ? answer(503) : answer(200, { data });
+  }
+  if (pathname.startsWith("/v1/identity/person/me/addresses")) {
+    const saved = savedAddresses.get(person) ?? {};
+    if (method === "GET") {
+      return answer(200, {
+        data: {
+          home: null,
+          work: null,
+          ...saved,
+          can_save: person !== "child",
+        },
+      });
+    }
+    if (person === "child") return answer(403, {});
+    const kind = pathname.split("/").at(-1) ?? "";
+    savedAddresses.set(person, {
+      ...saved,
+      [kind]: method === "PUT" ? body : null,
+    });
+    return answer(200, { data: {} });
   }
   if (circleId === "family" && method === "PUT") {
     const session = sessions.get(token);

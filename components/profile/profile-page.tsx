@@ -12,6 +12,7 @@ import {
   BookOpen,
   CloudSun,
   Grid,
+  House,
   MessageCircle,
   Palette,
   ShieldCheck,
@@ -24,19 +25,28 @@ import {
 import { BUNDU_APPS } from "@/lib/bundu-apps";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { useFamilyStatus } from "@/lib/family/status";
+import { useAddresses } from "@/lib/family/use-addresses";
 import { goToPart, useAddressPart } from "@/lib/hooks/use-address-part";
 import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { INSTALL_PATH } from "@/lib/install/links";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { OwnPage } from "./own-pages";
 import { useAccountSecurity } from "./sign-in-settings";
+import { Addresses } from "./addresses";
 import { SignInOnly } from "./sign-in-only";
 
 const TABS = [
   { id: "you", label: "You" },
   { id: "family", label: "My family" },
 ] as const;
-const PARTS = ["you", "family", "apps", "two-step", "passkeys"] as const;
+const PARTS = [
+  "you",
+  "family",
+  "addresses",
+  "apps",
+  "two-step",
+  "passkeys",
+] as const;
 
 export function ProfilePage() {
   const part = useAddressPart(PARTS);
@@ -66,10 +76,19 @@ export function ProfilePage() {
               description: "The same sign-in works in all of them.",
               onBack: () => goToPart("you"),
             }
-          : undefined
+          : part === "addresses"
+            ? {
+                id: "addresses",
+                title: "Home and work",
+                description: "Only you can see these. Your family can't.",
+                onBack: () => goToPart("you"),
+              }
+            : undefined
       }
     >
-      {apps ? (
+      {part === "addresses" ? (
+        <Addresses />
+      ) : apps ? (
         <div className="overflow-hidden rounded-[14px] border border-border bg-card">
           <AppList apps={BUNDU_APPS} currentApp="bundu-family" />
         </div>
@@ -85,9 +104,28 @@ export function ProfilePage() {
 function You({ isParent }: { isParent: boolean }) {
   const place = useSignageStore((s) => s.weatherLocation);
   const { data: security } = useAccountSecurity();
+  const { data: addresses } = useAddresses();
   return (
     <>
       <SettingsSection title="Your details">
+        {/* A child has none. */}
+        {addresses?.canSave && (
+          <SettingsLinkRow
+            icon={House}
+            label="Home and work address"
+            value={
+              addresses.home
+                ? addresses.work
+                  ? "Both saved"
+                  : "Home saved"
+                : addresses.work
+                  ? "Work saved"
+                  : "Not set"
+            }
+            section="addresses"
+            href={`${PROFILE_PATH}#addresses`}
+          />
+        )}
         <SettingsLinkRow
           icon={CloudSun}
           label="Place for the weather"

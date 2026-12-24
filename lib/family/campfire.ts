@@ -70,7 +70,8 @@ interface Circle {
 const inUtc = (time: string) =>
   /(Z|[+-]\d\d:\d\d)$/.test(time) ? time : `${time}Z`;
 
-async function callApi<T>(
+/** Asks the servers API as this person, from this app. */
+export async function callApi<T>(
   accessToken: string,
   method: string,
   path: string,
