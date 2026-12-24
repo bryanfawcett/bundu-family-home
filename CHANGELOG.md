@@ -216,6 +216,9 @@
 
 ### Removed
 
+- The share price history that nothing used: its two databases, `/api/prices`,
+  `/api/cron/prices` and `CRON_SECRET`, with the guides for the old portfolio app. The
+  stocks page is unchanged. Also three unused building blocks for screens.
 - The Mukoko marketing page, and the portfolio, account settings, device setup and
   device pairing pages, which only said that they were being rebuilt. `/` opens the
   display.

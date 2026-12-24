@@ -1,6 +1,6 @@
 /**
- * Open without a family sign-in: signing in itself, the pages a visitor or an
- * app store reviewer needs, and the jobs that check CRON_SECRET on their own.
+ * Open without a family sign-in: signing in itself, and the pages a visitor or
+ * an app store reviewer needs.
  */
 const PUBLIC_PATHS = [
   "/sign-in",
@@ -8,8 +8,6 @@ const PUBLIC_PATHS = [
   "/support",
   "/help",
   "/api/auth",
-  "/api/cron",
-  "/api/prices/fetch",
   "/api/health",
   // Browsers fetch what an installed app needs without the sign-in cookies.
   "/manifest.webmanifest",
