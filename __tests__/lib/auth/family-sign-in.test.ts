@@ -475,10 +475,13 @@ describe("signing a phone, tablet or computer in", () => {
       expect(landing(second)).toBe("/sign-in?signed_in=1&from=%2Ffamily");
     });
 
-    it("doesn't offer an iPhone something only Android can install", async () => {
-      const response = await signInWith({ "user-agent": "iPhone" });
-      expect(landing(response)).toBe("/sign-in?signed_in=1&from=%2Ffamily");
-      expect(response.cookies.get("app_offered")).toBeUndefined();
+    it("offers it again when there is a link for Apple devices too", async () => {
+      process.env.TESTFLIGHT_URL = "https://apple.example/test";
+      const again = await signInWith({}, { app_offered: "1" });
+      expect(landing(again)).toContain("%2Finstall");
+      const { name, value } = again.cookies.get("app_offered")!;
+      delete process.env.TESTFLIGHT_URL;
+      expect([name, value]).toEqual(["app_offered", "2"]);
     });
   });
 

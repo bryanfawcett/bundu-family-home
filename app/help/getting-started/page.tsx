@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import {
   AndroidSteps,
   InstallProblems,
+  IphoneSteps,
   TvSteps,
 } from "@/components/install/install-steps";
 import { INSTALL_PATH } from "@/lib/install/links";
@@ -88,21 +89,25 @@ export default function GettingStartedGuide() {
         </p>
       </Section>
 
-      <Section title="Put it on your phone or tablet">
+      <Section title="Put it on your phone, tablet and TV">
         <p>
-          Phones and tablets have an app of their own, for Android, iPhone and
-          iPad. It is still being tested, so only people who were invited can
-          install it. The{" "}
+          Any phone works with any TV. The app is still being tested, so only
+          people who were invited can install it. The{" "}
           <Link href={INSTALL_PATH} className={LINK}>
             install page
           </Link>{" "}
-          has the link and a QR code, once you are signed in. You also find it
-          under Profile, at <strong>Install on another device</strong>.
+          has the link, a QR code and the steps for your phone and your TV, once
+          you are signed in. You also find it under Profile, at{" "}
+          <strong>Install on another device</strong>.
         </p>
         <h3 className="text-xl">On an Android phone or tablet</h3>
         <AndroidSteps />
+        <h3 className="text-xl">On an iPhone or iPad</h3>
+        <IphoneSteps />
         <h3 className="text-xl">On a Google TV</h3>
         <TvSteps />
+        <h3 className="text-xl">On an Apple TV</h3>
+        <p>The link for Apple TV is coming. The install page will show it.</p>
         <h3 className="text-xl">If it doesn&apos;t work</h3>
         <InstallProblems />
         <p>

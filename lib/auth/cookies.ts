@@ -49,8 +49,8 @@ export function setElevatedCookie(
 }
 
 /** Remembers that this browser has been offered the app. */
-export function setOfferedCookie(response: NextResponse) {
-  response.cookies.set(OFFERED_COOKIE, "1", {
+export function setOfferedCookie(response: NextResponse, offer: string) {
+  response.cookies.set(OFFERED_COOKIE, offer, {
     ...base,
     path: LOGIN_PATH,
     maxAge: SESSION_MAX_AGE,
