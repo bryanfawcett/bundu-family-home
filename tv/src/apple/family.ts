@@ -11,7 +11,8 @@ export interface FamilyMessage {
 }
 
 export interface FamilyRoom {
-  me: { joined: boolean };
+  /** Waiting: a parent has yet to let them in. */
+  me: { joined: boolean; isWaiting: boolean };
   chat: FamilyMessage[];
   notices: FamilyMessage[];
   /** Everyone who has joined. */
@@ -19,7 +20,7 @@ export interface FamilyRoom {
 }
 
 /** More than fit. */
-const MESSAGES_SHOWN = 12;
+export const MESSAGES_SHOWN = 12;
 /** More faces than this would touch each other. */
 const SEATS = 10;
 
@@ -41,6 +42,16 @@ export function messageNote(
   const half = sent.getHours() < 12 ? " AM" : " PM";
   const time = `${DAYS[sent.getDay()]} ${timeText(sent, format)}${format === "12h" ? half : ""}`;
   return kind === "notice" ? `on the board, ${time}` : time;
+}
+
+/** What to do when there is nothing to read. */
+export function invitation({ joined, isWaiting }: FamilyRoom["me"]): string {
+  if (isWaiting) {
+    return "Ask a parent to let you in on their phone. Then the messages show here.";
+  }
+  return joined
+    ? "No one has said anything yet. Open home.bundu.family/family on a phone or tablet to start."
+    : "Open home.bundu.family/family on a phone or tablet to join your family here.";
 }
 
 /** Each person's initial, and their place around the fire from 0 to 1. */

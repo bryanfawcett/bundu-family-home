@@ -2,7 +2,13 @@ import { StyleSheet, Text, View } from "react-native";
 import Flame from "lucide-react-native/icons/flame";
 import { colors } from "../colors";
 import type { ClockFormat } from "./clock";
-import { latestMessages, messageNote, seats, type FamilyRoom } from "./family";
+import {
+  invitation,
+  latestMessages,
+  messageNote,
+  seats,
+  type FamilyRoom,
+} from "./family";
 
 const CIRCLE = { width: 420, height: 224 };
 const SEAT = 64;
@@ -64,11 +70,7 @@ export function CampfirePanel({
           ))}
         </View>
       ) : (
-        <Text style={styles.empty}>
-          {room.me.joined
-            ? "No one has said anything yet. Open home.bundu.family/family on a phone or tablet to start."
-            : "Open home.bundu.family/family on a phone or tablet to join your family here."}
-        </Text>
+        <Text style={styles.empty}>{invitation(room.me)}</Text>
       )}
     </View>
   );

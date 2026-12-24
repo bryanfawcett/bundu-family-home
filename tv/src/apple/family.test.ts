@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { latestMessages, messageNote, seats } from "./family.ts";
+import { invitation, latestMessages, messageNote, seats } from "./family.ts";
 
 const message = (id: string, dateCreated: string, kind = "chat" as const) => ({
   id,
@@ -12,7 +12,7 @@ const message = (id: string, dateCreated: string, kind = "chat" as const) => ({
 
 test("puts the chat and the board together, newest first", () => {
   const room = {
-    me: { joined: true },
+    me: { joined: true, isWaiting: false },
     circle: [],
     chat: [
       message("old", "2026-12-24T08:00:00Z"),
@@ -46,4 +46,10 @@ test("seats the family around the fire, up to ten", () => {
   assert.equal(seats(people)[0].initial, "É");
   const [first, second] = seats(people.slice(0, 2));
   assert.ok(first.y < 0.5 && second.y > 0.5);
+});
+
+test("tells each person what to do when there is nothing to read", () => {
+  assert.match(invitation({ joined: false, isWaiting: false }), /to join/);
+  assert.match(invitation({ joined: false, isWaiting: true }), /Ask a parent/);
+  assert.match(invitation({ joined: true, isWaiting: false }), /to start/);
 });

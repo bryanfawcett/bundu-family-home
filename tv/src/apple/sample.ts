@@ -66,7 +66,7 @@ const said = (
 
 /** More than fits, with one message long enough to be cut. */
 export const sampleRoom: FamilyRoom = {
-  me: { joined: true },
+  me: { joined: true, isWaiting: false },
   chat: [
     said(1, "Tariro", "This sample message is too old to fit on the TV"),
     said(2, "Nomsa", "Good morning everyone"),

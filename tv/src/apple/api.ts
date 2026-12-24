@@ -1,5 +1,5 @@
 import { HOME_ORIGIN } from "../home";
-import type { FamilyRoom } from "./family";
+import { MESSAGES_SHOWN, type FamilyRoom } from "./family";
 import { isPlace, type Place } from "./preferences";
 import * as sample from "./sample";
 
@@ -81,7 +81,7 @@ export async function fetchNews(): Promise<Headline[]> {
 /** The family's chat and message board, as this TV's person may see them. */
 export async function fetchFamilyRoom(): Promise<FamilyRoom> {
   if (sample.SAMPLE) return sample.sampleRoom;
-  return (await home("/api/family/messages")).data;
+  return (await home(`/api/family/messages?chat=${MESSAGES_SHOWN}`)).data;
 }
 
 export interface Weather {
