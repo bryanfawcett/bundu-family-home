@@ -4,12 +4,14 @@
 
 ### Added
 
+- Family calls inside the phone and tablet app, with the same call as the website. The
+  app asks for the camera and microphone the first time. The TV apps never ask.
 - Every pull request also checks the TV, phone and tablet apps on their own, the way
   their release does.
 - An app for Android phones and tablets, iPhone and iPad, in the same project and
   store listings as the TV apps. It has the family home, chat, board, people, themes
-  and settings on its own screens, in the same sections as the website. Calls and
-  two-step sign-in open in the browser.
+  and settings on its own screens, in the same sections as the website. Two-step
+  sign-in opens in the browser.
 - Phones have Mzizi's standard navigation at the bottom of every signed-in page: Home,
   Family, Call, Themes and Profile. Family and the family call also lead home on
   tablets and computers, and so does every guide. TVs are unchanged.

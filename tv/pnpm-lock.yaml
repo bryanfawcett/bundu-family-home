@@ -56,12 +56,18 @@ importers:
       react-native:
         specifier: npm:react-native-tvos@0.88-stable
         version: react-native-tvos@0.88.2-0(@babel/core@7.29.21)(@types/react@19.3.4)(react-native-tvos@0.88.2-0)(react@19.3.0)
+      react-native-incall-manager:
+        specifier: 4.3.0
+        version: 4.3.0(react-native-tvos@0.88.2-0)
       react-native-safe-area-context:
         specifier: ~5.11.1
         version: 5.11.1(react-native-tvos@0.88.2-0)(react@19.3.0)
       react-native-svg:
         specifier: 15.16.0
         version: 15.16.0(react-native-tvos@0.88.2-0)(react@19.3.0)
+      react-native-webrtc:
+        specifier: 155.0.2
+        version: 155.0.2(react-native-tvos@0.88.2-0)
       react-native-webview:
         specifier: 14.0.1
         version: 14.0.1(react-native-tvos@0.88.2-0)(react@19.3.0)
@@ -1335,6 +1341,15 @@ packages:
       supports-color:
         optional: true
 
+  debug@4.3.4:
+    resolution: {integrity: sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==}
+    engines: {node: '>=6.0'}
+    peerDependencies:
+      supports-color: '*'
+    peerDependenciesMeta:
+      supports-color:
+        optional: true
+
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
     engines: {node: '>=6.0'}
@@ -2034,6 +2049,9 @@ packages:
   ms@2.0.0:
     resolution: {integrity: sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==}
 
+  ms@2.1.2:
+    resolution: {integrity: sha512-sGkPx+VjMtmA6MX27oA4FBFELFCZZ4S4XqeGOXCv68tT+jb3vk/RyaKWP0PTKyWtmLSM0b+adUTEvbs1PEaH2w==}
+
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
@@ -2214,6 +2232,11 @@ packages:
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
 
+  react-native-incall-manager@4.3.0:
+    resolution: {integrity: sha512-T9TayjZH0n8kVX0KMaVCRethCJWgWC83xL8elVUV54Ue0BpFh5B8YvQUsn8p0Kxoh5zYz+MCOD9/6RrFpC+IRg==}
+    peerDependencies:
+      react-native: '>=0.40.0'
+
   react-native-safe-area-context@5.11.1:
     resolution: {integrity: sha512-yCltXXwhwp42vMqfhAsH5BWgAysbLNgwfn3PDwNpOn/CgwfM+eMWgScZIbHbMzJYNLi5bKJEOIUEG4RwKNiECA==}
     peerDependencies:
@@ -2236,6 +2259,11 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  react-native-webrtc@155.0.2:
+    resolution: {integrity: sha512-r7Y7vbW2axizKxHGd7jVlUoaNRIgVp6JJtM/xeuOKrV2iZX/7T7ixDOZrGfhaThb0VgrfFPs7TxdMdX0j1z3dA==}
+    peerDependencies:
+      react-native: '>=0.60.0'
 
   react-native-webview@14.0.1:
     resolution: {integrity: sha512-lBUuvFk459Mo+5vUNqwzGvn+I8rDJE6zvOulG2hWWudeEOJfWTsQwOfuYnRu+27djUIXrESFfC+EQE3PGu+FWA==}
@@ -4124,6 +4152,10 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
+  debug@4.3.4:
+    dependencies:
+      ms: 2.1.2
+
   debug@4.4.3:
     dependencies:
       ms: 2.1.3
@@ -4995,6 +5027,8 @@ snapshots:
 
   ms@2.0.0: {}
 
+  ms@2.1.2: {}
+
   ms@2.1.3: {}
 
   multitars@1.0.6: {}
@@ -5166,6 +5200,10 @@ snapshots:
 
   react-is@18.3.1: {}
 
+  react-native-incall-manager@4.3.0(react-native-tvos@0.88.2-0):
+    dependencies:
+      react-native: react-native-tvos@0.88.2-0(@babel/core@7.29.21)(@types/react@19.3.4)(react-native-tvos@0.88.2-0)(react@19.3.0)
+
   react-native-safe-area-context@5.11.1(react-native-tvos@0.88.2-0)(react@19.3.0):
     dependencies:
       react: 19.3.0
@@ -5220,6 +5258,14 @@ snapshots:
       - react-native
       - supports-color
       - utf-8-validate
+
+  react-native-webrtc@155.0.2(react-native-tvos@0.88.2-0):
+    dependencies:
+      base64-js: 1.5.1
+      debug: 4.3.4
+      react-native: react-native-tvos@0.88.2-0(@babel/core@7.29.21)(@types/react@19.3.4)(react-native-tvos@0.88.2-0)(react@19.3.0)
+    transitivePeerDependencies:
+      - supports-color
 
   react-native-webview@14.0.1(react-native-tvos@0.88.2-0)(react@19.3.0):
     dependencies:

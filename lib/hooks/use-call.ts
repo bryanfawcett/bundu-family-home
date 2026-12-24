@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { browser } from "@/lib/calls/browser";
 import { CallClient, EMPTY_CALL, type Joining } from "@/lib/calls/client";
 
 const noSubscription = () => () => {};
@@ -10,7 +11,7 @@ export function useCall(joining: Joining | null) {
 
   useEffect(() => {
     if (!joining) return;
-    const next = new CallClient(joining);
+    const next = new CallClient(joining, browser);
     // The connection can only be opened in the browser, after rendering.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- see above
     setClient(next);

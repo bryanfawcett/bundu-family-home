@@ -3,6 +3,8 @@
 //
 // Android has one build for TVs, phones and tablets. Apple needs two, so the
 // profiles in eas.json that end in "-mobile" set MOBILE_APP for iPhone and iPad.
+const { withAndroidManifest } = require("expo/config-plugins");
+
 const isMobileOnly = process.env.MOBILE_APP === "1";
 const TV = "@react-native-tvos/config-tv";
 const FONTS = "expo-font";
@@ -27,6 +29,36 @@ function forEveryScreen(plugin) {
   return plugin;
 }
 
+const CAMERA =
+  "Your family sees you while you are on a family call, and only then.";
+const MICROPHONE =
+  "Your family hears you while you are on a family call, and only then.";
+
+/**
+ * TVs have no camera or microphone. Google Play would hide
+ * the app from them, because asking for a permission implies needing the part.
+ */
+const withOptionalHardware = (config) =>
+  withAndroidManifest(config, (result) => {
+    const { manifest } = result.modResults;
+    const features = (manifest["uses-feature"] ??= []);
+    for (const part of [
+      "camera",
+      "camera.any",
+      "camera.autofocus",
+      "camera.front",
+      "microphone",
+    ]) {
+      features.push({
+        $: {
+          "android:name": `android.hardware.${part}`,
+          "android:required": "false",
+        },
+      });
+    }
+    return result;
+  });
+
 module.exports = ({ config }) => ({
   ...config,
   version: process.env.TV_APP_VERSION || config.version,
@@ -38,15 +70,31 @@ module.exports = ({ config }) => ({
     ...(isMobileOnly && {
       supportsTablet: true,
       userInterfaceStyle: "automatic",
+      infoPlist: {
+        NSCameraUsageDescription: CAMERA,
+        NSMicrophoneUsageDescription: MICROPHONE,
+      },
     }),
   },
   android: {
     ...config.android,
+    permissions: [
+      "android.permission.CAMERA",
+      "android.permission.RECORD_AUDIO",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.ACCESS_NETWORK_STATE",
+      // The call's sound library holds the phone awake, and crashes without it.
+      "android.permission.WAKE_LOCK",
+    ],
     userInterfaceStyle: "automatic",
     adaptiveIcon: {
       foregroundImage: "./assets/android/icon-front.png",
       backgroundImage: "./assets/android/icon-back.png",
     },
   },
-  plugins: [...config.plugins.map(forEveryScreen), "expo-sqlite"],
+  plugins: [
+    ...config.plugins.map(forEveryScreen),
+    "expo-sqlite",
+    withOptionalHardware,
+  ],
 });

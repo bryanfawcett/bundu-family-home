@@ -35,7 +35,8 @@ export default function FamilyCallsGuide() {
       <Section title="Join a call">
         <ol className={STEPS}>
           <li>
-            On a phone or tablet, open <strong>home.bundu.family/calls</strong>.
+            In the phone or tablet app, press <strong>Call</strong>. Without the
+            app, open <strong>home.bundu.family/calls</strong> in the browser.
             If it asks, press <strong>Sign in on this device</strong>, sign in,
             then come back to the page.
           </li>
@@ -49,6 +50,11 @@ export default function FamilyCallsGuide() {
           </li>
           <li>Stand the phone or tablet up in front of you.</li>
         </ol>
+        <p>
+          If you said no to the camera or microphone in the app, open the
+          device&apos;s settings, find Bundu Family Home, and turn them on
+          there.
+        </p>
       </Section>
 
       <Section title="Show it on the TV">
@@ -67,6 +73,10 @@ export default function FamilyCallsGuide() {
         <p>
           Two devices on the call in the same room can hear each other. Share
           one device, press Mute on the other, or use headphones.
+        </p>
+        <p>
+          In the app, headphones need a cable for now. With Bluetooth
+          headphones, the sound comes from the phone or tablet itself.
         </p>
       </Section>
 

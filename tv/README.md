@@ -4,8 +4,9 @@ One Expo project for TVs, phones and tablets, with one store listing on each sto
 
 - **Phones and tablets.** `src/mobile/` draws its own screens for Android, iPhone and
   iPad: home, family, themes and profile. Wide screens get two columns. It shares
-  the themes, the weather and the clock with Apple TV (`src/apple/`). Calls and the
-  two-step sign-in still open in the browser.
+  the themes, the weather and the clock with Apple TV (`src/apple/`). Calls use
+  the website's own call code (`../lib/calls/client.ts`) with the phone's camera and
+  microphone. The two-step sign-in still opens in the browser.
 - **Google TV and Android TV.** It shows `home.bundu.family` and nothing else, so what
   the family sees changes with the website, not with an app update.
 - **Apple TV.** Apple TV has no web view, so this app draws its own screens and gets
@@ -87,3 +88,6 @@ Android. Add `-mobile` for iPhone and iPad.
   It doesn't change Google TV, which always shows the website.
   The workflow `.eas/workflows/tour-apple-tv.yml` uses the newest one with the remote
   alone, and saves a picture of every screen.
+- To try a family call on Android, build `sample` and run the workflow
+  `.eas/workflows/call-on-android.yml`. It joins a made-up call on an emulator, and
+  keeps pictures and the phone's log.
