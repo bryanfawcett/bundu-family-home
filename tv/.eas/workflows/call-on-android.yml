@@ -1,0 +1,36 @@
+name: Take pictures of a call on Android
+
+# Joins a made-up family call with the newest `sample` build on an Android
+# phone emulator, and keeps pictures and the phone's log. Run it by hand, after
+# building that profile. Expo's hosted simulators can't do this: their tools
+# close Android's microphone question before it can be answered.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  call:
+    name: Join and leave a call
+    runs_on: linux-medium-nested-virtualization
+    image: latest
+    steps:
+      - uses: eas/checkout
+      - name: Get the newest sample build
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          mkdir -p /tmp/pictures
+          npx --yes pnpm@9.15.4 install --frozen-lockfile
+          npx --yes eas-cli@latest build:list --platform android --build-profile sample \
+            --status finished --limit 1 --json --non-interactive > /tmp/builds.json
+          url=$(node -p 'JSON.parse(require("fs").readFileSync("/tmp/builds.json"))[0].artifacts.applicationArchiveUrl')
+          curl -fsSL "$url" -o /tmp/app.apk
+      - uses: eas/start_android_emulator
+      - name: Join and leave a call
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          ./scripts/call-on-android.sh /tmp/app.apk /tmp/pictures
+      - uses: eas/upload_artifact
+        if: ${{ always() }}
+        with:
+          type: other
+          name: android-call-pictures
+          path: /tmp/pictures/*
