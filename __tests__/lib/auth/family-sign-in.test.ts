@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { POST as poll } from "@/app/api/auth/device/poll/route";
 import { POST as start } from "@/app/api/auth/device/route";
 import { POST as signOut } from "@/app/api/auth/sign-out/route";
+import { getAuthConfig } from "@/lib/auth/workos";
 import { proxy } from "@/proxy";
 
 const CLIENT = "client_family_app";
@@ -183,6 +184,15 @@ describe("getting past the front door", () => {
     const accessToken = await token(FAMILY_B);
     process.env.FAMILY_ORGANIZATION_IDS = FAMILY_A;
     expect(isLetIn(await visit(accessToken))).toBe(false);
+  });
+
+  it("lets a family in with or without its servers API record", async () => {
+    process.env.FAMILY_ORGANIZATION_IDS = `${FAMILY_A}:record-a, ${FAMILY_B}`;
+    expect(isLetIn(await visit(await token(FAMILY_A)))).toBe(true);
+    expect(isLetIn(await visit(await token(FAMILY_B)))).toBe(true);
+    expect(getAuthConfig()?.circleIds).toEqual(
+      new Map([[FAMILY_A, "record-a"]]),
+    );
   });
 
   it.each(["WORKOS_CLIENT_ID", "FAMILY_ORGANIZATION_IDS"])(

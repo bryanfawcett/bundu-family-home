@@ -19,26 +19,37 @@ and share prices for a few minutes.
 
 ## Settings
 
-Both are secrets on the Worker (Settings, Variables and Secrets). A deploy fails
-until they are set, and the app stays closed without them.
+All three are secrets on the Worker (Settings, Variables and Secrets). A deploy
+fails until they are set. The app stays closed without the first two.
 
-| Name                      | What it is                                                       |
-| ------------------------- | ---------------------------------------------------------------- |
-| `WORKOS_CLIENT_ID`        | The app's client ID in WorkOS                                    |
-| `FAMILY_ORGANIZATION_IDS` | WorkOS organizations of the families let in, separated by commas |
+| Name                      | What it is                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `WORKOS_CLIENT_ID`        | The app's client ID in WorkOS                                                                                   |
+| `FAMILY_ORGANIZATION_IDS` | The families let in, separated by commas, each as `org_...:<circle id>`: its WorkOS organization and its circle |
+| `SERVERS_API_KEY`         | This app's own key for the servers API                                                                          |
+
+A family listed without a circle can use the display but has no chat or board.
 
 `.env.example` lists the optional ones. To add one, declare it under `env` in
 `cloudflare.config.ts` as well as setting it: a Worker sees only what is declared.
 
 ## Family messages
 
-Each family's chat and message board live in their own Durable Object
-(`FamilyRoom`), named after the family's WorkOS organization. The first deploy
-creates it, and nothing has to be set. Cloudflare can restore a room to any point
-in the last 30 days.
+A family is a private, invite-only circle in Mukoko. The chat is that circle's
+campfire, and the message board is what people post to the circle. The app reads
+and writes both through the servers API, over the `SERVERS_API` service binding,
+with its own key and the person's own sign-in. The API has to accept this app's
+sign-ins, and the key needs the scopes `circles-read`, `circles-write` and
+`campfire`.
 
-Someone is treated as a parent when their role in the WorkOS organization is
-`guardian`. A role change applies the next time their sign-in renews.
+Who is in the family comes from the circle, not from WorkOS, so a new person needs
+an invitation to both. They see nothing until they open `/family`, say what the
+family calls them and accept. The circle's owner, admins and moderators are the
+parents.
+
+Each family also has a Durable Object (`FamilyRoom`), named after its WorkOS
+organization. It tells the family's screens when something changed, and keeps the
+name each person chose and whose writing is turned off. It keeps no messages.
 
 ## Scheduled price updates
 

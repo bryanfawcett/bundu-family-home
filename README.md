@@ -33,8 +33,10 @@ be left running, unattended, on a wall.
 
 **Family messages** (`/family`) is a live chat and a message board. People write
 on a phone or tablet, where the page installs to the home screen; the TV shows
-the messages. Each family has its own room (`worker/family-room.ts`), and a
-parent can remove any message or turn writing off for someone.
+the messages. A family is a private circle in Mukoko, and the chat is its campfire,
+reached through the servers API (`lib/family/campfire.ts`).
+`worker/family-room.ts` tells each family's screens when something changed. A parent can remove any message or turn writing
+off for someone.
 
 **Signing in** comes first. A new device shows a code and a QR code; you approve
 it on your phone and the device opens. Accounts live in WorkOS, and each family

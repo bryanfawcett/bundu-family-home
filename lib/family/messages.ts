@@ -5,7 +5,7 @@
 export type MessageKind = "chat" | "notice";
 
 export interface FamilyMessage {
-  id: number;
+  id: string;
   kind: MessageKind;
   text: string;
   /** RFC 3339, in UTC. */
@@ -17,7 +17,8 @@ export interface FamilyMessage {
 export interface FamilyRoomView {
   me: {
     id: string;
-    name: string | null;
+    /** False until they accept their invitation and say what to call them. */
+    joined: boolean;
     isGuardian: boolean;
     canWrite: boolean;
   };
@@ -26,7 +27,7 @@ export interface FamilyRoomView {
   hasEarlierChat: boolean;
   /** Newest first. */
   notices: FamilyMessage[];
-  /** Everyone who has given a name. Only a guardian is told. */
+  /** Everyone who has joined. Only a parent is told. */
   members: FamilyMember[];
 }
 
@@ -34,12 +35,6 @@ export interface FamilyMember {
   id: string;
   name: string;
   canWrite: boolean;
-}
-
-/** The person asking, always taken from their verified sign-in. */
-export interface Member {
-  id: string;
-  isGuardian: boolean;
 }
 
 export const MAX_TEXT_LENGTH = 2000;

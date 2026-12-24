@@ -12,19 +12,17 @@ import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 const USER_MANAGEMENT = "https://api.workos.com/user_management";
 const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const TIMEOUT_MS = 10_000;
-/** The WorkOS role of a family's parents. Everyone else is a plain member. */
-const GUARDIAN_ROLE = "guardian";
 
 export interface AuthConfig {
   clientId: string;
   familyIds: string[];
+  /** Each family's circle in the servers API, by WorkOS organization. */
+  circleIds: Map<string, string>;
 }
 
 export interface FamilySession {
   userId: string;
   organizationId: string;
-  /** A parent, who may also remove what others wrote. */
-  isGuardian: boolean;
 }
 
 export interface Tokens {
@@ -58,11 +56,21 @@ export class AuthUnavailableError extends Error {
 /** Null until both variables are set, and then nobody can sign in. */
 export function getAuthConfig(): AuthConfig | null {
   const clientId = process.env.WORKOS_CLIENT_ID?.trim();
-  const familyIds = (process.env.FAMILY_ORGANIZATION_IDS ?? "")
+  // Each entry is `organization` or `organization:circle`.
+  const families = (process.env.FAMILY_ORGANIZATION_IDS ?? "")
     .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
-  return clientId && familyIds.length > 0 ? { clientId, familyIds } : null;
+    .map((entry) => entry.split(":").map((id) => id.trim()))
+    .filter(([familyId]) => familyId);
+  if (!clientId || families.length === 0) return null;
+  return {
+    clientId,
+    familyIds: families.map(([familyId]) => familyId),
+    circleIds: new Map(
+      families.flatMap(([familyId, circleId]) =>
+        circleId ? [[familyId, circleId] as const] : [],
+      ),
+    ),
+  };
 }
 
 async function request(
@@ -164,12 +172,7 @@ export async function verifyAccessToken(
     ) {
       return null;
     }
-    const roles = Array.isArray(payload.roles) ? payload.roles : [];
-    return {
-      userId: payload.sub,
-      organizationId,
-      isGuardian: [payload.role, ...roles].includes(GUARDIAN_ROLE),
-    };
+    return { userId: payload.sub, organizationId };
   } catch (error) {
     if (TOKEN_ERRORS.some((TokenError) => error instanceof TokenError)) {
       return null;

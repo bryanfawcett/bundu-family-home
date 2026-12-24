@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { MAX_NAME_LENGTH } from "@/lib/family/messages";
 
-/** Asked once, before someone can write. It also says how to stay safe. */
-export function NameForm() {
+/** Asked once, before someone joins. It also says how to stay safe. */
+export function JoinForm() {
   const act = useFamilyAction();
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -17,7 +17,7 @@ export function NameForm() {
     setSaving(true);
     setProblem("");
     try {
-      await act("PUT", "me", { name });
+      await act("POST", "join", { name });
     } catch (error) {
       setProblem((error as Error).message);
       setSaving(false);

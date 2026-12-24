@@ -26,8 +26,8 @@ export function MessageItem({
 
   const remove = () => {
     if (!window.confirm("Remove this for everyone?")) return;
-    act("DELETE", `messages?id=${message.id}`).catch((error: Error) =>
-      setProblem(error.message),
+    act("DELETE", `messages?kind=${message.kind}&id=${message.id}`).catch(
+      (error: Error) => setProblem(error.message),
     );
   };
 

@@ -14,8 +14,8 @@ import {
 } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
+import { JoinForm } from "./join-form";
 import { MessageItem } from "./message-item";
-import { NameForm } from "./name-form";
 import { TvMessages } from "./tv-messages";
 import { WhoCanWrite } from "./who-can-write";
 
@@ -101,7 +101,7 @@ export function FamilyMessages() {
             Sign out
           </Button>
         </div>
-        {room?.me.name && (
+        {room?.me.joined && (
           <nav
             aria-label="Family"
             className="mx-auto mt-2 flex max-w-2xl gap-2.5"
@@ -135,8 +135,8 @@ export function FamilyMessages() {
               ? "Can't load your family's messages. Trying again soon."
               : "Getting your family's messages"}
           </p>
-        ) : room.me.name === null ? (
-          <NameForm />
+        ) : !room.me.joined ? (
+          <JoinForm />
         ) : tab === "people" ? (
           <WhoCanWrite room={room} />
         ) : (

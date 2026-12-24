@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { serversApi } from "./servers-api";
 
 /**
  * Stands in for Cloudflare's runtime: every room gets its own real SQLite
@@ -6,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
  */
 class Sql {
   private database = new DatabaseSync(":memory:");
-  exec(query: string, ...values: (string | number | null)[]) {
+  exec(query: string, ...values: (string | number)[]) {
     if (values.length === 0 && query.includes("CREATE")) {
       this.database.exec(query);
       return { toArray: () => [] };
@@ -28,6 +29,7 @@ export const resetRooms = () => {
 };
 
 export const env = {
+  SERVERS_API: { fetch: serversApi },
   FAMILY_ROOM: {
     getByName(name: string) {
       if (!rooms.has(name)) {
@@ -40,7 +42,7 @@ export const env = {
         };
         rooms.set(name, new FamilyRoom(ctx, {}));
       }
-      return rooms.get(name);
+      return rooms.get(name) as { announce(): void };
     },
   },
 };

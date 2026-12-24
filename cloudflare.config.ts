@@ -16,7 +16,7 @@ export default defineConfig({
     },
     observability: { enabled: true },
     exports: {
-      // One per family: its chat and message board.
+      // One per family: tells its screens when something changed.
       FamilyRoom: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
@@ -25,12 +25,16 @@ export default defineConfig({
         worker: "bundu-family-home",
         exportName: "FamilyRoom",
       }),
+      // Mukoko's servers API, which keeps the messages, over a private route.
+      SERVERS_API: bindings.worker({ worker: "nyuchi-servers-api-edge" }),
       // Created on the first deploy.
       VINEXT_KV_CACHE: bindings.kv(),
       // Set in Cloudflare, not here: which families may sign in is nobody
       // else's business. Without both, the app stays closed.
       WORKOS_CLIENT_ID: bindings.secret(),
       FAMILY_ORGANIZATION_IDS: bindings.secret(),
+      // This app's own key for the servers API.
+      SERVERS_API_KEY: bindings.secret(),
     },
   }),
 });

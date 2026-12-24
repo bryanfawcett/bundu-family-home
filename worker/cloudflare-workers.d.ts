@@ -15,8 +15,8 @@ declare module "cloudflare:workers" {
   export interface SqlStorage {
     exec<Row>(
       query: string,
-      ...values: (string | number | null)[]
-    ): { toArray(): Row[]; readonly rowsWritten: number };
+      ...values: (string | number)[]
+    ): { toArray(): Row[] };
   }
 
   export interface DurableObjectState {
@@ -38,5 +38,6 @@ declare module "cloudflare:workers" {
 
   export const env: {
     FAMILY_ROOM: { getByName(name: string): Stub<FamilyRoom> };
+    SERVERS_API: { fetch(request: Request): Promise<Response> };
   };
 }

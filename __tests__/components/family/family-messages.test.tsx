@@ -20,7 +20,7 @@ let room: FamilyRoomView;
 let sent: { method: string; url: string; body: unknown }[];
 let writeStatus: number;
 
-const chatMessage = (id: number, text: string, author: string) => ({
+const chatMessage = (id: string, text: string, author: string) => ({
   id,
   kind: "chat" as const,
   text,
@@ -33,8 +33,8 @@ beforeEach(() => {
   sent = [];
   writeStatus = 201;
   room = {
-    me: { id: "Tari", name: "Tari", isGuardian: false, canWrite: true },
-    chat: [chatMessage(1, "see https://example.com", "Mum")],
+    me: { id: "Tari", joined: true, isGuardian: false, canWrite: true },
+    chat: [chatMessage("1", "see https://example.com", "Mum")],
     hasEarlierChat: false,
     notices: [],
     members: [],
@@ -85,13 +85,13 @@ it("keeps what someone wrote when it can't be sent", async () => {
 it("shows a new message as soon as the family's room says so", async () => {
   open();
   await screen.findByText(/example.com/);
-  room = { ...room, chat: [...room.chat, chatMessage(2, "I'm here", "Mum")] };
+  room = { ...room, chat: [...room.chat, chatMessage("2", "I'm here", "Mum")] };
   Socket.last.onmessage?.();
   expect(await screen.findByText("I'm here")).toBeVisible();
 });
 
 it("never makes a link, and offers a child only their own Remove", async () => {
-  room.chat.push(chatMessage(2, "mine", "Tari"));
+  room.chat.push(chatMessage("2", "mine", "Tari"));
   open();
   await screen.findByText("mine");
   expect(screen.queryByRole("link")).toBeNull();
@@ -99,15 +99,21 @@ it("never makes a link, and offers a child only their own Remove", async () => {
   expect(screen.queryByRole("button", { name: "People" })).toBeNull();
 });
 
-it("explains how to stay safe before the first message", async () => {
-  room.me.name = null;
+it("explains how to stay safe before someone joins", async () => {
+  room.me.joined = false;
   open();
   expect(await screen.findByText("Before you write")).toBeVisible();
   expect(screen.queryByLabelText("Write a message")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Your name"), {
+    target: { value: "Tari" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /let me in/ }));
+  await waitFor(() => expect(sent[0]?.url).toBe("/api/family/join"));
+  expect(sent[0].body).toEqual({ name: "Tari" });
 });
 
 it("lets a parent turn writing off for a child", async () => {
-  room.me = { id: "Mum", name: "Mum", isGuardian: true, canWrite: true };
+  room.me = { id: "Mum", joined: true, isGuardian: true, canWrite: true };
   room.members = [{ id: "Tari", name: "Tari", canWrite: true }];
   open();
   fireEvent.click(await screen.findByRole("button", { name: "People" }));

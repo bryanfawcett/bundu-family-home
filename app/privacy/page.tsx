@@ -73,7 +73,8 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Your family&apos;s messages.</strong> The name you choose,
               what you write in the chat or on the message board, and when you
-              wrote it. We use them only to show them to your family. The last
+              wrote it. Messages are kept in Mukoko&apos;s database, which we
+              also run. We use them only to show them to your family. The last
               messages are also copied onto each phone, tablet or TV that shows
               them, so that they open quickly.
             </li>
@@ -104,7 +105,12 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Cloudflare</strong> hosts the app, carries its traffic and
-              stores your family&apos;s messages for us.
+              passes your family&apos;s messages between your screens. It also
+              stores the name each person chose.
+            </li>
+            <li>
+              <strong>MongoDB</strong> hosts the Mukoko database where your
+              family&apos;s messages are kept.
             </li>
             <li>
               <strong>Mukoko Weather</strong>, which we also run, receives the
@@ -129,8 +135,8 @@ export default function PrivacyPolicyPage() {
             Everything travels over an encrypted connection. Only people who
             have been added to a family can sign in to it, and one family never
             sees another&apos;s. Everyone in the family can read its messages,
-            and the TV shows them to anyone in the room. Each family&apos;s
-            messages are stored apart from every other family&apos;s.
+            and the TV shows them to anyone in the room. The few people who look
+            after Mukoko&apos;s database could also read them there.
           </p>
         </Section>
 
@@ -143,9 +149,12 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               Messages stay until someone removes them. You can remove your own
-              at any time, and a parent can remove anyone&apos;s. That deletes
-              them for the whole family. Copies kept for recovery are gone
-              within 30 days. Signing out removes the copy on that device.
+              at any time, and a parent can remove anyone&apos;s. They disappear
+              for the whole family at once. The words of a chat message are
+              deleted. A notice taken off the board stays in the database, where
+              no family can see it, until you ask us to delete it. Backups can
+              hold both a while longer. Signing out removes the copy on that
+              device.
             </li>
             <li>
               We keep your account for as long as you belong to a family here.

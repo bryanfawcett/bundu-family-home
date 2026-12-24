@@ -74,7 +74,13 @@ export function TvMessages({
             className="h-[24vmin] w-[24vmin] shrink-0 rounded-xl bg-white"
           />
         </header>
-        {room && (
+        {room && !room.me.joined && (
+          <p role="status">
+            Your phone will ask you to join your family first. Then the messages
+            show here.
+          </p>
+        )}
+        {room?.me.joined && (
           <div className="flex flex-col gap-[4vmin] landscape:flex-row">
             <List
               title="Board"

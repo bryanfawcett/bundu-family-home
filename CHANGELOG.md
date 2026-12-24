@@ -8,8 +8,13 @@
   once. People write on a phone or tablet, where the page can be added to the home
   screen, and the TV shows the messages with a code to scan. Links are never
   clickable.
-- Parents can remove any message and turn writing off for someone. Before anyone
-  writes for the first time, the app explains how to stay safe.
+- Parents can remove any message and turn writing off for someone. Someone invited
+  to a family sees its messages once they accept, and the app explains how to stay
+  safe first.
+- A family is a private circle in Mukoko, its chat is that circle's campfire and its
+  board is what people post to the circle, through the servers API. This needs
+  `SERVERS_API_KEY`, and each family's circle in `FAMILY_ORGANIZATION_IDS` as
+  `org_...:<circle id>`.
 - The display shows the newest notice and the last chat messages. Settings can
   hide them.
 - Phones and tablets keep a copy of the last messages, which signing out removes.
