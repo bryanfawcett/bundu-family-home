@@ -85,7 +85,8 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Faults.</strong> When something in the app breaks, a
               report goes to Sentry, a service for finding faults. It says what
-              broke, when, and where in our code. We take out names, email
+              broke, when, and where in our code, and from the TV apps also the
+              model of the TV and its software version. We take out names, email
               addresses, messages and sign-in codes first, and Sentry is set not
               to keep your internet address or the area it belongs to. Nothing
               on the screen is recorded. Reports are kept in the European Union

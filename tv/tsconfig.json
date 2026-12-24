@@ -3,7 +3,9 @@
   "compilerOptions": {
     "strict": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": ["node"],
+    // For the error filter shared with the site, which has its own version.
+    "paths": { "@sentry/core": ["./node_modules/@sentry/core"] }
   },
   "include": ["index.ts", "src"]
 }

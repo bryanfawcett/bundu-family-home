@@ -5,6 +5,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
 import { START_URL, isHome, keepsCrashing, readMessage } from "./home";
 import { colors } from "./colors";
+import { report } from "./monitoring";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -68,8 +69,10 @@ export default function App() {
     const now = Date.now();
     const again = keepsCrashing(lastCrash.current, now);
     lastCrash.current = now;
-    if (again) giveUp("crashing");
-    else load();
+    if (again) {
+      report("The page keeps crashing");
+      giveUp("crashing");
+    } else load();
   };
 
   const handleMessage = ({ nativeEvent }: WebViewMessageEvent) => {
