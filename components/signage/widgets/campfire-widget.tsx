@@ -20,7 +20,7 @@ const time = new Intl.DateTimeFormat(undefined, {
 function Circle({ people }: { people: FamilyRoomView["circle"] }) {
   const seated = people.slice(0, SEATS);
   return (
-    <div className="relative h-32 w-60 shrink-0 [@container(max-height:16rem)]:hidden">
+    <div className="relative h-32 w-60 shrink-0 [@container(max-height:16rem)_or_(max-width:18rem)]:hidden">
       <Flame
         aria-hidden="true"
         className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 fill-current text-display-accent"
@@ -74,7 +74,7 @@ export function CampfireWidget({ wide = false }: { wide?: boolean }) {
     .slice(0, MESSAGES_SHOWN);
 
   return (
-    // On a phone with little room left, the messages matter more than the
+    // Where there is little room, the messages matter more than the
     // circle, and a strip too thin to read shows nothing.
     <div
       className={cn(

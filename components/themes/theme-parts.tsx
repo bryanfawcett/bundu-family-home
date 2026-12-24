@@ -26,6 +26,11 @@ interface ThemeParts {
    * is off, or else under the weather.
    */
   Picture?: ComponentType;
+  /**
+   * Puts the family's campfire under the clock, where a strip along the bottom
+   * would hide the scene. `UnderClock` is then for upright phones only.
+   */
+  fireUnderClock?: boolean;
 }
 
 function PlainBackdrop() {
@@ -46,5 +51,6 @@ export const THEME_PARTS: Record<ThemeId, ThemeParts> = {
     Backdrop: FallsScene,
     UnderClock: NewYearCountdownOnPhone,
     Picture: NewYearCountdown,
+    fireUnderClock: true,
   },
 };

@@ -10,7 +10,8 @@ import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary
 
 export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
-  const { UnderClock, Picture } = THEME_PARTS[useSignageStore((s) => s.theme)];
+  const { UnderClock, Picture, fireUnderClock } =
+    THEME_PARTS[useSignageStore((s) => s.theme)];
   const picture = Picture && (
     <div className="min-h-0 flex-1">
       <ComponentErrorBoundary name="Theme">
@@ -38,9 +39,18 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
         </div>
         {UnderClock && (
           // Room at the sides, or the focus ring gets cut off.
-          <div className="-mx-1 min-h-0 flex-1 p-1">
+          <div
+            className={`-mx-1 min-h-0 flex-1 p-1 ${fireUnderClock ? "md:hidden landscape:hidden" : ""}`}
+          >
             <ComponentErrorBoundary name="Theme">
               <UnderClock />
+            </ComponentErrorBoundary>
+          </div>
+        )}
+        {visibility.messages && fireUnderClock && (
+          <div className="min-h-0 flex-1 pb-16 max-md:portrait:hidden">
+            <ComponentErrorBoundary name="Campfire">
+              <CampfireWidget />
             </ComponentErrorBoundary>
           </div>
         )}
@@ -83,7 +93,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
 
         {visibility.messages && (
           <div
-            className={`shrink-0 pb-16 max-md:portrait:min-h-0 max-md:portrait:flex-1 ${fireInMiddle ? "hidden max-md:portrait:block" : ""}`}
+            className={`shrink-0 pb-16 max-md:portrait:min-h-0 max-md:portrait:flex-1 ${fireInMiddle || fireUnderClock ? "hidden max-md:portrait:block" : ""}`}
           >
             <ComponentErrorBoundary name="Campfire">
               <CampfireWidget wide />
