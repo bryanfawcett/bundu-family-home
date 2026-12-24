@@ -1,0 +1,66 @@
+/**
+ * What the family writes to each other. Field names follow schema.org's
+ * Message: text, author and dateCreated.
+ */
+export type MessageKind = "chat" | "notice";
+
+export interface FamilyMessage {
+  id: string;
+  kind: MessageKind;
+  text: string;
+  /** RFC 3339, in UTC. */
+  dateCreated: string;
+  author: { id: string; name: string };
+}
+
+/** Everything one screen shows, as the person looking at it may see it. */
+export interface FamilyRoomView {
+  me: {
+    id: string;
+    /** False until they say what to call them and a parent lets them in. */
+    joined: boolean;
+    /** They have said what to call them, and a parent has yet to let them in. */
+    isWaiting: boolean;
+    isGuardian: boolean;
+    canWrite: boolean;
+  };
+  /** Oldest first. */
+  chat: FamilyMessage[];
+  hasEarlierChat: boolean;
+  /** Newest first. */
+  notices: FamilyMessage[];
+  /** Everyone who has joined. */
+  circle: { id: string; name: string }[];
+  /** The same people, and who may write. Only a parent is told. */
+  members: FamilyMember[];
+  /** Who wants to join. Only a parent is told. */
+  waiting: WaitingPerson[];
+}
+
+/** `id` is the account they sign in with. */
+export interface WaitingPerson {
+  id: string;
+  name: string;
+}
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  canWrite: boolean;
+}
+
+export const MAX_TEXT_LENGTH = 2000;
+export const MAX_NAME_LENGTH = 30;
+export const CHAT_PAGE = 50;
+export const MAX_CHAT = 1000;
+
+export const MESSAGES_PATH = "/family";
+/** Opened as a WebSocket. It only says that something changed. */
+export const LIVE_PATH = "/api/family/live";
+
+/** The trimmed text, or null when it is empty, too long or not text. */
+export function readText(value: unknown, maxLength: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return text && text.length <= maxLength ? text : null;
+}

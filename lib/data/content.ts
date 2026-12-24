@@ -16,6 +16,12 @@ export const helpSections: HelpSection[] = [
   },
   {
     "@type": "WebPageElement",
+    name: "Family Messages",
+    description: "Write to your family from a phone or tablet.",
+    links: [{ href: "/help/family-messages", label: "Read the Guide" }],
+  },
+  {
+    "@type": "WebPageElement",
     name: "Family Calls",
     description: "See your family on the TV while you talk.",
     links: [{ href: "/help/family-calls", label: "Read the Guide" }],
