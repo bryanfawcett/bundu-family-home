@@ -24,8 +24,12 @@ export function openLiveSocket(url: string, origin: string): WebSocket {
       name: Name,
       listener: Events[Name],
     ) => void native.addListener(name, listener),
-    send: (text: string) => native.send(text),
+    // Neither may reach the native side once it has been let go.
+    send(text: string) {
+      if (socket.readyState === WebSocket.OPEN) native.send(text);
+    },
     close() {
+      if (socket.readyState >= WebSocket.CLOSING) return;
       socket.readyState = WebSocket.CLOSING;
       native.close();
     },
@@ -41,7 +45,8 @@ export function openLiveSocket(url: string, origin: string): WebSocket {
       console.warn("The live connection closed", reason, status);
     }
     socket.readyState = WebSocket.CLOSED;
-    native.release();
+    // After the call's own listeners have heard it too.
+    setTimeout(() => native.release());
   });
   native.open();
   return socket as unknown as WebSocket;
