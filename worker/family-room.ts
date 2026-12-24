@@ -1,5 +1,6 @@
 import {
   DurableObject,
+  env,
   type DurableObjectState,
   type RoomSocket,
 } from "cloudflare:workers";
@@ -9,6 +10,7 @@ import {
   type FamilyMember,
   type LiveNews,
   type MessageKind,
+  type Photo,
 } from "@/lib/family/messages";
 
 /** Says whose connection it is. Set by the Worker, never by the browser. */
@@ -46,12 +48,20 @@ export interface RoomState {
     /** A parent has dealt with it. It stays hidden for who reported it. */
     settled: boolean;
   }[];
+  photos: StoredPhoto[];
+}
+
+export interface StoredPhoto extends Photo {
+  messageId: string;
+  /** Where it is in the bucket. No screen is told. */
+  key: string;
 }
 
 /**
  * What one family's screens share that isn't a message: who is waiting to hear
- * of a change, which circle is theirs, what the family calls each person, and
- * whose writing a parent has turned off, and which messages were reported. Every family has its own, named by its
+ * of a change, which circle is theirs, what the family calls each person, whose
+ * writing a parent has turned off, who may send photos, which messages were
+ * reported, and where their photos are. Every family has its own, named by its
  * WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
@@ -85,6 +95,17 @@ export class FamilyRoom extends DurableObject {
         author_id TEXT NOT NULL,
         settled INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (message_id, by_id)
+      );
+      CREATE TABLE IF NOT EXISTS photo_sender (
+        member_id TEXT PRIMARY KEY
+      );
+      CREATE TABLE IF NOT EXISTS photo (
+        id TEXT PRIMARY KEY,
+        message_id TEXT NOT NULL UNIQUE,
+        bucket_key TEXT NOT NULL,
+        width INTEGER NOT NULL,
+        height INTEGER NOT NULL,
+        removed INTEGER NOT NULL DEFAULT 0
       );
     `);
   }
@@ -159,7 +180,63 @@ export class FamilyRoom extends DurableObject {
           by: row.by_id,
           settled: row.settled === 1,
         })),
+      photos: this.ctx.storage.sql
+        .exec<{
+          id: string;
+          message_id: string;
+          bucket_key: string;
+          width: number;
+          height: number;
+        }>("SELECT * FROM photo WHERE removed = 0")
+        .toArray()
+        .map(({ id, message_id, bucket_key, width, height }) => ({
+          id,
+          messageId: message_id,
+          key: bucket_key,
+          width,
+          height,
+        })),
     };
+  }
+
+  addPhoto({ id, messageId, key, width, height }: StoredPhoto) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO photo (id, message_id, bucket_key, width, height)
+       VALUES (?, ?, ?, ?, ?)`,
+      id,
+      messageId,
+      key,
+      width,
+      height,
+    );
+  }
+
+  /**
+   * Nobody can open the message's photo from now on. The alarm deletes the
+   * file, because an alarm that fails is tried again.
+   */
+  async removePhoto(messageId: string) {
+    const removed = this.ctx.storage.sql
+      .exec(
+        "UPDATE photo SET removed = 1 WHERE message_id = ? RETURNING id",
+        messageId,
+      )
+      .toArray();
+    if (removed.length > 0) await this.ctx.storage.setAlarm(Date.now());
+  }
+
+  async alarm() {
+    const { sql } = this.ctx.storage;
+    const removed = sql
+      .exec<{
+        id: string;
+        bucket_key: string;
+      }>("SELECT id, bucket_key FROM photo WHERE removed = 1")
+      .toArray();
+    for (const { id, bucket_key } of removed) {
+      await env.PHOTOS.delete(bucket_key);
+      sql.exec("DELETE FROM photo WHERE id = ?", id);
+    }
   }
 
   report(kind: MessageKind, messageId: string, authorId: string, by: string) {
@@ -213,12 +290,18 @@ export class FamilyRoom extends DurableObject {
         id: string;
         name: string;
         can_write: number;
-      }>("SELECT id, name, can_write FROM member ORDER BY name")
+        sends_photos: number;
+      }>(
+        `SELECT id, name, can_write,
+           id IN (SELECT member_id FROM photo_sender) AS sends_photos
+         FROM member ORDER BY name`,
+      )
       .toArray()
-      .map(({ id, name, can_write }) => ({
+      .map(({ id, name, can_write, sends_photos }) => ({
         id,
         name,
         canWrite: can_write === 1,
+        canSendPhotos: sends_photos === 1,
       }));
   }
 
@@ -255,6 +338,18 @@ export class FamilyRoom extends DurableObject {
         )
         .toArray().length > 0
     );
+  }
+
+  /** A parent lets someone send photos, or stops it. It starts off. */
+  setCanSendPhotos(id: string, canSendPhotos: boolean): boolean {
+    if (!this.members().some((member) => member.id === id)) return false;
+    this.ctx.storage.sql.exec(
+      canSendPhotos
+        ? "INSERT OR IGNORE INTO photo_sender (member_id) VALUES (?)"
+        : "DELETE FROM photo_sender WHERE member_id = ?",
+      id,
+    );
+    return true;
   }
 
   /**

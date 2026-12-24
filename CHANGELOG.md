@@ -4,6 +4,9 @@
 
 ### Added
 
+- Photos in the family chat. Parents can send them, and children once a parent allows
+  it. The device makes a photo smaller and leaves out where it was taken. Only the
+  family can open it, and removing it deletes it.
 - Press a chat message to answer it, react to it or remove it. An answer shows the
   message it is about, and reactions show on the TV as well.
 - The chat says who is writing, and who has seen your newest message.

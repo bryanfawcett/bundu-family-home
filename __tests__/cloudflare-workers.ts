@@ -23,8 +23,11 @@ export class DurableObject {
 
 const rooms = new Map<string, unknown>();
 export const sockets = new Map<string, { send: jest.Mock }[]>();
+/** What is in the photo bucket. */
+export const photos = new Map<string, Uint8Array>();
 export const resetRooms = () => {
   rooms.clear();
+  photos.clear();
   sockets.clear();
 };
 
@@ -32,6 +35,20 @@ export const env = {
   SIGN_IN_LIMIT: { limit: jest.fn(async () => ({ success: true })) },
   SERVERS_API: { fetch: serversApi },
   WEATHER_API: { fetch: jest.fn() },
+  PHOTOS: {
+    put: async (key: string, value: Uint8Array) => photos.set(key, value),
+    get: async (key: string) => {
+      const bytes = photos.get(key);
+      if (!bytes) return null;
+      return {
+        body: new Blob([bytes as never]).stream(),
+        httpEtag: `"${key}"`,
+      };
+    },
+    delete: async (key: string) => {
+      photos.delete(key);
+    },
+  },
   FAMILY_ROOM: {
     getByName(name: string) {
       if (!rooms.has(name)) {
@@ -39,7 +56,7 @@ export const env = {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const { FamilyRoom } = require("@/worker/family-room");
         const ctx = {
-          storage: { sql: new Sql() },
+          storage: { sql: new Sql(), setAlarm: jest.fn() },
           getWebSockets: () => sockets.get(name) ?? [],
         };
         rooms.set(name, new FamilyRoom(ctx, {}));

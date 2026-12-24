@@ -18,6 +18,15 @@ export interface FamilyMessage {
   replyTo?: string;
   /** Oldest first, and at most one from each person. */
   reactions?: Reaction[];
+  /** The picture that came with it. GET /api/family/photos?id=... has it. */
+  photo?: Photo;
+}
+
+export interface Photo {
+  id: string;
+  /** In pixels, so that its place is kept while it loads. */
+  width: number;
+  height: number;
 }
 
 export interface Reaction {
@@ -53,6 +62,8 @@ export interface FamilyRoomView {
     isWaiting: boolean;
     isGuardian: boolean;
     canWrite: boolean;
+    /** Parents may. Anyone else once a parent allows it. */
+    canSendPhotos?: boolean;
   };
   /** Oldest first. */
   chat: FamilyMessage[];
@@ -73,6 +84,7 @@ export interface FamilyMember {
   id: string;
   name: string;
   canWrite: boolean;
+  canSendPhotos: boolean;
 }
 
 export const MAX_TEXT_LENGTH = 2000;
@@ -89,6 +101,13 @@ export const REACTIONS: Record<string, string> = {
   "😢": "Sad",
   "🎉": "Party",
 };
+/**
+ * What a photo without words says in place of them, for a screen that can't
+ * show it.
+ */
+export const PHOTO_TEXT = "Photo";
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
 /** Room for a reaction that is encrypted one day. */
 export const MAX_REACTION_LENGTH = 2048;
 

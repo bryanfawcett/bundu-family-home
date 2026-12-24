@@ -238,17 +238,23 @@ export class Campfire {
     }));
   }
 
-  async say(kind: MessageKind, text: string, replyTo?: string) {
-    if (kind === "notice") {
-      await this.call("POST", `${this.circle}/posts`, {
-        article_body: text,
-      });
-    } else {
-      await this.call("POST", `${await this.conversation()}/messages`, {
-        content: text,
-        ...(replyTo && { reply_to_message_id: replyTo }),
-      });
-    }
+  /** Returns the new message's id. */
+  async say(
+    kind: MessageKind,
+    text: string,
+    replyTo?: string,
+  ): Promise<string> {
+    const { _id } = await (kind === "notice"
+      ? this.call<Post>("POST", `${this.circle}/posts`, { article_body: text })
+      : this.call<ChatMessage>(
+          "POST",
+          `${await this.conversation()}/messages`,
+          {
+            content: text,
+            ...(replyTo && { reply_to_message_id: replyTo }),
+          },
+        ));
+    return _id;
   }
 
   /** People take down their own, and a keeper takes down anyone's. */

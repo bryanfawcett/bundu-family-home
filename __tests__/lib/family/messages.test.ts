@@ -11,11 +11,16 @@ import {
   DELETE as leaveReport,
   POST as report,
 } from "@/app/api/family/reports/route";
+import {
+  GET as openPhoto,
+  POST as sendPhoto,
+} from "@/app/api/family/photos/route";
 import { POST as markSeen } from "@/app/api/family/seen/route";
 import type { FamilySession } from "@/lib/auth/workos";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import type { FamilyRoom } from "@/worker/family-room";
-import { env, resetRooms, sockets } from "../../cloudflare-workers";
+import { env, photos, resetRooms, sockets } from "../../cloudflare-workers";
+import { PHOTO } from "../../jpeg";
 import {
   accounts,
   clashOnce,
@@ -105,7 +110,8 @@ it("shares a message with the family and with no other family", async () => {
 it("lets nobody in without a sign-in", async () => {
   const all = [GET, POST, DELETE, join, setMember];
   const more = [react, takeBack, report, leaveReport, markSeen];
-  for (const handler of [...all, ...more]) {
+  const pictures = [openPhoto, sendPhoto];
+  for (const handler of [...all, ...more, ...pictures]) {
     expect((await call(handler, "nobody")).status).toBe(401);
   }
 });
@@ -497,5 +503,137 @@ describe("typing", () => {
     parent.send.mockClear();
     type(child);
     expect(parent.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("photos", () => {
+  const send = (who: string, file = PHOTO, text = "", replyTo?: string) => {
+    const body = new FormData();
+    body.set("photo", new Blob([file]), "photo.jpg");
+    body.set("text", text);
+    if (replyTo) body.set("replyTo", replyTo);
+    return sendPhoto(
+      new NextRequest("https://home.example/api/family/photos", {
+        method: "POST",
+        headers: { cookie: `family_access=${who}` },
+        body,
+      }),
+    );
+  };
+  const open = (who: string, id: string) => call(openPhoto, who, `?id=${id}`);
+  const allow = (who: string, id: string, canSendPhotos: boolean) =>
+    call(setMember, who, "", { id, canSendPhotos });
+  const room = () => env.FAMILY_ROOM.getByName("org_a") as FamilyRoom;
+  const newest = async (who: string) => (await view(who)).chat.at(-1);
+
+  it("shares one with the family, and with nobody else", async () => {
+    await write("child", "Show me");
+    const asked = await newest("child");
+    expect((await send("parent", PHOTO, " Our dog ", asked?.id)).status).toBe(
+      201,
+    );
+    const message = await newest("child");
+    expect(message).toMatchObject({
+      text: "Our dog",
+      replyTo: asked?.id,
+      photo: { width: 3, height: 2 },
+    });
+    const id = message?.photo?.id ?? "";
+    // Where it is kept is for the server only.
+    expect(JSON.stringify(await view("child"))).not.toContain(`org_a/${id}`);
+
+    const shown = await open("child", id);
+    expect(shown.headers.get("content-type")).toBe("image/jpeg");
+    expect(shown.headers.get("cache-control")).toBe("private, no-cache");
+    const bytes = new Uint8Array(await shown.arrayBuffer());
+    expect(String.fromCharCode(...bytes)).not.toContain("GPS");
+
+    expect((await open("stranger", id)).status).toBe(404);
+    expect((await open("child", "")).status).toBe(404);
+  });
+
+  it("doesn't send the same photo to a device twice", async () => {
+    await send("parent");
+    const id = (await newest("child"))?.photo?.id ?? "";
+    const etag = (await open("child", id)).headers.get("etag") ?? "";
+    const again = await openPhoto(
+      new NextRequest(`https://home.example/api/family/photos?id=${id}`, {
+        headers: { cookie: "family_access=child", "if-none-match": etag },
+      }),
+    );
+    expect(again.status).toBe(304);
+  });
+
+  it("lets a child send them only once a parent allows it", async () => {
+    expect((await view("parent")).me.canSendPhotos).toBe(true);
+    expect((await view("child")).me.canSendPhotos).toBe(false);
+    expect((await send("child")).status).toBe(403);
+    expect((await allow("child", "child", true)).status).toBe(403);
+    expect(photos.size).toBe(0);
+
+    expect((await allow("parent", "nobody", true)).status).toBe(403);
+    expect((await allow("parent", "child", true)).status).toBe(200);
+    expect((await view("child")).me.canSendPhotos).toBe(true);
+    expect((await send("child")).status).toBe(201);
+
+    await call(setMember, "parent", "", { id: "child", canWrite: false });
+    expect((await view("child")).me.canSendPhotos).toBe(false);
+    expect((await send("child")).status).toBe(403);
+    await call(setMember, "parent", "", { id: "child", canWrite: true });
+    await allow("parent", "child", false);
+    expect((await send("child")).status).toBe(403);
+  });
+
+  it("takes only a real picture of a fair size", async () => {
+    const page = new TextEncoder().encode("<script>alert(1)</script>");
+    expect((await send("parent", page)).status).toBe(400);
+    const large = new Uint8Array(5 * 1024 * 1024 + 1);
+    expect((await send("parent", large)).status).toBe(413);
+    expect((await send("parent", new Uint8Array(9_000_000))).status).toBe(413);
+    expect((await call(sendPhoto, "parent", "", {})).status).toBe(400);
+    expect((await send("parent", PHOTO, "a".repeat(2001))).status).toBe(400);
+    expect(photos.size).toBe(0);
+    expect((await view("parent")).chat).toEqual([]);
+  });
+
+  it("deletes the file when the message is removed", async () => {
+    await send("parent");
+    const message = await newest("parent");
+    const id = message?.photo?.id ?? "";
+    // A child can't remove someone else's.
+    await call(DELETE, "child", `?kind=chat&id=${message?.id}`);
+    expect((await open("parent", id)).status).toBe(200);
+
+    await call(DELETE, "parent", `?kind=chat&id=${message?.id}`);
+    expect((await open("parent", id)).status).toBe(404);
+    const stuck = jest
+      .spyOn(env.PHOTOS, "delete")
+      .mockRejectedValueOnce(new Error("busy"));
+    await expect(room().alarm()).rejects.toThrow("busy");
+    stuck.mockRestore();
+    expect(photos.size).toBe(1);
+    await room().alarm();
+    expect(photos.size).toBe(0);
+  });
+
+  it("hides one from whoever reports it", async () => {
+    await send("parent");
+    const message = await newest("child");
+    const id = message?.photo?.id ?? "";
+    await call(report, "child", "", { kind: "chat", id: message?.id });
+    expect((await open("child", id)).status).toBe(404);
+    expect((await open("parent", id)).status).toBe(200);
+  });
+
+  it("leaves no file behind when the message can't be sent", async () => {
+    const quiet = jest.spyOn(console, "error").mockImplementation();
+    const full = jest.spyOn(room(), "addPhoto").mockImplementation(() => {
+      throw new Error("no room");
+    });
+    expect((await send("parent")).status).toBe(500);
+    full.mockRestore();
+    quiet.mockRestore();
+    expect(photos.size).toBe(0);
+    expect((await view("parent")).chat).toEqual([]);
   });
 });

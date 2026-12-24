@@ -103,6 +103,31 @@ export default function FamilyMessagesGuide() {
         </p>
       </Section>
 
+      <Section title="Photos">
+        <ul className={LIST}>
+          <li>
+            Press the <strong>picture button</strong> beside the box you write
+            in. Choose a photo or take one, add a few words if you like, and
+            send it. You only see the button if you may send photos.
+          </li>
+          <li>
+            Your device makes the photo smaller first. Where and when it was
+            taken, and with which phone, stay behind.
+          </li>
+          <li>
+            Press a photo, then <strong>Larger</strong>, to see it better.
+          </li>
+          <li>
+            Only people in your family can open it. If you remove it, the photo
+            is deleted, but someone may already have saved a copy.
+          </li>
+          <li>
+            A TV shows photos from the last day on its Family messages page. The
+            display and the screen saver never show them.
+          </li>
+        </ul>
+      </Section>
+
       <Section title="Who is in">
         <p>
           Press your family&apos;s name at the top to see who has joined, which
@@ -135,6 +160,11 @@ export default function FamilyMessagesGuide() {
           <li>
             Press your family&apos;s name at the top to turn writing off for
             someone. They can still read.
+          </li>
+          <li>
+            Photos start off for everyone but parents. Turn them on for each
+            child in the same place. Before their first photo, a child reads a
+            short reminder about what not to show.
           </li>
           <li>
             When someone reports a message, a yellow bar above the chat takes

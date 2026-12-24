@@ -12,6 +12,11 @@ import { ON_CALL_PATH } from "@/lib/calls/protocol";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import type { FamilyStatus } from "@/lib/family/status-type";
 
+const shrinkPhoto = jest.fn();
+jest.mock("@/lib/family/shrink-photo", () => ({
+  shrinkPhoto: (file: Blob) => shrinkPhoto(file),
+}));
+
 type TvWindow = { ReactNativeWebView?: { postMessage: jest.Mock } };
 
 class Socket {
@@ -85,7 +90,10 @@ beforeEach(() => {
     if (method === "GET") {
       return { ok: true, status: 200, json: async () => ({ data: room }) };
     }
-    const body = JSON.parse(String(init.body ?? "null"));
+    const body =
+      init.body instanceof FormData
+        ? init.body
+        : JSON.parse(String(init.body ?? "null"));
     if (url === "/api/family/seen") seen.push(body);
     else sent.push({ method, url, body });
     return {
@@ -399,12 +407,20 @@ it("lets a parent turn writing off for a child", async () => {
     isGuardian: true,
     canWrite: true,
   };
-  room.members = [{ id: "Tari", name: "Tari", canWrite: true }];
+  room.members = [
+    { id: "Tari", name: "Tari", canWrite: true, canSendPhotos: false },
+  ];
   open();
   fireEvent.click(await screen.findByRole("button", { name: /people/ }));
-  fireEvent.click(screen.getByRole("switch", { name: /Tari/ }));
+  const [writing, photos] = screen.getAllByRole("switch", { name: /Tari/ });
+  expect(photos).not.toBeChecked();
+  fireEvent.click(writing);
+  fireEvent.click(photos);
   await waitFor(() =>
-    expect(sent[0]?.body).toEqual({ id: "Tari", canWrite: false }),
+    expect(sent.map(({ body }) => body)).toEqual([
+      { id: "Tari", canWrite: false },
+      { id: "Tari", canSendPhotos: true },
+    ]),
   );
 });
 
@@ -439,4 +455,94 @@ it("closes a message's options where scrolling returns a promise", async () => {
   } finally {
     delete (Element.prototype as Partial<Element>).scrollIntoView;
   }
+});
+
+describe("photos", () => {
+  const small = new Blob(["small"], { type: "image/jpeg" });
+  const pick = () =>
+    fireEvent.change(screen.getByTestId("photo-file"), {
+      target: { files: [new File(["large"], "IMG_1.HEIC")] },
+    });
+
+  beforeEach(() => {
+    localStorage.clear();
+    shrinkPhoto.mockReset().mockResolvedValue(small);
+    URL.createObjectURL = jest.fn(() => "blob:photo");
+    URL.revokeObjectURL = jest.fn();
+  });
+
+  it("offers them only to someone who may send them", async () => {
+    open();
+    await screen.findByLabelText("Write a message");
+    expect(screen.queryByRole("button", { name: "Send a photo" })).toBeNull();
+  });
+
+  it("reminds a child once, then sends the smaller photo with its words", async () => {
+    room.me.canSendPhotos = true;
+    open();
+    const button = await screen.findByRole("button", { name: "Send a photo" });
+    fireEvent.click(button);
+    expect(screen.getByText("Before you send a photo")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Choose a photo" }));
+    expect(screen.queryByText("Before you send a photo")).toBeNull();
+    fireEvent.click(button);
+    expect(screen.queryByText("Before you send a photo")).toBeNull();
+
+    pick();
+    expect(await screen.findByAltText(/about to send/)).toBeVisible();
+    const box = screen.getByLabelText("Write a message");
+    fireEvent.change(box, { target: { value: "Our dog" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(box).toHaveValue(""));
+    const [{ url, body }] = sent;
+    expect(url).toBe("/api/family/photos");
+    expect((body as FormData).get("text")).toBe("Our dog");
+    expect((body as FormData).get("photo")).toHaveProperty("size", small.size);
+    expect(screen.queryByAltText(/about to send/)).toBeNull();
+  });
+
+  it("says so when a picture can't be opened", async () => {
+    room.me.canSendPhotos = true;
+    shrinkPhoto.mockRejectedValue(new Error("That picture can't be opened."));
+    open();
+    await screen.findByLabelText("Write a message");
+    pick();
+    expect(await screen.findByText(/can't be opened/)).toBeVisible();
+  });
+
+  it("shows one in the chat, and larger", async () => {
+    room.chat.push({
+      ...chatMessage("2", "Photo", "Mum"),
+      photo: { id: "p 1", width: 30, height: 20 },
+    });
+    open();
+    const photo = await screen.findByAltText("Photo from Mum");
+    expect(photo).toHaveAttribute("src", "/api/family/photos?id=p%201");
+    // What stands in for it on an older screen isn't needed here.
+    expect(screen.queryByText("Photo")).toBeNull();
+    fireEvent.click(photo);
+    fireEvent.click(screen.getByRole("button", { name: "Larger" }));
+    const dialog = screen.getByRole("dialog", { name: "Photo from Mum" });
+    expect(within(dialog).getByAltText("Photo from Mum")).toBeVisible();
+  });
+
+  it("shows a TV only the last day's", async () => {
+    (window as TvWindow).ReactNativeWebView = { postMessage: jest.fn() };
+    const photo = { id: "p", width: 30, height: 20 };
+    room.chat = [
+      { ...chatMessage("1", "Old", "Mum"), photo },
+      {
+        ...chatMessage("2", "New", "Rudo"),
+        photo,
+        dateCreated: new Date().toISOString(),
+      },
+    ];
+    room.chat[0].dateCreated = new Date(
+      Date.now() - 25 * 3600_000,
+    ).toISOString();
+    open();
+    expect(await screen.findByAltText("Photo from Rudo")).toBeVisible();
+    expect(screen.getByText("Old")).toBeVisible();
+    expect(screen.queryByAltText("Photo from Mum")).toBeNull();
+  });
 });

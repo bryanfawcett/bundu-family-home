@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flag, Reply, Trash2 } from "lucide-react";
+import { Flag, Maximize2, Reply, Trash2 } from "lucide-react";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { reactionsByKey } from "@/lib/family/reactions";
 import {
@@ -10,6 +10,7 @@ import {
   type FamilyRoomView,
 } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
+import { PhotoDialog } from "./photo-dialog";
 import { ReportDialog } from "./report-dialog";
 
 const names = new Intl.ListFormat("en", { type: "conjunction" });
@@ -33,6 +34,7 @@ export function MessageActions({
   const act = useFamilyAction();
   const boxRef = useRef<HTMLDivElement>(null);
   const [reporting, setReporting] = useState(false);
+  const [enlarged, setEnlarged] = useState(false);
   const [problem, setProblem] = useState("");
   const { me, circle } = room;
   const mine = message.author.id === me.id;
@@ -94,6 +96,16 @@ export function MessageActions({
             Reply
           </button>
         )}
+        {message.photo && (
+          <button
+            type="button"
+            onClick={() => setEnlarged(true)}
+            className={ACTION}
+          >
+            <Maximize2 className="size-5" aria-hidden="true" />
+            Larger
+          </button>
+        )}
         {(mine || me.isGuardian) && (
           <button
             type="button"
@@ -127,6 +139,9 @@ export function MessageActions({
       <div role="alert" className="px-3.5 text-base text-destructive">
         {problem}
       </div>
+      {enlarged && (
+        <PhotoDialog message={message} onClose={() => setEnlarged(false)} />
+      )}
       {reporting && (
         <ReportDialog message={message} onClose={() => setReporting(false)} />
       )}

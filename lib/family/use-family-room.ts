@@ -171,14 +171,20 @@ export function useFamilyRoom(chatLimit = CHAT_PAGE, { canChat = false } = {}) {
 export function useFamilyAction() {
   const queryClient = useQueryClient();
   return useCallback(
-    async (method: "POST" | "PUT" | "DELETE", path: string, body?: object) => {
+    async (
+      method: "POST" | "PUT" | "DELETE",
+      path: string,
+      body?: object | FormData,
+    ) => {
       const offline = "That didn't go through. Check your connection.";
       const response = await fetch(`/api/family/${path}`, {
         method,
-        ...(body && {
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }),
+        ...(body instanceof FormData
+          ? { body }
+          : body && {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }),
       }).catch(() => {
         throw new Error(offline);
       });

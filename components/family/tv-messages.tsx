@@ -8,7 +8,13 @@ import {
   type FamilyRoomView,
 } from "@/lib/family/messages";
 import { messageTime } from "./message-item";
+import { MessagePhoto } from "./photo";
 import { Reactions } from "./reactions";
+
+/** A TV is in everyone's sight, so it shows a photo for only this long. */
+const PHOTO_SHOWS_MS = 24 * 60 * 60_000;
+const isRecent = ({ dateCreated }: FamilyMessage) =>
+  Date.now() - new Date(dateCreated).getTime() < PHOTO_SHOWS_MS;
 
 function List({
   title,
@@ -37,6 +43,12 @@ function List({
               </span>
               <time dateTime={message.dateCreated}>{messageTime(message)}</time>
             </div>
+            {isRecent(message) && (
+              <MessagePhoto
+                message={message}
+                className="my-[1vmin] max-h-[45vmin] rounded-xl"
+              />
+            )}
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
               {message.text}
             </p>

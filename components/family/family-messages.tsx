@@ -218,6 +218,7 @@ function Conversation({
       {room.me.canWrite ? (
         <Composer
           kind={kind}
+          me={room.me}
           replyTo={replyTo}
           onCancelReply={() => setReplyTo(undefined)}
           onTyping={onTyping}

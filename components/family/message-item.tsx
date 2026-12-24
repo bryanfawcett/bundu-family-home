@@ -4,6 +4,7 @@ import { format, isToday } from "date-fns";
 import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
 import { MessageActions } from "./message-actions";
+import { MessagePhoto, wordsOf } from "./photo";
 import { Reactions } from "./reactions";
 
 export function messageTime(message: FamilyMessage) {
@@ -131,8 +132,9 @@ export function MessageItem({
         {replyTo && (
           <Quote message={room.chat.find(({ id }) => id === replyTo)} />
         )}
+        <MessagePhoto message={message} className="my-1 max-h-80 rounded-xl" />
         <p className="whitespace-pre-wrap leading-normal [overflow-wrap:anywhere]">
-          {message.text}
+          {wordsOf(message)}
           {inChat && time}
         </p>
       </div>

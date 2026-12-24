@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView, Report } from "@/lib/family/messages";
+import { MessagePhoto } from "./photo";
 
 const names = new Intl.ListFormat("en", { type: "conjunction" });
 
@@ -29,6 +30,9 @@ function ReportedMessage({
       <p>
         {names.format(by)} reported a message from {author}.
       </p>
+      {message && (
+        <MessagePhoto message={message} className="max-h-60 rounded-xl" />
+      )}
       <p className="whitespace-pre-wrap rounded-xl bg-muted px-3.5 py-2 [overflow-wrap:anywhere]">
         {message?.text ??
           `It isn't among the latest messages any more. It may be older, or ${author} removed it.`}
