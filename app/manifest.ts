@@ -4,8 +4,8 @@ import { MESSAGES_PATH } from "@/lib/family/messages";
 /** Lets a phone or tablet put the family's messages on its home screen. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bundu Family Home",
-    short_name: "Family",
+    name: "Bundu Family",
+    short_name: "Bundu Family",
     id: MESSAGES_PATH,
     start_url: MESSAGES_PATH,
     display: "standalone",

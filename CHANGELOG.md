@@ -150,6 +150,11 @@
 
 ### Changed
 
+- The app is now called Bundu Family, instead of Bundu Family Home. Its address and
+  package names stay the same. bundu.family and www.bundu.family lead to
+  home.bundu.family.
+- The install page has the TestFlight steps for iPhone, iPad and Apple TV ready. They
+  show once there is a link.
 - Cloudflare's records of the app no longer hold anyone's internet address or map
   position, and traces keep the path of an address without its query, as logs do.
 - The privacy page says which records of a call are kept.

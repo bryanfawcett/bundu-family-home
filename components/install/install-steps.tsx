@@ -15,7 +15,7 @@ export function AndroidSteps() {
         <strong>Install</strong>.
       </li>
       <li>
-        Open <strong>Bundu Family Home</strong> and press{" "}
+        Open the <strong>Bundu Family</strong> app and press{" "}
         <strong>Sign in</strong>. Use the email address your family added.
       </li>
     </ol>
@@ -36,7 +36,7 @@ export function TvSteps() {
         choose your TV there.
       </li>
       <li>
-        On the TV, open <strong>Bundu Family Home</strong>. Scan its QR code
+        On the TV, open the <strong>Bundu Family</strong> app. Scan its QR code
         with your phone to sign in.
       </li>
       <li>
@@ -63,6 +63,73 @@ export function IphoneSteps() {
           .
         </li>
       </ol>
+    </>
+  );
+}
+
+/** With the link, once Apple has checked the app. */
+export function TestFlightSteps() {
+  return (
+    <>
+      <ol className={LIST}>
+        <li>
+          Install <strong>TestFlight</strong> from the App Store. It is
+          Apple&apos;s app for trying new apps.
+        </li>
+        <li>Open the link on the iPhone or iPad.</li>
+        <li>
+          Press <strong>Accept</strong>, then <strong>Install</strong>.
+        </li>
+        <li>
+          Open the <strong>Bundu Family</strong> app and press{" "}
+          <strong>Sign in</strong>. Use the email address your family added.
+        </li>
+      </ol>
+      <p>
+        Apple doesn&apos;t let children under 13 use TestFlight. A parent can
+        install it with their own Apple account. On a child&apos;s own iPhone or
+        iPad, open home.bundu.family in Safari instead.
+      </p>
+    </>
+  );
+}
+
+/** An Android phone can't open the link, so its owner needs an email. */
+export function AppleTvSteps({ phoneIsAndroid }: { phoneIsAndroid: boolean }) {
+  return (
+    <>
+      <p>The TV needs tvOS 18 or later, and an Apple account.</p>
+      {phoneIsAndroid ? (
+        <ol className={LIST}>
+          <li>
+            Ask a parent to have you invited by email. The link doesn&apos;t
+            work for a TV when your phone is Android.
+          </li>
+          <li>
+            Install <strong>TestFlight</strong> from the App Store on the TV.
+          </li>
+          <li>Open the email on your phone. It shows a code.</li>
+          <li>
+            In TestFlight on the TV, choose <strong>Redeem</strong> and type the
+            code. Then install the <strong>Bundu Family</strong> app.
+          </li>
+        </ol>
+      ) : (
+        <ol className={LIST}>
+          <li>
+            Open the link on an iPhone or iPad with TestFlight, and press{" "}
+            <strong>Accept</strong>.
+          </li>
+          <li>
+            Install <strong>TestFlight</strong> from the App Store on the TV,
+            and sign in there with the same Apple account.
+          </li>
+          <li>
+            In TestFlight on the TV, install the <strong>Bundu Family</strong>{" "}
+            app.
+          </li>
+        </ol>
+      )}
     </>
   );
 }

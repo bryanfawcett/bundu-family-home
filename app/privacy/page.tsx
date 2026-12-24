@@ -4,8 +4,8 @@ import { BackToDisplay } from "@/components/layout/back-to-display";
 import { siteConfig } from "@/lib/data/site";
 
 export const metadata: Metadata = {
-  title: "Privacy policy | Bundu Family Home",
-  description: "What Bundu Family Home keeps about you, and who sees it.",
+  title: "Privacy policy | Bundu Family",
+  description: "What the Bundu Family app keeps about you, and who sees it.",
 };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -40,11 +40,11 @@ export default function PrivacyPolicyPage() {
       >
         <header className="space-y-4">
           <h1 className="text-[2em] font-semibold leading-tight">
-            Bundu Family Home privacy policy
+            Bundu Family app privacy policy
           </h1>
           <p>Last updated: 24 December 2026</p>
           <p>
-            Bundu Family Home is a private home screen for one family&apos;s
+            The Bundu Family app is a private home screen for one family&apos;s
             TVs, phones and tablets. It shows the time, weather, news, exchange
             rates and share prices. {siteConfig.legalName} runs it, in its apps
             for TVs, phones and tablets and at home.bundu.family. There are no

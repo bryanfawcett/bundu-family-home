@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { FamilyMessages } from "@/components/family/family-messages";
 
 export const metadata: Metadata = {
-  title: "Family | Bundu Family Home",
+  title: "Chat and board | Bundu Family",
   description: "Your family's chat and message board.",
   appleWebApp: { capable: true, title: "Family" },
   icons: { apple: "/icons/icon-180.png" },
