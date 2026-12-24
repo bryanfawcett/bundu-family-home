@@ -224,6 +224,7 @@
 
 ### Changed
 
+- Every icon in the phone, tablet and TV apps is Mzizi's own. `lucide-react-native` is gone.
 - The website's phone bar and profile card are Mzizi's own again (4.61.0), and so is every
   icon. `lucide-react` is gone.
 - Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look
