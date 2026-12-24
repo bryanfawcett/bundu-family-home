@@ -21,6 +21,8 @@
 - Weather comes from Mukoko Weather over a private link between the two Workers. If it
   is slow or down, the last weather stays for up to three hours. An estimate from the
   usual season is no longer shown as today's weather.
+- The TV, phone and tablet apps get the weather and places through the family home too,
+  so they find suburbs and no other service sees their internet address.
 - Towns to pick with a remote across Singapore, not only two.
 
 - Nobody can create an account from the family's sign-in page. "Create one" there now

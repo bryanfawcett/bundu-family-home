@@ -149,9 +149,10 @@ function WeatherSettings({
             onSubmitEditing={find}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder="Type a town or city"
+            placeholder="Type a suburb, town or city"
             placeholderTextColor={mzizi.muted}
-            accessibilityLabel="Type a town or city"
+            accessibilityLabel="Type a suburb, town or city"
+            maxLength={80}
             style={[styles.input, focused && styles.inputFocused]}
           />
           <PillButton primary onPress={() => void find()}>
