@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { PageBody } from "@/components/layout/reading-page";
+import { SettingsCard } from "@/components/ui/settings-parts";
+import { BUTTON, INPUT, LIST } from "@/components/ui/styles";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { MAX_NAME_LENGTH } from "@/lib/family/messages";
+import { FamilyStatusCards } from "./family-status";
 
 /** Asked once, before someone joins. It also says how to stay safe. */
 export function JoinForm() {
@@ -25,51 +28,51 @@ export function JoinForm() {
   };
 
   return (
-    <form
-      onSubmit={submit}
-      className="mx-auto w-full max-w-lg space-y-6 p-6 text-lg leading-normal"
-    >
-      <h2 className="text-2xl">What does your family call you?</h2>
-      <div>
-        <label htmlFor="family-name" className="mb-2 block">
-          Your name
-        </label>
-        <input
-          id="family-name"
-          autoComplete="given-name"
-          maxLength={MAX_NAME_LENGTH}
-          required
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          className="min-h-12 w-full rounded-lg border border-stone-500 bg-card px-4 outline-none focus:ring-2 focus:ring-ring"
-        />
-        <div role="alert" className="mt-2 text-base text-error-text">
-          {problem}
-        </div>
-      </div>
-      <div className="rounded-xl bg-muted p-5">
-        <h3 className="text-xl">Before you write</h3>
-        <ul className="mt-3 list-disc space-y-2 pl-5">
-          <li>Everyone in your family here can read it, on the TV too.</li>
-          <li>Never write passwords, your address or where you are.</li>
-          <li>
-            Be kind. Nothing rude, frightening or hurtful. Parents remove it,
-            and can turn off your writing.
-          </li>
-          <li>Ask before you write about someone else.</li>
-          <li>
-            If something upsets you, press the message, then Report. Tell a
-            grown-up you trust as well.
-          </li>
-        </ul>
-      </div>
-      <Button
-        type="submit"
-        disabled={!name.trim() || saving}
-        className="w-full text-lg"
-      >
-        I agree, let me in
-      </Button>
-    </form>
+    <PageBody title="What does your family call you?">
+      <form onSubmit={submit} className="space-y-5">
+        <SettingsCard>
+          <div className="space-y-2 py-3">
+            <label htmlFor="family-name" className="block font-medium">
+              Your name
+            </label>
+            <input
+              id="family-name"
+              autoComplete="given-name"
+              maxLength={MAX_NAME_LENGTH}
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className={`${INPUT} w-full`}
+            />
+            <div role="alert" className="text-destructive empty:hidden">
+              {problem}
+            </div>
+          </div>
+        </SettingsCard>
+        <SettingsCard title="Before you write">
+          <ul className={LIST}>
+            <li>Everyone in your family here can read it, on the TV too.</li>
+            <li>Never write passwords, your address or where you are.</li>
+            <li>
+              Be kind. Nothing rude, frightening or hurtful. Parents remove it,
+              and can turn off your writing.
+            </li>
+            <li>Ask before you write about someone else.</li>
+            <li>
+              If something upsets you, press the message, then Report. Tell a
+              grown-up you trust as well.
+            </li>
+          </ul>
+        </SettingsCard>
+        <button
+          type="submit"
+          disabled={!name.trim() || saving}
+          className={`${BUTTON.primary} w-full`}
+        >
+          I agree, let me in
+        </button>
+      </form>
+      <FamilyStatusCards />
+    </PageBody>
   );
 }

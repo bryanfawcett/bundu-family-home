@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { BUTTON } from "@/components/ui/styles";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { siteConfig } from "@/lib/data/site";
 import { useFamilyAction } from "@/lib/family/use-family-room";
@@ -60,12 +60,21 @@ export function ReportDialog({
           {problem}
         </div>
         <div className="flex flex-wrap gap-[9px]">
-          <Button onClick={report} disabled={sending} className="flex-1">
+          <button
+            type="button"
+            onClick={report}
+            disabled={sending}
+            className={`${BUTTON.primary} flex-1`}
+          >
             Report
-          </Button>
-          <Button variant="outline" onClick={onClose} className="flex-1">
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`${BUTTON.outline} flex-1`}
+          >
             Go back
-          </Button>
+          </button>
         </div>
       </DialogContent>
     </Dialog>

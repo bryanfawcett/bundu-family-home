@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { BUTTON } from "@/components/ui/styles";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const key = (personId: string) => `bundu-photo-reminder-${personId}`;
@@ -54,12 +54,20 @@ export function PhotoReminder({
         </ul>
         <p>Not sure? Ask a parent first.</p>
         <div className="flex flex-wrap gap-[9px]">
-          <Button onClick={agree} className="flex-1">
+          <button
+            type="button"
+            onClick={agree}
+            className={`${BUTTON.primary} flex-1`}
+          >
             Choose a photo
-          </Button>
-          <Button variant="outline" onClick={onClose} className="flex-1">
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`${BUTTON.outline} flex-1`}
+          >
             Go back
-          </Button>
+          </button>
         </div>
       </DialogContent>
     </Dialog>

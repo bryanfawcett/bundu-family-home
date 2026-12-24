@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { BUTTON } from "@/components/ui/styles";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { FamilyMessage } from "@/lib/family/messages";
 import { MessagePhoto, wordsOf } from "./photo";
@@ -25,9 +25,13 @@ export function PhotoDialog({
         {wordsOf(message) && (
           <p className="[overflow-wrap:anywhere]">{wordsOf(message)}</p>
         )}
-        <Button variant="outline" onClick={onClose} className="w-full">
+        <button
+          type="button"
+          onClick={onClose}
+          className={`${BUTTON.outline} w-full`}
+        >
           Close
-        </Button>
+        </button>
       </DialogContent>
     </Dialog>
   );

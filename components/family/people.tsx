@@ -1,6 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { PageBody } from "@/components/layout/reading-page";
+import {
+  SettingsCard,
+  SettingsRows,
+  ToggleRow,
+} from "@/components/ui/settings-parts";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import { Devices } from "./devices";
@@ -8,9 +14,18 @@ import { FamilyStatusCards } from "./family-status";
 import { Reported } from "./reported";
 
 /** Who is in the family. A parent also sets who may write and send photos. */
-export function People({ room }: { room: FamilyRoomView }) {
+export function People({
+  room,
+  onBack,
+}: {
+  room: FamilyRoomView;
+  onBack: () => void;
+}) {
   return (
-    <div className="mx-auto w-full max-w-lg space-y-6 overflow-y-auto p-6 text-lg leading-normal">
+    <PageBody
+      title="People"
+      back={{ label: "Chat and board", onSelect: onBack }}
+    >
       <Reported room={room} />
       {room.me.isGuardian && (
         <>
@@ -22,7 +37,7 @@ export function People({ room }: { room: FamilyRoomView }) {
       )}
       <Devices room={room} />
       <FamilyStatusCards room={room} />
-    </div>
+    </PageBody>
   );
 }
 
@@ -60,36 +75,27 @@ function Allowed({
   };
 
   return (
-    <section className="space-y-4">
-      <div role="alert" className="text-base text-error-text">
+    <SettingsCard title={title} description={about}>
+      <div role="alert" className="text-destructive empty:hidden">
         {problem}
       </div>
-      <h2 className="text-2xl">{title}</h2>
-      <p>{about}</p>
-      {others.length === 0 && (
+      {others.length === 0 ? (
         <p>
           Nobody else has joined yet. Ask them to open this page on their own
           phone or tablet and give their name.
         </p>
+      ) : (
+        <SettingsRows>
+          {others.map((member) => (
+            <ToggleRow
+              key={member.id}
+              label={member.name}
+              checked={!!member[what]}
+              onChange={() => change(member.id, !member[what])}
+            />
+          ))}
+        </SettingsRows>
       )}
-      <ul aria-label={title} className="space-y-3">
-        {others.map((member) => (
-          <li key={member.id}>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={!!member[what]}
-              onClick={() => change(member.id, !member[what])}
-              className="flex min-h-12 w-full items-center justify-between gap-4 rounded-xl border border-stone-500 bg-card px-4 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {member.name}
-              <span aria-hidden="true" className="font-semibold">
-                {member[what] ? "On" : "Off"}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    </SettingsCard>
   );
 }

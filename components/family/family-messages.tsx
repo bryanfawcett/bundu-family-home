@@ -3,14 +3,14 @@
 import { useCallback, useRef, useState } from "react";
 import {
   ArrowDown,
-  ArrowLeft,
   ChevronRight,
   Flag,
   Pin,
   Video,
 } from "@/components/ui/icons";
 import { AppHeader, AppNav } from "@/components/layout/app-nav";
-import { Button } from "@/components/ui/button";
+import { PageBody } from "@/components/layout/reading-page";
+import { BUTTON } from "@/components/ui/styles";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { useOnCall } from "@/lib/calls/use-on-call";
@@ -160,13 +160,13 @@ function Conversation({
         >
           <div className="mx-auto w-full max-w-3xl">
             {onEarlier && (
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={onEarlier}
-                className="mt-3.5 w-full rounded-full text-base"
+                className={`${BUTTON.outline} mt-3.5 w-full`}
               >
                 Show earlier messages
-              </Button>
+              </button>
             )}
             {messages.length === 0 && (
               <p className="px-3 py-8 text-center">{EMPTY[kind]}</p>
@@ -250,15 +250,13 @@ const TYPING_SIDEWAYS =
 function Header({
   room,
   tab,
-  peopleOpen,
   onTab,
   onPeople,
 }: {
   room: FamilyRoomView | undefined;
   tab: MessageKind;
-  peopleOpen: boolean;
   onTab: (tab: MessageKind) => void;
-  onPeople: (open: boolean) => void;
+  onPeople: () => void;
 }) {
   const { data: status } = useFamilyStatus();
   const onCall = useOnCall();
@@ -278,20 +276,10 @@ function Header({
       )}
     >
       <div className="flex flex-wrap items-center gap-[9px]">
-        {peopleOpen && (
+        {joined ? (
           <button
             type="button"
-            aria-label="Back to messages"
-            onClick={() => onPeople(false)}
-            className={ROUND}
-          >
-            <ArrowLeft className="size-6" aria-hidden="true" />
-          </button>
-        )}
-        {joined && !peopleOpen ? (
-          <button
-            type="button"
-            onClick={() => onPeople(true)}
+            onClick={onPeople}
             className="flex min-h-[50px] min-w-0 flex-1 items-center gap-[9px] rounded-full bg-card px-[17px] py-1 text-left shadow-sm outline-none ring-1 ring-border focus-visible:ring-2 focus-visible:ring-ring md:max-w-sm"
           >
             <span className="min-w-0 flex-1">
@@ -303,15 +291,9 @@ function Header({
             <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
           </button>
         ) : (
-          <div className="min-w-0 flex-1 px-1.5">
-            {peopleOpen ? (
-              <h1 className="text-xl font-semibold">People</h1>
-            ) : (
-              title
-            )}
-          </div>
+          <div className="min-w-0 flex-1 px-1.5">{title}</div>
         )}
-        {joined && !peopleOpen && (
+        {joined && (
           <div
             role="group"
             aria-label="Chat or board"
@@ -358,10 +340,10 @@ function Header({
           </span>
         </a>
       )}
-      {!peopleOpen && !!room?.reports?.length && (
+      {!!room?.reports?.length && (
         <button
           type="button"
-          onClick={() => onPeople(true)}
+          onClick={onPeople}
           className="mt-[9px] flex min-h-[45px] w-full items-center gap-[9px] rounded-full bg-warning-bg px-[17px] text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Flag className="size-5 shrink-0" aria-hidden="true" />
@@ -373,24 +355,20 @@ function Header({
           <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
         </button>
       )}
-      {joined &&
-        !peopleOpen &&
-        tab === "chat" &&
-        !room.reports?.length &&
-        room.notices[0] && (
-          // Beside the chat there is room for the whole board.
-          <button
-            type="button"
-            onClick={() => onTab("notice")}
-            className="mt-[9px] flex min-h-[45px] w-full items-center gap-[9px] rounded-full bg-card px-[17px] text-left text-base shadow-sm outline-none ring-1 ring-border focus-visible:ring-2 focus-visible:ring-ring md:hidden pointer-coarse:[:has(textarea:focus)>&]:hidden"
-          >
-            <Pin className="size-5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="sr-only">Newest on the board:</span>
-            <span className="min-w-0 flex-1 truncate">
-              {room.notices[0].text}
-            </span>
-          </button>
-        )}
+      {joined && tab === "chat" && !room.reports?.length && room.notices[0] && (
+        // Beside the chat there is room for the whole board.
+        <button
+          type="button"
+          onClick={() => onTab("notice")}
+          className="mt-[9px] flex min-h-[45px] w-full items-center gap-[9px] rounded-full bg-card px-[17px] text-left text-base shadow-sm outline-none ring-1 ring-border focus-visible:ring-2 focus-visible:ring-ring md:hidden pointer-coarse:[:has(textarea:focus)>&]:hidden"
+        >
+          <Pin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="sr-only">Newest on the board:</span>
+          <span className="min-w-0 flex-1 truncate">
+            {room.notices[0].text}
+          </span>
+        </button>
+      )}
     </header>
   );
 }
@@ -412,6 +390,8 @@ export function FamilyMessages() {
 
   // Nothing of the family's to show, and a reason why.
   const stuck = isError && !room?.me.joined;
+  // Everything but the chat and the board is a page like any other.
+  const talking = !!room?.me.joined && !stuck && !peopleOpen;
 
   if (tvApp) return <TvMessages room={room} isError={isError} />;
 
@@ -421,15 +401,22 @@ export function FamilyMessages() {
       className="mzizi-page flex h-dvh flex-col bg-background text-[1.0625rem] text-foreground"
     >
       {/* A phone keeps the room for the chat, whose own header has the family. */}
-      <AppHeader className={cn(TYPING_SIDEWAYS, "max-md:hidden")} />
-      <Header
-        room={room}
-        tab={tab}
-        peopleOpen={peopleOpen}
-        onTab={setTab}
-        onPeople={setPeopleOpen}
-      />
-      <main id="main-content" className="flex min-h-0 flex-1 flex-col">
+      <AppHeader className={cn(TYPING_SIDEWAYS, talking && "max-md:hidden")} />
+      {talking && (
+        <Header
+          room={room}
+          tab={tab}
+          onTab={setTab}
+          onPeople={() => setPeopleOpen(true)}
+        />
+      )}
+      <main
+        id="main-content"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col",
+          !talking && "overflow-y-auto",
+        )}
+      >
         {room && !stuck && isError && (
           <p role="status" className="bg-warning-bg p-3 text-center text-base">
             Can&apos;t reach the family right now. These are the last messages
@@ -437,27 +424,19 @@ export function FamilyMessages() {
           </p>
         )}
         {stuck ? (
-          <div className="overflow-y-auto">
-            <div className="mx-auto max-w-lg space-y-6 p-6 text-lg leading-normal">
-              <p role="status">{error.message}</p>
-              <FamilyStatusCards />
-            </div>
-          </div>
+          <PageBody title="Family" intro={<p role="status">{error.message}</p>}>
+            <FamilyStatusCards />
+          </PageBody>
         ) : !room ? (
-          <p role="status" className="p-8 text-center text-lg">
+          <p role="status" className="p-8 text-center">
             Getting your family&apos;s messages
           </p>
         ) : room.me.isWaiting ? (
           <WaitingForParent />
         ) : !room.me.joined ? (
-          <div className="overflow-y-auto">
-            <JoinForm />
-            <div className="mx-auto max-w-lg px-6 pb-8">
-              <FamilyStatusCards />
-            </div>
-          </div>
+          <JoinForm />
         ) : peopleOpen ? (
-          <People room={room} />
+          <People room={room} onBack={() => setPeopleOpen(false)} />
         ) : (
           <div className="flex min-h-0 flex-1">
             <Conversation
