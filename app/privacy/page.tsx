@@ -71,11 +71,12 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>Photos you send.</strong> Your device makes a photo smaller
             before it sends it, and leaves out where and when it was taken and
-            with which phone. Cloudflare keeps it for us in private storage that
-            only this app can open, and the app checks each time that whoever
-            asks is in your family. We don&apos;t scan your photos. A photo
-            stays until someone removes it, and then it is deleted. Children
-            can&apos;t send photos until a parent allows it.
+            with which phone. The phone and tablet app gets only the photos you
+            pick. Cloudflare keeps it for us in private storage that only this
+            app can open, and the app checks each time that whoever asks is in
+            your family. We don&apos;t scan your photos. A photo stays until
+            someone removes it, and then it is deleted. Children can&apos;t send
+            photos until a parent allows it.
           </li>
           <li>
             <strong>Reports.</strong> When you report a message, Cloudflare
