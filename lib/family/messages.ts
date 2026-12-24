@@ -11,10 +11,17 @@ export interface FamilyMessage {
   /** RFC 3339, in UTC. */
   dateCreated: string;
   author: { id: string; name: string };
+  /** Sealed, and this device can't open it. The text says so. */
+  locked?: boolean;
 }
 
 /** Everything one screen shows, as the person looking at it may see it. */
 export interface FamilyRoomView {
+  /**
+   * Set when the chat is sealed: the person whose device this is. The chat's
+   * text is then for the device to open (lib/family/sealed).
+   */
+  sealedFor?: string | null;
   me: {
     id: string;
     /** False until they say what to call them. They can read before that. */

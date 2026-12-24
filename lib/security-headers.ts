@@ -5,7 +5,8 @@
 const CONTENT_SECURITY_POLICY: Record<string, string[]> = {
   "default-src": ["'self'"],
   // The framework starts each page with small scripts written into it.
-  "script-src": ["'self'", "'unsafe-inline'"],
+  // The sealed chat is WebAssembly (seal/). That word allows nothing else.
+  "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'"],
   "style-src": ["'self'", "'unsafe-inline'"],
   "img-src": ["'self'", "data:", "blob:"],
   // The build writes its smallest font files into the stylesheet.
