@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Takes Google Play's pictures of a `sample` build, on an emulator without a
+# Takes Google Play's pictures of a `store-pictures` build, on an emulator without a
 # camera notch. Google wants exactly 9:16 or 16:9.
 # Usage: store-pictures-android.sh <app.apk> <folder> <width>x<height> <density>
 set -euo pipefail

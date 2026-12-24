@@ -98,5 +98,5 @@ Android. Add `-mobile` for iPhone and iPad.
 - To try a family call on Android, build `sample` and run the workflow
   `.eas/workflows/call-on-android.yml`. It joins a made-up call on an emulator, and
   keeps pictures and the phone's log.
-- `.eas/workflows/store-pictures-android.yml` walks through the same build on a phone
-  and a tablet, and keeps the pictures for Google Play.
+- `.eas/workflows/store-pictures-android.yml` walks through the newest Android
+  `store-pictures` build on a phone and a tablet, and keeps the pictures for Google Play.
