@@ -14,6 +14,10 @@
   signing in, the time, weather, news and settings, with the Mzizi and African
   Christmas themes. Family calls, quests, the other themes, uploaded themes, share
   prices and exchange rates are not in it yet.
+- The Google TV and Apple TV apps report their own crashes to Sentry too, under the
+  same rules as the website, plus the model of the TV and its software version.
+  Readable reports from them need a `SENTRY_AUTH_TOKEN` in Expo; without it they
+  build and report all the same.
 - Errors on the website go to Sentry, so a fault on a family's screen is noticed
   without anyone reporting it. Errors only: no timings, logs or recordings, and
   names, emails, messages, codes and addresses are taken out before anything is
