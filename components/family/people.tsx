@@ -78,7 +78,7 @@ function Allowed({
             <button
               type="button"
               role="switch"
-              aria-checked={member[what]}
+              aria-checked={!!member[what]}
               onClick={() => change(member.id, !member[what])}
               className="flex min-h-12 w-full items-center justify-between gap-4 rounded-xl border border-stone-500 bg-card px-4 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
