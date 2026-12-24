@@ -41,7 +41,7 @@ export function ClockWidget() {
           </span>
         )}
       </div>
-      <div className="mt-4 text-[min(3rem,11cqi)] font-medium leading-tight text-white/80">
+      <div className="mt-4 text-[min(3rem,11cqi)] max-md:portrait:mt-1.5 max-md:portrait:text-[8.5cqi] font-medium leading-tight text-white/80">
         {dateStr}
       </div>
       {DateNote && (
