@@ -10,6 +10,7 @@ export interface WidgetVisibility {
   weather: boolean;
   clock: boolean;
   news: boolean;
+  messages: boolean;
 }
 
 type WeatherLocation = SignageLocation;
@@ -44,6 +45,7 @@ const DEFAULT_SETTINGS: SignageSettings = {
     clock: true,
     // Headlines aren't written for children, so an adult turns them on.
     news: false,
+    messages: true,
   },
   weatherLocation: null,
   keepScreenOn: null,
@@ -59,6 +61,8 @@ const DEFAULT_SETTINGS: SignageSettings = {
  * back on in settings.
  *
  * v9 drops the stock and exchange rate switches: they have their own page.
+ *
+ * v10 adds the family campfire, which starts on.
  */
 export function migrateSignageSettings(
   persisted: unknown,
@@ -124,7 +128,7 @@ export const useSignageStore = create<SignageState>()(
     }),
     {
       name: "bundu-signage-settings",
-      version: 9,
+      version: 10,
       migrate: migrateSignageSettings,
       merge: (persisted, current) => {
         const saved = persisted as Partial<SignageSettings> | undefined;

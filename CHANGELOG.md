@@ -6,6 +6,20 @@
 
 - Themes are picture cards in settings instead of buttons. Each shows the theme, with
   a mark on the one in use. Uploaded themes show their own sky and biggest pictures.
+- A family chat and message board at `/family`. Messages arrive on every screen at
+  once. People write on a phone or tablet, where the page can be added to the home
+  screen, and the TV shows the messages with a code to scan. Links are never
+  clickable.
+- Parents can remove any message and turn writing off for someone. The first
+  parent to open it starts the family's circle. Every
+  other parent in WorkOS becomes a parent here too. Anyone else gives their name and
+  waits until a parent lets them in, and the app explains how to stay safe first.
+- A family is a private circle in Mukoko, its chat is that circle's campfire and its
+  board is what people post to the circle, through the servers API. This needs
+  `SERVERS_API_KEY`.
+- The display has a campfire: the family in a circle around the fire, with the
+  latest chat and notices, live. Settings can hide it.
+- Phones and tablets keep a copy of the last messages, which signing out removes.
 - A profile page at `/profile`, opened from settings on phones, tablets and
   computers. Each person sees how they sign in, turns two-step sign-in on or off, and
   removes passkeys. Changes need a code sent to their email. It uses the person's own
@@ -118,7 +132,8 @@
   News, The Guardian, The Straits Times and CNA. When none answers, the display says
   so instead of showing nothing. News still starts off.
 - On a phone held upright, weather and news were off the side of the screen. They now
-  sit below the clock, and the page scrolls.
+  sit below the clock, and the page scrolls. The buttons at the
+  bottom fit too.
 - African Christmas stands still on devices set to reduce motion. It kept moving.
 - The clock no longer makes the whole display draw twice on devices outside UTC. The
   server used to write its own time first, which the page then had to throw away.

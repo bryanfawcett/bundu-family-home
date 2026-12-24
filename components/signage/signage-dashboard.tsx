@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Settings, Video } from "lucide-react";
+import { MessageCircle, Settings, Video } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
@@ -9,6 +9,7 @@ import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useScreenSaver } from "@/lib/hooks/use-screen-saver";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
+import { MESSAGES_PATH } from "@/lib/family/messages";
 import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useFamilyColours } from "@/components/themes/family/family-theme";
@@ -206,7 +207,7 @@ export function SignageDashboard() {
         <WidgetOverlay tvApp={tvApp} />
         <div
           data-remote-row
-          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
+          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 max-md:portrait:w-full max-md:portrait:flex-wrap max-md:portrait:justify-center max-md:portrait:px-4 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
         >
           <button
             ref={settingsButtonRef}
@@ -217,6 +218,10 @@ export function SignageDashboard() {
             <Settings className="h-5 w-5" aria-hidden="true" />
             {tvApp ? "Press OK for settings" : "Settings"}
           </button>
+          <a href={MESSAGES_PATH} className={PILL}>
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            Family messages
+          </a>
           <a href={tvApp ? TV_CALL_PATH : CALL_PATH} className={PILL}>
             <Video className="h-5 w-5" aria-hidden="true" />
             Family call
