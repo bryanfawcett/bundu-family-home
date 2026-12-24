@@ -222,6 +222,8 @@
 
 ### Changed
 
+- The website's phone bar and profile card are Mzizi's own again (4.61.0), and so is every
+  icon. `lucide-react` is gone.
 - Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look
   and work as before with the remote.
 - The top of the website and of the phone and tablet app, and their menus, show the wild
