@@ -21,10 +21,10 @@ function weather(country: string) {
 
 function mockFetch(country: string, weatherOk = true) {
   global.fetch = jest.fn(async (input: unknown) => {
-    const url = String(input);
-    if (url.includes("weather.mukoko.com"))
+    const { hostname, pathname } = new URL(String(input), "http://localhost");
+    if (hostname === "weather.mukoko.com")
       return { ok: weatherOk, json: async () => weather(country) };
-    if (url.includes("/stocks"))
+    if (pathname.endsWith("/stocks"))
       return {
         ok: true,
         json: async () => ({
