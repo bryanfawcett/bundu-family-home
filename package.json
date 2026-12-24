@@ -16,15 +16,15 @@
     "fmt": "vp fmt"
   },
   "dependencies": {
-    "@radix-ui/react-tooltip": "^1.4.4",
-    "@supabase/supabase-js": "^2.120.0",
+    "@radix-ui/react-tooltip": "^1.5.0",
+    "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-query": "^5.108.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "lucide-react": "^0.577.0",
     "nano": "^11.0.8",
-    "next": "16.5.1",
+    "next": "16.5.2",
     "qrcode.react": "4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -38,15 +38,15 @@
     "@testing-library/react": "^16.3.3",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.2",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite-plus": "^1.10.0"
+    "vite-plus": "^1.11.0"
   },
   "pnpm": {
     "overrides": {
