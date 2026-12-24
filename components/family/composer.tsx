@@ -26,6 +26,7 @@ const WORDS: Record<MessageKind, { label: string; send: string }> = {
 export function Composer({
   kind,
   me,
+  seal,
   replyTo,
   onCancelReply,
   onTyping,
@@ -33,6 +34,8 @@ export function Composer({
 }: {
   kind: MessageKind;
   me: FamilyRoomView["me"];
+  /** In a sealed chat: makes the text one that only the family can read. */
+  seal?: (text: string) => Promise<string>;
   /** The message they are answering. */
   replyTo?: FamilyMessage;
   onCancelReply?: () => void;
@@ -74,7 +77,11 @@ export function Composer({
         if (replyTo) form.set("replyTo", replyTo.id);
         await act("POST", "photos", form);
       } else {
-        await act("POST", "messages", { kind, text, replyTo: replyTo?.id });
+        await act("POST", "messages", {
+          kind,
+          text: seal ? await seal(text.trim()) : text,
+          replyTo: replyTo?.id,
+        });
       }
       setText("");
       setPhoto(undefined);

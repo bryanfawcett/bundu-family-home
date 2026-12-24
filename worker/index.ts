@@ -9,6 +9,7 @@ import { USER_HEADER } from "./family-room";
 
 export { CallRoom } from "./call-room";
 export { FamilyRoom } from "./family-room";
+export { SealRoom } from "./seal-room";
 
 /** Each live connection's address, and the family room that answers it. */
 const LIVE_ROOMS = {

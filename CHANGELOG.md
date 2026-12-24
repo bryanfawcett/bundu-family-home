@@ -13,11 +13,14 @@
 - Report a message, on the board too. It disappears for whoever reported it, and the
   family's parents are asked to look at it. Whoever wrote the message isn't told, also
   when that is a parent.
+- End-to-end encryption for the family chat, switched off for every family while it is
+  tried with a made-up one (`seal/`, `lib/family/sealed/`). Messages are locked on the
+  device that writes them, and only devices a parent let in can open them, so the server
+  holds nothing readable. The keys also hold against a future quantum computer. Under
+  People, a parent compares a code before letting a phone, tablet or TV in, and can take
+  one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
 - A Christmas train in the northern Christmas theme. It steams along the far shore of
   the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
-- A library for end-to-end encryption of the family chat (`seal/`), with keys that also
-  hold against a future quantum computer. The app does not use it yet: it is being
-  tried with a made-up family first.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.
@@ -249,6 +252,8 @@
 
 ### Fixed
 
+- On a touch screen, the button under a form works on the first tap. The bottom bar came
+  back in the middle of the tap and took it, when joining the family among others.
 - Family calls connect from the iPhone and iPad app. The site accepts nothing older than
   TLS 1.3, and React Native's live connection on Apple devices stops at 1.2, so every
   call was turned away.

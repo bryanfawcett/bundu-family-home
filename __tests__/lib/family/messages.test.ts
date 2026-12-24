@@ -552,6 +552,17 @@ describe("photos", () => {
     expect((await open("child", "")).status).toBe(404);
   });
 
+  it("takes no photos in a chat that is locked between devices", async () => {
+    process.env.SEALED_CHAT_ORGANIZATION_IDS = "org_a";
+    try {
+      expect((await view("parent")).me.canSendPhotos).toBe(false);
+      expect((await send("parent")).status).toBe(403);
+      expect(photos.size).toBe(0);
+    } finally {
+      delete process.env.SEALED_CHAT_ORGANIZATION_IDS;
+    }
+  });
+
   it("doesn't send the same photo to a device twice", async () => {
     await send("parent");
     const id = (await newest("child"))?.photo?.id ?? "";

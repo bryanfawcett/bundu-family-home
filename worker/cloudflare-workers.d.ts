@@ -16,6 +16,7 @@ interface ResponseInit {
 
 declare module "cloudflare:workers" {
   import type { FamilyRoom } from "@/worker/family-room";
+  import type { SealRoom } from "@/worker/seal-room";
 
   export interface SqlStorage {
     exec<Row>(
@@ -62,6 +63,7 @@ declare module "cloudflare:workers" {
 
   export const env: {
     FAMILY_ROOM: { getByName(name: string): Stub<FamilyRoom> };
+    SEAL_ROOM: { getByName(name: string): Stub<SealRoom> };
     SIGN_IN_LIMIT: {
       limit(options: { key: string }): Promise<{ success: boolean }>;
     };

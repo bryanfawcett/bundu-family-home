@@ -315,6 +315,17 @@ export class FamilyRoom extends DurableObject {
     );
   }
 
+  /** The person this account is in Mukoko, once they have a place. */
+  personOf(userId: string): string | null {
+    const [account] = this.ctx.storage.sql
+      .exec<{ member_id: string }>(
+        "SELECT member_id FROM account WHERE user_id = ?",
+        userId,
+      )
+      .toArray();
+    return account?.member_id ?? null;
+  }
+
   setName(id: string, userId: string, name: string) {
     this.ctx.storage.sql.exec(
       `INSERT INTO member (id, user_id, name) VALUES (?, ?, ?)

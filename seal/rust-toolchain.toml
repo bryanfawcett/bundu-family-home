@@ -1,0 +1,6 @@
+# The website's copy of the library is built once and committed. CI builds it
+# again and compares, so everyone uses the same compiler.
+[toolchain]
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]

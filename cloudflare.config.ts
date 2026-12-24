@@ -29,6 +29,8 @@ export default defineConfig({
     exports: {
       // One per family: tells its screens when something changed.
       FamilyRoom: exports.durableObject({ storage: "sqlite" }),
+      // One per family: which devices may read its sealed chat. Not in use yet.
+      SealRoom: exports.durableObject({ storage: "sqlite" }),
       // One per family: who is on its video call right now.
       CallRoom: exports.durableObject({ storage: "sqlite" }),
       // One per family: the themes it has uploaded.
@@ -43,6 +45,10 @@ export default defineConfig({
       CALL_ROOM: bindings.durableObject({
         worker: "bundu-family-home",
         exportName: "CallRoom",
+      }),
+      SEAL_ROOM: bindings.durableObject({
+        worker: "bundu-family-home",
+        exportName: "SealRoom",
       }),
       // Mukoko's servers API, which keeps the messages, over a private route.
       SERVERS_API: bindings.worker({ worker: "nyuchi-servers-api-edge" }),

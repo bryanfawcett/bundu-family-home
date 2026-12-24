@@ -22,12 +22,14 @@ export class DurableObject {
 }
 
 const rooms = new Map<string, unknown>();
+const sealRooms = new Map<string, unknown>();
 export const sockets = new Map<string, { send: jest.Mock }[]>();
 /** What is in the photo bucket. */
 export const photos = new Map<string, Uint8Array>();
 export const resetRooms = () => {
   rooms.clear();
   photos.clear();
+  sealRooms.clear();
   sockets.clear();
 };
 
@@ -47,6 +49,16 @@ export const env = {
     },
     delete: async (key: string) => {
       photos.delete(key);
+    },
+  },
+  SEAL_ROOM: {
+    getByName(name: string) {
+      if (!sealRooms.has(name)) {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { SealRoom } = require("@/worker/seal-room");
+        sealRooms.set(name, new SealRoom({ storage: { sql: new Sql() } }, {}));
+      }
+      return sealRooms.get(name);
     },
   },
   FAMILY_ROOM: {

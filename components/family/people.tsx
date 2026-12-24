@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView } from "@/lib/family/messages";
+import { Devices } from "./devices";
 import { FamilyStatusCards } from "./family-status";
 import { Reported } from "./reported";
 
@@ -14,9 +15,12 @@ export function People({ room }: { room: FamilyRoomView }) {
       {room.me.isGuardian && (
         <>
           <Allowed what="canWrite" room={room} />
-          <Allowed what="canSendPhotos" room={room} />
+          {typeof room.sealedFor !== "string" && (
+            <Allowed what="canSendPhotos" room={room} />
+          )}
         </>
       )}
+      <Devices room={room} />
       <FamilyStatusCards room={room} />
     </div>
   );
