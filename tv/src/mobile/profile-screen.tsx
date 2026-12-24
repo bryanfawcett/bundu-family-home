@@ -28,6 +28,7 @@ import {
 import { useOpenSite } from "./site-page";
 import { useColours } from "./look";
 import { YouCard, type StatusProps } from "./status-cards";
+import type { WhereIAm } from "./use-where-i-am";
 
 /**
  * Who is signed in, and the settings of this phone or tablet, on Mzizi's
@@ -105,14 +106,17 @@ function aboutPlace(place: Place): string {
   }
   return place.source === "ip"
     ? `This shows ${place.name}, a guess from your internet connection. If you are somewhere else, choose your place below.`
-    : `This shows ${place.name}.`;
+    : place.source === "gps"
+      ? `This shows ${place.name}, where you are now.`
+      : `This shows ${place.name}.`;
 }
 
 function WeatherSettings({
   preferences,
   place,
+  whereIAm,
   onChange,
-}: ChangeProps & { place: Place }) {
+}: ChangeProps & { place: Place; whereIAm: WhereIAm }) {
   const towns = useRefreshed(fetchTowns, DAY).data ?? [];
   const [words, setWords] = useState("");
   const [found, setFound] = useState<Town[]>([]);
@@ -123,6 +127,17 @@ function WeatherSettings({
     setFound([]);
     setWords("");
     setStatus(`Now showing ${town.name}.`);
+  };
+
+  const follow = async () => {
+    if (whereIAm.following === "refused") return void Linking.openSettings();
+    setStatus("Looking...");
+    const now = await whereIAm.follow();
+    if (!now) {
+      return setStatus("Couldn't find where you are. You can choose a place.");
+    }
+    onChange({ place: null });
+    setStatus(`Now showing ${now.name}.`);
   };
 
   const find = async () => {
@@ -172,16 +187,17 @@ function WeatherSettings({
             {town.name}
           </Button>
         ))}
-        {preferences.place && (
-          <Button
-            kind="outline"
-            onPress={() => {
-              onChange({ place: null });
-              setStatus("Now following your internet connection.");
-            }}
-          >
-            Find my place for me
-          </Button>
+        {(preferences.place || whereIAm.following !== "on") && (
+          <>
+            <Button kind="outline" onPress={() => void follow()}>
+              {whereIAm.following === "refused"
+                ? "Allow location in settings"
+                : "Use where I am"}
+            </Button>
+            <Words muted>
+              Only your rough position, and only while the app is open.
+            </Words>
+          </>
         )}
       </Card>
       {towns.length > 0 && (
@@ -281,12 +297,14 @@ export function ProfileScreen({
   status,
   room,
   place,
+  whereIAm,
   onChange,
   onSignOut,
 }: ChangeProps &
   StatusProps & {
     wide: boolean;
     place: Place;
+    whereIAm: WhereIAm;
     onSignOut: () => Promise<void>;
   }) {
   const colours = useColours();
@@ -306,6 +324,7 @@ export function ProfileScreen({
       <WeatherSettings
         preferences={preferences}
         place={place}
+        whereIAm={whereIAm}
         onChange={onChange}
       />
     ),

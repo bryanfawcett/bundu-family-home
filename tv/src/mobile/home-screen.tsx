@@ -20,6 +20,7 @@ import { useNow } from "../apple/use-now";
 import { WeatherIcon } from "../apple/weather-panel";
 import { colors } from "../colors";
 import { CallBar } from "./family-screen";
+import type { WhereIAm } from "./use-where-i-am";
 import { coverScreen } from "./words";
 
 const MESSAGES = 3;
@@ -105,6 +106,7 @@ export function HomeScreen({
   room,
   problem,
   place,
+  whereIAm,
   weather,
   headlines,
   onCall,
@@ -118,6 +120,7 @@ export function HomeScreen({
   /** Why the family can't be reached. */
   problem: string | null;
   place: Place;
+  whereIAm: WhereIAm;
   weather: { data: Weather | null; failed: boolean };
   headlines: Headline[];
   /** Who is on the family's call now. */
@@ -222,6 +225,22 @@ export function HomeScreen({
           </Text>
         </>
       )}
+      {!preferences.place && whereIAm.following === "can-ask" && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void whereIAm.follow()}
+          style={({ pressed }) => [
+            styles.whereIAm,
+            { borderColor: look.muted },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.text}>Show the weather where I am</Text>
+          <Text style={[styles.small, { color: look.muted }]}>
+            Uses your rough position, only while the app is open.
+          </Text>
+        </Pressable>
+      )}
     </Panel>
   );
   const news = preferences.news && (
@@ -313,6 +332,7 @@ const styles = StyleSheet.create({
   campfire: { gap: 12 },
   panel: { gap: 12, padding: 20, borderRadius: 14 },
   pressed: { opacity: 0.8 },
+  whereIAm: { borderWidth: 1, borderRadius: 12, padding: 14 },
   panelTitle: { fontSize: 18, lineHeight: 26, fontFamily: fonts.semibold },
   text: { color: colors.text, fontSize: 17, lineHeight: 25 },
   small: { fontSize: 15, lineHeight: 22 },

@@ -37,6 +37,8 @@
   usual season is no longer shown as today's weather.
 - The TV, phone and tablet apps get the weather and places through the family home too,
   so they find suburbs and no other service sees their internet address.
+- The phone and tablet app can show the weather where you are. It asks after a tap, for
+  a rough position, and only while the app is open.
 - Towns to pick with a remote across Singapore, not only two.
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.

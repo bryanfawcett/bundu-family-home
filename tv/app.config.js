@@ -33,9 +33,11 @@ const CAMERA =
   "Your family sees you while you are on a family call, and only then.";
 const MICROPHONE =
   "Your family hears you while you are on a family call, and only then.";
+const LOCATION =
+  "Your rough position gives the weather, and day and night, where you are. Only while the app is open.";
 
 /**
- * TVs have no camera or microphone. Google Play would hide
+ * TVs have no camera, microphone or location. Google Play would hide
  * the app from them, because asking for a permission implies needing the part.
  */
 const withOptionalHardware = (config) =>
@@ -48,6 +50,9 @@ const withOptionalHardware = (config) =>
       "camera.autofocus",
       "camera.front",
       "microphone",
+      "location",
+      "location.gps",
+      "location.network",
     ]) {
       features.push({
         $: {
@@ -73,6 +78,7 @@ module.exports = ({ config }) => ({
       infoPlist: {
         NSCameraUsageDescription: CAMERA,
         NSMicrophoneUsageDescription: MICROPHONE,
+        NSLocationWhenInUseUsageDescription: LOCATION,
       },
     }),
   },
@@ -83,8 +89,14 @@ module.exports = ({ config }) => ({
       "android.permission.RECORD_AUDIO",
       "android.permission.MODIFY_AUDIO_SETTINGS",
       "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.ACCESS_COARSE_LOCATION",
       // The call's sound library holds the phone awake, and crashes without it.
       "android.permission.WAKE_LOCK",
+    ],
+    blockedPermissions: [
+      ...config.android.blockedPermissions,
+      // Its library asks for the exact position too, which nothing here needs.
+      "android.permission.ACCESS_FINE_LOCATION",
     ],
     userInterfaceStyle: "automatic",
     adaptiveIcon: {
@@ -95,6 +107,18 @@ module.exports = ({ config }) => ({
   plugins: [
     ...config.plugins.map(forEveryScreen),
     "expo-sqlite",
+    [
+      "expo-location",
+      {
+        // Listed for Apple TV too, or Expo adds sentences of its own there.
+        locationWhenInUsePermission: isMobileOnly && LOCATION,
+        locationAlwaysPermission: false,
+        locationAlwaysAndWhenInUsePermission: false,
+        locationFullAccuracyPermission: false,
+        motionUsagePermission: false,
+        isIosReducedAccuracyByDefault: isMobileOnly,
+      },
+    ],
     withOptionalHardware,
   ],
 });
