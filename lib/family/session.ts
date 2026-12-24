@@ -85,22 +85,29 @@ class Family {
   }
 
   private get me() {
-    return this.state.members.find(({ userId }) => userId === this.userId);
+    return this.state.members.find(({ userIds }) =>
+      userIds.includes(this.userId),
+    );
   }
 
   async view(chatLimit: number): Promise<FamilyRoomView> {
     const waiting = this.state.waiting.find(
       ({ userId }) => userId === this.userId,
     );
-    const name = this.me?.name ?? waiting?.name;
     const last = checked.get(this.userId) ?? 0;
-    if (name && (waiting || Date.now() - last > CHECK_EVERY_MS)) {
+    // Everyone in the family's organization has a place, also on a TV, where
+    // nobody types a name.
+    if (
+      waiting ||
+      !this.state.placed.includes(this.userId) ||
+      Date.now() - last > CHECK_EVERY_MS
+    ) {
       try {
-        const placed = await this.join(name);
+        const placed = await this.join(waiting?.name);
         if (waiting && placed) await this.announce();
       } catch (error) {
         if (!(error instanceof RefusedError)) throw error;
-        // They have left the family, so its messages aren't theirs to see.
+        // They are not in the family, so its messages aren't theirs to see.
         return outsider(false);
       }
       const state = await this.room.look();
@@ -115,7 +122,7 @@ class Family {
     );
     const place = await this.campfire?.membership();
     const { me } = this;
-    if (!place?.joined || !me) return outsider(waiting);
+    if (!place?.joined) return outsider(waiting);
     const [chat, notices] = await Promise.all([
       this.lit.chat(chatLimit + 1),
       this.lit.notices(),
@@ -128,27 +135,29 @@ class Family {
     });
     return {
       me: {
-        id: me.id,
-        joined: true,
+        id: me?.id ?? "",
+        joined: !!me,
         isWaiting: false,
-        isGuardian: place.isKeeper,
-        canWrite: me.canWrite,
+        isGuardian: !!me && place.isKeeper,
+        canWrite: !!me?.canWrite,
       },
       chat: chat.slice(0, chatLimit).reverse().map(sign),
       hasEarlierChat: chat.length > chatLimit,
       notices: notices.map(sign),
       circle: members.map(({ id, name }) => ({ id, name })),
-      members: place.isKeeper
-        ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
-        : [],
+      members:
+        me && place.isKeeper
+          ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
+          : [],
     };
   }
 
   /**
-   * Takes their place in the family under this name, or waits for a parent to
-   * open the family first. Returns whether they are in.
+   * Takes their place in the family, under this name if they gave one. If a
+   * parent has to open the family first, someone with a name waits for that.
+   * Returns whether they are in.
    */
-  async join(name: string): Promise<boolean> {
+  async join(name?: string): Promise<boolean> {
     const place = await takePlace(
       this.accessToken,
       this.state.circleId,
@@ -157,8 +166,9 @@ class Family {
     checked.set(this.userId, Date.now());
     if (place) {
       await this.room.setCircle(place.circleId);
-      await this.room.setName(place.personId, this.userId, name);
-    } else if (!this.me) {
+      await this.room.setPlace(place.personId, this.userId);
+      if (name) await this.room.setName(place.personId, this.userId, name);
+    } else if (name && !this.me) {
       await this.room.wait(this.userId, name);
     }
     return place !== null;

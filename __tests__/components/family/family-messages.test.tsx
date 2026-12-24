@@ -219,3 +219,15 @@ it("is for reading on a TV, with the way back selected", async () => {
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.getByRole("button", { name: /go back/ })).toHaveFocus();
 });
+
+it("shows the board on a TV that nobody gave a name on", async () => {
+  (window as TvWindow).ReactNativeWebView = { postMessage: jest.fn() };
+  room.me = { ...room.me, id: "", joined: false, canWrite: false };
+  room.circle = [{ id: "Mum", name: "Mum" }];
+  room.notices = [
+    { ...chatMessage("2", "Cousins on Saturday", "Mum"), kind: "notice" },
+  ];
+  open();
+  expect(await screen.findByText("Cousins on Saturday")).toBeVisible();
+  expect(screen.queryByText(/Your phone will ask/)).toBeNull();
+});

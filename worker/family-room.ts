@@ -1,16 +1,19 @@
 import { DurableObject, type DurableObjectState } from "cloudflare:workers";
 import type { FamilyMember } from "@/lib/family/messages";
 
+/** `id` is the person in Mukoko, who may sign in with more than one account. */
 interface RoomMember extends FamilyMember {
-  /** The account they sign in with. `id` is the person in Mukoko. */
-  userId: string;
+  userIds: string[];
 }
 
 /** Everything the room knows, for the server only. */
 export interface RoomState {
   /** The family's circle in Mukoko, once someone here has a place in it. */
   circleId: string | null;
+  /** The people who said what to call them. */
   members: RoomMember[];
+  /** The accounts that have a place in the circle, named or not. */
+  placed: string[];
   /** People who came before any parent did. */
   waiting: { userId: string; name: string }[];
 }
@@ -32,6 +35,11 @@ export class FamilyRoom extends DurableObject {
         name TEXT NOT NULL,
         can_write INTEGER NOT NULL DEFAULT 1
       );
+      CREATE TABLE IF NOT EXISTS account (
+        user_id TEXT PRIMARY KEY,
+        member_id TEXT NOT NULL
+      );
+      INSERT OR IGNORE INTO account SELECT user_id, id FROM member;
       CREATE TABLE IF NOT EXISTS waiting (
         user_id TEXT PRIMARY KEY,
         name TEXT NOT NULL
@@ -51,9 +59,21 @@ export class FamilyRoom extends DurableObject {
   }
 
   look(): RoomState {
+    const accounts = this.ctx.storage.sql
+      .exec<{
+        user_id: string;
+        member_id: string;
+      }>("SELECT user_id, member_id FROM account")
+      .toArray();
     return {
       circleId: this.circleId(),
-      members: this.members(),
+      members: this.members().map((member) => ({
+        ...member,
+        userIds: accounts
+          .filter(({ member_id }) => member_id === member.id)
+          .map(({ user_id }) => user_id),
+      })),
+      placed: accounts.map(({ user_id }) => user_id),
       waiting: this.ctx.storage.sql
         .exec<{
           user_id: string;
@@ -90,21 +110,29 @@ export class FamilyRoom extends DurableObject {
     );
   }
 
-  private members(): RoomMember[] {
+  private members(): FamilyMember[] {
     return this.ctx.storage.sql
       .exec<{
         id: string;
-        user_id: string;
         name: string;
         can_write: number;
-      }>("SELECT id, user_id, name, can_write FROM member ORDER BY name")
+      }>("SELECT id, name, can_write FROM member ORDER BY name")
       .toArray()
-      .map(({ id, user_id, name, can_write }) => ({
+      .map(({ id, name, can_write }) => ({
         id,
-        userId: user_id,
         name,
         canWrite: can_write === 1,
       }));
+  }
+
+  /** This account is this person, who has a place in the circle. */
+  setPlace(id: string, userId: string) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO account (user_id, member_id) VALUES (?, ?)
+       ON CONFLICT (user_id) DO UPDATE SET member_id = excluded.member_id`,
+      userId,
+      id,
+    );
   }
 
   setName(id: string, userId: string, name: string) {

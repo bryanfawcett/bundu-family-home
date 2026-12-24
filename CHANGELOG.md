@@ -177,6 +177,9 @@
 
 ### Fixed
 
+- The board and the chat show on every device signed in to the family. A TV, or a second
+  account of someone who had already joined, was shown an empty family until a name was
+  typed on it. Giving a name is still what lets someone write.
 - A parent is no longer told that a parent has to go first when the family's circle
   can't be opened for another reason. The page says the fault is in the app, and the
   log keeps the reason.
