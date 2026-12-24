@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { PrivacyBack } from "@/components/layout/privacy-back";
+import { BackToDisplay } from "@/components/layout/back-to-display";
 import { siteConfig } from "@/lib/data/site";
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-950">
-      <PrivacyBack />
+      <BackToDisplay />
       <main
         id="main-content"
         className="mx-auto max-w-[42em] space-y-10 px-6 pb-[max(3rem,22vmin)] pt-12 text-[clamp(1.125rem,3vmin,2.5rem)] leading-relaxed"

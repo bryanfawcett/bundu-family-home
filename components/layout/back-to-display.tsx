@@ -4,14 +4,21 @@ import { useEffect, useRef } from "react";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { tellTvApp } from "@/lib/signage/tv-app";
+import { cn } from "@/lib/utils";
 
 const goBack = () => window.location.replace(DISPLAY_PATH);
 
+interface BackToDisplayProps {
+  /** Also shows in a browser, for pages that settings opens in the same tab. */
+  inBrowser?: boolean;
+  onDark?: boolean;
+}
+
 /**
- * The way back to the display from a page of text in the TV app: OK or Back
- * leaves, up and down scroll. A browser has its own way back, so it gets none.
+ * The way back to the display from another page. In the TV app OK or Back
+ * leaves, and up and down scroll.
  */
-export function PrivacyBack() {
+export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
   const tvApp = useTvApp();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -34,16 +41,28 @@ export function PrivacyBack() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [tvApp]);
 
-  if (!tvApp) return null;
+  if (!tvApp && !inBrowser) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 flex justify-center border-t border-stone-300 bg-stone-50 pb-[5vmin] pt-[2.5vmin]">
+    <div
+      className={cn(
+        "fixed inset-x-0 bottom-0 flex justify-center border-t pb-[5vmin] pt-[2.5vmin]",
+        onDark
+          ? "border-stone-700 bg-stone-950"
+          : "border-stone-300 bg-stone-50",
+      )}
+    >
       <button
         ref={buttonRef}
         type="button"
         onClick={goBack}
-        className="min-h-12 rounded-full bg-stone-950 px-[1.5em] text-[clamp(1.125rem,3vmin,2.5rem)] font-semibold text-stone-50 outline-none focus:ring-4 focus:ring-purple-600 focus:ring-offset-2"
+        className={cn(
+          "min-h-12 rounded-full px-[1.5em] text-[clamp(1.125rem,3vmin,2.5rem)] font-semibold outline-none focus:ring-4 focus:ring-offset-2",
+          onDark
+            ? "bg-stone-50 text-stone-950 focus:ring-purple-300 focus:ring-offset-stone-950"
+            : "bg-stone-950 text-stone-50 focus:ring-purple-600",
+        )}
       >
-        Press OK to go back
+        {tvApp ? "Press OK to go back" : "Back to the family home"}
       </button>
     </div>
   );

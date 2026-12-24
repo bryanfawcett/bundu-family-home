@@ -14,7 +14,7 @@ export const siteConfig = {
   locationFlag: "\u{1F1FF}\u{1F1FC}",
   tagline: "Your smart home, powered by Shamwari",
   description:
-    "A smart home interface and digital wall for everyone: clock, weather, news, exchange rates and a stock ticker on any TV. Being rebuilt, with accounts and the portfolio returning on your Mukoko account.",
+    "A smart home interface and digital wall for everyone: clock, weather and news on any TV. Being rebuilt, with accounts and the portfolio returning on your Mukoko account.",
   supportHours: "Monday - Friday, 9:00 AM - 5:00 PM CAT",
   responseTime: "Typically within 24 hours",
   companyDescription:
@@ -28,7 +28,7 @@ export const siteConfig = {
       name: "Mukoko Home",
       url: "home.mukoko.com",
       description:
-        "Transform any TV or display into a smart family hub with weather, news, exchange rates and a stock ticker.",
+        "Transform any TV or display into a smart family hub with weather and news.",
     },
     shamwari: {
       name: "Shamwari",

@@ -8,6 +8,7 @@ import {
   Monitor,
   MapPin,
   ShieldCheck,
+  TrendingUp,
 } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
@@ -18,9 +19,7 @@ import { cn } from "@/lib/utils";
 
 const WIDGET_LABELS: Record<string, string> = {
   weather: "Weather",
-  stocks: "Stocks",
   clock: "Clock",
-  rates: "Exchange Rates",
   news: "News Headlines",
 };
 
@@ -266,6 +265,11 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
                 {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
               </button>
             )}
+
+            <a href="/stocks" data-remote-row className={cn(PILL, "w-full")}>
+              <TrendingUp className="h-5 w-5" aria-hidden="true" />
+              Stocks and exchange rates
+            </a>
 
             <a href="/privacy" data-remote-row className={cn(PILL, "w-full")}>
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
