@@ -41,7 +41,8 @@ interface MziziSectionsPageProps<Id extends string> {
   open: boolean;
   /** On a phone: the way from a section to the list. */
   back: { label: string; href: string };
-  close: { href: string } | { onSelect: () => void };
+  /** Left out where something around the page closes it, such as an app. */
+  close?: { href: string } | { onSelect: () => void };
   /** Below the sections, such as signing out. */
   footer?: ReactNode;
   description?: ReactNode;
@@ -115,7 +116,7 @@ export function MziziSectionsPage<Id extends string>({
               >
                 {title}
               </h1>
-              {"href" in close ? (
+              {!close ? null : "href" in close ? (
                 <a href={close.href} className={closeClass}>
                   {closeLabel}
                 </a>

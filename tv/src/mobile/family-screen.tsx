@@ -1,40 +1,38 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState } from "react";
 import {
-  Alert,
-  FlatList,
+  BackHandler,
   Pressable,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from "react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import Circle from "lucide-react-native/icons/circle";
 import CircleCheck from "lucide-react-native/icons/circle-check";
-import SendHorizontal from "lucide-react-native/icons/send-horizontal";
+import Users from "lucide-react-native/icons/users";
+import Video from "lucide-react-native/icons/video";
 import {
   MAX_NAME_LENGTH,
-  MAX_TEXT_LENGTH,
-  type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
 } from "../../../lib/family/messages";
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
-import { useNow } from "../apple/use-now";
+import { Conversation, useChange, type Draft } from "./chat";
+import { useColours } from "./look";
 import {
-  BODY,
   Button,
   Card,
+  IconButton,
   Input,
   PageTitle,
   Problem,
   ToggleRow,
   Words,
 } from "./parts";
-import { useColours } from "./look";
 import { StatusCards, type StatusProps } from "./status-cards";
 import type { Change, Family } from "./use-family";
-import { sentAt } from "./words";
+import { onCallText } from "./words";
 
 /**
  * The family's chat, message board and people, as on the website
@@ -42,235 +40,12 @@ import { sentAt } from "./words";
  * next to each other.
  */
 
-const EMPTY: Record<MessageKind, string> = {
-  chat: "No messages yet. Say hello!",
-  notice:
-    "Nothing on the board yet. Put up something for the whole family to see.",
-};
-const WRITE: Record<MessageKind, { label: string; send: string }> = {
-  chat: { label: "Write a message", send: "Send" },
-  notice: { label: "Write a notice", send: "Put up" },
-};
 const ADVICE = [
   "Everyone in your family here can read it, on the TV too.",
   "Never write passwords, your address or where you are.",
   "Be kind. Ask before you write about someone else.",
   "If something upsets you, tell a grown-up you trust.",
 ];
-
-/** Runs a change, and keeps what to say when it fails. */
-function useChange(change: Change) {
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
-  const run = async (...args: Parameters<Change>) => {
-    setBusy(true);
-    setProblem("");
-    try {
-      await change(...args);
-      return true;
-    } catch (error) {
-      setProblem((error as Error).message);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { busy, problem, run };
-}
-
-/** One chat message or notice. Links in it are only text, never clickable. */
-function Message({
-  message,
-  me,
-  time,
-  change,
-}: {
-  message: FamilyMessage;
-  me: FamilyRoomView["me"];
-  time: string;
-  change: Change;
-}) {
-  const colours = useColours();
-  const { problem, run } = useChange(change);
-  const mine = message.author.id === me.id;
-  const inChat = message.kind === "chat";
-
-  const remove = () =>
-    Alert.alert("Remove this for everyone?", undefined, [
-      { text: "Keep it", style: "cancel" },
-      {
-        text: "Remove",
-        style: "destructive",
-        onPress: () =>
-          void run("DELETE", `messages?kind=${message.kind}&id=${message.id}`),
-      },
-    ]);
-
-  return (
-    <View
-      style={[
-        styles.message,
-        inChat && styles.inChat,
-        inChat && mine && styles.mine,
-        mine
-          ? { backgroundColor: colours.mine, borderColor: colours.mineBorder }
-          : { backgroundColor: colours.card, borderColor: colours.border },
-      ]}
-    >
-      <View style={styles.from}>
-        <Words bold style={{ color: colours.primary }}>
-          {mine ? "You" : message.author.name}
-        </Words>
-        <Words muted>{time}</Words>
-      </View>
-      <Words selectable style={styles.said}>
-        {message.text}
-      </Words>
-      {(mine || me.isGuardian) && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Remove: ${message.text.slice(0, 40)}`}
-          onPress={remove}
-          style={styles.remove}
-        >
-          <Words muted style={styles.underlined}>
-            Remove
-          </Words>
-        </Pressable>
-      )}
-      <Problem>{problem}</Problem>
-    </View>
-  );
-}
-
-/** What someone is writing, kept while they look at something else. */
-interface Draft {
-  text: string;
-  setText: Dispatch<SetStateAction<string>>;
-}
-
-function Composer({
-  kind,
-  change,
-  draft: { text, setText },
-}: {
-  kind: MessageKind;
-  change: Change;
-  draft: Draft;
-}) {
-  const colours = useColours();
-  const { busy, problem, run } = useChange(change);
-  const { label, send } = WRITE[kind];
-  const { fontScale } = useWindowDimensions();
-
-  const submit = async () => {
-    if (!text.trim() || busy) return;
-    // What they wrote stays in the box when it fails, ready to send again.
-    if (await run("POST", "messages", { kind, text })) {
-      // They may have started on the next one.
-      setText((now) => (now === text ? "" : now));
-    }
-  };
-
-  return (
-    <View
-      style={[
-        styles.composer,
-        { backgroundColor: colours.card, borderColor: colours.border },
-      ]}
-    >
-      <Problem>{problem}</Problem>
-      <View style={styles.writing}>
-        <Input
-          multiline
-          accessibilityLabel={label}
-          placeholder={label}
-          maxLength={MAX_TEXT_LENGTH}
-          value={text}
-          onChangeText={setText}
-          // iOS keeps the height of the message that was just sent.
-          style={[styles.box, text === "" && { height: 22 + 26 * fontScale }]}
-        />
-        <Button
-          icon={SendHorizontal}
-          disabled={!text.trim() || busy}
-          onPress={() => void submit()}
-        >
-          {send}
-        </Button>
-      </View>
-    </View>
-  );
-}
-
-function Conversation({
-  room,
-  kind,
-  clockFormat,
-  family,
-  draft,
-}: {
-  room: FamilyRoomView;
-  kind: MessageKind;
-  clockFormat: ClockFormat;
-  family: Family;
-  draft: Draft;
-}) {
-  const colours = useColours();
-  const now = useNow();
-  const inChat = kind === "chat";
-  const { showEarlier } = family;
-  const messages = inChat ? [...room.chat].reverse() : room.notices;
-  return (
-    <View style={styles.fill}>
-      {messages.length === 0 ? (
-        <View style={styles.fill}>
-          <Words style={styles.notice}>{EMPTY[kind]}</Words>
-        </View>
-      ) : (
-        <FlatList
-          // Upside down, so that a chat opens at its end and stays there.
-          inverted={inChat}
-          data={messages}
-          keyExtractor={({ id }) => id}
-          renderItem={({ item }) => (
-            <Message
-              message={item}
-              me={room.me}
-              time={sentAt(item.dateCreated, clockFormat, now)}
-              change={family.change}
-            />
-          )}
-          ListFooterComponent={
-            inChat && showEarlier ? (
-              <Button kind="outline" onPress={showEarlier}>
-                Show earlier messages
-              </Button>
-            ) : undefined
-          }
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-          contentContainerStyle={styles.messages}
-          style={styles.fill}
-        />
-      )}
-      {room.me.canWrite ? (
-        <Composer kind={kind} change={family.change} draft={draft} />
-      ) : (
-        <View
-          style={[
-            styles.composer,
-            { backgroundColor: colours.card, borderColor: colours.border },
-          ]}
-        >
-          <Words style={styles.centre}>
-            A parent has turned off writing for you. You can still read.
-          </Words>
-        </View>
-      )}
-    </View>
-  );
-}
 
 /** Asked once, before someone joins. It also says how to stay safe. */
 function JoinForm({ change }: { change: Change }) {
@@ -300,7 +75,7 @@ function JoinForm({ change }: { change: Change }) {
       <View
         style={[
           styles.advice,
-          { backgroundColor: colours.mine, borderColor: colours.mineBorder },
+          { backgroundColor: colours.open, borderColor: colours.border },
         ]}
       >
         <Words bold accessibilityRole="header">
@@ -334,8 +109,8 @@ function Writing({ room, change }: { room: FamilyRoomView; change: Change }) {
         Who can write
       </Text>
       <Words>
-        Someone you turn off can still read. You can remove anyone&apos;s
-        message with the Remove button under it.
+        Someone you turn off can still read. To remove anyone&apos;s message,
+        hold your finger on it.
       </Words>
       <Problem>{problem}</Problem>
       {others.length === 0 && (
@@ -417,185 +192,326 @@ function WaitingForParent({ isParent }: { isParent: boolean }) {
 
 type Tab = "chat" | "notice" | "people";
 
+/** Opens the call page, while someone in the family is on a call. */
+export function CallBar({
+  names,
+  onPress,
+}: {
+  names: string[];
+  onPress: () => void;
+}) {
+  const colours = useColours();
+  if (names.length === 0) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.callBar,
+        { backgroundColor: colours.primary },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Video size={22} color={colours.onPrimary} />
+      <Words
+        numberOfLines={2}
+        style={[styles.fill, { color: colours.onPrimary }]}
+      >
+        {onCallText(names)}
+      </Words>
+      <Words bold style={{ color: colours.onPrimary }}>
+        Join
+      </Words>
+    </Pressable>
+  );
+}
+
+/** The family's name and who is in it. It leads to the people. */
+function Title({
+  name,
+  note,
+  onPress,
+}: {
+  name: string;
+  note: string;
+  onPress: () => void;
+}) {
+  const colours = useColours();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}. ${note}`}
+      accessibilityHint="Shows the people in your family"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.title,
+        { backgroundColor: colours.card, borderColor: colours.border },
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={[styles.face, { backgroundColor: colours.open }]}>
+        <Users size={22} color={colours.primary} />
+      </View>
+      <View style={styles.fill}>
+        <Words bold numberOfLines={1}>
+          {name}
+        </Words>
+        <Text numberOfLines={1} style={[styles.note, { color: colours.muted }]}>
+          {note}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
 export function FamilyScreen({
   family,
   status,
+  onCall,
+  shown,
   wide,
   clockFormat,
+  onOpenCall,
 }: {
   family: Family;
   status: StatusProps["status"];
+  /** Who is on the family's call now. */
+  onCall: string[];
+  /** It stays in place while another page shows. */
+  shown: boolean;
   wide: boolean;
   clockFormat: ClockFormat;
+  onOpenCall: () => void;
 }) {
   const colours = useColours();
-  const [chosen, setTab] = useState<Tab>("chat");
+  const [tab, setTab] = useState<Tab>("chat");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [under, setUnder] = useState(0);
   const drafts: Record<MessageKind, Draft> = {
     chat: { text: message, setText: setMessage },
     notice: { text: notice, setText: setNotice },
   };
   const { room, problem, change } = family;
+  const people = tab === "people";
 
-  const tabs: { id: Tab; name: string }[] = [
-    ...(wide
-      ? [{ id: "chat" as const, name: "Messages" }]
-      : [
-          { id: "chat" as const, name: "Chat" },
-          { id: "notice" as const, name: "Board" },
-        ]),
-    { id: "people" as const, name: "People" },
-  ];
-  const tab = tabs.some(({ id }) => id === chosen) ? chosen : "chat";
+  // Someone who comes back to this page starts at the messages.
+  if (!shown && people) setTab("chat");
+  useEffect(() => {
+    if (!shown || !people) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      setTab("chat");
+      return true;
+    });
+    return () => back.remove();
+  }, [shown, people]);
 
-  const conversation = (kind: MessageKind) =>
-    room && (
-      <Conversation
-        key={kind}
-        room={room}
-        kind={kind}
-        clockFormat={clockFormat}
-        family={family}
-        draft={drafts[kind]}
-      />
-    );
-
-  return (
-    <View style={styles.fill}>
-      <View
-        style={[
-          styles.header,
-          { backgroundColor: colours.card, borderColor: colours.border },
-        ]}
+  if (!room?.me.joined || people) {
+    return (
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.form}
       >
-        <PageTitle>Family</PageTitle>
-        {room?.me.joined && (
-          <View accessibilityRole="tablist" style={styles.tabs}>
-            {tabs.map(({ id, name }) => (
-              <Button
-                key={id}
-                kind={id === tab ? "primary" : "outline"}
-                selected={id === tab}
-                onPress={() => setTab(id)}
-                style={wide ? undefined : styles.fill}
-              >
-                {name}
-              </Button>
-            ))}
-          </View>
-        )}
-      </View>
-      {room?.me.joined && problem !== null && (
-        <View
-          accessibilityLiveRegion="polite"
-          style={[styles.stale, { backgroundColor: colours.open }]}
-        >
-          <Words style={styles.centre}>
-            Can&apos;t reach the family right now. These are the last messages
-            this device saw.
-          </Words>
+        <View style={styles.top}>
+          {room?.me.joined && (
+            <IconButton
+              icon={ArrowLeft}
+              label="Back to the messages"
+              onPress={() => setTab("chat")}
+            />
+          )}
+          <PageTitle>{room?.me.joined ? "People" : "Family"}</PageTitle>
         </View>
-      )}
-      {!room && problem === null ? (
-        <Words style={styles.notice}>Getting your family&apos;s messages</Words>
-      ) : !room?.me.joined || tab === "people" ? (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.form}
-        >
-          {!room?.me.joined && problem !== null && (
-            <Words accessibilityLiveRegion="polite">{problem}</Words>
-          )}
-          {!room ? null : room.me.isWaiting ? (
-            <WaitingForParent isParent={status.data?.isParent === true} />
-          ) : !room.me.joined ? (
-            <JoinForm change={change} />
-          ) : (
-            room.me.isGuardian && <Writing room={room} change={change} />
-          )}
+        {!room && problem === null && (
+          <Words>Getting your family&apos;s messages</Words>
+        )}
+        {!room?.me.joined && problem !== null && (
+          <Words accessibilityLiveRegion="polite">{problem}</Words>
+        )}
+        {!room ? null : room.me.isWaiting ? (
+          <WaitingForParent isParent={status.data?.isParent === true} />
+        ) : !room.me.joined ? (
+          <JoinForm change={change} />
+        ) : (
+          room.me.isGuardian && <Writing room={room} change={change} />
+        )}
+        {(room || problem !== null) && (
           <StatusCards status={status} room={room} />
-        </ScrollView>
-      ) : wide ? (
-        <View style={styles.columns}>
-          <View style={styles.chatColumn}>{conversation("chat")}</View>
-          <View style={[styles.boardColumn, { borderColor: colours.border }]}>
-            <Text
-              accessibilityRole="header"
+        )}
+      </ScrollView>
+    );
+  }
+
+  const conversation = (kind: MessageKind, top?: number) => (
+    <Conversation
+      key={kind}
+      room={room}
+      kind={kind}
+      clockFormat={clockFormat}
+      family={family}
+      draft={drafts[kind]}
+      under={top}
+    />
+  );
+
+  const header = (
+    <View
+      pointerEvents="box-none"
+      onLayout={({ nativeEvent }) => setUnder(nativeEvent.layout.height)}
+      style={[styles.header, { backgroundColor: colours.background }]}
+    >
+      <View style={styles.top}>
+        <Title
+          name={status.data?.familyName ?? "Family"}
+          note={
+            problem === null
+              ? room.circle.map(({ name }) => name).join(", ")
+              : "Not connected. These are the last messages seen here."
+          }
+          onPress={() => setTab("people")}
+        />
+        <IconButton
+          icon={Video}
+          label="Call the family"
+          raised
+          onPress={onOpenCall}
+        />
+      </View>
+      <CallBar names={onCall} onPress={onOpenCall} />
+      {!wide && (
+        <View
+          accessibilityRole="tablist"
+          style={[
+            styles.tabs,
+            { backgroundColor: colours.card, borderColor: colours.border },
+          ]}
+        >
+          {TABS.map(({ id, name }) => (
+            <Pressable
+              key={id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: id === tab }}
+              onPress={() => setTab(id)}
               style={[
-                styles.heading,
-                styles.boardTitle,
-                { color: colours.text },
+                styles.tab,
+                id === tab && { backgroundColor: colours.primary },
               ]}
             >
-              Board
-            </Text>
-            {conversation("notice")}
-          </View>
+              <Words
+                bold={id === tab}
+                style={id === tab && { color: colours.onPrimary }}
+              >
+                {name}
+              </Words>
+            </Pressable>
+          ))}
         </View>
-      ) : (
-        conversation(tab)
       )}
+    </View>
+  );
+
+  if (!wide) {
+    return (
+      <View style={styles.fill}>
+        {conversation(tab, under)}
+        {header}
+      </View>
+    );
+  }
+  return (
+    <View style={styles.columns}>
+      <View style={styles.chatColumn}>
+        {conversation("chat", under)}
+        {header}
+      </View>
+      <View style={[styles.boardColumn, { borderColor: colours.border }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, styles.boardTitle, { color: colours.text }]}
+        >
+          Board
+        </Text>
+        {conversation("notice")}
+      </View>
     </View>
   );
 }
 
+const TABS: { id: MessageKind; name: string }[] = [
+  { id: "chat", name: "Chat" },
+  { id: "notice", name: "Board" },
+];
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  centre: { textAlign: "center" },
+  pressed: { opacity: 0.8 },
+  // The messages go under it.
   header: {
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    gap: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
   },
-  tabs: { flexDirection: "row", gap: 10 },
-  stale: { padding: 12 },
-  notice: { padding: 32, textAlign: "center" },
-  columns: { flex: 1, flexDirection: "row" },
-  chatColumn: { flex: 1 },
-  boardColumn: { flex: 1, borderLeftWidth: 1 },
-  boardTitle: { paddingHorizontal: 16, paddingTop: 16 },
-  heading: { fontSize: 24, lineHeight: 32, fontFamily: fonts.semibold },
-  messages: { gap: 14, padding: 16 },
-  message: {
-    gap: 2,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 16,
+  top: { flexDirection: "row", alignItems: "center", gap: 9 },
+  title: {
+    flex: 1,
+    minHeight: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    paddingLeft: 7,
+    paddingRight: 17,
+    paddingVertical: 3,
+    borderRadius: 28,
     borderWidth: 1,
   },
-  inChat: { maxWidth: "85%", alignSelf: "flex-start" },
-  mine: { alignSelf: "flex-end" },
-  from: { flexDirection: "row", flexWrap: "wrap", columnGap: 12 },
-  said: { fontSize: 18 },
-  remove: {
-    minHeight: 48,
-    marginBottom: -10,
+  face: {
+    width: 42,
+    height: 42,
+    alignItems: "center",
     justifyContent: "center",
-    alignSelf: "flex-start",
+    borderRadius: 21,
   },
-  underlined: { textDecorationLine: "underline" },
-  composer: {
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-  },
-  writing: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
-  box: {
-    flex: 1,
-    maxHeight: 160,
+  note: { fontSize: 14, lineHeight: 21 },
+  callBar: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    paddingHorizontal: 17,
+    paddingVertical: 7,
     borderRadius: 24,
-    fontSize: BODY + 1,
-    textAlignVertical: "center",
   },
+  tabs: {
+    alignSelf: "center",
+    flexDirection: "row",
+    gap: 3,
+    padding: 3,
+    borderRadius: 27,
+    borderWidth: 1,
+  },
+  tab: {
+    minWidth: 96,
+    minHeight: 45,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 17,
+    borderRadius: 23,
+  },
+  columns: { flex: 1, flexDirection: "row" },
+  chatColumn: { flex: 3 },
+  boardColumn: { flex: 2, borderLeftWidth: 1 },
+  boardTitle: { paddingHorizontal: 14, paddingTop: 18 },
+  heading: { fontSize: 24, lineHeight: 32, fontFamily: fonts.semibold },
   form: {
     width: "100%",
     maxWidth: 560,
     alignSelf: "center",
     gap: 20,
-    padding: 24,
+    padding: 21,
   },
   advice: { gap: 8, padding: 20, borderRadius: 14, borderWidth: 1 },
   steps: { gap: 14 },

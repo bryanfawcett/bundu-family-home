@@ -35,6 +35,7 @@ import {
 } from "../../../lib/calls/protocol";
 import { CALL_PROBLEMS } from "../../../lib/calls/problems";
 import { fonts, Text } from "../apple/text";
+import { baobab } from "../colors";
 import {
   callDevice,
   openMedia,
@@ -252,7 +253,7 @@ function Tile({
       {media && person.cameraOn ? (
         <Picture media={media} mirrored={mirrored} />
       ) : (
-        <View style={[styles.initial, { backgroundColor: colours.mine }]}>
+        <View style={[styles.initial, { backgroundColor: baobab }]}>
           <Text style={[styles.initialText, { color: colours.text }]}>
             {(Array.from(person.name)[0] ?? "?").toUpperCase()}
           </Text>

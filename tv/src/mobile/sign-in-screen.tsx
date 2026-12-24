@@ -7,7 +7,7 @@ import { APP_SIGNED_IN_URL } from "../../../lib/auth/app-sign-in";
 import { samplePoll, sampleSignedIn, SAMPLE } from "../apple/sample";
 import { HOME_ORIGIN } from "../home";
 import { finishSignIn } from "./api";
-import { Button, openPage, PageTitle, Words } from "./parts";
+import { Button, PageTitle, Words } from "./parts";
 import { useColours } from "./look";
 import {
   addressSafe,
@@ -50,6 +50,10 @@ async function signIn(): Promise<"signed_in" | Problem | null> {
   if (status === "signed_in" && familyId) rememberFamily(familyId);
   return status;
 }
+
+/** Pages that everyone can read, on a sheet over the app. */
+const openPublic = (path: string) =>
+  void WebBrowser.openBrowserAsync(HOME_ORIGIN + path).catch(() => {});
 
 export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
   const colours = useColours();
@@ -99,14 +103,11 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
       <View style={styles.links}>
         <Button
           kind="outline"
-          onPress={() => openPage(`${HOME_ORIGIN}/help/getting-started`)}
+          onPress={() => openPublic("/help/getting-started")}
         >
           Help
         </Button>
-        <Button
-          kind="outline"
-          onPress={() => openPage(`${HOME_ORIGIN}/privacy`)}
-        >
+        <Button kind="outline" onPress={() => openPublic("/privacy")}>
           Privacy
         </Button>
       </View>

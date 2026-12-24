@@ -1,20 +1,24 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import type { SavedTheme } from "../../../lib/family-themes/theme";
 import { fetchThemes } from "./api";
+import { PausedContext } from "./use-refreshed";
 
 const HALF_HOUR = 30 * 60_000;
 const RETRY_MS = 60_000;
 
 /**
- * The family's own themes. It asks again when settings open, so that a theme
- * someone just uploaded is there to choose, and keeps the last answer.
+ * The family's own themes. It is asked to look again when
+ * settings open, so that a theme someone just uploaded is there to choose.
  */
 export function useFamilyThemes(
-  settingsOpen: boolean,
+  /** Asks again whenever this changes. */
+  turn: unknown,
   onError: (error: unknown) => void,
 ): SavedTheme[] {
   const [themes, setThemes] = useState<SavedTheme[]>([]);
+  const paused = useContext(PausedContext);
   useEffect(() => {
+    if (paused) return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     const look = async () => {
@@ -34,6 +38,6 @@ export function useFamilyThemes(
       stopped = true;
       clearTimeout(timer);
     };
-  }, [settingsOpen, onError]);
+  }, [turn, onError, paused]);
   return themes;
 }

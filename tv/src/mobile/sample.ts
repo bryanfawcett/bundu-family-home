@@ -9,6 +9,7 @@ import { sampleRoom } from "../apple/sample";
 /** The made-up family of the `sample` build. Writing works, on this phone only. */
 
 const ME = "Tariro";
+export const ON_CALL = ["Zoë"];
 let view: FamilyRoomView = {
   me: {
     id: ME,
@@ -29,7 +30,7 @@ export const room = () => view;
 export const status = (): FamilyStatus => ({
   name: ME,
   email: "tariro@example.com",
-  familyName: "Sample family",
+  familyName: "Our family",
   isParent: true,
   here: view.circle.map(({ name }) => name),
   waiting: ["Rudo"],

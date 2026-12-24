@@ -7,7 +7,8 @@ APK=$1
 OUT=$2
 APP=family.bundu.home
 
-picture() { adb exec-out screencap -p > "$OUT/$1.png"; }
+# shellcheck source=on-android.sh
+. "$(dirname "$0")/on-android.sh"
 
 finish() {
   picture last || true
@@ -15,42 +16,10 @@ finish() {
 }
 trap finish EXIT
 
-# Presses what has this name on the screen, waiting for it to appear. Some
-# versions of Android write their buttons in capitals.
-press() {
-  local spot
-  for _ in $(seq 20); do
-    adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
-    spot=$(adb shell cat /sdcard/screen.xml 2> /dev/null | NAME="$1" node -e '
-      const xml = require("fs").readFileSync(0, "utf8");
-      const named = (xml.match(/<node [^>]*>/g) ?? []).filter((each) =>
-        ["text", "content-desc"].some((key) =>
-          each.toLowerCase().includes(` ${key}="${process.env.NAME.toLowerCase()}"`)));
-      // A field has the same name as the words above it.
-      const node = named.find((each) => each.includes("EditText")) ?? named[0];
-      const edges = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
-      if (edges) {
-        const [left, top, right, bottom] = edges.slice(1).map(Number);
-        console.log((left + right) >> 1, (top + bottom) >> 1);
-      }') || true
-    if [ -n "$spot" ]; then
-      # shellcheck disable=SC2086 # Two numbers.
-      adb shell input tap $spot
-      echo "Pressed $1"
-      return
-    fi
-    sleep 1
-  done
-  echo "\"$1\" is not on the screen"
-  return 1
-}
-
-adb wait-for-device
 # The keyboard would cover the buttons below the name.
+adb wait-for-device
 adb shell settings put secure show_ime_with_hard_keyboard 0
-adb install -r "$APK"
-adb logcat -c
-adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
+start "$APK"
 
 press "Sign in"
 press "Call"

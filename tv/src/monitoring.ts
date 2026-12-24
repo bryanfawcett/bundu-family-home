@@ -10,7 +10,8 @@ import { scrubEvent } from "../../lib/monitoring/scrub";
 Sentry.init({
   // Not a secret: it can only send errors, never read them.
   dsn: "https://13bda82e82f5fc56b7ab3c8ba78af24a@o4510681534824448.ingest.de.sentry.io/4512655357050960",
-  enabled: !__DEV__,
+  // Builds with made-up data are only for trying things, often on a simulator.
+  enabled: !__DEV__ && !process.env.EXPO_PUBLIC_SAMPLE,
   sendDefaultPii: false,
   maxBreadcrumbs: 0,
   enableAutoSessionTracking: false,

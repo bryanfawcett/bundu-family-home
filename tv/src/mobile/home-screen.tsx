@@ -19,6 +19,7 @@ import type { ThemeLook } from "../apple/theme-look";
 import { useNow } from "../apple/use-now";
 import { WeatherIcon } from "../apple/weather-panel";
 import { colors } from "../colors";
+import { CallBar } from "./family-screen";
 import { coverScreen } from "./words";
 
 const MESSAGES = 3;
@@ -106,7 +107,9 @@ export function HomeScreen({
   place,
   weather,
   headlines,
+  onCall,
   onOpenFamily,
+  onOpenCall,
 }: {
   wide: boolean;
   preferences: Preferences;
@@ -117,12 +120,16 @@ export function HomeScreen({
   place: Place;
   weather: { data: Weather | null; failed: boolean };
   headlines: Headline[];
+  /** Who is on the family's call now. */
+  onCall: string[];
   onOpenFamily: () => void;
+  onOpenCall: () => void;
 }) {
   const now = useNow();
   const insets = useSafeAreaInsets();
   const { clockFormat } = preferences;
-  const messages = room?.me.joined
+  // As on the TV, everyone who is signed in can read. A name is for writing.
+  const messages = room
     ? latestMessages(room).slice(0, wide ? WIDE_MESSAGES : MESSAGES)
     : [];
 
@@ -154,22 +161,25 @@ export function HomeScreen({
     </View>
   );
   const campfire = preferences.messages && (
-    <Panel look={look} title="Family campfire" onPress={onOpenFamily}>
-      {messages.length === 0 && (
-        <Text style={styles.text}>{invitation(room, problem)}</Text>
-      )}
-      {messages.map((message) => (
-        <View key={message.id} style={styles.message}>
-          <Text style={[styles.small, { color: look.muted }]}>
-            <Text style={styles.name}>{message.author.name}</Text>
-            {`  ${messageNote(message, clockFormat)}`}
-          </Text>
-          <Text style={styles.text} numberOfLines={3}>
-            {message.text}
-          </Text>
-        </View>
-      ))}
-    </Panel>
+    <View style={styles.campfire}>
+      <CallBar names={onCall} onPress={onOpenCall} />
+      <Panel look={look} title="Family campfire" onPress={onOpenFamily}>
+        {messages.length === 0 && (
+          <Text style={styles.text}>{invitation(room, problem)}</Text>
+        )}
+        {messages.map((message) => (
+          <View key={message.id} style={styles.message}>
+            <Text style={[styles.small, { color: look.muted }]}>
+              <Text style={styles.name}>{message.author.name}</Text>
+              {`  ${messageNote(message, clockFormat)}`}
+            </Text>
+            <Text style={styles.text} numberOfLines={3}>
+              {message.text}
+            </Text>
+          </View>
+        ))}
+      </Panel>
+    </View>
   );
   const weatherPanel = preferences.weather && (
     <Panel look={look} title={place.name}>
@@ -300,6 +310,7 @@ const styles = StyleSheet.create({
     transformOrigin: "50% 0%",
     transform: [{ scale: SHRUNK }],
   },
+  campfire: { gap: 12 },
   panel: { gap: 12, padding: 20, borderRadius: 14 },
   pressed: { opacity: 0.8 },
   panelTitle: { fontSize: 18, lineHeight: 26, fontFamily: fonts.semibold },

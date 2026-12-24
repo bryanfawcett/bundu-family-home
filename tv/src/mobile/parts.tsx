@@ -1,6 +1,5 @@
 import { useState, type ComponentType, type ReactNode } from "react";
 import {
-  Linking,
   Pressable,
   StyleSheet,
   TextInput,
@@ -12,7 +11,6 @@ import {
 } from "react-native";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { fonts, Text } from "../apple/text";
-import { HOME_ORIGIN } from "../home";
 import { useColours } from "./look";
 
 /** Mzizi's cards, rows and buttons, for a finger instead of a remote. */
@@ -98,6 +96,50 @@ export function Button({
     >
       {Shape && <Shape size={ICON} color={color} />}
       <Text style={[styles.buttonLabel, { color }]}>{children}</Text>
+    </Pressable>
+  );
+}
+
+/** A round button with only a picture on it, and its name for screen readers. */
+export function IconButton({
+  icon: Shape,
+  label,
+  primary,
+  raised,
+  disabled,
+  onPress,
+  style,
+}: {
+  icon: Icon;
+  label: string;
+  primary?: boolean;
+  /** Floats over something, so it needs its own background. */
+  raised?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const colours = useColours();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.round,
+        primary && { backgroundColor: colours.primary },
+        raised && {
+          backgroundColor: colours.card,
+          borderColor: colours.controlBorder,
+          borderWidth: 1,
+        },
+        (pressed || disabled) && styles.faint,
+        style,
+      ]}
+    >
+      <Shape size={ICON} color={primary ? colours.onPrimary : colours.text} />
     </Pressable>
   );
 }
@@ -247,13 +289,6 @@ export function ActionRow({
   );
 }
 
-/** Opens a page of the website in the phone's own browser. */
-export const openPage = (address: string) =>
-  void Linking.openURL(address).catch(() => {});
-
-/** For a button or row that opens a page of the family's website. */
-export const openSite = (path: string) => () => openPage(HOME_ORIGIN + path);
-
 /** One choice out of a few, as pills. */
 export function ChoicePills<T extends string>({
   options,
@@ -295,6 +330,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
+  },
+  round: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 24,
   },
   buttonLabel: {
     fontSize: BODY,
