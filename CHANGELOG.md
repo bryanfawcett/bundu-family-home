@@ -4,6 +4,8 @@
 
 ### Added
 
+- Profile in the phone and tablet app shows where to write to us, and has a button to ask
+  us to delete your account.
 - A Christmas train in the northern Christmas theme. It steams along the far shore of
   the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - A library for end-to-end encryption of the family chat (`seal/`), with keys that also
@@ -19,7 +21,6 @@
   is slow or down, the last weather stays for up to three hours. An estimate from the
   usual season is no longer shown as today's weather.
 - Towns to pick with a remote across Singapore, not only two.
-
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
 - A family call starts as a voice call or a video call, in the app and on the website.
@@ -41,14 +42,15 @@
 - The campfire on the display leads to writing and to the call, except on a TV.
 - `/api/family/on-call` names who is on the family's call now, to someone who hasn't
   joined. The chat will use it to ask the others in.
+- The store pictures of the phone and tablet app come from a run that shows a made-up
+  family, whose messages now sound like a family's.
 - Family calls inside the phone and tablet app, with the same call as the website. The
   app asks for the camera and microphone the first time. The TV apps never ask.
 - Every pull request also checks the TV, phone and tablet apps on their own, the way
   their release does.
 - An app for Android phones and tablets, iPhone and iPad, in the same project and
   store listings as the TV apps. It has the family home, chat, board, people, themes
-  and settings on its own screens, in the same sections as the website. Two-step
-  sign-in opens in the browser.
+  and settings on its own screens, in the same sections as the website.
 - Phones have Mzizi's standard navigation at the bottom of every signed-in page: Home,
   Family, Call, Themes and Profile. Family and the family call also lead home on
   tablets and computers, and so does every guide. TVs are unchanged.
@@ -188,6 +190,13 @@
 - Cloudflare's records of the app no longer hold anyone's internet address or map
   position, and traces keep the path of an address without its query, as logs do.
 - The privacy page says which records of a call are kept.
+- The chat in the phone and tablet app looks like other chat apps: your own messages on
+  the right, what one person says in one go kept together, and a divider for each day.
+  The header has the family's name, who is in, and a button that calls them. While
+  someone is on a call, the chat and Home ask you to join. Hold a message to remove it.
+- The app shows sign-in safety, adding a theme, stocks, the guides and the privacy policy
+  inside itself, already signed in. It no longer sends anyone to a browser to sign in
+  again.
 - The display fits each browser: on an upright phone or tablet the clock and weather
   share the top with the campfire right below, and large computer screens show more
   instead of everything bigger. TVs keep their layout.

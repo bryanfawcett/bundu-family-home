@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { coverScreen, isWide, sentAt } from "./words.ts";
+import { coverScreen, isWide, onCallText, sentAt, siteStep } from "./words.ts";
 
 const now = new Date(2026, 11, 24, 18, 0);
 const at = (day: number, hour: number) =>
@@ -32,4 +32,28 @@ test("covers any screen with the painting", () => {
     assert.equal(left + 960, width / 2);
     assert.equal(top + 540, height / 2);
   }
+});
+
+test("says who is on a call", () => {
+  assert.equal(onCallText(["Zoë"]), "Zoë is on a call");
+  assert.equal(onCallText(["Zoë", "Kuda"]), "Zoë and Kuda are on a call");
+  assert.equal(
+    onCallText(["Zoë", "Kuda", "Nomsa"]),
+    "Zoë and 2 others are on a call",
+  );
+});
+
+test("keeps people in the app when they follow a link in one of its pages", () => {
+  const home = "https://home.example";
+  const step = (address: string) => siteStep(address, home);
+  assert.equal(step(`${home}/profile`), "stay");
+  assert.equal(step(`${home}/help/themes#colours`), "stay");
+  assert.equal(step(`${home}/familyx`), "stay");
+  assert.equal(step(`${home}/`), "app");
+  assert.equal(step(`${home}/signage?settings=1`), "app");
+  assert.equal(step(`${home}/family`), "app");
+  assert.equal(step(`${home}/sign-in?from=/profile`), "sign-in");
+  assert.equal(step(`${home}/help/sample-theme.zip`), "elsewhere");
+  assert.equal(step("https://home.example.evil.com/profile"), "elsewhere");
+  assert.equal(step("mailto:help@example.com"), "elsewhere");
 });

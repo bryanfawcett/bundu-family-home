@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import { openBrowserAsync } from "expo-web-browser";
+import { ON_CALL_PATH, type OnCall } from "../../../lib/calls/protocol";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
@@ -83,6 +84,15 @@ export async function fetchStatus(): Promise<FamilyStatus> {
   if (status === 401) throw new SignedOutError();
   if (!ok || !answer) throw new Error(`Status: ${status}`);
   return answer.data;
+}
+
+/** Who is on the family's call now, without joining it. */
+export async function fetchOnCall(): Promise<string[]> {
+  if (SAMPLE) return sample.ON_CALL;
+  const { ok, status, answer } = await ask("GET", ON_CALL_PATH);
+  if (status === 401) throw new SignedOutError();
+  if (!ok || !answer) throw new Error(`On call: ${status}`);
+  return (answer.data as OnCall).names;
 }
 
 /** Renews an expired sign-in, before a live connection that can't. */

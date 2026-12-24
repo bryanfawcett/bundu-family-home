@@ -14,6 +14,7 @@ import {
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
+import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 
 /** The phone app has the same sections in the same order. */
@@ -25,12 +26,13 @@ const SECTIONS: BottomNavItem[] = [
   { id: "profile", label: "Profile", href: "/profile", icon: User },
 ];
 
-/** The bar at the bottom of every signed-in page on a phone. Never on a TV. */
+/** The bar at the bottom of every signed-in page on a phone. Never in an app. */
 export function AppNav(props: {
   className?: string;
   dark?: boolean;
   current?: string;
 }) {
-  if (useTvApp()) return null;
+  const tvApp = useTvApp();
+  if (usePhoneApp() || tvApp) return null;
   return <MziziBottomNav items={SECTIONS} {...props} />;
 }

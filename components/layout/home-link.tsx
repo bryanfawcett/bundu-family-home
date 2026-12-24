@@ -2,12 +2,15 @@
 
 import { House } from "@/components/ui/icons";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { cn } from "@/lib/utils";
 
-/** The way home from a page that has no bar at the bottom. */
+/** The way home from a page that has no bar at the bottom. The apps have their own. */
 export function HomeLink({ className }: { className?: string }) {
-  if (useTvApp()) return null;
+  const tvApp = useTvApp();
+  const phoneApp = usePhoneApp();
+  if (tvApp || phoneApp) return null;
   return (
     <a
       href={DISPLAY_PATH}

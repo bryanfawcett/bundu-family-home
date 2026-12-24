@@ -14,6 +14,7 @@ import type { AccountSecurity, Refusal } from "@/lib/auth/account-security";
 import { MziziSectionsPage } from "@/components/ui/mzizi-sections-page";
 import { BUTTON, INPUT, SettingsCard } from "@/components/ui/settings-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { cn } from "@/lib/utils";
 
 const PROBLEMS: Record<Refusal | "unreachable" | "signed-out", string> = {
@@ -90,6 +91,8 @@ function sectionInAddress() {
 /** The address names the section, so links to one and Back both work. */
 export function ProfilePage() {
   const asked = useSyncExternalStore(onHashChange, sectionInAddress, () => "");
+  // The app has the rest on its own Profile, and only it can sign itself out.
+  const phoneApp = usePhoneApp();
   // A phone shows the list until someone picks from it.
   const open = asked !== "";
   const section = open ? (asked as SignInSection) : "two-step";
@@ -107,12 +110,12 @@ export function ProfilePage() {
       <MziziSectionsPage
         title="Profile"
         lead={<SignedInAs />}
-        groups={browserGroups("profile")}
+        groups={browserGroups(phoneApp ? "phone-app" : "profile")}
         active={section}
         open={open}
         back={{ label: "Profile", href: `${PROFILE_PATH}#` }}
-        close={{ href: DISPLAY_PATH }}
-        footer={<SignOutRow />}
+        close={phoneApp ? undefined : { href: DISPLAY_PATH }}
+        footer={!phoneApp && <SignOutRow />}
         description={DESCRIPTIONS[section]}
         headingRef={headingRef}
       >

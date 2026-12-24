@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { AppNav } from "./app-nav";
@@ -21,6 +22,7 @@ interface BackToDisplayProps {
  */
 export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
   const tvApp = useTvApp();
+  const phoneApp = usePhoneApp();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [tvApp]);
 
-  if (!tvApp && !inBrowser) return null;
+  if (phoneApp || (!tvApp && !inBrowser)) return null;
   const bar = (
     <div
       className={cn(

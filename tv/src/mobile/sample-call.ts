@@ -9,7 +9,8 @@ import type {
  * the person's own picture and sound back as a cousin's, through the same
  * connections as a real call. On Android the cousin stays black once the camera
  * has been off: sending a received picture on stalls there. A real call never
- * does that, and what this phone sends does arrive again.
+ * does that, and what this phone sends does arrive again. The other two never
+ * turn their cameras on.
  */
 export function openSampleCall(): WebSocket {
   const listeners: Record<string, ((event: { data?: string }) => void)[]> = {};
@@ -18,27 +19,36 @@ export function openSampleCall(): WebSocket {
   const answer = (message: RoomMessage) =>
     setTimeout(() => tell("message", JSON.stringify(message)), 50);
 
-  const person = (id: string, name: string, cameraOn: boolean): CallPerson => ({
+  const person = (
+    id: string,
+    name: string,
+    on: Partial<CallPerson>,
+  ): CallPerson => ({
     id,
     name,
-    cameraOn,
+    cameraOn: false,
     micOn: true,
-    live: true,
+    live: false,
+    ...on,
   });
   // The cousin does what this phone does: joins after it, camera on or off.
   let cameraOn = true;
   let joined = false;
-  const showRoster = () =>
+  const showRoster = () => {
+    const seen = { cameraOn, live: true };
+    const cousins = [
+      person("cousin", "Zoë", seen),
+      person("nomsa", "Nomsa", {}),
+      person("kuda", "Kuda", { micOn: false }),
+    ];
     answer({
       type: "roster",
       roster: {
-        people: [
-          person("me", "Me", cameraOn),
-          ...(joined ? [person("cousin", "Zoë", cameraOn)] : []),
-        ],
+        people: [person("me", "Me", seen), ...(joined ? cousins : [])],
         screens: 1,
       },
     });
+  };
 
   let incoming: RTCPeerConnection | undefined;
   let outgoing: RTCPeerConnection | undefined;

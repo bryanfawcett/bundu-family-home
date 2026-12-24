@@ -12,6 +12,7 @@ import {
   useFamilyThemes,
   useRefreshFamilyThemes,
 } from "@/lib/hooks/use-family-themes";
+import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { ThemeCards } from "@/components/signage/theme-cards";
 import { DEFAULT_THEME } from "@/lib/themes";
@@ -64,6 +65,8 @@ export function ThemeManager() {
   const setTheme = useSignageStore((s) => s.setTheme);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // The app has its own Themes page, and only that one changes its look.
+  const phoneApp = usePhoneApp();
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
@@ -79,14 +82,21 @@ export function ThemeManager() {
       title="Themes"
       intro={
         <p>
-          Choose how the family home looks on this screen. Your TV and other
-          devices keep their own, in their settings.
+          {phoneApp
+            ? "Add a theme here, or remove one. Close this page to choose how your Home looks."
+            : "Choose how the family home looks on this screen. Your TV and other devices keep their own, in their settings."}
         </p>
       }
     >
-      <section aria-label="Choose a theme">
-        <ThemeCards uploaded={themes ?? []} value={theme} onChange={setTheme} />
-      </section>
+      {!phoneApp && (
+        <section aria-label="Choose a theme">
+          <ThemeCards
+            uploaded={themes ?? []}
+            value={theme}
+            onChange={setTheme}
+          />
+        </section>
+      )}
 
       <Section title="Add your own">
         <p>
@@ -185,7 +195,7 @@ function Result({
       <p>
         {replaced
           ? "Screens that show it change within half an hour, or as soon as you open their settings."
-          : "Use it here, or choose it in settings on any other screen."}
+          : "It is with your other themes now, on every screen."}
       </p>
       {unused.length > 0 && (
         <p className="break-words">
@@ -207,6 +217,7 @@ function ThemeRow({
 }) {
   const chosen = useSignageStore((s) => s.theme) === familyThemeId(id);
   const setTheme = useSignageStore((s) => s.setTheme);
+  const phoneApp = usePhoneApp();
   const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState("");
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -257,7 +268,7 @@ function ThemeRow({
         </div>
       ) : (
         <div className="flex flex-wrap gap-3">
-          {chosen ? (
+          {phoneApp ? null : chosen ? (
             <a href="/signage" className={BUTTON.primary}>
               <Check className="h-5 w-5" aria-hidden="true" />
               On this screen. See it
