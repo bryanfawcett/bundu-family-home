@@ -29,11 +29,11 @@ export interface AppStore extends SealStore {
   keepRoom(room: FamilyRoomView): void;
 }
 
-export function appStore(folder: string): AppStore {
+export function appStore(library: { folder(): string }): AppStore {
   let opened: SQLiteDatabase | undefined;
   const database = () => {
     if (!opened) {
-      opened = openDatabaseSync("family-seal.db", {}, folder);
+      opened = openDatabaseSync("family-seal.db", {}, library.folder());
       // On disk before a message goes out, and used keys are written over.
       opened.execSync(`
         PRAGMA synchronous = FULL;

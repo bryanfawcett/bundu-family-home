@@ -13,7 +13,7 @@ public final class FamilySealModule: Module {
 
     // Never part of a backup: a phone set up from one would use a key twice.
     // Apple TV lets apps keep files in its caches only, and may clear those.
-    Constant("folder") { () throws -> String in
+    Function("folder") { () throws -> String in
       #if os(tvOS)
         let place = FileManager.SearchPathDirectory.cachesDirectory
       #else

@@ -8,5 +8,5 @@ import type { NativeCall } from "./native";
 export const FamilySeal = requireOptionalNativeModule<{
   call: NativeCall;
   /** A folder that no backup has a copy of. */
-  folder: string;
+  folder(): string;
 }>("FamilySeal");

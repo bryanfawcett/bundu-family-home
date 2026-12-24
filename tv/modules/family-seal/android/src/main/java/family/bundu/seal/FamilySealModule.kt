@@ -12,7 +12,7 @@ class FamilySealModule : Module() {
     Function("call") { request: String -> FamilySealCore.call(request) }
 
     // Never part of a backup: a phone set up from one would use a key twice.
-    Constant("folder") {
+    Function("folder") {
       val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
       context.noBackupFilesDir.path
     }

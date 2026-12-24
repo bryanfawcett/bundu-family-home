@@ -68,7 +68,7 @@ function alone<T>(run: () => Promise<T>): Promise<T> {
   return next;
 }
 
-const store = FamilySeal && appStore(FamilySeal.folder);
+const store = FamilySeal && appStore(FamilySeal);
 
 async function open(): Promise<SealedChat> {
   if (!FamilySeal || !store) throw new Error(NEEDS_UPDATE);
