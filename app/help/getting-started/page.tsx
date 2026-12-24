@@ -82,7 +82,36 @@ export default function GettingStartedGuide() {
         </p>
       </Section>
 
-      <Section title="Use it on a phone, tablet or computer">
+      <Section title="Put it on your phone or tablet">
+        <p>
+          Phones and tablets have an app of their own, for Android, iPhone and
+          iPad. It is still being tested, so ask the person who set up your
+          family for an invite.
+        </p>
+        <ol className={STEPS}>
+          <li>
+            Open the invite link on the phone or tablet, and install{" "}
+            <strong>Bundu Family Home</strong>.
+          </li>
+          <li>
+            Open the app and press <strong>Sign in</strong>. Use the email
+            address your family added.
+          </li>
+          <li>You come straight back to the app, and it stays signed in.</li>
+        </ol>
+        <p>
+          <strong>Home</strong> has the time, the weather and the newest
+          messages. <strong>Family</strong> is for reading and writing.{" "}
+          <strong>Call</strong> opens the family call in your browser for now.
+          You choose the theme under <strong>Settings</strong>.
+        </p>
+      </Section>
+
+      <Section title="Use it in a browser">
+        <p>
+          On a computer, or on a tablet or phone without the app, use the
+          website.
+        </p>
         <ol className={STEPS}>
           <li>
             Open <strong>home.bundu.family</strong> in the browser.
@@ -189,9 +218,9 @@ export default function GettingStartedGuide() {
 
       <Section title="Keep your sign-in safe">
         <p>
-          On a phone, tablet or computer, open settings, then{" "}
-          <strong>Account</strong>, then <strong>Your profile</strong>. You can
-          turn two-step sign-in on or off there, and remove passkeys you
+          On a computer, or in the browser of a phone or tablet, open settings,
+          then <strong>Account</strong>, then <strong>Your profile</strong>. You
+          can turn two-step sign-in on or off there, and remove passkeys you
           don&apos;t use. We email you a code before anything changes.
         </p>
         <p>

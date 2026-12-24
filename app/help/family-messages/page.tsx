@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 const STEPS = "list-decimal space-y-3 pl-6";
 const LIST = "list-disc space-y-3 pl-6";
+const LINK = "font-semibold text-tanzanite underline";
 
 export default function FamilyMessagesGuide() {
   return (
@@ -33,6 +35,14 @@ export default function FamilyMessagesGuide() {
       </header>
 
       <Section title="Put it on a phone or tablet">
+        <p>
+          In the phone and tablet app, press <strong>Family</strong> and type
+          the name your family calls you. The{" "}
+          <Link href="/help/getting-started" className={LINK}>
+            start guide
+          </Link>{" "}
+          shows how to get the app. Without it, use the browser:
+        </p>
         <ol className={STEPS}>
           <li>
             Open <strong>home.bundu.family/family</strong>. On an iPhone or iPad

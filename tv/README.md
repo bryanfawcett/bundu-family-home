@@ -1,12 +1,29 @@
-# TV apps
+# The apps
 
-One Expo project with two apps.
+One Expo project for TVs, phones and tablets, with one store listing on each store.
+
+- **Phones and tablets.** `src/mobile/` draws its own screens for Android, iPhone and
+  iPad: home, chat and board, and settings. Wide screens get two columns. It shares
+  the themes, the weather and the clock with Apple TV (`src/apple/`). Calls and the
+  profile page still open in the browser.
 
 - **Google TV and Android TV.** It shows `home.bundu.family` and nothing else, so what
   the family sees changes with the website, not with an app update.
 - **Apple TV.** Apple TV has no web view, so this app draws its own screens and gets
   its data from the website's API. A change to the display needs making here too, and
   an app update. It has no family calls, quests, share prices or exchange rates.
+
+`index.ts` picks the TV half or the phone half when the app starts. Android has one
+build for both. Apple needs two, so the profiles that end in `-mobile` in `eas.json`
+build for iPhone and iPad, and the others for Apple TV. `app.config.js` holds what
+differs.
+
+## Signing in on a phone or tablet
+
+The app opens WorkOS's page through `/api/auth/login`, and comes back to
+`family.bundu.home://signed-in` with a code. Only the app that started can use that
+code (PKCE). `/api/auth/app` swaps it for the same cookies a browser gets. The rules
+that both sides share are in `../lib/auth/app-sign-in.ts`.
 
 ## Google TV and Android TV
 
@@ -60,9 +77,11 @@ them to Google Play's internal testing track and to TestFlight.
 
 The store keys and signing keys stay in Expo.
 
-Two more profiles build the Apple TV app for the simulator:
+Two more profiles build apps to try: for a simulator on Apple's side, and an APK on
+Android. Add `-mobile` for iPhone and iPad.
 
 - `preview` opens the real family home.
 - `sample` has made-up data, so every screen can be tried without a family's account.
+  It doesn't change Google TV, which always shows the website.
   The workflow `.eas/workflows/tour-apple-tv.yml` uses the newest one with the remote
   alone, and saves a picture of every screen.
