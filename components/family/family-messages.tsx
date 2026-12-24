@@ -162,6 +162,10 @@ function Conversation({
 const names = new Intl.ListFormat("en", { type: "conjunction" });
 
 /** The family's name and who is in, the way to the call, and Chat or Board. */
+/** A phone on its side has room for the keyboard and little else. */
+const TYPING_SIDEWAYS =
+  "[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden";
+
 function Header({
   room,
   tab,
@@ -186,8 +190,12 @@ function Header({
   );
 
   return (
-    // A phone on its side has room for the keyboard and little else.
-    <header className="[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden px-3 pb-[7px] pt-[max(0.625rem,env(safe-area-inset-top))] md:px-[17px] md:pt-2.5">
+    <header
+      className={cn(
+        TYPING_SIDEWAYS,
+        "px-3 pb-[7px] pt-[max(0.625rem,env(safe-area-inset-top))] md:px-[17px] md:pt-2.5",
+      )}
+    >
       <div className="flex flex-wrap items-center gap-[9px]">
         {peopleOpen && (
           <button
@@ -306,7 +314,7 @@ export function FamilyMessages() {
       className="mzizi-page flex h-dvh flex-col bg-background text-[1.0625rem] text-foreground"
     >
       {/* A phone keeps the room for the chat, whose own header has the family. */}
-      <AppHeader className="max-md:hidden" />
+      <AppHeader className={cn(TYPING_SIDEWAYS, "max-md:hidden")} />
       <Header
         room={room}
         tab={tab}
