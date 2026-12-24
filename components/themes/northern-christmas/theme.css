@@ -74,6 +74,36 @@
   animation: sleigh 70s linear -6s infinite;
 }
 
+/* It stands on the far shore when motion is reduced. */
+.scene .train {
+  transform: translateX(calc(var(--w) * 18));
+  animation: train 64s linear -9s infinite;
+}
+.scene .train .steam {
+  left: 75%;
+  bottom: 50%;
+  width: 16%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, #ffffff 92%, transparent),
+    color-mix(in srgb, #ffffff 55%, transparent) 45%,
+    transparent
+  );
+  opacity: 0;
+  animation: steam 5.6s linear infinite;
+}
+
+/* A short streak now and then. It fades in and out, so nothing flashes. */
+.scene .shooting-star {
+  width: 9%;
+  height: calc(var(--w) * 0.14);
+  border-radius: 50%;
+  background: linear-gradient(to left, #ffffff, transparent);
+  opacity: 0;
+  animation: shooting-star linear infinite;
+}
+
 /* The two sets of tree lights take turns, slowly: nothing here may flash */
 .scene .lights {
   animation: lights 4.8s ease-in-out infinite;
@@ -117,6 +147,42 @@
   40%,
   100% {
     transform: translate(calc(var(--w) * 104), calc(var(--w) * 3)) rotate(5deg);
+  }
+}
+@keyframes train {
+  0% {
+    transform: translateX(calc(var(--w) * -26));
+  }
+  75%,
+  100% {
+    transform: translateX(calc(var(--w) * 102));
+  }
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  8% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-380%, -75%) scale(1.7);
+  }
+}
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    transform: rotate(24deg) translateX(0);
+  }
+  2% {
+    opacity: 0.9;
+  }
+  5%,
+  100% {
+    opacity: 0;
+    transform: rotate(24deg) translateX(220%);
   }
 }
 @keyframes lights {
