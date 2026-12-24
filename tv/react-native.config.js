@@ -1,8 +1,6 @@
 module.exports = {
   dependencies: {
-    // Apple TV has no web view at all, so it draws its own screens.
+    // Apple's apps draw their own screens. Only Google TV shows the website.
     "react-native-webview": { platforms: { ios: null } },
-    // Only those screens draw with this.
-    "react-native-svg": { platforms: { android: null } },
   },
 };

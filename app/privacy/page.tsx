@@ -46,8 +46,8 @@ export default function PrivacyPolicyPage() {
           <p>
             Bundu Family Home is a private home screen for one family&apos;s
             TVs, phones and tablets. It shows the time, weather, news, exchange
-            rates and share prices. {siteConfig.legalName} runs it, in the
-            Google TV and Apple TV apps and at home.bundu.family. There are no
+            rates and share prices. {siteConfig.legalName} runs it, in its apps
+            for TVs, phones and tablets and at home.bundu.family. There are no
             ads and no tracking, and we never sell what we know about you.
           </p>
         </header>
@@ -95,12 +95,12 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Faults.</strong> When something in the app breaks, a
               report goes to Sentry, a service for finding faults. It says what
-              broke, when, and where in our code, and from the TV apps also the
-              model of the TV and its software version. We take out names, email
-              addresses, messages and sign-in codes first, and Sentry is set not
-              to keep your internet address or the area it belongs to. Nothing
-              on the screen is recorded. Reports are kept in the European Union
-              for up to 90 days.
+              broke, when, and where in our code, and from the apps also the
+              model of the device and its software version. We take out names,
+              email addresses, messages and sign-in codes first, and Sentry is
+              set not to keep your internet address or the area it belongs to.
+              Nothing on the screen is recorded. Reports are kept in the
+              European Union for up to 90 days.
             </li>
           </ul>
         </Section>
@@ -122,11 +122,11 @@ export default function PrivacyPolicyPage() {
           <p>
             The app works out the area you are in, usually your city, from your
             internet address. It uses this for the weather, and for sunrise and
-            sunset in the themes, and nothing else. The TV app never asks for
-            your location. If you open the display in a web browser, the browser
-            may ask to share it, and you can say no. If you say yes, the app
-            rounds it to about a kilometre before it keeps it or sends it
-            anywhere. You can choose a different place in settings at any time.
+            sunset in the themes, and nothing else. The apps never ask for your
+            location. If you open the display in a web browser, the browser may
+            ask to share it, and you can say no. If you say yes, the app rounds
+            it to about a kilometre before it keeps it or sends it anywhere. You
+            can choose a different place in settings at any time.
           </p>
           <p>
             The place stays on that TV, phone or tablet. We don&apos;t save it
@@ -192,8 +192,10 @@ export default function PrivacyPolicyPage() {
           <ul className={LIST}>
             <li>
               Signing out in settings removes your sign-in from that device.
-              Removing the app, or clearing its data in the TV&apos;s settings,
-              removes everything on it.
+              Removing the app, or clearing its data in the device&apos;s
+              settings, removes everything on it. If you back up an iPhone or
+              iPad, Apple&apos;s backup can hold your settings and the last
+              messages too.
             </li>
             <li>
               Messages stay until someone removes them. You can remove your own

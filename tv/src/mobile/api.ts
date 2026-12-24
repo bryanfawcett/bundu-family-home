@@ -1,0 +1,102 @@
+import { Platform } from "react-native";
+import { openBrowserAsync } from "expo-web-browser";
+import type { FamilyRoomView } from "../../../lib/family/messages";
+import type { FamilyStatus } from "../../../lib/family/status";
+import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
+import { SignedOutError } from "../apple/api";
+import { SAMPLE, sampleSignOut } from "../apple/sample";
+import { HOME_ORIGIN } from "../home";
+import * as sample from "./sample";
+
+/** What only a phone or tablet asks the family home. The rest is in ../apple/api. */
+
+const TIMEOUT_MS = 15_000;
+const CANNOT_LOAD = "Can't load your family's messages. Trying again soon.";
+const OFFLINE = "That didn't go through. Check your connection.";
+
+export type Method = "GET" | "POST" | "PUT" | "DELETE";
+
+/** The phone keeps the sign-in cookies, which this code can't read. */
+async function ask(method: Method, path: string, body?: object) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(HOME_ORIGIN + path, {
+      method,
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+      ...(body && {
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    });
+    const answer = await response.json().catch(() => null);
+    return { status: response.status, ok: response.ok, answer };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function finishSignIn(
+  code: string,
+  codeVerifier: string,
+): Promise<{ status: AppSignInStatus; familyId?: string }> {
+  const { ok, status, answer } = await ask("POST", "/api/auth/app", {
+    code,
+    codeVerifier,
+  });
+  if (!ok || !answer) throw new Error(`Sign-in: ${status}`);
+  return answer;
+}
+
+/** Signs this phone out. */
+export async function endSession() {
+  if (SAMPLE) return sampleSignOut();
+  const { ok, status, answer } = await ask("POST", "/api/auth/sign-out");
+  if (!ok) throw new Error(`Sign-out: ${status}`);
+  // Android signs in in the person's own browser, which would still know them.
+  if (Platform.OS === "android" && answer?.next) {
+    await openBrowserAsync(answer.next).catch(() => {});
+  }
+}
+
+/** Rejects with words to show the person. */
+export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
+  if (SAMPLE) return sample.room();
+  const { ok, status, answer } = await ask(
+    "GET",
+    `/api/family/messages?chat=${chat}`,
+  ).catch(() => {
+    throw new Error(CANNOT_LOAD);
+  });
+  if (status === 401) throw new SignedOutError();
+  if (ok && answer) return answer.data;
+  // These two come with words for the person; anything else is a fault.
+  const explained = status === 403 || status === 503;
+  throw new Error((explained && answer?.error) || CANNOT_LOAD);
+}
+
+export async function fetchStatus(): Promise<FamilyStatus> {
+  if (SAMPLE) return sample.status();
+  const { ok, status, answer } = await ask("GET", "/api/family/me");
+  if (status === 401) throw new SignedOutError();
+  if (!ok || !answer) throw new Error(`Status: ${status}`);
+  return answer.data;
+}
+
+/** Changes something in the family. Rejects with words to show the person. */
+export async function changeRoom(
+  method: Exclude<Method, "GET">,
+  path: string,
+  body?: object,
+) {
+  if (SAMPLE) return sample.change(method, path, body);
+  const result = await ask(method, `/api/family/${path}`, body).catch(() => {
+    throw new Error(OFFLINE);
+  });
+  if (result.status === 401) throw new SignedOutError(OFFLINE);
+  if (result.ok) return;
+  const said = result.answer?.error;
+  throw new Error(result.status < 500 && said ? said : OFFLINE);
+}

@@ -1,6 +1,52 @@
-// app.json holds everything but the version of a release. That comes from the git
-// tag, which .eas/workflows/release.yml passes in. Other builds use app.json's.
+// app.json holds everything that all builds share. A release's version comes from
+// the git tag, which .eas/workflows/release.yml passes in.
+//
+// Android has one build for TVs, phones and tablets. Apple needs two, so the
+// profiles in eas.json that end in "-mobile" set MOBILE_APP for iPhone and iPad.
+const isMobileOnly = process.env.MOBILE_APP === "1";
+const TV = "@react-native-tvos/config-tv";
+const FONTS = "expo-font";
+const SPLASH = "expo-splash-screen";
+
+/** One plugin of app.json, for phones as well as TVs. */
+function forEveryScreen(plugin) {
+  const [name, options] = [plugin].flat();
+  if (name === TV) {
+    // Phones have a round or square icon of their own, which a TV icon replaces.
+    const { androidTVIcon, ...rest } = options;
+    return [name, { ...rest, isTV: !isMobileOnly, androidTVRequired: false }];
+  }
+  // The Android screens that aren't the website need the fonts too.
+  if (name === FONTS) return [name, { fonts: options.ios.fonts }];
+  // The opening picture has a TV's shape, so iPhone and iPad show the icon.
+  if (name === SPLASH && isMobileOnly) {
+    const { backgroundColor } = options;
+    const image = "./assets/icon.png";
+    return [name, { backgroundColor, image, imageWidth: 160 }];
+  }
+  return plugin;
+}
+
 module.exports = ({ config }) => ({
   ...config,
   version: process.env.TV_APP_VERSION || config.version,
+  orientation: "default",
+  // Where signing in comes back to: lib/auth/app-sign-in.ts.
+  scheme: "family.bundu.home",
+  ios: {
+    ...config.ios,
+    ...(isMobileOnly && {
+      supportsTablet: true,
+      userInterfaceStyle: "automatic",
+    }),
+  },
+  android: {
+    ...config.android,
+    userInterfaceStyle: "automatic",
+    adaptiveIcon: {
+      foregroundImage: "./assets/android/icon-front.png",
+      backgroundImage: "./assets/android/icon-back.png",
+    },
+  },
+  plugins: [...config.plugins.map(forEveryScreen), "expo-sqlite"],
 });

@@ -242,7 +242,13 @@ export function renewSession(
 /** WorkOS's sign-in page, which sends the person back to `redirectUri`. */
 export function signInUrl(
   config: AuthConfig,
-  options: { redirectUri: string; state: string; codeChallenge: string },
+  options: {
+    redirectUri: string;
+    state: string;
+    codeChallenge: string;
+    /** Asks who it is, even when that browser is still signed in to WorkOS. */
+    askAgain?: boolean;
+  },
 ): string {
   return `${USER_MANAGEMENT}/authorize?${new URLSearchParams({
     response_type: "code",
@@ -252,6 +258,7 @@ export function signInUrl(
     state: options.state,
     code_challenge: options.codeChallenge,
     code_challenge_method: "S256",
+    ...(options.askAgain && { max_age: "0" }),
   })}`;
 }
 

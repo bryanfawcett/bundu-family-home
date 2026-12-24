@@ -4,6 +4,10 @@
 
 ### Added
 
+- An app for Android phones and tablets, iPhone and iPad, in the same project and
+  store listings as the TV apps. It has the family home, chat, board, people, themes
+  and settings on its own screens, in the same sections as the website. Calls and
+  two-step sign-in open in the browser.
 - Phones have Mzizi's standard navigation at the bottom of every signed-in page: Home,
   Family, Call, Themes and Profile. Family and the family call also lead home on
   tablets and computers, and so does every guide. TVs are unchanged.
