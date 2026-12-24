@@ -15,6 +15,7 @@ import {
   NewYearCountdownOnPhone,
 } from "./new-year/countdown";
 import { FallsScene } from "./new-year/falls-scene";
+import { SnowScene } from "./northern-christmas/snow-scene";
 import { PlainBackdrop } from "./plain-backdrop";
 
 interface ThemeParts {
@@ -38,6 +39,10 @@ const BUILT_IN: Record<BuiltInThemeId, ThemeParts> = {
     DateNote: ChristmasCountdown,
     UnderClock: ChristmasQuests,
     Picture: ChristmasTree,
+  },
+  "northern-christmas": {
+    Backdrop: SnowScene,
+    DateNote: ChristmasCountdown,
   },
   "new-year": {
     Backdrop: FallsScene,

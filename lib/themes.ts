@@ -14,6 +14,7 @@ import { isFamilyThemeId, type FamilyThemeId } from "./family-themes/theme";
 export const THEMES = [
   { id: "mzizi", name: "Mzizi" },
   { id: "african-christmas", name: "African Christmas" },
+  { id: "northern-christmas", name: "Northern Christmas" },
   { id: "new-year", name: "New Year's" },
 ] as const;
 

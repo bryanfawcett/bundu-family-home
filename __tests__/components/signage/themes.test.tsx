@@ -66,7 +66,7 @@ it("remembers the theme, and drops one it doesn't have", async () => {
   expect(knownTheme(undefined)).toBe("mzizi");
 });
 
-it.each(["african-christmas", "new-year"] as const)(
+it.each(["african-christmas", "northern-christmas", "new-year"] as const)(
   "has every picture %s asks for",
   (theme) => {
     // All the fireworks go up in the first hour of the year.
@@ -80,6 +80,13 @@ it.each(["african-christmas", "new-year"] as const)(
     }
   },
 );
+
+it("counts the sleeps in the northern theme, without the baobab's quests", () => {
+  act(() => useSignageStore.getState().setTheme("northern-christmas"));
+  render(<SignageDashboard />, { wrapper: Providers });
+  expect(screen.getByText("1 sleep to Christmas")).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Family quests" })).toBeNull();
+});
 
 it("counts down to midnight, then wishes everyone a happy New Year", () => {
   jest.setSystemTime(new Date(2026, 11, 31, 23, 59, 58));

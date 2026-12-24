@@ -23,6 +23,12 @@ dedicated to the public domain (CC0 1.0), then were lit, coloured and animated.
 The eagle is a relative of the African fish eagle, used for its outline. The
 egrets were drawn for this app.
 
+## Northern Christmas
+
+Everything in `northern-christmas/` was made for this app and is under the
+repository's Apache 2.0 licence. A program painted all of it, people included, and
+blends only Mzizi's colours. It uses no outside artwork.
+
 ## New Year's
 
 Everything in `new-year/` was made for this app and is under the repository's
