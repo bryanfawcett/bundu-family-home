@@ -10,7 +10,7 @@ import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary
 
 export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
-  const { UnderClock, Picture, fireUnderClock } = themeParts(
+  const { UnderClock, Picture, pictureUnderClock, plain } = themeParts(
     useSignageStore((s) => s.theme),
   );
   const picture = Picture && (
@@ -20,9 +20,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
       </ComponentErrorBoundary>
     </div>
   );
-
-  // The fire is in the middle, unless something else is.
-  const fireInMiddle = !picture && !visibility.news;
+  const pictureAtLeft = pictureUnderClock && visibility.messages;
 
   return (
     // Some TVs cut off the outer 5% of the picture. An upright phone has room
@@ -30,7 +28,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
     <div
       className={`pointer-events-none absolute inset-0 z-10 flex gap-6 overflow-hidden max-md:portrait:pointer-events-auto max-md:portrait:flex-col max-md:portrait:overflow-y-auto max-md:portrait:pb-40 ${tvApp ? "px-16 py-9" : "p-8"}`}
     >
-      {/* Left column: clock and date, then whatever the theme puts below. */}
+      {/* Left: clock and date, then whatever the theme puts below. */}
       <div className="flex w-[28%] shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">
         <div className="shrink-0">
           {visibility.clock && (
@@ -42,64 +40,54 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
         {UnderClock && (
           // Room at the sides, or the focus ring gets cut off.
           <div
-            className={`-mx-1 min-h-0 flex-1 p-1 ${fireUnderClock ? "md:hidden landscape:hidden" : ""}`}
+            className={`-mx-1 min-h-0 flex-1 p-1 ${pictureUnderClock ? "md:hidden landscape:hidden" : ""}`}
           >
             <ComponentErrorBoundary name="Theme">
               <UnderClock />
             </ComponentErrorBoundary>
           </div>
         )}
-        {visibility.messages && fireUnderClock && (
-          <div className="min-h-0 flex-1 pb-16 max-md:portrait:hidden">
+        {pictureAtLeft && picture}
+      </div>
+
+      {/* Middle: the family's campfire, over the theme's scene */}
+      <div
+        className={`flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden max-md:portrait:flex-none ${visibility.messages ? "" : "max-md:portrait:hidden"}`}
+      >
+        {visibility.messages && (
+          <div
+            className={`max-md:portrait:h-96 max-md:portrait:flex-none ${
+              plain
+                ? // Room below for the buttons that a key press brings up.
+                  "min-h-0 flex-1 pb-16 max-md:portrait:pb-0"
+                : "h-[62%] min-h-[min(20rem,100%-4rem)] shrink-0"
+            }`}
+          >
             <ComponentErrorBoundary name="Campfire">
               <CampfireWidget />
             </ComponentErrorBoundary>
           </div>
         )}
+        {!pictureAtLeft && picture}
       </div>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 max-md:portrait:flex-none">
-        <div className="flex min-h-0 flex-1 gap-6 max-md:portrait:order-last max-md:portrait:flex-none max-md:portrait:flex-col">
-          {/* Center column: the campfire, news or the theme's picture */}
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden max-md:portrait:order-last max-md:portrait:flex-none">
-            {!visibility.news && picture}
-            {visibility.messages && fireInMiddle && (
-              // Room below for the buttons that a key press brings up.
-              <div className="min-h-0 flex-1 pb-16 max-md:portrait:hidden">
-                <ComponentErrorBoundary name="Campfire">
-                  <CampfireWidget />
-                </ComponentErrorBoundary>
-              </div>
-            )}
-            {visibility.news && (
-              <div className="min-h-0 flex-1 overflow-hidden">
-                <ComponentErrorBoundary name="News">
-                  <NewsWidget />
-                </ComponentErrorBoundary>
-              </div>
-            )}
-          </div>
-
-          {/* Right column: Weather */}
-          <div className="flex w-1/3 min-w-44 shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">
-            {visibility.weather && (
-              <div className="shrink-0">
-                <ComponentErrorBoundary name="Weather">
-                  <WeatherWidget />
-                </ComponentErrorBoundary>
-              </div>
-            )}
-            {visibility.news && picture}
-          </div>
-        </div>
-
-        {visibility.messages && (
-          <div
-            className={`shrink-0 pb-16 max-md:portrait:h-96 max-md:portrait:pb-0 ${fireInMiddle || fireUnderClock ? "hidden max-md:portrait:block" : ""}`}
-          >
-            <ComponentErrorBoundary name="Campfire">
-              <CampfireWidget wide />
+      {/* Right: weather, and news below it */}
+      <div className="flex w-[24%] min-w-52 shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">
+        {visibility.weather && (
+          <div className="shrink-0">
+            <ComponentErrorBoundary name="Weather">
+              <WeatherWidget short={visibility.news} />
             </ComponentErrorBoundary>
+          </div>
+        )}
+        {visibility.news && (
+          // Too little room for one headline shows nothing.
+          <div className="min-h-0 flex-1 overflow-hidden [container-type:size] max-md:portrait:flex-none max-md:portrait:[container-type:normal]">
+            <div className="h-full [@container(max-height:9rem)]:hidden">
+              <ComponentErrorBoundary name="News">
+                <NewsWidget />
+              </ComponentErrorBoundary>
+            </div>
           </div>
         )}
       </div>
