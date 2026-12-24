@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 import { QRCodeSVG } from "qrcode.react";
 import { ReadingPage } from "@/components/layout/reading-page";
 import {

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BookOpen, Check, CircleUser, LogOut } from "lucide-react";
+import { BookOpen, Check, User, LogOut } from "@/components/ui/icons";
 import {
   ActionRow,
   SettingsCard,
@@ -92,7 +92,7 @@ export function FamilyStatusCards({ room }: { room?: FamilyRoomView }) {
             label="How family messages work"
             href="/help/family-messages"
           />
-          <ActionRow icon={CircleUser} label="Your profile" href="/profile" />
+          <ActionRow icon={User} label="Your profile" href="/profile" />
           <ActionRow
             icon={LogOut}
             label="Sign out"

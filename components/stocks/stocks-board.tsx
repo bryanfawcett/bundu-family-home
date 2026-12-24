@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUp } from "@/components/ui/icons";
 import { BackToDisplay } from "@/components/layout/back-to-display";
 import {
   useExchangeRates,
@@ -19,7 +19,7 @@ interface QuoteProps {
 
 function Quote({ name, price, changePercent }: QuoteProps) {
   const up = (changePercent ?? 0) >= 0;
-  const Arrow = up ? ArrowUpRight : ArrowDownRight;
+  const Arrow = up ? ArrowUp : ArrowDown;
   return (
     <li className="flex items-center justify-between gap-4 rounded-xl bg-stone-800 px-6 py-4">
       <span className="font-semibold">{name}</span>

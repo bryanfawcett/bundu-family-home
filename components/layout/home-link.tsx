@@ -1,6 +1,6 @@
 "use client";
 
-import { House } from "lucide-react";
+import { House } from "@/components/ui/icons";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { cn } from "@/lib/utils";
