@@ -1,6 +1,12 @@
 "use client";
 
-import { CircleUser, House, MessageCircle, Palette, Video } from "lucide-react";
+import {
+  User,
+  House,
+  MessageCircle,
+  Palette,
+  Video,
+} from "@/components/ui/icons";
 import {
   MziziBottomNav,
   type BottomNavItem,
@@ -16,7 +22,7 @@ const SECTIONS: BottomNavItem[] = [
   { id: "family", label: "Family", href: MESSAGES_PATH, icon: MessageCircle },
   { id: "call", label: "Call", href: CALL_PATH, icon: Video },
   { id: "themes", label: "Themes", href: "/themes", icon: Palette },
-  { id: "profile", label: "Profile", href: "/profile", icon: CircleUser },
+  { id: "profile", label: "Profile", href: "/profile", icon: User },
 ];
 
 /** The bar at the bottom of every signed-in page on a phone. Never on a TV. */

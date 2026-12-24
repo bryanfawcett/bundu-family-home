@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MicOff } from "lucide-react";
+import { MicOff } from "@/components/ui/icons";
 import { gridColumns, type CallPerson } from "@/lib/calls/protocol";
 import { cn } from "@/lib/utils";
 

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import type { CSSProperties } from "react";
 import { place } from "@/components/themes/scene";
 import {

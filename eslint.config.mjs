@@ -5,6 +5,19 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["app/**", "components/**", "lib/**"],
+    ignores: ["components/ui/icons.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          name: "lucide-react",
+          message: "Use Mzizi's icons from @/components/ui/icons.",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

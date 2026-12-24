@@ -4,6 +4,8 @@
 
 ### Added
 
+- A Christmas train in the northern Christmas theme. It steams along the far shore of
+  the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - A library for end-to-end encryption of the family chat (`seal/`), with keys that also
   hold against a future quantum computer. The app does not use it yet: it is being
   tried with a made-up family first.
@@ -167,6 +169,7 @@
 
 ### Changed
 
+- The website's icons are Mzizi's own, from one list that the apps can share.
 - The people around the fire in the northern Christmas and New Year's themes, and the
   snowman, keep still. They used to hop and sway, which looked creepy.
 - The guides, support, privacy, themes and install pages share one layout, in the same

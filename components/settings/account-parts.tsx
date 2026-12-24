@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut } from "@/components/ui/icons";
 import { ActionRow } from "@/components/ui/settings-parts";
 import { signOut } from "@/lib/auth/sign-out";
 import { useFamilyStatus } from "@/lib/family/status";

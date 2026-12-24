@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, type Icon } from "@/components/ui/icons";
 import type { ReactNode, Ref } from "react";
 import { BUTTON } from "@/components/ui/settings-parts";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 export interface PageSection<Id extends string> {
   id: Id;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   /** For a section that has an address, here or on another page. */
   href?: string;
 }

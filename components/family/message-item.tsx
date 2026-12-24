@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { format, isToday } from "date-fns";
-import { Trash2 } from "lucide-react";
+import { Trash } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
@@ -117,7 +117,7 @@ export function MessageItem({
             !chosen && "sr-only focus-visible:not-sr-only",
           )}
         >
-          <Trash2 className="size-5" aria-hidden="true" />
+          <Trash className="size-5" aria-hidden="true" />
           Remove
         </button>
       )}
