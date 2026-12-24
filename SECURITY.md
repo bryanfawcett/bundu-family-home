@@ -36,7 +36,8 @@ We will acknowledge your report within **48 hours** and aim to provide a fix wit
 
 ### Application Security
 
-- Content Security Policy (CSP) headers configured in `next.config.ts`
+- Security headers, the Content Security Policy (CSP) included, in
+  `lib/security-headers.ts`. A new outside address must be added there first
 - CORS restricted to allowed origins
 - API routes sanitize error messages in production (no stack traces)
 - Structured error logging via `lib/utils/logger.ts`
