@@ -9,33 +9,39 @@ interface ComponentErrorBoundaryProps {
   name?: string;
 }
 
+/** Nobody can press a button in a widget with a TV remote, so it retries. */
+const RETRY_MS = 30_000;
+
 interface ComponentErrorBoundaryState {
   hasError: boolean;
-  error: Error | null;
 }
 
 export class ComponentErrorBoundary extends React.Component<
   ComponentErrorBoundaryProps,
   ComponentErrorBoundaryState
 > {
+  private timer?: ReturnType<typeof setTimeout>;
+
   constructor(props: ComponentErrorBoundaryProps) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error: Error): ComponentErrorBoundaryState {
-    return { hasError: true, error };
+  static getDerivedStateFromError(): ComponentErrorBoundaryState {
+    return { hasError: true };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
     logger.error(`Component error in ${this.props.name || "unknown"}`, error, {
       componentStack: errorInfo.componentStack ?? undefined,
     });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ hasError: false }), RETRY_MS);
   }
 
-  handleRetry = () => {
-    this.setState({ hasError: false, error: null });
-  };
+  componentWillUnmount(): void {
+    clearTimeout(this.timer);
+  }
 
   render() {
     if (this.state.hasError) {
@@ -44,18 +50,10 @@ export class ComponentErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="flex items-center gap-3 rounded-lg bg-error-bg px-4 py-3 text-sm text-error-text">
-          <span>
-            {this.props.name
-              ? `${this.props.name} failed to load`
-              : "Something went wrong"}
-          </span>
-          <button
-            onClick={this.handleRetry}
-            className="rounded-md bg-destructive/10 px-2 py-1 text-xs font-medium hover:bg-destructive/20"
-          >
-            Retry
-          </button>
+        <div className="rounded-lg bg-error-bg px-4 py-3 text-base text-error-text">
+          {this.props.name
+            ? `${this.props.name} failed to load`
+            : "Something went wrong"}
         </div>
       );
     }

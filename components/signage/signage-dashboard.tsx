@@ -124,6 +124,11 @@ export function SignageDashboard() {
         setShowSettings((prev) => !prev);
       } else if (e.key === "Escape") {
         setShowSettings(false);
+      } else if (e.key === "Enter" || e.key.startsWith("Arrow")) {
+        // Whatever took the focus away, a remote must never be left with none.
+        if (document.activeElement !== document.body) return;
+        settingsButtonRef.current?.focus();
+        if (e.key === "Enter") setShowSettings(true);
       }
     },
     [toggleFullscreen],

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
 // Mock the logger
@@ -55,17 +55,8 @@ describe("ComponentErrorBoundary", () => {
     expect(screen.getByText("Something went wrong")).toBeInTheDocument();
   });
 
-  it("should show retry button", () => {
-    render(
-      <ComponentErrorBoundary>
-        <ThrowError />
-      </ComponentErrorBoundary>,
-    );
-
-    expect(screen.getByText("Retry")).toBeInTheDocument();
-  });
-
-  it("should reset error state on retry", () => {
+  it("should recover on its own, with nothing to press", () => {
+    jest.useFakeTimers();
     let shouldThrow = true;
 
     function ConditionalError() {
@@ -83,12 +74,13 @@ describe("ComponentErrorBoundary", () => {
 
     expect(screen.getByText("Something went wrong")).toBeInTheDocument();
 
-    // Fix the error condition before retry
+    expect(screen.queryByRole("button")).toBeNull();
     shouldThrow = false;
 
-    fireEvent.click(screen.getByText("Retry"));
+    act(() => jest.advanceTimersByTime(30_000));
 
     expect(screen.getByText("Recovered")).toBeInTheDocument();
+    jest.useRealTimers();
   });
 
   it("should render custom fallback when provided", () => {

@@ -8,7 +8,11 @@
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo
   workflow, run by hand, builds it and sends it to Play's internal testing.
-- Everything in settings can be reached with a TV remote.
+- Every screen works with a TV remote alone, with a clear ring on what is selected:
+  settings, the sign-in problems, missing pages and the screens for when something
+  broke. A remote that loses its place gets it back on the next key press.
+- Settings links to the privacy policy. On a TV the arrows scroll it, and OK or Back
+  returns to the display.
 - Settings has a switch to keep the screen on. It is off in the TV app, so the TV
   sleeps as usual, and on in a browser.
 - A new device signs in with a code or a QR code that you approve on your phone.
@@ -23,6 +27,11 @@
 - The app runs on a Cloudflare Worker at `home.bundu.family` instead of Vercel. The
   display takes its rough location from Cloudflare.
 
+- Signing in opens the display. It used to open the landing page after signing out.
+- The privacy policy covers this app: sign-in, cookies, location and the services
+  that receive something. It used to say that the app sets no sign-in cookies.
+- A widget or a display that breaks tries again on its own after half a minute.
+
 ### Removed
 
 - The Vercel settings, the Python health check (now part of the app) and the
@@ -30,6 +39,7 @@
 
 ### Fixed
 
+- Setting a weather location that can't be found says so, instead of doing nothing.
 - Share prices load again. The source had started to refuse the app's requests.
 
 - The support form no longer claims to have sent a message it dropped. It opens

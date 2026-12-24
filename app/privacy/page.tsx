@@ -1,188 +1,162 @@
-import { Header, Footer } from "@/components/layout";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { PrivacyBack } from "@/components/layout/privacy-back";
 import { siteConfig } from "@/lib/data/site";
 
-export default function PrivacyPolicyPage() {
+export const metadata: Metadata = {
+  title: "Privacy policy | Bundu Family Home",
+  description: "What Bundu Family Home keeps about you, and who sees it.",
+};
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="max-w-4xl mx-auto px-6 py-16">
-        <h1 className="text-4xl font-bold text-foreground mb-4">
-          Privacy Policy
-        </h1>
-        <p className="text-muted-foreground mb-8">
-          Last updated: October 7, 2026
-        </p>
+    <section className="space-y-4">
+      <h2 className="text-[1.4em] font-semibold leading-tight">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
-        <div className="prose prose-gray max-w-none space-y-8">
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              1. Introduction
-            </h2>
-            <p className="text-foreground leading-relaxed">
-              {siteConfig.legalName} (&quot;we&quot;, &quot;us&quot;, or
-              &quot;our&quot;) operates the {siteConfig.name} platform (
-              {siteConfig.url}). This Privacy Policy explains how we collect,
-              use, disclose, and safeguard your information when you use our
-              service.
-            </p>
-          </section>
+const LIST = "list-disc space-y-3 pl-6";
 
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              2. Information We Collect
-            </h2>
-            <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
-              Account Information
-            </h3>
-            <p className="text-foreground leading-relaxed">
-              You sign in through WorkOS, which holds your name, email address
-              and the family you belong to. The display keeps your sign-in in
-              secure cookies so that it stays signed in.
-            </p>
+/**
+ * Google Play links here, and so do the TV app's settings. Update it, and the
+ * Data safety form in Play Console, whenever the app starts to keep, send or
+ * show something new.
+ */
+export default function PrivacyPolicyPage() {
+  const email = (
+    <a href={`mailto:${siteConfig.supportEmail}`} className="underline">
+      {siteConfig.supportEmail}
+    </a>
+  );
 
-            <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
-              Portfolio Data
-            </h3>
-            <p className="text-foreground leading-relaxed">
-              The portfolio is being rebuilt. Mukoko Home does not currently
-              collect transaction or portfolio data.
-            </p>
+  return (
+    <div className="min-h-screen bg-stone-50 text-stone-950">
+      <PrivacyBack />
+      <main
+        id="main-content"
+        className="mx-auto max-w-[42em] space-y-10 px-6 pb-[max(3rem,22vmin)] pt-12 text-[clamp(1.125rem,3vmin,2.5rem)] leading-relaxed"
+      >
+        <header className="space-y-4">
+          <h1 className="text-[2em] font-semibold leading-tight">
+            Bundu Family Home privacy policy
+          </h1>
+          <p>Last updated: 24 December 2026</p>
+          <p>
+            Bundu Family Home is a private home screen for one family&apos;s
+            TVs. It shows the time, weather, news, exchange rates and share
+            prices. {siteConfig.legalName} runs it, in the Google TV app and at
+            home.bundu.family. There are no ads and no tracking, and we never
+            sell what we know about you.
+          </p>
+        </header>
 
-            <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
-              Signage Data
-            </h3>
-            <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>
-                Widget preferences and display settings, kept in your
-                browser&apos;s local storage on the display
-              </li>
-              <li>
-                Approximate location from your IP address (for weather), kept on
-                the display
-              </li>
-            </ul>
-          </section>
+        <Section title="What we keep">
+          <ul className={LIST}>
+            <li>
+              <strong>Your account.</strong> You sign in on your phone. Your
+              name, email address, the family you belong to and a record of your
+              sign-ins are kept by WorkOS, the company that runs sign-in for us.
+              We use them only to let the right people in.
+            </li>
+            <li>
+              <strong>Your sign-in on the TV.</strong> The TV keeps two cookies
+              that hold your account number and your family&apos;s, so you
+              don&apos;t have to sign in again. They are not used to follow you.
+            </li>
+            <li>
+              <strong>Your settings.</strong> The clock format, what the display
+              shows, the weather location and your family&apos;s number stay on
+              the TV.
+            </li>
+            <li>
+              <strong>Technical records.</strong> Cloudflare, which hosts the
+              app, records requests to it for a few days so that we can fix
+              faults. A record can include your internet address and the rough
+              area it belongs to.
+            </li>
+          </ul>
+        </Section>
 
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              3. How We Use Your Information
-            </h2>
-            <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>To provide and maintain the signage display</li>
-              <li>To fetch real-time stock prices and market data</li>
-            </ul>
-          </section>
+        <Section title="Location">
+          <p>
+            The app works out the area you are in, usually your city, from your
+            internet address. It uses this for the weather and nothing else. The
+            TV app never asks for your exact location. If you open the display
+            in a web browser, the browser may ask to share a more exact
+            location, and you can say no. You can type a different place in
+            settings at any time.
+          </p>
+        </Section>
 
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              4. Data Storage and Security
-            </h2>
-            <p className="text-foreground leading-relaxed">
-              Signage settings stay in the display&apos;s browser storage. We
-              use HTTPS for all data transmission.
-            </p>
-          </section>
+        <Section title="Who else receives something">
+          <ul className={LIST}>
+            <li>
+              <strong>WorkOS</strong> handles sign-in, as described above.
+            </li>
+            <li>
+              <strong>Cloudflare</strong> hosts the app and carries its traffic.
+            </li>
+            <li>
+              <strong>Mukoko Weather</strong>, which we also run, receives the
+              location to send back a forecast.
+            </li>
+            <li>
+              <strong>OpenStreetMap</strong> receives the name of a place you
+              type in settings, to find it on the map. If you share an exact
+              location from a web browser, it receives that, to find the name of
+              the place.
+            </li>
+          </ul>
+          <p>
+            These services also see your internet address, as any website does.
+            News, exchange rates and share prices are fetched by our server,
+            which sends nothing about you.
+          </p>
+        </Section>
 
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              5. Third-Party Services
-            </h2>
-            <p className="text-foreground leading-relaxed mb-3">
-              We integrate with the following third-party services:
-            </p>
-            <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>
-                <strong>Yahoo Finance</strong> - Stock price data (no personal
-                data shared)
-              </li>
-              <li>
-                <strong>Mukoko Weather</strong> - Weather display
-                (location-based, if permitted)
-              </li>
-            </ul>
-          </section>
+        <Section title="How it is protected">
+          <p>
+            Everything travels over an encrypted connection. Only people who
+            have been added to a family can sign in to it, and one family never
+            sees another&apos;s.
+          </p>
+        </Section>
 
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              6. Data Sharing
-            </h2>
-            <p className="text-foreground leading-relaxed">
-              We do not sell, trade, or rent your personal information to third
-              parties. We only share data with the third-party services listed
-              above as necessary to provide our services, and only the minimum
-              data required.
-            </p>
-          </section>
+        <Section title="How long we keep it, and how to delete it">
+          <ul className={LIST}>
+            <li>
+              Signing out in settings removes your sign-in from the TV. Removing
+              the app, or clearing its data in the TV&apos;s settings, removes
+              everything on it.
+            </li>
+            <li>
+              We keep your account for as long as you belong to a family here.
+              To see it, correct it or delete it, write to {email}. We delete it
+              within 30 days.
+            </li>
+          </ul>
+        </Section>
 
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              7. Your Rights
-            </h2>
-            <ul className="list-disc pl-6 space-y-1 text-foreground">
-              <li>
-                <strong>Deletion</strong> - Clearing the display&apos;s browser
-                storage removes its settings; contact us about any other data
-              </li>
-            </ul>
-          </section>
+        <Section title="Children">
+          <p>
+            Accounts are for adults. Children may watch a display that an adult
+            has set up, and the app asks nothing about who is watching.
+          </p>
+        </Section>
 
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              8. Cookies
-            </h2>
-            <p className="text-foreground leading-relaxed">
-              We do not set authentication cookies. We do not use tracking
-              cookies, analytics cookies, or advertising cookies. Local storage
-              is used for client-side state persistence (signage preferences).
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              9. Children&apos;s Privacy
-            </h2>
-            <p className="text-foreground leading-relaxed">
-              Our service is not directed to individuals under the age of 13. We
-              do not knowingly collect personal information from children under
-              13.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              10. Changes to This Policy
-            </h2>
-            <p className="text-foreground leading-relaxed">
-              We may update this Privacy Policy from time to time. We will
-              notify you of any changes by updating the &quot;Last updated&quot;
-              date at the top of this page.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              11. Contact Us
-            </h2>
-            <p className="text-foreground leading-relaxed">
-              If you have questions about this Privacy Policy, please contact us
-              at{" "}
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="text-primary hover:underline"
-              >
-                {siteConfig.email}
-              </a>
-              .
-            </p>
-            <p className="text-foreground leading-relaxed mt-2">
-              {siteConfig.legalName}
-              <br />
-              {siteConfig.location}
-            </p>
-          </section>
-        </div>
+        <Section title="Changes and questions">
+          <p>
+            When the app starts to do something new with your information, we
+            update this page and the date at the top first. For anything else,
+            write to {email}.
+          </p>
+          <p>
+            {siteConfig.legalName}, {siteConfig.location}
+          </p>
+        </Section>
       </main>
-      <Footer />
     </div>
   );
 }

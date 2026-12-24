@@ -15,8 +15,8 @@ describe("safeReturnPath", () => {
     "/sign-in?from=/sign-in",
     undefined,
     ["/signage", "/"],
-  ])("falls back to the home page for %p", (value) => {
-    expect(safeReturnPath(value)).toBe("/");
+  ])("falls back to the display for %p", (value) => {
+    expect(safeReturnPath(value)).toBe("/signage");
   });
 });
 

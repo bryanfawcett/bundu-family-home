@@ -19,16 +19,21 @@ export function isPublicPath(pathname: string): boolean {
   );
 }
 
+/** The display: what a TV shows, and where everyone lands after signing in. */
+export const DISPLAY_PATH = "/signage";
+
 /** Where to go after signing in: a page of this app, never another site. */
 export function safeReturnPath(value: string | string[] | undefined): string {
-  if (typeof value !== "string" || !value.startsWith("/")) return "/";
+  if (typeof value !== "string" || !value.startsWith("/")) {
+    return DISPLAY_PATH;
+  }
   try {
     const url = new URL(value, "http://app.invalid");
     if (url.origin !== "http://app.invalid" || isPublicPath(url.pathname)) {
-      return "/";
+      return DISPLAY_PATH;
     }
     return `${url.pathname}${url.search}`;
   } catch {
-    return "/";
+    return DISPLAY_PATH;
   }
 }
