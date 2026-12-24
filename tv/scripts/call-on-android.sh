@@ -54,8 +54,6 @@ adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 
 press "Sign in"
 press "Call"
-press "Your name"
-adb shell input text Tariro
 press "Video call"
 sleep 2
 picture 1-first-question
@@ -71,15 +69,17 @@ press "Stop video"
 sleep 2
 picture 4-muted-and-hidden
 press "Start video"
+sleep 8
+picture 5-camera-on-again
 adb shell input keyevent KEYCODE_HOME
 sleep 5
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
   "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP" | tail -1 | tr -d '\r')"
 sleep 6
-picture 5-back-from-another-app
+picture 6-back-from-another-app
 press "Leave"
 sleep 2
-picture 6-after-the-call
+picture 7-after-the-call
 
 adb logcat -d > "$OUT/log.txt"
 if grep -A 20 "FATAL EXCEPTION\|Fatal signal" "$OUT/log.txt"; then
