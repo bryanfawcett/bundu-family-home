@@ -50,7 +50,7 @@ adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 
 press "Sign in"
 press "Call"
-press "Turn on my camera"
+press "Video call"
 sleep 2
 picture 1-first-question
 press "While using the app"
@@ -61,10 +61,10 @@ press "Join the call"
 sleep 8
 picture 3-on-the-call
 press "Mute"
-press "Hide me"
+press "Stop video"
 sleep 2
 picture 4-muted-and-hidden
-press "Show me"
+press "Start video"
 adb shell input keyevent KEYCODE_HOME
 sleep 5
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \

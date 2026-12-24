@@ -5,8 +5,9 @@ import { EMPTY_CALL, type CallSnapshot } from "@/lib/calls/client";
 
 let call: CallSnapshot;
 const setDevices = jest.fn();
+const setCamera = jest.fn();
 jest.mock("@/lib/hooks/use-call", () => ({
-  useCall: () => ({ call, client: { setDevices } }),
+  useCall: () => ({ call, client: { setDevices, setCamera } }),
 }));
 jest.mock("@/lib/hooks/use-wake-lock", () => ({ useWakeLock: () => {} }));
 
@@ -22,7 +23,11 @@ const tino = {
 
 const microphone = { kind: "audio", enabled: true, stop: jest.fn() };
 const camera = { kind: "video", enabled: true, stop: jest.fn() };
-const media = { getTracks: () => [microphone, camera] };
+const media = {
+  getTracks: () => [microphone, camera],
+  getVideoTracks: () => [camera],
+};
+const voice = { getTracks: () => [microphone], getVideoTracks: () => [] };
 const getUserMedia = jest.fn();
 
 beforeEach(() => {
@@ -96,15 +101,15 @@ describe("the family call on a TV", () => {
 
 describe("the family call on a phone or iPad", () => {
   const join = async () => {
-    fireEvent.click(screen.getByRole("button", { name: /Turn on my camera/ }));
-    const button = await screen.findByRole("button", { name: /Join/ });
     const name = screen.getByLabelText<HTMLInputElement>("Your name");
     const remembered = name.value;
+    const start = screen.getByRole("button", { name: "Video call" });
     if (!remembered) {
-      expect(button).toBeDisabled();
+      expect(start).toBeDisabled();
       fireEvent.change(name, { target: { value: " Rudo " } });
     }
-    fireEvent.click(button);
+    fireEvent.click(start);
+    fireEvent.click(await screen.findByRole("button", { name: /Join/ }));
     return remembered;
   };
 
@@ -116,8 +121,9 @@ describe("the family call on a phone or iPad", () => {
 
   it("explains a blocked camera", async () => {
     getUserMedia.mockRejectedValue(new DOMException("no", "NotAllowedError"));
+    localStorage.setItem("bundu-family-caller-name", "Rudo");
     render(<PhoneCall />);
-    fireEvent.click(screen.getByRole("button", { name: /Turn on my camera/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Video call" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/blocked/);
   });
 
@@ -130,8 +136,27 @@ describe("the family call on a phone or iPad", () => {
     expect([other.muted, self.muted]).toEqual([false, true]);
     fireEvent.click(screen.getByRole("button", { name: "Mute" }));
     expect(setDevices).toHaveBeenLastCalledWith(false, true);
-    fireEvent.click(screen.getByRole("button", { name: "Hide me" }));
-    expect(setDevices).toHaveBeenLastCalledWith(false, false);
+    fireEvent.click(screen.getByRole("button", { name: "Stop video" }));
+    expect(
+      await screen.findByRole("button", { name: "Start video" }),
+    ).toBeEnabled();
+    expect(setCamera).toHaveBeenLastCalledWith(null);
+  });
+
+  it("starts a voice call without asking for the camera until it's wanted", async () => {
+    localStorage.setItem("bundu-family-caller-name", "Rudo");
+    getUserMedia.mockResolvedValueOnce(voice);
+    render(<PhoneCall />);
+    fireEvent.click(screen.getByRole("button", { name: "Voice call" }));
+    const start = await screen.findByRole("button", { name: "Start video" });
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    expect(getUserMedia.mock.calls[0][0]).not.toHaveProperty("video");
+    fireEvent.click(start);
+    expect(
+      await screen.findByRole("button", { name: "Stop video" }),
+    ).toBeEnabled();
+    expect(getUserMedia.mock.calls[1][0]).not.toHaveProperty("audio");
+    expect(setCamera).toHaveBeenLastCalledWith(camera);
   });
 
   it("remembers the name for the next call", async () => {
@@ -150,7 +175,7 @@ describe("the family call on a phone or iPad", () => {
     expect(camera.stop).toHaveBeenCalled();
     expect(microphone.stop).toHaveBeenCalled();
     expect(
-      screen.getByRole("button", { name: /Turn on my camera/ }),
+      screen.getByRole("button", { name: "Video call" }),
     ).toBeInTheDocument();
   });
 });

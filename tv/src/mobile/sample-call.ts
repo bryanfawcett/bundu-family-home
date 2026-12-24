@@ -23,10 +23,19 @@ export function openSampleCall(): WebSocket {
     micOn: true,
     live: true,
   });
-  const roster = (others: CallPerson[]) =>
+  // The cousin does what this phone does: joins after it, camera on or off.
+  let cameraOn = true;
+  let joined = false;
+  const showRoster = () =>
     answer({
       type: "roster",
-      roster: { people: [person("me", "Me", true), ...others], screens: 1 },
+      roster: {
+        people: [
+          person("me", "Me", cameraOn),
+          ...(joined ? [person("cousin", "Zoë", cameraOn)] : []),
+        ],
+        screens: 1,
+      },
     });
 
   let incoming: RTCPeerConnection | undefined;
@@ -36,8 +45,13 @@ export function openSampleCall(): WebSocket {
   async function handle(message: ClientMessage) {
     switch (message.type) {
       case "join":
+        cameraOn = message.role === "person" && message.cameraOn !== false;
         answer({ type: "joined", id: "me", iceServers: [] });
-        roster([]);
+        showRoster();
+        return;
+      case "state":
+        cameraOn = message.cameraOn;
+        showRoster();
         return;
       case "publish":
         incoming = new RTCPeerConnection();
@@ -53,7 +67,8 @@ export function openSampleCall(): WebSocket {
         });
         return;
       case "published":
-        roster([person("cousin", "Zoë", true)]);
+        joined = true;
+        showRoster();
         return;
       case "watch": {
         if (message.personIds.length === 0 || !incoming) {

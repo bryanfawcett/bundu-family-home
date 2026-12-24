@@ -143,6 +143,22 @@ describe("a family's call", () => {
     expect(pulls()).toEqual([["video"], ["video", "audio"]]);
   });
 
+  it("asks for a picture only once a voice caller turns the camera on", async () => {
+    const { call, enter, say } = openRoom();
+    const tino = await call("tino");
+    await say(tino, { type: "state", micOn: true, cameraOn: false });
+    const rudo = await call("rudo");
+    const tv = await enter("tv", "screen");
+    const watch = { type: "watch", personIds: ["tino"], size: "large" };
+    await say(rudo, watch);
+    await say(tv, watch);
+    expect(pulls()).toEqual([["audio"]]);
+    await say(tino, { type: "state", micOn: true, cameraOn: true });
+    await say(rudo, watch);
+    await say(tv, watch);
+    expect(pulls()).toEqual([["audio"], ["video"], ["video"]]);
+  });
+
   it("shares nobody from outside the room", async () => {
     const here = openRoom();
     const elsewhere = openRoom();

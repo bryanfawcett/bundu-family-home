@@ -6,6 +6,9 @@
 
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
+- A family call starts as a voice call or a video call, in the app and on the website.
+  Anyone can turn their camera on or off during the call, and a voice call never asks
+  for the camera. The others and the TV see the first letter of the name meanwhile.
 - A page to install the Android app: a button on the device itself, and a QR code and
   link for any other one, with numbered steps for phones, tablets and Google TV. It
   shows once after signing in, and stays under Profile. Only signed-in family members
@@ -147,6 +150,8 @@
 
 ### Changed
 
+- The apps are called Bundu Family, under their icon and on their first screen. Their
+  identifiers stay the same, so they update in place.
 - Cloudflare's records of the app no longer hold anyone's internet address or map
   position, and traces keep the path of an address without its query, as logs do.
 - The privacy page says which records of a call are kept.

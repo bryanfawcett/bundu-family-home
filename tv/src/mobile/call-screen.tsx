@@ -18,11 +18,11 @@ import {
 } from "react-native";
 import { RTCView } from "react-native-webrtc";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Camera from "lucide-react-native/icons/camera";
-import CameraOff from "lucide-react-native/icons/camera-off";
 import Mic from "lucide-react-native/icons/mic";
 import MicOff from "lucide-react-native/icons/mic-off";
 import PhoneOff from "lucide-react-native/icons/phone-off";
+import Video from "lucide-react-native/icons/video";
+import VideoOff from "lucide-react-native/icons/video-off";
 import {
   CallClient,
   EMPTY_CALL,
@@ -35,7 +35,13 @@ import {
 } from "../../../lib/calls/protocol";
 import { CALL_PROBLEMS } from "../../../lib/calls/problems";
 import { fonts, Text } from "../apple/text";
-import { callDevice, openCamera, startSound, stop } from "./call-device";
+import {
+  callDevice,
+  openMedia,
+  startSound,
+  stop,
+  switchCamera,
+} from "./call-device";
 import { DarkColours, useColours } from "./look";
 import { Button, Card, Input, PageTitle, Problem, Words } from "./parts";
 import type { Icon } from "./parts";
@@ -80,7 +86,10 @@ function Picture({
   );
 }
 
-/** Before a call: see your own picture, then join. */
+/**
+ * Before a call: a voice call starts at once, and a video call shows your own
+ * picture first.
+ */
 function Lobby({
   name: knownName,
   notice,
@@ -92,7 +101,7 @@ function Lobby({
   notice: string;
   media: MediaStream | null;
   onMedia: (media: MediaStream) => void;
-  onJoin: (name: string) => void;
+  onJoin: (name: string, media: MediaStream) => void;
 }) {
   const colours = useColours();
   const [typedName, setTypedName] = useState<string | null>(null);
@@ -124,23 +133,29 @@ function Lobby({
     return () => clearTimeout(wait);
   }, [media, seen]);
 
-  const turnOn = async () => {
+  const join = (withMedia: MediaStream) => {
+    saveCaller(name.trim());
+    onJoin(name.trim(), withMedia);
+  };
+
+  const start = async (video: boolean) => {
+    const what = video ? "camera or microphone" : "microphone";
     setAsking(true);
     setProblem("");
     try {
-      const opened = await openCamera();
+      const opened = await openMedia(video);
       // Nobody's camera stays on after they went to another page.
       if (!here.current) return opened ? stop(opened) : undefined;
-      if (opened) onMedia(opened);
       setBlocked(!opened);
       if (!opened) {
         setProblem(
-          "The camera or microphone is blocked. Allow both in your settings, then try again.",
+          `The ${what} is blocked. Allow it in your settings, then try again.`,
         );
-      }
+      } else if (video) onMedia(opened);
+      else join(opened);
     } catch {
       setProblem(
-        "The camera or microphone didn't start. Close other apps that use them, then try again.",
+        `The ${what} didn't start. Close other apps that use it, then try again.`,
       );
     } finally {
       setAsking(false);
@@ -168,32 +183,40 @@ function Lobby({
         )}
       </View>
       <Card>
-        {media && (
-          <View style={styles.field}>
-            <Words bold>Your name</Words>
-            <Input
-              accessibilityLabel="Your name"
-              autoComplete="given-name"
-              maxLength={MAX_NAME_LENGTH}
-              value={name}
-              onChangeText={setTypedName}
-            />
-          </View>
-        )}
+        <View style={styles.field}>
+          <Words bold>Your name</Words>
+          <Input
+            accessibilityLabel="Your name"
+            autoComplete="given-name"
+            maxLength={MAX_NAME_LENGTH}
+            value={name}
+            onChangeText={setTypedName}
+          />
+        </View>
         {media ? (
-          <Button
-            disabled={!name.trim()}
-            onPress={() => {
-              saveCaller(name.trim());
-              onJoin(name.trim());
-            }}
-          >
+          <Button disabled={!name.trim()} onPress={() => join(media)}>
             Join the call
           </Button>
         ) : (
-          <Button disabled={asking} onPress={() => void turnOn()}>
-            Turn on my camera
-          </Button>
+          <View style={styles.kinds}>
+            <View style={styles.kind}>
+              <Button
+                kind="outline"
+                disabled={asking || !name.trim()}
+                onPress={() => void start(false)}
+              >
+                Voice call
+              </Button>
+            </View>
+            <View style={styles.kind}>
+              <Button
+                disabled={asking || !name.trim()}
+                onPress={() => void start(true)}
+              >
+                Video call
+              </Button>
+            </View>
+          </View>
         )}
         <Problem>{problem}</Problem>
         {blocked && (
@@ -202,7 +225,8 @@ function Lobby({
           </Button>
         )}
         <Words muted>
-          Only your family can join. Calls are never recorded.
+          It is the same call either way, and you can turn your camera on or off
+          at any time. Only your family can join. Calls are never recorded.
         </Words>
       </Card>
     </ScrollView>
@@ -268,6 +292,7 @@ function Control({
   label,
   leave,
   off,
+  disabled,
   onPress,
 }: {
   icon: Icon;
@@ -275,6 +300,7 @@ function Control({
   leave?: boolean;
   /** The microphone or camera is off, so the button stands out. */
   off?: boolean;
+  disabled?: boolean;
   onPress: () => void;
 }) {
   const colours = useColours();
@@ -283,6 +309,7 @@ function Control({
   return (
     <Pressable
       accessibilityRole="button"
+      disabled={disabled}
       onPress={onPress}
       style={[styles.control, { backgroundColor: back }]}
     >
@@ -333,7 +360,11 @@ function OnCall({
   const insets = useSafeAreaInsets();
   const { call, client } = useCall(caller, onSignedOut);
   const [micOn, setMicOn] = useState(true);
-  const [cameraOn, setCameraOn] = useState(true);
+  const [cameraOn, setCameraOn] = useState(
+    () => media.getVideoTracks().length > 0,
+  );
+  const [changingCamera, setChangingCamera] = useState(false);
+  const [cameraProblem, setCameraProblem] = useState("");
   const { status, problem, roster, id, streams } = call;
 
   useEffect(() => startSound(keepScreenOn), [keepScreenOn]);
@@ -358,10 +389,33 @@ function OnCall({
     if (ending) onLeave(ending);
   }, [ending, onLeave]);
 
-  const change = (mic: boolean, camera: boolean) => {
-    setMicOn(mic);
-    setCameraOn(camera);
-    client?.setDevices(mic, camera);
+  const mute = (on: boolean) => {
+    setMicOn(on);
+    client?.setDevices(on, cameraOn);
+  };
+
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => void (here.current = false);
+  }, []);
+  const changeCamera = async (on: boolean) => {
+    if (!client) return;
+    setChangingCamera(true);
+    setCameraProblem("");
+    try {
+      const allowed = await switchCamera(client, media, on, () => here.current);
+      if (allowed) setCameraOn(on);
+      else {
+        setCameraProblem("The camera is blocked. Allow it in your settings.");
+      }
+    } catch {
+      setCameraProblem(
+        "The camera didn't start. Close other apps that use it.",
+      );
+    } finally {
+      setChangingCamera(false);
+    }
   };
 
   const others = roster.people.filter((person) => person.id !== id);
@@ -387,6 +441,7 @@ function OnCall({
               ? "Waiting for the others"
               : ""}
       </Words>
+      <Problem>{cameraProblem}</Problem>
       <Grid>
         {[
           ...others.map((person) => (
@@ -398,7 +453,9 @@ function OnCall({
             />
           )),
           <Tile
-            key="self"
+            // The picture stays on the camera it began with, so a new one
+            // needs a new tile.
+            key={media.getVideoTracks()[0]?.id ?? "self"}
             person={{ id: "self", name, micOn, cameraOn, live: true }}
             media={media}
             mirrored
@@ -410,13 +467,14 @@ function OnCall({
           icon={micOn ? Mic : MicOff}
           label={micOn ? "Mute" : "Unmute"}
           off={!micOn}
-          onPress={() => change(!micOn, cameraOn)}
+          onPress={() => mute(!micOn)}
         />
         <Control
-          icon={cameraOn ? Camera : CameraOff}
-          label={cameraOn ? "Hide me" : "Show me"}
+          icon={cameraOn ? Video : VideoOff}
+          label={cameraOn ? "Stop video" : "Start video"}
           off={!cameraOn}
-          onPress={() => change(micOn, !cameraOn)}
+          disabled={changingCamera}
+          onPress={() => void changeCamera(!cameraOn)}
         />
         <Control
           icon={PhoneOff}
@@ -480,7 +538,10 @@ export function CallScreen({
       notice={notice}
       media={media}
       onMedia={setMedia}
-      onJoin={setCaller}
+      onJoin={(name, withMedia) => {
+        setMedia(withMedia);
+        setCaller(name);
+      }}
     />
   );
 }
@@ -501,6 +562,8 @@ const styles = StyleSheet.create({
   },
   centred: { minHeight: 26, textAlign: "center" },
   field: { gap: 8 },
+  kinds: { flexDirection: "row", gap: 9 },
+  kind: { flex: 1 },
   shrink: { flexShrink: 1 },
   call: { flex: 1, gap: GAP, backgroundColor: "#0c0a09" },
   grid: { flex: 1, gap: GAP },
