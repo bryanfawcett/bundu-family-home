@@ -6,11 +6,14 @@
 
 - Profile in the phone and tablet app shows where to write to us, and has a button to ask
   us to delete your account.
+- End-to-end encryption for the family chat, switched off for every family while it is
+  tried with a made-up one (`seal/`, `lib/family/sealed/`). Messages are locked on the
+  device that writes them, and only devices a parent let in can open them, so the server
+  holds nothing readable. The keys also hold against a future quantum computer. Under
+  People, a parent compares a code before letting a phone, tablet or TV in, and can take
+  one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
 - A Christmas train in the northern Christmas theme. It steams along the far shore of
   the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
-- A library for end-to-end encryption of the family chat (`seal/`), with keys that also
-  hold against a future quantum computer. The app does not use it yet: it is being
-  tried with a made-up family first.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.
@@ -171,6 +174,12 @@
 
 ### Changed
 
+- Every page has the same Bundu header, with the app's name, its sections, the family
+  call and the profile, and the seven mineral colours down its left edge. On a phone
+  the menu at the foot floats over the page. The chat keeps its own smaller header on
+  a phone, and a TV has neither.
+- An icon at the start of the header opens a sidebar with everything in the app, from
+  the chat to installing it on another device and signing out. Not on a TV.
 - The website's icons are Mzizi's own, from one list that the apps can share.
 - The people around the fire in the northern Christmas and New Year's themes, and the
   snowman, keep still. They used to hop and sway, which looked creepy.
@@ -249,6 +258,8 @@
 
 ### Fixed
 
+- On a touch screen, the button under a form works on the first tap. The bottom bar came
+  back in the middle of the tap and took it, when joining the family among others.
 - Family calls connect from the iPhone and iPad app. The site accepts nothing older than
   TLS 1.3, and React Native's live connection on Apple devices stops at 1.2, so every
   call was turned away.

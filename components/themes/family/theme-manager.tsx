@@ -78,7 +78,6 @@ export function ThemeManager() {
 
   return (
     <ReadingPage
-      back="display"
       title="Themes"
       intro={
         <p>

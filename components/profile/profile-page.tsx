@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { AppNav } from "@/components/layout/app-nav";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import { SignedInAs, SignOutRow } from "@/components/settings/account-parts";
 import {
   browserGroups,
@@ -108,6 +108,7 @@ export function ProfilePage() {
   return (
     <main id="main-content" className="mzizi-page bg-background">
       <MziziSectionsPage
+        header={!phoneApp && <AppHeader />}
         title="Profile"
         lead={<SignedInAs />}
         groups={browserGroups(phoneApp ? "phone-app" : "profile")}

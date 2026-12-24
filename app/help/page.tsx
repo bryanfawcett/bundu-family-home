@@ -13,7 +13,7 @@ export default function HelpPage() {
   return (
     <ReadingPage
       title="Help"
-      back="home"
+      signedOut
       intro={<p>How to use the family home on your TV, phone or tablet.</p>}
     >
       <ul className="divide-y divide-border">

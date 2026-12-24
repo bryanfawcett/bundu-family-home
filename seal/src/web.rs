@@ -154,6 +154,13 @@ pub fn code_of(key_package: &[u8]) -> Out<String> {
     crate::code_of(key_package).map_err(failed)
 }
 
+/// `person/device`.
+#[wasm_bindgen(js_name = ownerOf)]
+pub fn owner_of(key_package: &[u8]) -> Out<String> {
+    let owner = crate::owner_of(key_package).map_err(failed)?;
+    Ok(names(vec![owner]).remove(0))
+}
+
 #[wasm_bindgen(js_name = epochOf)]
 pub fn epoch_of(sealed: &str) -> Out<f64> {
     crate::epoch_of(sealed).map(|e| e as f64).map_err(failed)

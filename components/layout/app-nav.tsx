@@ -1,38 +1,182 @@
 "use client";
 
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 import {
-  User,
+  BookOpen,
+  Download,
   House,
   MessageCircle,
   Palette,
+  Settings,
+  ShieldCheck,
+  TrendingUp,
+  User,
   Video,
 } from "@/components/ui/icons";
-import {
-  MziziBottomNav,
-  type BottomNavItem,
-} from "@/components/ui/mzizi-bottom-nav";
+import { MziziBottomNav } from "@/components/ui/mzizi-bottom-nav";
+import { MziziHeader } from "@/components/ui/mzizi-header";
+import { MziziSidebar } from "@/components/ui/mzizi-sidebar";
+import { SignOutRow } from "@/components/settings/account-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 
+const APP_NAME = "Bundu Family";
+
+const HOME = { id: "home", label: "Home", href: DISPLAY_PATH, icon: House };
+const FAMILY = {
+  id: "family",
+  label: "Family",
+  href: MESSAGES_PATH,
+  icon: MessageCircle,
+};
+const CALL = { id: "call", label: "Call", href: CALL_PATH, icon: Video };
+const THEMES = {
+  id: "themes",
+  label: "Themes",
+  href: "/themes",
+  icon: Palette,
+};
+const PROFILE = {
+  id: "profile",
+  label: "Profile",
+  href: "/profile",
+  icon: User,
+};
+
+const SETTINGS = {
+  id: "settings",
+  label: "Settings",
+  href: `${DISPLAY_PATH}?settings=theme`,
+  icon: Settings,
+};
+
 /** The phone app has the same sections in the same order. */
-const SECTIONS: BottomNavItem[] = [
-  { id: "home", label: "Home", href: DISPLAY_PATH, icon: House },
-  { id: "family", label: "Family", href: MESSAGES_PATH, icon: MessageCircle },
-  { id: "call", label: "Call", href: CALL_PATH, icon: Video },
-  { id: "themes", label: "Themes", href: "/themes", icon: Palette },
-  { id: "profile", label: "Profile", href: "/profile", icon: User },
+const SECTIONS = [HOME, FAMILY, CALL, THEMES, PROFILE];
+
+const SIDEBAR = [
+  {
+    label: "Family",
+    items: [HOME, { ...FAMILY, label: "Chat and board" }, CALL],
+  },
+  {
+    label: "This screen",
+    items: [
+      THEMES,
+      SETTINGS,
+      { label: "Stock prices", href: "/stocks", icon: TrendingUp },
+    ],
+  },
+  {
+    label: "You and help",
+    items: [
+      PROFILE,
+      {
+        label: "Install on another device",
+        href: "/install",
+        icon: Download,
+      },
+      { label: "Help", href: "/help", icon: BookOpen },
+      { label: "Privacy", href: "/privacy", icon: ShieldCheck },
+    ],
+  },
 ];
 
-/** The bar at the bottom of every signed-in page on a phone. Never in an app. */
-export function AppNav(props: {
+const LOGO = (
+  // eslint-disable-next-line @next/next/no-img-element -- a small static icon, already sized
+  <img
+    src="/icons/icon-180.png"
+    alt=""
+    width={28}
+    height={28}
+    className="size-7 shrink-0 rounded-[7px]"
+  />
+);
+
+/** `current` is for a page whose address belongs to another section. */
+function useSection(current?: string) {
+  const pathname = usePathname() ?? "";
+  return [...SECTIONS, SETTINGS].find(({ id, href }) =>
+    current
+      ? id === current
+      : pathname === href || pathname.startsWith(`${href}/`),
+  );
+}
+
+/** The phone and tablet app has its own bars, and a TV's remote would have to pass them. */
+function useInApp() {
+  const phoneApp = usePhoneApp();
+  return useTvApp() || phoneApp;
+}
+
+/** The floating bar of every signed-in page on a phone. Never in an app. */
+export function AppNav({
+  current,
+  ...look
+}: {
   className?: string;
   dark?: boolean;
+  inFlow?: boolean;
   current?: string;
 }) {
-  const tvApp = useTvApp();
-  if (usePhoneApp() || tvApp) return null;
-  return <MziziBottomNav items={SECTIONS} {...props} />;
+  const section = useSection(current);
+  if (useInApp()) return null;
+  return <MziziBottomNav items={SECTIONS} activeId={section?.id} {...look} />;
+}
+
+/**
+ * The top of every page. Never in an app.
+ */
+export function AppHeader({
+  signedOut,
+  current,
+  ...look
+}: {
+  /** For the pages that anyone can open: only the name, as the way home. */
+  signedOut?: boolean;
+  current?: string;
+  clear?: boolean;
+  dark?: boolean;
+  className?: string;
+}) {
+  const section = useSection(current);
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  if (useInApp()) return null;
+  return (
+    <>
+      <MziziHeader
+        appName={APP_NAME}
+        logo={LOGO}
+        homeHref={DISPLAY_PATH}
+        navItems={signedOut ? [] : [HOME, FAMILY, THEMES]}
+        icons={
+          signedOut
+            ? undefined
+            : { action: { ...CALL, label: "Family call" }, profile: PROFILE }
+        }
+        activeHref={section?.href}
+        sidebar={signedOut ? undefined : { open, onOpen: () => setOpen(true) }}
+        {...look}
+      />
+      {open && (
+        <MziziSidebar
+          sections={SIDEBAR}
+          header={
+            <span className="flex min-w-0 items-center gap-3 font-serif text-xl font-bold leading-tight">
+              {LOGO}
+              {APP_NAME}
+            </span>
+          }
+          footer={<SignOutRow />}
+          activeHref={section?.href ?? pathname ?? undefined}
+          dark={look.dark}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
 }

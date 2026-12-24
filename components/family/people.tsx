@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyRoomView } from "@/lib/family/messages";
+import { Devices } from "./devices";
 import { FamilyStatusCards } from "./family-status";
 
 /** Who is in the family. A parent can also turn someone's writing off or on. */
@@ -10,6 +11,7 @@ export function People({ room }: { room: FamilyRoomView }) {
   return (
     <div className="mx-auto w-full max-w-lg space-y-6 overflow-y-auto p-6 text-lg leading-normal">
       {room.me.isGuardian && <Writing room={room} />}
+      <Devices room={room} />
       <FamilyStatusCards room={room} />
     </div>
   );

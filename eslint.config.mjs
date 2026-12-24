@@ -33,6 +33,8 @@ const eslintConfig = defineConfig([
     "edge/**",
     // The Google TV app has its own checks in tv/.
     "tv/**",
+    // Made by seal/build-web.sh.
+    "lib/family/sealed/wasm/**",
   ]),
 ]);
 

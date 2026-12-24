@@ -1,28 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
-import { AppNav } from "./app-nav";
 import { tellTvApp } from "@/lib/signage/tv-app";
 import { cn } from "@/lib/utils";
 
 const goBack = () => window.location.replace(DISPLAY_PATH);
 
-interface BackToDisplayProps {
-  /** Also shows in a browser, for pages that settings opens in the same tab. */
-  inBrowser?: boolean;
-  onDark?: boolean;
-}
-
 /**
- * The way back to the display from another page. In the TV app OK or Back
- * leaves, and up and down scroll. A phone gets the app's own navigation.
+ * The way back to the display from another page on a TV. OK or Back leaves, and
+ * up and down scroll. Everything else has the header.
  */
-export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
+export function BackToDisplay({ onDark }: { onDark?: boolean }) {
   const tvApp = useTvApp();
-  const phoneApp = usePhoneApp();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -44,11 +35,10 @@ export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [tvApp]);
 
-  if (phoneApp || (!tvApp && !inBrowser)) return null;
-  const bar = (
+  if (!tvApp) return null;
+  return (
     <div
       className={cn(
-        !tvApp && "max-md:hidden",
         "fixed inset-x-0 bottom-0 flex justify-center border-t pb-[5vmin] pt-[2.5vmin]",
         onDark ? "border-stone-700 bg-stone-950" : "border-border bg-card",
       )}
@@ -64,14 +54,8 @@ export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
             : "bg-primary text-primary-foreground focus:ring-ring",
         )}
       >
-        {tvApp ? "Press OK to go back" : "Back to the family home"}
+        Press OK to go back
       </button>
     </div>
-  );
-  return (
-    <>
-      {bar}
-      <AppNav dark={onDark} />
-    </>
   );
 }

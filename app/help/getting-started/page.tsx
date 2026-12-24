@@ -20,7 +20,7 @@ export default function GettingStartedGuide() {
   return (
     <ReadingPage
       title="Start here"
-      back="home"
+      signedOut
       intro={
         <p>
           The family home turns your TV into a screen for the whole family, with
