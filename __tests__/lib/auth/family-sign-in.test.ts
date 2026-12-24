@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { NextRequest, type NextResponse } from "next/server";
+import { POST as finishInApp } from "@/app/api/auth/app/route";
 import { GET as callback } from "@/app/api/auth/callback/route";
 import { POST as poll } from "@/app/api/auth/device/poll/route";
 import { POST as start } from "@/app/api/auth/device/route";
@@ -501,5 +502,109 @@ describe("signing a phone, tablet or computer in", () => {
     delete process.env.WORKOS_CLIENT_ID;
     const response = await login(request("/api/auth/login"));
     expect(landing(response)).toContain("problem=unavailable");
+  });
+});
+
+describe("signing the phone and tablet app in", () => {
+  const VERIFIER = "v".repeat(43);
+  const STATE = `app.${"s".repeat(43)}`;
+  const CHALLENGE = createHash("sha256").update(VERIFIER).digest("base64url");
+
+  const finish = (body: unknown) =>
+    finishInApp(
+      new NextRequest("https://home.example/api/auth/app", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    );
+  const comeBack = (query: string) =>
+    callback(request(`/api/auth/callback?${query}`));
+
+  it("goes to WorkOS's page with the app's own state and challenge", async () => {
+    const response = (await login(
+      request(`/api/auth/login?state=${STATE}&code_challenge=${CHALLENGE}`),
+    )) as NextResponse;
+    const page = new URL(response.headers.get("location")!);
+    expect(page.origin).toBe("https://api.workos.com");
+    expect(Object.fromEntries(page.searchParams)).toMatchObject({
+      state: STATE,
+      code_challenge: CHALLENGE,
+      code_challenge_method: "S256",
+      redirect_uri: "https://home.example/api/auth/callback",
+      max_age: "0",
+    });
+    expect(response.cookies.get("family_login")).toBeUndefined();
+  });
+
+  it("treats anything else as a browser's sign-in", async () => {
+    for (const query of [
+      `state=${STATE}`,
+      `state=mine&code_challenge=${CHALLENGE}`,
+      `state=${STATE}&code_challenge=plain`,
+    ]) {
+      const response = (await login(
+        request(`/api/auth/login?${query}`),
+      )) as NextResponse;
+      const page = new URL(response.headers.get("location")!);
+      expect(page.searchParams.get("state")).not.toMatch(/^app\./);
+      expect(response.cookies.get("family_login")).toBeDefined();
+    }
+  });
+
+  it("hands the code to the app only, and signs no browser in", async () => {
+    const response = await comeBack(`code=code-1&state=${STATE}`);
+    expect(response.headers.get("location")).toBe(
+      `family.bundu.home://signed-in?state=${STATE}&code=code-1`,
+    );
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("tells the app about a cancelled sign-in", async () => {
+    const response = await comeBack(`error=access_denied&state=${STATE}`);
+    expect(response.headers.get("location")).toBe(
+      `family.bundu.home://signed-in?state=${STATE}&problem=denied`,
+    );
+  });
+
+  it("signs the app in with cookies, and never shows it the tokens", async () => {
+    codes["code-1"] = { challenge: CHALLENGE, organizationId: FAMILY_A };
+    const response = await finish({ code: "code-1", codeVerifier: VERIFIER });
+    const body = await response.json();
+    expect(body).toEqual({ status: "signed_in", familyId: FAMILY_A });
+    const cookies = response.headers.getSetCookie();
+    expect(cookies.some((c) => /^family_access=.*HttpOnly/i.test(c))).toBe(
+      true,
+    );
+    expect(cookies.some((c) => /^family_refresh=.*HttpOnly/i.test(c))).toBe(
+      true,
+    );
+  });
+
+  it("opens nothing for a code without the app's own secret", async () => {
+    codes["code-1"] = { challenge: CHALLENGE, organizationId: FAMILY_A };
+    for (const body of [
+      { code: "code-1", codeVerifier: "x".repeat(43) },
+      { code: "code-1" },
+      { codeVerifier: VERIFIER },
+      null,
+    ]) {
+      const response = await finish(body);
+      expect(await response.json()).toEqual({ status: "expired" });
+      expect(response.headers.get("set-cookie")).toBeNull();
+    }
+  });
+
+  it("refuses an account in no approved family", async () => {
+    codes["code-1"] = { challenge: CHALLENGE, organizationId: BUSINESS };
+    const response = await finish({ code: "code-1", codeVerifier: VERIFIER });
+    expect(await response.json()).toEqual({ status: "no_family" });
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("fails without signing in while WorkOS is down", async () => {
+    workosDown = true;
+    const response = await finish({ code: "code-1", codeVerifier: VERIFIER });
+    expect(response.status).toBe(500);
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 });

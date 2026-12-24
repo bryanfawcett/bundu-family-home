@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { APP_SIGNED_IN_URL, isAppState } from "@/lib/auth/app-sign-in";
 import {
   clearLoginCookie,
   LOGIN_COOKIE,
@@ -55,6 +56,24 @@ async function finish(
   return response;
 }
 
+/** Hands a sign-in back to the phone and tablet app, which finishes it. */
+function returnToApp(state: string, searchParams: URLSearchParams) {
+  const answer = new URLSearchParams({ state });
+  const code = searchParams.get("code");
+  if (code) answer.set("code", code);
+  else {
+    const denied = searchParams.get("error") === "access_denied";
+    answer.set("problem", denied ? "denied" : "unavailable");
+  }
+  return new NextResponse(null, {
+    status: 302,
+    headers: {
+      Location: `${APP_SIGNED_IN_URL}?${answer}`,
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 /**
  * GET /api/auth/callback
  *
@@ -62,6 +81,10 @@ async function finish(
  * listed on the app in WorkOS, which refuses any other.
  */
 export async function GET(request: NextRequest) {
+  const { searchParams } = request.nextUrl;
+  const state = searchParams.get("state");
+  if (isAppState(state)) return returnToApp(state, searchParams);
+
   const login = readLoginCookie(request.cookies.get(LOGIN_COOKIE)?.value);
   let response: NextResponse;
   try {

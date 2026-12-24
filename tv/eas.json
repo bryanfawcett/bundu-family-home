@@ -38,6 +38,28 @@
       "ios": {
         "image": "latest"
       }
+    },
+    "preview-mobile": {
+      "extends": "preview",
+      "env": {
+        "SENTRY_ALLOW_FAILURE": "true",
+        "MOBILE_APP": "1"
+      }
+    },
+    "sample-mobile": {
+      "extends": "sample",
+      "env": {
+        "EXPO_PUBLIC_SAMPLE": "1",
+        "SENTRY_ALLOW_FAILURE": "true",
+        "MOBILE_APP": "1"
+      }
+    },
+    "production-mobile": {
+      "extends": "production",
+      "env": {
+        "SENTRY_ALLOW_FAILURE": "true",
+        "MOBILE_APP": "1"
+      }
     }
   },
   "submit": {
