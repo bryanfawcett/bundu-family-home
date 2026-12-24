@@ -76,6 +76,24 @@ describe("SignageDashboard", () => {
     );
   });
 
+  it.each([
+    ["a browser, which has a camera", false, "/calls"],
+    ["the TV app, which only shows the call", true, "/calls/tv"],
+  ])("opens the family call for %s", (_, tvApp, href) => {
+    const tv = window as { ReactNativeWebView?: { postMessage: jest.Mock } };
+    if (tvApp) tv.ReactNativeWebView = { postMessage: jest.fn() };
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SignageDashboard />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Family call" })).toHaveAttribute(
+      "href",
+      href,
+    );
+    delete tv.ReactNativeWebView;
+  });
+
   it("should be wrapped in ErrorBoundary for error protection", () => {
     const { container } = render(
       <ErrorBoundary>

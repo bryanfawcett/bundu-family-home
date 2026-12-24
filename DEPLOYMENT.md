@@ -19,16 +19,32 @@ and share prices for a few minutes.
 
 ## Settings
 
-Both are secrets on the Worker (Settings, Variables and Secrets). A deploy fails
+All are secrets on the Worker (Settings, Variables and Secrets). A deploy fails
 until they are set, and the app stays closed without them.
 
-| Name                      | What it is                                                       |
-| ------------------------- | ---------------------------------------------------------------- |
-| `WORKOS_CLIENT_ID`        | The app's client ID in WorkOS                                    |
-| `FAMILY_ORGANIZATION_IDS` | WorkOS organizations of the families let in, separated by commas |
+| Name                       | What it is                                                       |
+| -------------------------- | ---------------------------------------------------------------- |
+| `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                    |
+| `FAMILY_ORGANIZATION_IDS`  | WorkOS organizations of the families let in, separated by commas |
+| `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls             |
+| `REALTIME_APP_SECRET`      | That app's secret                                                |
+| `REALTIME_TURN_KEY_ID`     | Cloudflare TURN key, for networks that block direct video        |
+| `REALTIME_TURN_KEY_SECRET` | That key's secret                                                |
 
 `.env.example` lists the optional ones. To add one, declare it under `env` in
 `cloudflare.config.ts` as well as setting it: a Worker sees only what is declared.
+
+## Family calls
+
+Create a Realtime SFU app and a TURN key in the Cloudflare dashboard, under
+Realtime, and set the four `REALTIME_` secrets before the first deploy that has
+calls. Use a separate app for testing. Cloudflare charges for the video it sends
+out once a month's free allowance is used, so an app's usage page shows the cost
+of calls.
+
+Each family has its own `CallRoom`, named after its WorkOS organization, which
+knows who is on the call and forgets them when they leave. A call stops after
+four hours, in case someone leaves a device on.
 
 ## Scheduled price updates
 

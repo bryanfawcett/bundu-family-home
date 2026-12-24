@@ -31,6 +31,11 @@ needed the old sign-in, so `/dashboard`, `/settings` and `/setup` show a
 a stock ticker. Settings live in the display's browser storage. It is built to
 be left running, unattended, on a wall.
 
+**Family calls** (`/calls`) are live video calls. Each person joins with the camera
+of a phone, tablet or computer, and the TV (`/calls/tv`) shows everyone in a grid,
+without sound so that it causes no echo. Cloudflare Realtime carries the pictures;
+each family has its own room (`worker/call-room.ts`), and nothing is recorded.
+
 **Signing in** comes first. A new device shows a code and a QR code; you approve
 it on your phone and the device opens. Accounts live in WorkOS, and each family
 is one WorkOS organization. `proxy.ts` lets a device in only when its verified
@@ -74,6 +79,7 @@ holds only `couchdb.ts` and `supabase.ts`. Some documentation and
 app/
   api/              signage (stocks, rates, news, location), prices, cron
   signage/          The digital wall
+  calls/            Video calls, and the TV's view of them
   dashboard/ settings/ setup/  "Being rebuilt" pages
   help/ support/ privacy/
 components/
@@ -82,6 +88,7 @@ components/
 lib/
   db/               couchdb.ts, supabase.ts
   api/ config/ data/ hooks/ services/ stores/ types/ utils/
+worker/             The Worker's entry and the call rooms
 cloudflare.config.ts  The Worker: name, address, settings it needs
 ```
 
