@@ -44,9 +44,8 @@ export default function FamilyMessagesGuide() {
           </li>
           <li>Open Family from the home screen.</li>
           <li>
-            Press <strong>Sign in on this device</strong> and sign in with the
-            family account that belongs to the person using it. Then come back
-            to the app.
+            Press <strong>Sign in</strong>, and sign in with the family account
+            that belongs to the person using it. You come straight back.
           </li>
           <li>Type the name your family calls you.</li>
           <li>

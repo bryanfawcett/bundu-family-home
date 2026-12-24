@@ -101,6 +101,11 @@
 
 ### Changed
 
+- Phones, tablets and computers sign in on WorkOS's own page and come straight back
+  to where they were. The QR code and short code are for TVs only. Signing out in a
+  browser also signs out of WorkOS, so the next person on a shared tablet is asked
+  who they are. Devices already signed in stay signed in.
+- The home screen icon on phones and tablets is the family's baobab, like the TV app.
 - A merged change to the TV app releases it by itself: it gets a version, notes on
   GitHub, and new builds for the Google TV and Apple TV testers.
 - Share prices and exchange rates have left the family's display. They have their

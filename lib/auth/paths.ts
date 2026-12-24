@@ -40,3 +40,17 @@ export function safeReturnPath(value: string | string[] | undefined): string {
     return DISPLAY_PATH;
   }
 }
+
+/** The sign-in screen, with what it should say and where to go afterwards. */
+export function signInPath(options: {
+  from?: string;
+  problem?: string;
+  signedIn?: boolean;
+}): string {
+  const query = new URLSearchParams();
+  if (options.problem) query.set("problem", options.problem);
+  if (options.signedIn) query.set("signed_in", "1");
+  if (options.from) query.set("from", options.from);
+  const search = query.toString();
+  return search ? `/sign-in?${search}` : "/sign-in";
+}
