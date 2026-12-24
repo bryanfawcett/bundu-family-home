@@ -1,3 +1,4 @@
+import type { SavedTheme } from "../../../lib/family-themes/theme";
 import type { FamilyRoom } from "./family";
 import type { Headline, SignInCode, Weather } from "./api";
 import type { Place } from "./preferences";
@@ -86,6 +87,48 @@ export const sampleRoom: FamilyRoom = {
     name,
   })),
 };
+
+/** An uploaded theme, with pictures that the app already carries. */
+export const samplePictures = [
+  require("../../../public/themes/african-christmas/sky.webp"),
+  require("../../../public/themes/african-christmas/land.webp"),
+  require("../../../public/themes/african-christmas/elephant.webp"),
+  require("../../../public/themes/african-christmas/cloud-left.webp"),
+  require("../../../public/themes/african-christmas/village.webp"),
+];
+
+export const sampleThemes: SavedTheme[] = [
+  {
+    id: "sample",
+    version: "sample",
+    theme: {
+      name: "Sample theme with a long name",
+      colours: {
+        night: "#1a0033",
+        sky: ["#1a0033", "#4527a0"],
+        text: "#dfc8f2",
+        highlight: "#ffd740",
+      },
+      layers: [
+        { picture: 0, at: [0, 0], size: [1920, 1080] },
+        { picture: 3, at: [900, 339], size: [542, 285], move: "drift" },
+        { picture: 1, at: [0, 542], size: [1920, 538] },
+        { picture: 4, at: [1390, 680], size: [441, 211], move: "sway" },
+        {
+          picture: 2,
+          at: [700, 716],
+          size: [240, 156],
+          drawings: 16,
+          beat: 2.5,
+          copies: 3,
+          spread: [500, 60],
+        },
+      ],
+      movements: {},
+      countdown: { month: 1, day: 16, to: "school", greeting: "School today" },
+    },
+  },
+];
 
 const day = (
   date: string,

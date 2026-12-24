@@ -6,9 +6,10 @@ import Info from "lucide-react-native/icons/info";
 import LogOut from "lucide-react-native/icons/log-out";
 import Monitor from "lucide-react-native/icons/monitor";
 import Palette from "lucide-react-native/icons/palette";
+import type { SavedTheme } from "../../../lib/family-themes/theme";
 import { mzizi } from "../colors";
 import { findPlace } from "./api";
-import { THEMES, type Place, type Preferences } from "./preferences";
+import type { Place, Preferences } from "./preferences";
 import {
   ActionRow,
   ChoicePills,
@@ -18,6 +19,7 @@ import {
   SettingsRows,
   ToggleRow,
 } from "./settings-parts";
+import { ThemeCards } from "./theme-cards";
 import { useBack } from "./use-remote";
 
 const SECTIONS = [
@@ -154,11 +156,14 @@ function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
 
 export function SettingsScreen({
   preferences,
+  themes,
   place,
   onChange,
   onClose,
   onSignOut,
 }: ChangeProps & {
+  /** The ones that the family uploaded. */
+  themes: SavedTheme[];
   place: Place;
   onClose: () => void;
   onSignOut: () => Promise<void>;
@@ -177,12 +182,12 @@ export function SettingsScreen({
       {section === "theme" && (
         <SettingsCard
           title="Theme"
-          description="Changes how the family home looks on this TV."
+          description="Changes how the family home looks on this TV. To add your own, open home.bundu.family/themes on a phone or computer."
         >
-          <ChoicePills
-            options={THEMES}
-            value={preferences.theme}
-            onChange={(theme) => onChange({ theme })}
+          <ThemeCards
+            uploaded={themes}
+            chosen={preferences.theme}
+            onChoose={(theme) => onChange({ theme })}
           />
         </SettingsCard>
       )}

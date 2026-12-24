@@ -15,7 +15,9 @@ import { ScreenSaver } from "./apple/screen-saver";
 import { SettingsScreen } from "./apple/settings-screen";
 import { SignInScreen } from "./apple/sign-in-screen";
 import { Message } from "./apple/ui";
+import { themeLook } from "./apple/theme-look";
 import { useFamilyRoom } from "./apple/use-family-room";
+import { useFamilyThemes } from "./apple/use-family-themes";
 import { usePreferences } from "./apple/use-preferences";
 import { useRefreshed } from "./apple/use-refreshed";
 import { useBack, useKeepAwake, useScreenSaver } from "./apple/use-remote";
@@ -71,6 +73,8 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
     onError,
   );
   const room = useFamilyRoom(preferences.messages, onError);
+  const themes = useFamilyThemes(settingsOpen, onError);
+  const look = themeLook(preferences.theme, themes);
   const data = {
     place,
     weather: weather.data,
@@ -81,13 +85,19 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
 
   if (saver.showing) {
     return (
-      <ScreenSaver preferences={preferences} data={data} onWake={saver.wake} />
+      <ScreenSaver
+        preferences={preferences}
+        look={look}
+        data={data}
+        onWake={saver.wake}
+      />
     );
   }
   if (settingsOpen) {
     return (
       <SettingsScreen
         preferences={preferences}
+        themes={themes}
         place={place}
         onChange={change}
         onClose={() => setSettingsOpen(false)}
@@ -98,6 +108,7 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
   return (
     <Display
       preferences={preferences}
+      look={look}
       data={data}
       onOpenSettings={() => setSettingsOpen(true)}
     />

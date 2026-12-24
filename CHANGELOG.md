@@ -4,6 +4,8 @@
 
 ### Added
 
+- Northern Christmas, New Year's and the family's own uploaded themes on Apple TV.
+  Settings there show every theme as a picture card, with a mark on the one in use.
 - Settings on Apple TV follow Mzizi's standard settings page, with the same sections
   as the website.
 - The family campfire on Apple TV: who is around it, and the latest chat and notices
@@ -24,8 +26,7 @@
   on in the TV apps and off in a browser, with a switch in settings. Android TVs that
   let people choose a screen saver can also pick it from their own list.
 - An Apple TV app, in `tv/`. Apple TV has no web view, so it has its own screens for
-  signing in, the time, weather, news and settings, with the Mzizi and African
-  Christmas themes. Family calls, quests, the other themes, uploaded themes, share
+  signing in, the time, weather, news and settings. Family calls, quests, share
   prices and exchange rates are not in it yet.
 - The Google TV and Apple TV apps report their own crashes to Sentry too, under the
   same rules as the website, plus the model of the TV and its software version.

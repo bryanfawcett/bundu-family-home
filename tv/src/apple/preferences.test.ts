@@ -22,6 +22,12 @@ test("keeps what was chosen", () => {
   assert.deepEqual(readPreferences(JSON.stringify(chosen)), chosen);
 });
 
+test("keeps every theme it can draw, and the family's own", () => {
+  for (const theme of ["northern-christmas", "new-year", "family:abc"]) {
+    assert.equal(readPreferences(JSON.stringify({ theme })).theme, theme);
+  }
+});
+
 test("drops what it can't use", () => {
   const odd = { theme: "gone", clockFormat: 3, news: "yes", place: { lat: 1 } };
   assert.deepEqual(readPreferences(JSON.stringify(odd)), DEFAULTS);

@@ -2,26 +2,17 @@ import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../colors";
 import type { Headline, Weather } from "./api";
 import { CampfirePanel } from "./campfire-panel";
-import { christmasText, dateText, timeText } from "./clock";
+import { dateText, timeText } from "./clock";
 import type { FamilyRoom } from "./family";
 import { NewsPanel } from "./news-panel";
 import type { Place, Preferences } from "./preferences";
-import { Baobab, SavannaScene } from "./savanna-scene";
+import type { ThemeLook } from "./theme-look";
 import { Button } from "./ui";
 import { useIdle } from "./use-remote";
 import { useNow } from "./use-now";
 import { WeatherPanel } from "./weather-panel";
 
 const HIDE_BUTTON_MS = 3000;
-
-/** Panel colours: the theme's --color-display-panel. */
-export const PANELS = {
-  mzizi: "rgba(0, 0, 0, 0.5)",
-  "african-christmas": "rgba(26, 0, 51, 0.88)",
-};
-
-/** The theme's --color-display-accent. */
-const ACCENTS = { mzizi: colors.focus, "african-christmas": "#ffd740" };
 
 export interface DisplayData {
   place: Place;
@@ -34,20 +25,20 @@ export interface DisplayData {
 
 export function Display({
   preferences,
+  look,
   data,
   onOpenSettings,
 }: {
   preferences: Preferences;
+  look: ThemeLook;
   data: DisplayData;
   onOpenSettings: () => void;
 }) {
   const now = useNow();
   const [idle] = useIdle(HIDE_BUTTON_MS);
-  const christmas = preferences.theme === "african-christmas";
-  const panel = PANELS[preferences.theme];
-  const accent = ACCENTS[preferences.theme];
-  // The fire is in the middle, unless the tree or the news is.
-  const fireInMiddle = !christmas && !preferences.news;
+  const { panel, accent, muted, note } = look;
+  // The fire is in the middle, unless it would hide a painting or the news.
+  const fireInMiddle = !look.scene && !preferences.news;
   const campfire = data.room && (
     <CampfirePanel
       room={data.room}
@@ -60,12 +51,8 @@ export function Display({
 
   return (
     <View style={styles.screen}>
-      {christmas && <SavannaScene />}
-      {christmas && !preferences.news && (
-        <View style={styles.tree}>
-          <Baobab width={690} />
-        </View>
-      )}
+      {look.scene}
+      {!preferences.news && look.picture}
       <View style={styles.columns}>
         <View style={styles.left}>
           {preferences.clock && (
@@ -75,15 +62,17 @@ export function Display({
                   {timeText(now, preferences.clockFormat)}
                 </Text>
                 {preferences.clockFormat === "12h" && (
-                  <Text style={styles.half}>
+                  <Text style={[styles.half, { color: muted }]}>
                     {now.getHours() < 12 ? "AM" : "PM"}
                   </Text>
                 )}
               </View>
-              <Text style={styles.date}>{dateText(now)}</Text>
-              {christmas && (
+              <Text style={[styles.date, { color: muted }]}>
+                {dateText(now)}
+              </Text>
+              {note && (
                 <Text style={[styles.note, { color: accent }]}>
-                  {christmasText(now)}
+                  {note(now)}
                 </Text>
               )}
             </>
@@ -119,7 +108,6 @@ export function Display({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#0f172a" /* slate-900, as the site */ },
-  tree: { position: "absolute", left: 615, top: 312 },
   // Apple keeps this much clear, because some TVs cut off the edge.
   columns: {
     flex: 1,
@@ -139,8 +127,8 @@ const styles = StyleSheet.create({
     fontWeight: "200",
     fontVariant: ["tabular-nums"],
   },
-  half: { color: colors.muted, fontSize: 48, fontWeight: "500" },
-  date: { color: colors.muted, fontSize: 50, fontWeight: "500" },
+  half: { fontSize: 48, fontWeight: "500" },
+  date: { fontSize: 50, fontWeight: "500" },
   note: {
     fontSize: 38,
     fontWeight: "600",

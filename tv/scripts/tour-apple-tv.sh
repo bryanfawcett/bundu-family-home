@@ -58,6 +58,17 @@ press up up up up right right select
 picture 04-theme-chosen
 press back
 picture 05-african-christmas
+# Each theme in turn. The highlight goes back to the last card it was on.
+theme() {
+  sleep 5
+  press select select right "${@:2}" select
+  press back
+  picture "$1" 6
+}
+theme 05-northern-christmas right right
+theme 05-new-year down
+theme 05-uploaded down right
+theme 05-african-christmas-again right
 picture 06-screen-saver 45
 xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/screen-saver.mp4" &
 recording=$!
