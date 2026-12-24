@@ -13,6 +13,8 @@
   colours and icons. Search is in the phone and tablet app too.
 - A bar along the bottom of the Apple TV app, and a sidebar left of it. The bar fades after
   ten seconds, and the next press only brings it back.
+- App Store pictures of the Apple TV app's bar and sidebar. A change to a script that only
+  takes store pictures no longer releases the TV apps.
 - Block someone in the family chat. What they write and how they react disappears for
   whoever blocked them. They aren't told. The family's parents see it under People, and
   can undo it.

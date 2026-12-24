@@ -15,6 +15,8 @@ on:
       - "tv/**"
       - "!tv/**/*.md"
       - "!tv/**/*.test.ts"
+      # They only take the pictures for the store pages.
+      - "!tv/scripts/store-*.sh"
   workflow_dispatch:
     inputs:
       bump:

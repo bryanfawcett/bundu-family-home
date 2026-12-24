@@ -65,6 +65,12 @@ press select
 open_at 10
 town right
 picture 2-home-day 12
+press up
+picture 8-bar
+press left
+picture 9-sidebar
+# Right closes the sidebar again, and Home hides the bar.
+press right select
 
 open_at 20
 town down
