@@ -18,12 +18,6 @@ jest.mock("@/components/signage/widgets/news-widget", () => ({
 jest.mock("@/components/signage/widgets/weather-widget", () => ({
   WeatherWidget: () => null,
 }));
-jest.mock("@/components/signage/widgets/stock-ticker-widget", () => ({
-  StockTickerWidget: () => null,
-}));
-jest.mock("@/components/signage/widgets/exchange-rates-widget", () => ({
-  ExchangeRatesWidget: () => null,
-}));
 
 const press = (key: string) =>
   fireEvent.keyDown(document.activeElement ?? document.body, { key });

@@ -242,8 +242,8 @@ export default function LandingPage() {
                 Ready to Get Started?
               </CardTitle>
               <CardDescription className="text-xl text-gray-900">
-                Put {siteConfig.name} on any TV or spare display: clock,
-                weather, news, exchange rates and a stock ticker.
+                Put {siteConfig.name} on any TV or spare display: clock, weather
+                and news.
               </CardDescription>
             </CardHeader>
             <CardContent className="pb-12">

@@ -3,9 +3,7 @@
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { ClockWidget } from "./widgets/clock-widget";
 import { WeatherWidget } from "./widgets/weather-widget";
-import { StockTickerWidget } from "./widgets/stock-ticker-widget";
 import { NewsWidget } from "./widgets/news-widget";
-import { ExchangeRatesWidget } from "./widgets/exchange-rates-widget";
 import { THEME_PARTS } from "@/components/themes/theme-parts";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
@@ -68,30 +66,6 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
             </div>
           )}
           {visibility.news && picture}
-        </div>
-      </div>
-
-      {/* Bottom bar: stocks and exchange rates */}
-      <div className="mt-4 flex shrink-0 items-stretch gap-6">
-        {/* Stocks and rates */}
-        <div className="min-w-0 flex-1">
-          {(visibility.stocks || visibility.rates) && (
-            <div className="flex h-full flex-wrap items-center gap-5 rounded-xl bg-display-panel px-6 py-4 backdrop-blur-md">
-              {visibility.stocks && (
-                <ComponentErrorBoundary name="Stocks">
-                  <StockTickerWidget />
-                </ComponentErrorBoundary>
-              )}
-              {visibility.stocks && visibility.rates && (
-                <div className="h-6 w-px bg-white/20" />
-              )}
-              {visibility.rates && (
-                <ComponentErrorBoundary name="Rates">
-                  <ExchangeRatesWidget />
-                </ComponentErrorBoundary>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>

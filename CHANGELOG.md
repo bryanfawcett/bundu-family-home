@@ -32,6 +32,8 @@
 
 ### Changed
 
+- Share prices and exchange rates have left the family's display. They have their
+  own page, `/stocks`, which opens from settings and works with a TV remote.
 - News headlines start switched off, and go off once on screens that already show
   them, because children use this app. Turn them back on in settings.
 - The app runs on a Cloudflare Worker at `home.bundu.family` instead of Vercel. The

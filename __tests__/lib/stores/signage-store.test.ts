@@ -26,7 +26,7 @@ describe("Signage Store", () => {
     it("should only have widgets the display still renders", () => {
       expect(
         Object.keys(useSignageStore.getState().widgetVisibility).sort(),
-      ).toEqual(["clock", "news", "rates", "stocks", "weather"]);
+      ).toEqual(["clock", "news", "weather"]);
     });
 
     it("should toggle a widget off and on", () => {
@@ -47,11 +47,11 @@ describe("Signage Store", () => {
 
     it("should only toggle the specified widget", () => {
       act(() => {
-        useSignageStore.getState().toggleWidget("stocks");
+        useSignageStore.getState().toggleWidget("news");
       });
 
       const vis = useSignageStore.getState().widgetVisibility;
-      expect(vis.stocks).toBe(false);
+      expect(vis.news).toBe(true);
       expect(vis.weather).toBe(true);
       expect(vis.clock).toBe(true);
     });
@@ -137,9 +137,7 @@ describe("Signage Store", () => {
         keepScreenOn: null,
         widgetVisibility: {
           weather: false,
-          stocks: true,
           clock: true,
-          rates: false,
           news: false,
         },
       });
@@ -153,9 +151,7 @@ describe("Signage Store", () => {
         keepScreenOn: null,
         widgetVisibility: {
           weather: true,
-          stocks: true,
           clock: true,
-          rates: true,
           news: false,
         },
       });
@@ -166,7 +162,7 @@ describe("Signage Store", () => {
     const saved = {
       theme: "african-christmas",
       keepScreenOn: true,
-      widgetVisibility: { stocks: false, news: true },
+      widgetVisibility: { clock: false, news: true },
     };
 
     it("starts off, so that an adult chooses to show it", () => {
@@ -177,7 +173,7 @@ describe("Signage Store", () => {
       expect(migrateSignageSettings(saved, 7)).toMatchObject({
         theme: "african-christmas",
         keepScreenOn: true,
-        widgetVisibility: { stocks: false, news: false, weather: true },
+        widgetVisibility: { clock: false, news: false, weather: true },
       });
     });
 

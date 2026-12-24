@@ -8,9 +8,7 @@ import { DEFAULT_THEME, knownTheme, type ThemeId } from "@/lib/themes";
 
 export interface WidgetVisibility {
   weather: boolean;
-  stocks: boolean;
   clock: boolean;
-  rates: boolean;
   news: boolean;
 }
 
@@ -40,9 +38,7 @@ const DEFAULT_SETTINGS: SignageSettings = {
   clockFormat: "12h",
   widgetVisibility: {
     weather: true,
-    stocks: true,
     clock: true,
-    rates: true,
     // Headlines aren't written for children, so an adult turns them on.
     news: false,
   },
@@ -57,6 +53,8 @@ const DEFAULT_SETTINGS: SignageSettings = {
  *
  * v8 turns news off on screens that had it on by default. Someone can turn it
  * back on in settings.
+ *
+ * v9 drops the stock and exchange rate switches: they have their own page.
  */
 export function migrateSignageSettings(
   persisted: unknown,
@@ -116,7 +114,7 @@ export const useSignageStore = create<SignageState>()(
     }),
     {
       name: "bundu-signage-settings",
-      version: 8,
+      version: 9,
       migrate: migrateSignageSettings,
       merge: (persisted, current) => {
         const saved = persisted as Partial<SignageSettings> | undefined;

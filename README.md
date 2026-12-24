@@ -1,7 +1,7 @@
 # Mukoko Home
 
 > A smart home interface and digital wall for families — clock, weather,
-> news, exchange rates and a stock ticker on any TV.
+> and news on any TV.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
@@ -27,8 +27,8 @@ needed the old sign-in, so `/dashboard`, `/settings` and `/setup` show a
 "being rebuilt" page; AI returns via Shamwari in the rebuild.
 
 **The digital wall** (`/signage`) is the product. It shows the clock, weather
-(from weather.mukoko.com), multi-region news headlines, exchange rates and
-a stock ticker. Settings live in the display's browser storage. It is built to
+(from weather.mukoko.com), and multi-region news headlines. Share prices and
+exchange rates have their own page, `/stocks`, opened from settings. Settings live in the display's browser storage. It is built to
 be left running, unattended, on a wall.
 
 **Signing in** comes first. A new device shows a code and a QR code; you approve

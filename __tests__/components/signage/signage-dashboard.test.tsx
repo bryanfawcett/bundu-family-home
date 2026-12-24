@@ -9,9 +9,7 @@ jest.mock("@/lib/stores/signage-store", () => {
     clockFormat: "12h",
     widgetVisibility: {
       weather: true,
-      stocks: true,
       clock: true,
-      rates: true,
       news: true,
     },
     // Location already set, so the dashboard does not auto-detect it
