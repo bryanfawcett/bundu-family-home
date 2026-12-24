@@ -300,7 +300,6 @@ export function SignageDashboard() {
       {showSettings && (
         <TvSettings
           first={firstSection}
-          scale={Math.max(1, scale)}
           onClose={() => setShowSettings(false)}
         />
       )}

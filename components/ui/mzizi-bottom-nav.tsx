@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * Mzizi's phone navigation, floating above the page as in Mukoko Weather.
- * TODO(mzizi): this follows variant="floating" of the mzizi-bottom-nav that
- * Mzizi is about to release, with the same names and sizes. Swap it for theirs
- * then.
+ * It follows variant="floating" of Mzizi's mzizi-bottom-nav (4.59.0), with the
+ * same names and sizes. TODO(mzizi): swap it for theirs once that can stand
+ * below a page, as `inFlow` does here for the chat.
  */
 export interface BottomNavItem {
   id: string;
