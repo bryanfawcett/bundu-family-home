@@ -58,17 +58,43 @@ press up up up up right right select
 picture 04-theme-chosen
 press back
 picture 05-african-christmas
-# Each theme in turn. The highlight goes back to the last card it was on.
+# Picks a theme by its card, counted from the first one.
 theme() {
   sleep 5
-  press select select right "${@:2}" select
+  press select select right "$@" select
   press back
-  picture "$1" 6
 }
-theme 05-northern-christmas right right
-theme 05-new-year down
-theme 05-uploaded down right
-theme 05-african-christmas-again right
+# Picks a made-up town, counted from the first one. The sun is in a different
+# place over each. "Find my place for me" is above the towns after the first pick.
+above=()
+town() {
+  sleep 5
+  press select select down down right down ${above[@]+"${above[@]}"} "$@" select
+  picture 03-settings-town
+  press back
+  above=(down)
+}
+# The chosen theme from sunrise to night.
+all_day() {
+  town
+  picture "$1-1-dawn" 6
+  town right
+  picture "$1-2-day" 6
+  town right right
+  picture "$1-3-dusk" 6
+  town right right right
+  picture "$1-4-night" 6
+}
+all_day 05-african-christmas
+theme right right
+all_day 05-northern-christmas
+theme down
+all_day 05-new-year
+theme down right
+all_day 05-uploaded
+theme
+all_day 05-mzizi
+theme right
 picture 06-screen-saver 45
 xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/screen-saver.mp4" &
 recording=$!
@@ -91,3 +117,19 @@ launch
 sleep 4
 show
 picture 12-opened-again 35
+# Over the first town in the second row, dusk turns to night two minutes after the app starts.
+launch
+sleep 4
+show
+sleep 20
+above=(down)
+town down
+xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/nightfall.mp4" &
+recording=$!
+sleep 200
+kill -INT "$recording"
+wait "$recording" || true
+# Two minutes at full size are over a gigabyte.
+avconvert --preset Preset1280x720 --source "$out/nightfall.mp4" --output "$out/nightfall.mov" --replace &&
+  rm "$out/nightfall.mp4"
+picture 13-after-nightfall

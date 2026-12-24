@@ -1,60 +1,37 @@
-import { memo } from "react";
+import { memo, useContext } from "react";
 import { Animated, StyleSheet, View } from "react-native";
+import { Daylit } from "./daylit";
+import { LightContext } from "./light";
 import { frames, useCycle, useSwing } from "./motion";
-import { Backdrop, Embers, place, sceneParts, Scrim } from "./scene";
+import {
+  Backdrop,
+  Embers,
+  place,
+  sceneParts,
+  Scrim,
+  type Person,
+} from "./scene";
 
 /**
  * The site's Northern Christmas backdrop (components/themes/northern-christmas):
  * a village in deep snow, with the family round a fire by the tree.
+ * The northern lights come out at night.
  */
-const PICTURES = {
-  auroraA: require("../../../public/themes/northern-christmas/aurora-a.webp"),
-  auroraB: require("../../../public/themes/northern-christmas/aurora-b.webp"),
-  flame: require("../../../public/themes/northern-christmas/flame.webp"),
-  front: require("../../../public/themes/northern-christmas/front.webp"),
-  glow: require("../../../public/themes/northern-christmas/glow.webp"),
-  hearth: require("../../../public/themes/northern-christmas/hearth.webp"),
-  land: require("../../../public/themes/northern-christmas/land.webp"),
-  lightsA: require("../../../public/themes/northern-christmas/lights-a.webp"),
-  lightsB: require("../../../public/themes/northern-christmas/lights-b.webp"),
-  person1: require("../../../public/themes/northern-christmas/person-1.webp"),
-  person2: require("../../../public/themes/northern-christmas/person-2.webp"),
-  person3: require("../../../public/themes/northern-christmas/person-3.webp"),
-  person4: require("../../../public/themes/northern-christmas/person-4.webp"),
-  person5: require("../../../public/themes/northern-christmas/person-5.webp"),
-  person6: require("../../../public/themes/northern-christmas/person-6.webp"),
-  person7: require("../../../public/themes/northern-christmas/person-7.webp"),
-  person8: require("../../../public/themes/northern-christmas/person-8.webp"),
-  sky: require("../../../public/themes/northern-christmas/sky.webp"),
-  sleigh: require("../../../public/themes/northern-christmas/sleigh.webp"),
-  smoke: require("../../../public/themes/northern-christmas/smoke.webp"),
-  snowFar: require("../../../public/themes/northern-christmas/snow-far.webp"),
-  snowMid: require("../../../public/themes/northern-christmas/snow-mid.webp"),
-  snowNear: require("../../../public/themes/northern-christmas/snow-near.webp"),
-  snowman: require("../../../public/themes/northern-christmas/snowman.webp"),
-  star: require("../../../public/themes/northern-christmas/star.webp"),
-  tree: require("../../../public/themes/northern-christmas/tree.webp"),
-  twinkle: require("../../../public/themes/northern-christmas/twinkle.webp"),
-  village: require("../../../public/themes/northern-christmas/village.webp"),
-  windows: require("../../../public/themes/northern-christmas/windows.webp"),
-};
-
 const { Layer, People, Puffs, Strip, Swaying, Glowing, Firelight } =
-  sceneParts(PICTURES);
+  sceneParts("northern-christmas");
 
-type People = Parameters<typeof People>[0]["row"];
 /** Everyone around the fire, back row first. */
-const BACK_ROW: People = [
-  { name: "person1", box: [375, 777, 147, 131] },
-  { name: "person2", box: [776, 780, 127, 125] },
-  { name: "person3", box: [456, 754, 116, 114] },
-  { name: "person4", box: [711, 751, 120, 116] },
-  { name: "person5", box: [539, 766, 84, 86], child: true },
-  { name: "person6", box: [663, 768, 83, 84], child: true },
+const BACK_ROW: Person[] = [
+  { name: "person-1", box: [375, 777, 147, 131] },
+  { name: "person-2", box: [776, 780, 127, 125] },
+  { name: "person-3", box: [456, 754, 116, 114] },
+  { name: "person-4", box: [711, 751, 120, 116] },
+  { name: "person-5", box: [539, 766, 84, 86], child: true },
+  { name: "person-6", box: [663, 768, 83, 84], child: true },
 ];
-const FRONT_ROW: People = [
-  { name: "person7", box: [445, 853, 116, 111] },
-  { name: "person8", box: [716, 868, 100, 97], child: true },
+const FRONT_ROW: Person[] = [
+  { name: "person-7", box: [445, 853, 116, 111] },
+  { name: "person-8", box: [716, 868, 100, 97], child: true },
 ];
 
 /** The top of each chimney, and how wide its smoke is. */
@@ -66,9 +43,9 @@ const CHIMNEYS = [
 
 /** Snow at three distances, each with its own wind. */
 const SNOW = [
-  { name: "snowFar", seconds: 46, wind: 13 },
-  { name: "snowMid", seconds: 27, wind: 11 },
-  { name: "snowNear", seconds: 15, wind: 9 },
+  { name: "snow-far", seconds: 46, wind: 13 },
+  { name: "snow-mid", seconds: 27, wind: 11 },
+  { name: "snow-near", seconds: 15, wind: 9 },
 ] as const;
 
 /** A curtain of light that brightens and drifts. */
@@ -79,7 +56,7 @@ function Aurora({
   seconds,
   side,
 }: {
-  name: "auroraA" | "auroraB";
+  name: "aurora-a" | "aurora-b";
   x: number;
   y: number;
   seconds: number;
@@ -182,21 +159,38 @@ function Snowfall({ name, seconds, wind }: (typeof SNOW)[number]) {
 
 export const SnowScene = memo(function SnowScene() {
   return (
+    <Daylit>
+      <Snow />
+    </Daylit>
+  );
+});
+
+function Snow() {
+  const light = useContext(LightContext);
+  return (
     <Backdrop>
       <Layer name="sky" />
-      <Glowing
-        name="twinkle"
-        box={[39, 0, 1871, 376]}
-        seconds={7}
-        from={0.15}
-        to={1}
-      />
-      <Aurora name="auroraB" x={60} y={-20} seconds={23} side={-1} />
-      <Aurora name="auroraA" x={0} y={-60} seconds={17} side={1} />
+      {(light === "dusk" || light === "night") && (
+        <Glowing
+          name="twinkle"
+          box={[39, 0, 1871, 376]}
+          seconds={7}
+          from={0.15}
+          to={1}
+        />
+      )}
+      {light === "night" && (
+        <>
+          <Aurora name="aurora-b" x={60} y={-20} seconds={23} side={-1} />
+          <Aurora name="aurora-a" x={0} y={-60} seconds={17} side={1} />
+        </>
+      )}
       <Sleigh />
       <Layer name="land" box={[0, 330, 1920, 530]} />
       <Layer name="village" box={[0, 410, 1920, 670]} />
-      <Firelight name="windows" box={[1131, 637, 789, 199]} seconds={7} />
+      {light !== "day" && (
+        <Firelight name="windows" box={[1131, 637, 789, 199]} seconds={7} />
+      )}
       {CHIMNEYS.map(([x, y, width], i) => (
         <Puffs
           key={x}
@@ -210,14 +204,14 @@ export const SnowScene = memo(function SnowScene() {
       <Layer name="tree" box={[803, 382, 414, 584]} />
       {/* The two sets of lights take turns, slowly: nothing here may flash. */}
       <Glowing
-        name="lightsA"
+        name="lights-a"
         box={[858, 429, 287, 467]}
         seconds={2.4}
         from={0.35}
         to={1}
       />
       <Glowing
-        name="lightsB"
+        name="lights-b"
         box={[867, 439, 285, 457]}
         seconds={2.4}
         from={1}
@@ -236,7 +230,7 @@ export const SnowScene = memo(function SnowScene() {
         seconds={7}
         degrees={0.9}
       />
-      <Firelight name="glow" box={[290, 679, 700, 420]} />
+      {light !== "day" && <Firelight name="glow" box={[290, 679, 700, 420]} />}
       <People row={BACK_ROW} />
       <Layer name="hearth" box={[562, 885, 156, 48]} />
       <View style={place([582, 759, 116, 158])}>
@@ -256,7 +250,7 @@ export const SnowScene = memo(function SnowScene() {
       {SNOW.map((snow) => (
         <Snowfall key={snow.name} {...snow} />
       ))}
-      <Scrim night="#1a0033" />
+      <Scrim />
     </Backdrop>
   );
-});
+}

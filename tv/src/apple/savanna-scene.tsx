@@ -1,10 +1,13 @@
-import { memo, type ReactNode } from "react";
+import { memo, useContext, type ReactNode } from "react";
 import { Animated, StyleSheet, View } from "react-native";
+import { Daylit } from "./daylit";
+import { LightContext } from "./light";
 import { frames, useCycle, useSwing } from "./motion";
 import {
   Backdrop,
   place,
   sceneParts,
+  Scrim,
   type Box,
   type StripPosition,
 } from "./scene";
@@ -14,36 +17,7 @@ import {
  * for a TV without a web view. An Apple TV screen always measures 1920x1080
  * points, the size of the painting, so every position is the painting's own.
  */
-const PICTURES = {
-  acaciaLeft: require("../../../public/themes/african-christmas/acacia-left.webp"),
-  acaciaMiddle: require("../../../public/themes/african-christmas/acacia-middle.webp"),
-  acaciaRight: require("../../../public/themes/african-christmas/acacia-right.webp"),
-  baobab: require("../../../public/themes/african-christmas/baobab.webp"),
-  cloudLeft: require("../../../public/themes/african-christmas/cloud-left.webp"),
-  cloudRight: require("../../../public/themes/african-christmas/cloud-right.webp"),
-  eagle: require("../../../public/themes/african-christmas/eagle.webp"),
-  egret: require("../../../public/themes/african-christmas/egret.webp"),
-  elephant: require("../../../public/themes/african-christmas/elephant.webp"),
-  flash: require("../../../public/themes/african-christmas/flash.webp"),
-  front: require("../../../public/themes/african-christmas/front.webp"),
-  giraffe: require("../../../public/themes/african-christmas/giraffe.webp"),
-  glintA: require("../../../public/themes/african-christmas/glint-a.webp"),
-  glintB: require("../../../public/themes/african-christmas/glint-b.webp"),
-  guineafowl: require("../../../public/themes/african-christmas/guineafowl.webp"),
-  hippo: require("../../../public/themes/african-christmas/hippo.webp"),
-  land: require("../../../public/themes/african-christmas/land.webp"),
-  leaves: require("../../../public/themes/african-christmas/leaves.webp"),
-  lightsA: require("../../../public/themes/african-christmas/lights-a.webp"),
-  lightsB: require("../../../public/themes/african-christmas/lights-b.webp"),
-  rays: require("../../../public/themes/african-christmas/rays.webp"),
-  sky: require("../../../public/themes/african-christmas/sky.webp"),
-  spray: require("../../../public/themes/african-christmas/spray.webp"),
-  twinkle: require("../../../public/themes/african-christmas/twinkle.webp"),
-  village: require("../../../public/themes/african-christmas/village.webp"),
-  zebras: require("../../../public/themes/african-christmas/zebras.webp"),
-};
-
-const { Layer, Puffs, Strip, Swaying } = sceneParts(PICTURES);
+const { Layer, Puffs, Strip, Swaying } = sceneParts("african-christmas");
 
 const SPRITES = {
   elephant: { count: 16, width: 240, height: 156 },
@@ -173,12 +147,13 @@ function Eagle() {
 
 /** One soft glow inside the storm cloud now and then, never a strobe. */
 function StormCloud() {
+  const light = useContext(LightContext);
   const drift = useSwing(140);
   const cycle = useCycle(23, 0.6);
   return (
     <>
       <Layer
-        name="cloudRight"
+        name="cloud-right"
         box={[1310, 147, 610, 462]}
         motion={{
           transform: [
@@ -191,28 +166,30 @@ function StormCloud() {
           ],
         }}
       />
-      <Layer
-        name="flash"
-        box={[1383, 153, 494, 454]}
-        motion={{
-          opacity: frames(cycle, [
-            [0, 0],
-            [0.9, 0],
-            [0.92, 0.75],
-            [0.94, 0.35],
-            [0.96, 0.6],
-            [1, 0],
-          ]),
-          transform: [
-            {
-              translateX: frames(drift, [
-                [0, 0],
-                [1, 43],
-              ]),
-            },
-          ],
-        }}
-      />
+      {(light === "dusk" || light === "night") && (
+        <Layer
+          name="flash"
+          box={[1383, 153, 494, 454]}
+          motion={{
+            opacity: frames(cycle, [
+              [0, 0],
+              [0.9, 0],
+              [0.92, 0.75],
+              [0.94, 0.35],
+              [0.96, 0.6],
+              [1, 0],
+            ]),
+            transform: [
+              {
+                translateX: frames(drift, [
+                  [0, 0],
+                  [1, 43],
+                ]),
+              },
+            ],
+          }}
+        />
+      )}
     </>
   );
 }
@@ -311,6 +288,16 @@ function Firefly({ left, top, seconds, offset }: (typeof FIREFLIES)[number]) {
 }
 
 export const SavannaScene = memo(function SavannaScene() {
+  return (
+    <Daylit>
+      <Savanna />
+    </Daylit>
+  );
+});
+
+function Savanna() {
+  const light = useContext(LightContext);
+  const dark = light === "dusk" || light === "night";
   const drift = useSwing(160);
   const twinkle = useSwing(7);
   const rays = useSwing(19);
@@ -318,37 +305,41 @@ export const SavannaScene = memo(function SavannaScene() {
   return (
     <Backdrop>
       <Layer name="sky" />
+      {dark && (
+        <Layer
+          name="twinkle"
+          box={[0, 0, 1896, 362]}
+          motion={{
+            opacity: frames(twinkle, [
+              [0, 0.15],
+              [1, 1],
+            ]),
+          }}
+        />
+      )}
+      {(light === "dawn" || light === "dusk") && (
+        <Layer
+          name="rays"
+          box={[650, -104, 1100, 720]}
+          motion={{
+            opacity: frames(rays, [
+              [0, 0.45],
+              [1, 1],
+            ]),
+            transformOrigin: "50% 100%",
+            transform: [
+              {
+                rotate: frames(rays, [
+                  [0, "-3deg"],
+                  [1, "3deg"],
+                ]),
+              },
+            ],
+          }}
+        />
+      )}
       <Layer
-        name="twinkle"
-        box={[0, 0, 1896, 362]}
-        motion={{
-          opacity: frames(twinkle, [
-            [0, 0.15],
-            [1, 1],
-          ]),
-        }}
-      />
-      <Layer
-        name="rays"
-        box={[650, -104, 1100, 720]}
-        motion={{
-          opacity: frames(rays, [
-            [0, 0.45],
-            [1, 1],
-          ]),
-          transformOrigin: "50% 100%",
-          transform: [
-            {
-              rotate: frames(rays, [
-                [0, "-3deg"],
-                [1, "3deg"],
-              ]),
-            },
-          ],
-        }}
-      />
-      <Layer
-        name="cloudLeft"
+        name="cloud-left"
         box={[0, 339, 542, 285]}
         motion={{
           transform: [
@@ -369,10 +360,15 @@ export const SavannaScene = memo(function SavannaScene() {
         seconds={24}
         thick={0.95}
       />
-      <Eagle />
-      <Flock />
+      {/* Birds sleep at night, and fireflies by day. */}
+      {light !== "night" && (
+        <>
+          <Eagle />
+          <Flock />
+        </>
+      )}
       <Layer
-        name="glintA"
+        name="glint-a"
         box={[0, 663, 1920, 124]}
         motion={{
           opacity: frames(glint, [
@@ -382,7 +378,7 @@ export const SavannaScene = memo(function SavannaScene() {
         }}
       />
       <Layer
-        name="glintB"
+        name="glint-b"
         box={[0, 663, 1920, 125]}
         motion={{
           opacity: frames(glint, [
@@ -394,19 +390,19 @@ export const SavannaScene = memo(function SavannaScene() {
       <Hippo />
       <Layer name="land" box={[0, 542, 1920, 538]} />
       <Swaying
-        name="acaciaMiddle"
+        name="acacia-middle"
         box={[453, 590, 255, 190]}
         seconds={6}
         degrees={0.9}
       />
       <Swaying
-        name="acaciaLeft"
+        name="acacia-left"
         box={[0, 532, 239, 240]}
         seconds={7}
         degrees={0.9}
       />
       <Swaying
-        name="acaciaRight"
+        name="acacia-right"
         box={[1487, 502, 368, 271]}
         seconds={8}
         degrees={0.9}
@@ -437,17 +433,17 @@ export const SavannaScene = memo(function SavannaScene() {
         seconds={5}
         degrees={1.6}
       />
-      {FIREFLIES.map((firefly) => (
-        <Firefly key={`${firefly.left}-${firefly.top}`} {...firefly} />
-      ))}
+      {dark &&
+        FIREFLIES.map((firefly) => (
+          <Firefly key={`${firefly.left}-${firefly.top}`} {...firefly} />
+        ))}
+      <Scrim />
     </Backdrop>
   );
-});
+}
 
 /** The family baobab with its lights on, standing in front of the scene. */
 export function Baobab({ width }: { width: number }) {
-  const rustle = useSwing(6);
-  const lights = useSwing(2.6);
   const box: Box = [0, 0, width, (width * 3) / 4];
   return (
     <View
@@ -455,6 +451,18 @@ export function Baobab({ width }: { width: number }) {
       accessible
       accessibilityLabel="Family baobab"
     >
+      <Daylit>
+        <Tree box={box} />
+      </Daylit>
+    </View>
+  );
+}
+
+function Tree({ box }: { box: Box }) {
+  const rustle = useSwing(6);
+  const lights = useSwing(2.6);
+  return (
+    <>
       <Layer name="baobab" box={box} />
       <Layer
         name="leaves"
@@ -472,7 +480,7 @@ export function Baobab({ width }: { width: number }) {
         }}
       />
       <Layer
-        name="lightsA"
+        name="lights-a"
         box={box}
         motion={{
           opacity: frames(lights, [
@@ -482,7 +490,7 @@ export function Baobab({ width }: { width: number }) {
         }}
       />
       <Layer
-        name="lightsB"
+        name="lights-b"
         box={box}
         motion={{
           opacity: frames(lights, [
@@ -491,7 +499,7 @@ export function Baobab({ width }: { width: number }) {
           ]),
         }}
       />
-    </View>
+    </>
   );
 }
 

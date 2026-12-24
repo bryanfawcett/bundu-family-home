@@ -3,7 +3,6 @@ import { colors } from "../colors";
 import { dateText, timeText } from "./clock";
 import type { DisplayData } from "./display";
 import type { Preferences } from "./preferences";
-import { SavannaScene } from "./savanna-scene";
 import type { ThemeLook } from "./theme-look";
 import { useNow } from "./use-now";
 
@@ -36,7 +35,7 @@ export function ScreenSaver({
       onPress={onWake}
       style={styles.screen}
     >
-      {look.scene ?? <SavannaScene />}
+      {look.scene}
       {look.picture}
       {preferences.clock && (
         <View

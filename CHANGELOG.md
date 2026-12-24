@@ -4,6 +4,9 @@
 
 ### Added
 
+- Apple TV follows the sun too: every scene and the screen saver show dawn, day, dusk
+  or night where the TV is. Its weather settings list the country's biggest towns to
+  pick with the remote, and typing a name offers every match.
 - The themes follow the sun where each screen is: dawn, day, dusk and night, each
   painted for every theme, with stars, fireflies, birds and lamps to match. The
   scene fades from one to the next. Uploaded themes can do the same with `when`.

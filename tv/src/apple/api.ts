@@ -1,4 +1,5 @@
 import { pictureUrl, type SavedTheme } from "../../../lib/family-themes/theme";
+import { approximate } from "../../../lib/signage/location";
 import { HOME_ORIGIN } from "../home";
 import { MESSAGES_SHOWN, type FamilyRoom } from "./family";
 import { isPlace, type Place } from "./preferences";
@@ -116,15 +117,34 @@ export async function fetchWeather({ lat, lon }: Place): Promise<Weather> {
   );
 }
 
-/** Null when there is no place by that name. */
-export async function findPlace(name: string): Promise<Place | null> {
-  const [found] = await getJson(
-    `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=json&limit=1`,
-  );
-  if (!found) return null;
-  return {
-    lat: Number(found.lat),
-    lon: Number(found.lon),
-    name: String(found.display_name).split(",")[0],
-  };
+export type Town = Pick<Place, "lat" | "lon" | "name">;
+
+/** The biggest towns in this TV's country, to pick from with the remote. */
+export async function fetchTowns(): Promise<Town[]> {
+  if (sample.SAMPLE) return sample.sampleTowns;
+  return home("/api/signage/towns");
 }
+
+/** Every place by that name, as the site finds them. */
+export async function findPlaces(words: string): Promise<Town[]> {
+  const found: { lat: string; lon: string; display_name: string }[] =
+    await getJson(
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(words)}&format=json&limit=5&layer=address`,
+    );
+  const places = found.map(({ lat, lon, display_name }) => {
+    const parts = display_name.split(", ");
+    return {
+      // "Springfield, Illinois, United States" tells two towns apart.
+      name: [...new Set([parts[0], ...parts.slice(-2)])].join(", "),
+      lat: Number(lat),
+      lon: Number(lon),
+    };
+  });
+  return places.filter(
+    ({ name }, i) => places.findIndex((other) => other.name === name) === i,
+  );
+}
+
+/** Someone's own choice, which a guess never replaces. */
+export const chosenPlace = ({ name, lat, lon }: Town): Place =>
+  approximate({ name: name.split(", ")[0], lat, lon, source: "manual" });

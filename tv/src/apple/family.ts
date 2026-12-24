@@ -11,7 +11,7 @@ export interface FamilyMessage {
 }
 
 export interface FamilyRoom {
-  /** Waiting: a parent has yet to let them in. */
+  /** Waiting: a parent has to open Family first. */
   me: { joined: boolean; isWaiting: boolean };
   chat: FamilyMessage[];
   notices: FamilyMessage[];
@@ -47,7 +47,7 @@ export function messageNote(
 /** What to do when there is nothing to read. */
 export function invitation({ joined, isWaiting }: FamilyRoom["me"]): string {
   if (isWaiting) {
-    return "Ask a parent to let you in on their phone. Then the messages show here.";
+    return "Ask a parent to open Family on their phone first. Then the messages show here.";
   }
   return joined
     ? "No one has said anything yet. Open home.bundu.family/family on a phone or tablet to start."
