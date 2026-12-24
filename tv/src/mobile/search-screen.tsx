@@ -38,8 +38,8 @@ const PAGES: Partial<Record<Target, Parameters<Open>>> = {
   support: ["settings", "privacy"],
 };
 const SITE: Partial<Record<Target, string>> = {
-  "two-step": "/profile#two-step",
-  passkeys: "/profile#passkeys",
+  "two-step": "/settings#two-step",
+  passkeys: "/settings#passkeys",
   install: "/install",
   privacy: "/privacy",
   themes: "/themes",

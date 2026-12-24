@@ -337,7 +337,7 @@ function Privacy({ onOpen }: { onOpen: Open }) {
 function Security() {
   const openSite = useOpenSite();
   const open = (part: string) =>
-    openSite({ title: "Your sign-in", path: `/profile#${part}` });
+    openSite({ title: "Your sign-in", path: `/settings#${part}` });
   return (
     <Section title="Signing in">
       <SettingsLinkRow
