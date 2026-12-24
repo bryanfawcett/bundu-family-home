@@ -139,6 +139,7 @@ export function MziziHeader({
                   "flex size-[45px] items-center justify-center rounded-full hover:bg-primary-foreground/20",
                   current(href) && "bg-primary-foreground/20",
                   FOCUS,
+                  "focus-visible:ring-primary-foreground",
                 )}
               >
                 <Icon className="size-[23px]" />
