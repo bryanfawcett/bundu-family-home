@@ -234,6 +234,8 @@
   icon. `lucide-react` is gone.
 - Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look
   and work as before with the remote.
+- The phone and tablet app knows your name from the other Mukoko apps. It greets you with it
+  before you join the chat and fills it in for a call, and asks only when there is none.
 - The top of the website and of the phone and tablet app, and their menus, show the wild
   dog and "Family". The app is still called Bundu Family everywhere else.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in

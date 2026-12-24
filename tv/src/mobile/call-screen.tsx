@@ -108,7 +108,8 @@ function Lobby({
 }) {
   const colours = useColours();
   const [typedName, setTypedName] = useState<string | null>(null);
-  const name = (typedName ?? readCaller() ?? knownName).slice(
+  // Their name in every Mukoko app goes first. Without one, the last they typed.
+  const name = (typedName ?? (knownName || readCaller() || "")).slice(
     0,
     MAX_NAME_LENGTH,
   );
@@ -188,7 +189,7 @@ function Lobby({
           <Words bold>Your name</Words>
           <Input
             accessibilityLabel="Your name"
-            autoComplete="given-name"
+            autoComplete="name"
             maxLength={MAX_NAME_LENGTH}
             value={name}
             onChangeText={setTypedName}

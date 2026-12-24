@@ -42,8 +42,16 @@ const ADVICE = [
 ];
 
 /** Asked once, before someone joins. It also says how to stay safe. */
-function JoinForm({ change }: { change: Change }) {
-  const [name, setName] = useState("");
+function JoinForm({
+  change,
+  known,
+}: {
+  change: Change;
+  /** Their name in every Mukoko app, when they have one. */
+  known?: string | null;
+}) {
+  const [typed, setTyped] = useState("");
+  const name = known ?? typed;
   const { busy, problem, run } = useChange(change);
   const [rude, setRude] = useState(false);
   const join = () => {
@@ -54,14 +62,23 @@ function JoinForm({ change }: { change: Change }) {
   return (
     <>
       <Card>
-        <Words bold>Your name</Words>
-        <Input
-          accessibilityLabel="Your name"
-          autoComplete="given-name"
-          maxLength={MAX_NAME_LENGTH}
-          value={name}
-          onChangeText={setName}
-        />
+        {known ? (
+          <Words>
+            Your family sees this name beside what you write. You can change it
+            under Profile.
+          </Words>
+        ) : (
+          <>
+            <Words bold>Your name</Words>
+            <Input
+              accessibilityLabel="Your name"
+              autoComplete="name"
+              maxLength={MAX_NAME_LENGTH}
+              value={name}
+              onChangeText={setTyped}
+            />
+          </>
+        )}
         <Problem>{rude ? "Choose another name." : problem}</Problem>
       </Card>
       <Card title="Before you write">
@@ -187,6 +204,7 @@ function BeforeTheMessages({
   status: StatusProps["status"];
 }) {
   const { isWaiting = false } = room?.me ?? {};
+  const known = status.data?.name;
   return (
     <Page
       title={
@@ -194,7 +212,9 @@ function BeforeTheMessages({
           ? "Family"
           : isWaiting
             ? "A parent goes first"
-            : "What does your family call you?"
+            : known
+              ? `Hello, ${known}`
+              : "What is your name?"
       }
       intro={
         isWaiting && (
@@ -215,7 +235,7 @@ function BeforeTheMessages({
         (isWaiting ? (
           <WaitingForParent isParent={status.data?.isParent === true} />
         ) : (
-          <JoinForm change={change} />
+          <JoinForm change={change} known={known} />
         ))}
       {(room || problem !== null) && (
         <StatusCards status={status} room={room} />

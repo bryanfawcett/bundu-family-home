@@ -18,8 +18,6 @@ start "$APK"
 
 press "Sign in"
 press "Family"
-press "Your name"
-adb shell input text Tariro
 adb shell input swipe 500 1500 500 600 600
 sleep 2
 press "I understand, let me in"
