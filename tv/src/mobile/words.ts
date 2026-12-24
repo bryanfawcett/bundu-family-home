@@ -41,6 +41,12 @@ export function onCallText([first, ...others]: string[]): string {
   return `${first} and ${rest} are on a call`;
 }
 
+/** "Tino, Rudo and Gogo". */
+export function namesText(names: string[]): string {
+  const last = names.at(-1) ?? "";
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${last}` : last;
+}
+
 /** Room for two columns: a tablet, but not a phone on its side. */
 export const isWide = (width: number, height: number) =>
   width >= 768 && height >= 500;

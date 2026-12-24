@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { openBrowserAsync } from "expo-web-browser";
 import { ON_CALL_PATH, type OnCall } from "../../../lib/calls/protocol";
-import type { FamilyRoomView } from "../../../lib/family/messages";
+import type { FamilyRoomView, Photo } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
@@ -77,6 +77,12 @@ export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
   const explained = status === 403 || status === 503;
   throw new Error((explained && answer?.error) || CANNOT_LOAD);
 }
+
+/** A photo in the chat. The phone shows its sign-in when it asks for it. */
+export const photoSource = ({ id }: Photo) =>
+  SAMPLE
+    ? sample.PHOTO
+    : { uri: `${HOME_ORIGIN}/api/family/photos?id=${encodeURIComponent(id)}` };
 
 export async function fetchStatus(): Promise<FamilyStatus> {
   if (SAMPLE) return sample.status();
