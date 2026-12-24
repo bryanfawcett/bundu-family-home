@@ -4,7 +4,9 @@ import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import {
   useSignageStocks,
   useExchangeRates,
+  useSignageWeather,
 } from "@/lib/hooks/use-signage-data";
+import { useSignageStore } from "@/lib/stores/signage-store";
 
 export function StockTickerWidget() {
   // Symbols come from SIGNAGE_STOCK_SYMBOLS on the server (or its defaults)
@@ -12,8 +14,13 @@ export function StockTickerWidget() {
   const { data: ratesData } = useExchangeRates();
   const stocks = data?.stocks || [];
 
-  // Get USD to SGD conversion rate
-  const sgdRate = ratesData?.rates?.find((r) => r.pair === "SGD/USD");
+  // Quotes arrive in US dollars. Only a display in Singapore converts them.
+  const location = useSignageStore((s) => s.weatherLocation);
+  const { data: weather } = useSignageWeather(location);
+  const sgdRate =
+    weather?.location.country === "SG"
+      ? ratesData?.rates?.find((r) => r.pair === "SGD/USD")
+      : undefined;
   const usdToSgd = sgdRate ? 1 / sgdRate.rate : null;
 
   if (stocks.length === 0) return null;

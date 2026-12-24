@@ -27,7 +27,7 @@ needed a signed-in user, so `/dashboard`, `/settings` and `/setup` show a
 "being rebuilt" page; AI returns via Shamwari in the rebuild.
 
 **The digital wall** (`/signage`) is the product. It shows the clock, weather
-(the weather.mukoko.com embed), multi-region news headlines, exchange rates and
+(from weather.mukoko.com), multi-region news headlines, exchange rates and
 a stock ticker. It needs no account or pairing: settings live in the display's
 browser storage. It is built to be left running, unattended, on a wall.
 
@@ -121,7 +121,7 @@ fresh.
 
 | Workflow | Trigger               | What it does                      |
 | -------- | --------------------- | --------------------------------- |
-| `ci.yml` | Push and PR to `main` | Lint and test on Node 20 / pnpm 9 |
+| `ci.yml` | Push and PR to `main` | Lint and test on Node 24 / pnpm 9 |
 
 The org lint gate (actionlint, JSON validity, prettier, markdownlint,
 yamllint) is not a workflow in this repo: the org ruleset runs it on every PR.
