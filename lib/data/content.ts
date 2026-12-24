@@ -22,6 +22,12 @@ export const helpSections: HelpSection[] = [
   },
   {
     "@type": "WebPageElement",
+    name: "On Your TV",
+    description: "The screen saver, and what each kind of TV can show.",
+    links: [{ href: "/help/tv", label: "Read the Guide" }],
+  },
+  {
+    "@type": "WebPageElement",
     name: "Make a Theme",
     description: "Turn your own pictures into a moving scene for the TV.",
     links: [{ href: "/help/themes", label: "Read the Guide" }],

@@ -44,7 +44,15 @@ export default function GettingStartedGuide() {
       </Section>
 
       <Section title="Put it on your TV">
-        <p>You need a TV with Google TV or Android TV.</p>
+        <p>
+          These steps are for Google TV and Android TV. Apple TV has its own
+          app, still being tested: ask the person who set up your family for an
+          invite.{" "}
+          <Link href="/help/tv" className={LINK}>
+            See what each TV shows
+          </Link>
+          .
+        </p>
         <ol className={STEPS}>
           <li>
             Send your family the email address of the Google account your TV
@@ -132,6 +140,10 @@ export default function GettingStartedGuide() {
           <li>
             <strong>Weather location</strong> is found for you. If it shows the
             wrong place, type your town and choose Set.
+          </li>
+          <li>
+            <strong>Screen saver</strong> plays a moving scene with the time
+            after four quiet minutes. It starts on in the TV apps.
           </li>
           <li>
             <strong>Keep the screen on</strong> stops the TV going to sleep
