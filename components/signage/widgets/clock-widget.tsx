@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { format } from "date-fns";
-import { THEME_PARTS } from "@/components/themes/theme-parts";
+import { themeParts } from "@/components/themes/theme-parts";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
 const currentSecond = () => Math.floor(Date.now() / 1000);
@@ -14,7 +14,7 @@ function everySecond(onChange: () => void) {
 
 export function ClockWidget() {
   const clockFormat = useSignageStore((s) => s.clockFormat);
-  const { DateNote } = THEME_PARTS[useSignageStore((s) => s.theme)];
+  const { DateNote } = themeParts(useSignageStore((s) => s.theme));
   // The server doesn't know this device's time zone, so it leaves a gap.
   const second = useSyncExternalStore(everySecond, currentSecond, () => null);
   const now = second === null ? null : new Date(second * 1000);

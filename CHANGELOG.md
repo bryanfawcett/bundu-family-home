@@ -23,6 +23,13 @@
   Year, then the hours and seconds on the last day. At midnight it wishes everyone
   a happy New Year in English, Shona and Ndebele, with an hour of fireworks. It
   stands still on devices set to reduce motion.
+- Families can add their own themes. Someone uploads a zip at `/themes` on a phone or
+  computer, and it appears in settings on every screen of that family. A theme is
+  pictures, colours, movement and a countdown, described in a `theme.json`, and never
+  code. A zip that is wrong, too heavy for a TV, hard to read or flashing is refused
+  with what to fix. Pictures are kept per family in a new Durable Object, `ThemeBox`,
+  and need a sign-in to see. The guide, with a sample to start from, is at
+  `/help/themes`.
 - A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo

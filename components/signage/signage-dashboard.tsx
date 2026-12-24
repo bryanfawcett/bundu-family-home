@@ -10,7 +10,8 @@ import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
 import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
-import { THEME_PARTS } from "@/components/themes/theme-parts";
+import { useFamilyColours } from "@/components/themes/family/family-theme";
+import { themeParts } from "@/components/themes/theme-parts";
 import { WidgetOverlay } from "./widget-overlay";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
@@ -27,7 +28,8 @@ export function SignageDashboard() {
   const { toggle: toggleFullscreen } = useFullscreen();
   const setWeatherLocation = useSignageStore((s) => s.setWeatherLocation);
   const theme = useSignageStore((s) => s.theme);
-  const { Backdrop } = THEME_PARTS[theme];
+  const { Backdrop } = themeParts(theme);
+  const familyColours = useFamilyColours();
   const tvApp = useTvApp();
   // A TV app must let the TV's own screen saver start unless someone chose
   // otherwise. A browser display stays on, as it always has.
@@ -176,6 +178,7 @@ export function SignageDashboard() {
       data-theme={theme}
       className={`relative h-full w-full ${idle ? "cursor-none" : ""}`}
       style={{
+        ...familyColours,
         // @ts-expect-error CSS custom property
         "--signage-scale": scale,
       }}
