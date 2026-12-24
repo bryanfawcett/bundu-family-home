@@ -32,7 +32,7 @@ const BASE_WIDTH = 1280;
 const WEB_WIDTH = 1600;
 
 const PILL =
-  "flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-purple-300";
+  "flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-display-ring";
 
 export function SignageDashboard() {
   const { toggle: toggleFullscreen } = useFullscreen();

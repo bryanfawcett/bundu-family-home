@@ -10,7 +10,7 @@ type Action = { label: string } & (
 );
 
 const ACTION =
-  "inline-flex min-h-14 items-center rounded-full bg-stone-50 px-[5vmin] text-[clamp(1.125rem,3.4vmin,3rem)] font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-purple-300 focus:ring-offset-4 focus:ring-offset-page-auth";
+  "inline-flex min-h-14 items-center rounded-full bg-stone-50 px-[5vmin] text-[clamp(1.125rem,3.4vmin,3rem)] font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-display-ring focus:ring-offset-4 focus:ring-offset-page-auth";
 
 /**
  * The whole screen when something went wrong. The first action holds the focus
