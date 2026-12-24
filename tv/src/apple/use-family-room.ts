@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { HOME_ORIGIN } from "../home";
+import { LOCKED_SAMPLE } from "../seal/sample";
 import { fetchFamilyRoom } from "./api";
 import type { FamilyRoom } from "./family";
 import { SAMPLE } from "./sample";
 
 const LIVE_URL = `${HOME_ORIGIN.replace(/^http/, "ws")}/api/family/live`;
 /** Catches anything a live connection missed without noticing. */
-const BACKSTOP_MS = 60_000;
+const BACKSTOP_MS = LOCKED_SAMPLE ? 3_000 : 60_000;
 const MAX_RECONNECT_MS = 60_000;
 
 /**

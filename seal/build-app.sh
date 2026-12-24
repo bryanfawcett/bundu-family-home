@@ -8,6 +8,10 @@ cd "$(dirname "$0")"
 module="$(cd ../tv/modules/family-seal && pwd)"
 built="${CARGO_TARGET_DIR:-$(pwd)/target}"
 
+# This toolchain is in rust-toolchain.toml, and comes with the first use.
+export RUSTUP_AUTO_INSTALL=1
+rustc --version
+
 build() { # Rust target
   rustup target add "$1"
   cargo build --locked --release --lib --target "$1"

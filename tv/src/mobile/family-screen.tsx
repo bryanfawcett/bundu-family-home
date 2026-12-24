@@ -19,6 +19,7 @@ import {
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
 import { Conversation, useChange, type Draft } from "./chat";
+import { Devices } from "./devices";
 import { useColours } from "./look";
 import {
   Button,
@@ -292,7 +293,7 @@ export function FamilyScreen({
     chat: { text: message, setText: setMessage },
     notice: { text: notice, setText: setNotice },
   };
-  const { room, problem, change } = family;
+  const { room, problem, change, act } = family;
   const people = tab === "people";
 
   // Someone who comes back to this page starts at the messages.
@@ -335,6 +336,7 @@ export function FamilyScreen({
         ) : (
           room.me.isGuardian && <Writing room={room} change={change} />
         )}
+        {room?.me.joined && <Devices room={room} act={act} />}
         {(room || problem !== null) && (
           <StatusCards status={status} room={room} />
         )}

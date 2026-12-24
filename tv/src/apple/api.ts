@@ -1,6 +1,9 @@
+import type { FamilyRoomView } from "../../../lib/family/messages";
 import { pictureUrl, type SavedTheme } from "../../../lib/family-themes/theme";
 import { approximate } from "../../../lib/signage/location";
 import { HOME_ORIGIN } from "../home";
+import { openRoom } from "../seal";
+import { LOCKED_SAMPLE, SAMPLE_PERSON, withZoe } from "../seal/sample";
 import { MESSAGES_SHOWN, type FamilyRoom } from "./family";
 import { isPlace, type Place } from "./preferences";
 import * as sample from "./sample";
@@ -86,10 +89,30 @@ export async function fetchNews(): Promise<Headline[]> {
   return (await home("/api/signage/news")).headlines;
 }
 
+let lockedRoom: FamilyRoomView = {
+  ...sample.sampleRoom,
+  sealedFor: SAMPLE_PERSON,
+  me: {
+    ...sample.sampleRoom.me,
+    id: SAMPLE_PERSON,
+    isGuardian: false,
+    canWrite: true,
+  },
+  chat: [],
+  hasEarlierChat: false,
+  members: [],
+};
+
 /** The family's chat and message board, as this TV's person may see them. */
 export async function fetchFamilyRoom(): Promise<FamilyRoom> {
+  if (LOCKED_SAMPLE) {
+    lockedRoom = await withZoe(lockedRoom);
+    return openRoom(lockedRoom);
+  }
   if (sample.SAMPLE) return sample.sampleRoom;
-  return (await home(`/api/family/messages?chat=${MESSAGES_SHOWN}`)).data;
+  return openRoom(
+    (await home(`/api/family/messages?chat=${MESSAGES_SHOWN}`)).data,
+  );
 }
 
 /** The themes this family has uploaded. */

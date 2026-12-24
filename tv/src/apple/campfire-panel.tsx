@@ -1,6 +1,8 @@
 import { StyleSheet, View } from "react-native";
 import Flame from "lucide-react-native/icons/flame";
 import { colors } from "../colors";
+import { isSealed } from "../seal";
+import { whyLocked } from "../seal/words";
 import type { ClockFormat } from "./clock";
 import {
   invitation,
@@ -32,6 +34,8 @@ export function CampfirePanel({
   short: boolean;
 }) {
   const messages = latestMessages(room);
+  const isWaiting = room.me.joined && isSealed(room) && !room.seal?.isIn;
+  const locked = isWaiting ? whyLocked(room.seal) : null;
   return (
     <View style={[styles.panel, { backgroundColor: panel }]}>
       <View
@@ -55,6 +59,15 @@ export function CampfirePanel({
           </View>
         ))}
       </View>
+      {locked && (
+        <View accessible style={styles.locked}>
+          <Text style={styles.text}>
+            {locked.words}
+            {locked.isOut && " To ask to come back in, open Settings, Account."}
+          </Text>
+          {locked.code && <Text style={styles.code}>{locked.code}</Text>}
+        </View>
+      )}
       {messages.length > 0 ? (
         // From the bottom up. A message that doesn't fit whole wraps into a
         // second column, out of sight.
@@ -108,5 +121,7 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: 30, fontFamily: fonts.semibold },
   note: { color: colors.muted, fontSize: 24, fontFamily: fonts.regular },
   text: { color: colors.text, fontSize: 30, lineHeight: 42 },
+  locked: { gap: 12 },
+  code: { color: colors.text, fontSize: 44, fontFamily: fonts.semibold },
   empty: { color: colors.muted, fontSize: 30, lineHeight: 45 },
 });

@@ -9,6 +9,7 @@ import {
   signOut,
   SignedOutError,
 } from "./apple/api";
+import { forgetSealed, sealedChat } from "./seal";
 import { Display } from "./apple/display";
 import { LightContext } from "./apple/light";
 import { MotionContext } from "./apple/motion";
@@ -116,6 +117,11 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
           onChange={change}
           onClose={() => setSettingsOpen(false)}
           onSignOut={() => signOut().then(onSignedOut)}
+          onAskAgain={
+            room?.seal?.isOut
+              ? async () => (await sealedChat()).askAgain()
+              : undefined
+          }
         />
       ) : (
         <Display
@@ -146,10 +152,10 @@ export default function App() {
       });
     }
   }, []);
-  const handleSignedOut = useCallback(
-    () => setSession({ status: "signed-out" }),
-    [],
-  );
+  const handleSignedOut = useCallback(() => {
+    void forgetSealed().catch(() => {});
+    setSession({ status: "signed-out" });
+  }, []);
 
   useEffect(() => {
     if (session.status === "checking") void check();

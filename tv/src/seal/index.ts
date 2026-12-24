@@ -5,7 +5,7 @@ import {
   randomUUID,
 } from "expo-crypto";
 import type { FamilyRoomView } from "../../../lib/family/messages";
-import { SealedChat } from "../../../lib/family/sealed/chat";
+import { SealedChat, type SealKit } from "../../../lib/family/sealed/chat";
 import {
   openRoomWith,
   sealServer,
@@ -15,6 +15,7 @@ import type { DeviceKind } from "../../../lib/family/sealed/protocol";
 import { HOME_ORIGIN } from "../home";
 import { FamilySeal } from "./module";
 import { nativeSeal } from "./native";
+import { LOCKED_SAMPLE, meetZoe, SAMPLE_PERSON, sampleServer } from "./sample";
 import { appStore } from "./store";
 
 /**
@@ -69,22 +70,30 @@ function alone<T>(run: () => Promise<T>): Promise<T> {
 
 const store = FamilySeal && appStore(FamilySeal.folder);
 
-let chat: SealedChat | undefined;
-
-/** Rejects with words to show the person. */
-export async function sealedChat(): Promise<SealedChat> {
+async function open(): Promise<SealedChat> {
   if (!FamilySeal || !store) throw new Error(NEEDS_UPDATE);
-  chat ??= new SealedChat({
+  const kit: SealKit = {
     seal: nativeSeal(FamilySeal.call),
     store,
-    server: sealServer(call),
+    server: LOCKED_SAMPLE ? sampleServer(SAMPLE_PERSON) : sealServer(call),
     kind: deviceKind(),
     newId: randomUUID,
     digest: (text) => digestStringAsync(CryptoDigestAlgorithm.SHA256, text),
     alone,
-  });
-  return chat;
+  };
+  if (LOCKED_SAMPLE) {
+    // The made-up server starts empty, so this device does too.
+    await store.forgetAll();
+    // On a phone the person here is a parent, and on a TV Zoë is.
+    meetZoe(kit, Platform.isTV);
+  }
+  return new SealedChat(kit);
 }
+
+let chat: Promise<SealedChat> | undefined;
+
+/** Rejects with words to show the person. */
+export const sealedChat = () => (chat ??= open());
 
 /** Null or missing in a family whose chat isn't sealed. */
 export const isSealed = ({ sealedFor }: Pick<FamilyRoomView, "sealedFor">) =>
