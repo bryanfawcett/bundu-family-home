@@ -28,6 +28,8 @@
 
 ### Changed
 
+- News headlines start switched off, and go off once on screens that already show
+  them, because children use this app. Turn them back on in settings.
 - The app runs on a Cloudflare Worker at `home.bundu.family` instead of Vercel. The
   display takes its rough location from Cloudflare.
 
