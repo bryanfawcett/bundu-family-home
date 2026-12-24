@@ -190,7 +190,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene .falling > span,
   .new-year-greeting {
     animation: none;
   }

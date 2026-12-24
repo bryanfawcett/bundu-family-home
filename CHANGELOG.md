@@ -64,6 +64,7 @@
 
 ### Fixed
 
+- African Christmas stands still on devices set to reduce motion. It kept moving.
 - The clock no longer makes the whole display draw twice on devices outside UTC. The
   server used to write its own time first, which the page then had to throw away.
 - Setting a weather location that can't be found says so, instead of doing nothing.

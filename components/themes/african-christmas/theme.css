@@ -238,7 +238,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene .flash > span,
   .tree-layer,
   .ornament {
     animation: none;

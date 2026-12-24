@@ -110,11 +110,13 @@
   }
 }
 
-/* Everything stands still in its place, still lit */
+/*
+ * Everything stands still in its place, still lit. It has to win over each
+ * theme's own movement, whose selectors are more specific.
+ */
 @media (prefers-reduced-motion: reduce) {
-  .scene span,
-  .scene .sprite > span {
-    animation: none;
+  .scene span {
+    animation: none !important;
   }
   .scene .puff {
     opacity: 0.6;
