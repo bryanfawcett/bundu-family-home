@@ -23,6 +23,8 @@
   sends a smaller copy without where and when it was taken.
 - App Store pictures of the Apple TV app's bar and sidebar. A change to a script that only
   takes store pictures no longer releases the TV apps.
+- Every release tells TestFlight's testers what is new and what to try
+  (`tv/scripts/test-notes.mjs`), from the titles of the merged pull requests.
 - Block someone in the family chat. What they write and how they react disappears for
   whoever blocked them. They aren't told. The family's parents see it under People, and
   can undo it.
