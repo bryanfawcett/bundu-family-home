@@ -8,15 +8,18 @@ import {
   type FamilyRoomView,
 } from "@/lib/family/messages";
 import { messageTime } from "./message-item";
+import { Reactions } from "./reactions";
 
 function List({
   title,
   empty,
   messages,
+  circle,
 }: {
   title: string;
   empty: string;
   messages: FamilyMessage[];
+  circle: FamilyRoomView["circle"];
 }) {
   return (
     <section className="min-w-0 flex-1 space-y-[2vmin]">
@@ -37,6 +40,7 @@ function List({
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
               {message.text}
             </p>
+            <Reactions message={message} circle={circle} className="gap-x-3" />
           </li>
         ))}
       </ul>
@@ -89,11 +93,13 @@ export function TvMessages({
               title="Board"
               empty="Nothing on the board yet."
               messages={room.notices}
+              circle={room.circle}
             />
             <List
               title="Chat"
               empty="No messages yet."
               messages={[...room.chat].reverse()}
+              circle={room.circle}
             />
           </div>
         )}

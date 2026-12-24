@@ -12,7 +12,12 @@ import {
   takePlace,
   type UnsignedMessage,
 } from "./campfire";
-import type { FamilyRoomView, MessageKind } from "./messages";
+import {
+  MAX_CHAT,
+  type FamilyRoomView,
+  type LiveNews,
+  type MessageKind,
+} from "./messages";
 import type { RoomState } from "@/worker/family-room";
 
 const NO_PROFILE =
@@ -112,9 +117,10 @@ class Family {
     const place = await this.campfire?.membership();
     const { me } = this;
     if (!place?.joined) return outsider(waiting);
-    const [chat, notices] = await Promise.all([
+    const [chat, notices, seen] = await Promise.all([
       this.lit.chat(chatLimit + 1),
       this.lit.notices(),
+      this.lit.seen(),
     ]);
     const { members } = this.state;
     const names = new Map(members.map(({ id, name }) => [id, name]));
@@ -122,22 +128,47 @@ class Family {
       ...message,
       author: { id: authorId, name: names.get(authorId) ?? "Someone" },
     });
+    const { reports } = this.state;
+    // Whoever reports a message doesn't have to see it again.
+    const hidden = new Set(
+      reports
+        .filter(({ by }) => by === me?.id)
+        .map((report) => report.messageId),
+    );
+    const shown = ({ id }: UnsignedMessage) => !hidden.has(id);
+    const isGuardian = !!me && place.isKeeper;
     return {
       me: {
         id: me?.id ?? "",
         joined: !!me,
         isWaiting: false,
-        isGuardian: !!me && place.isKeeper,
+        isGuardian,
         canWrite: !!me?.canWrite,
       },
-      chat: chat.slice(0, chatLimit).reverse().map(sign),
+      chat: chat.slice(0, chatLimit).filter(shown).reverse().map(sign),
       hasEarlierChat: chat.length > chatLimit,
-      notices: notices.map(sign),
+      notices: notices.filter(shown).map(sign),
       circle: members.map(({ id, name }) => ({ id, name })),
-      members:
-        me && place.isKeeper
-          ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
-          : [],
+      members: isGuardian
+        ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
+        : [],
+      seen,
+      // A parent isn't told who reported what they wrote themselves.
+      reports: isGuardian
+        ? [
+            ...Map.groupBy(
+              reports.filter(
+                ({ settled, authorId }) => !settled && authorId !== me.id,
+              ),
+              ({ messageId }) => messageId,
+            ).values(),
+          ].map((same) => ({
+            kind: same[0].kind,
+            messageId: same[0].messageId,
+            author: names.get(same[0].authorId) ?? "Someone",
+            by: same.map(({ by }) => names.get(by) ?? "Someone"),
+          }))
+        : [],
     };
   }
 
@@ -163,19 +194,79 @@ class Family {
     return place !== null;
   }
 
-  async post(kind: MessageKind, text: string) {
+  private get writer() {
     if (!this.me?.canWrite) throw new RefusedError("Writing is off");
-    await this.lit.say(kind, text);
+    return this.lit;
   }
 
-  remove(kind: MessageKind, messageId: string) {
-    return this.lit.takeDown(kind, messageId);
+  async post(kind: MessageKind, text: string, replyTo?: string) {
+    await this.writer.say(kind, text, replyTo);
+  }
+
+  /** Their one reaction to a chat message. Null takes it back. */
+  async react(messageId: string, key: string | null) {
+    await this.writer.react(messageId, key);
+  }
+
+  /** They have had this chat message, and all before it, on their screen. */
+  async seen(messageId: string) {
+    if (!this.me) throw new RefusedError("They gave no name");
+    await this.lit.markSeen(messageId);
+    await this.tell({ seen: { by: this.me.id, messageId } });
+  }
+
+  async remove(kind: MessageKind, messageId: string) {
+    const reported = this.state.reports.some(
+      (report) => report.messageId === messageId && !report.settled,
+    );
+    await this.lit.takeDown(kind, messageId);
+    // Once a parent has taken it down, there is nothing left to look at. One
+    // that its writer removes stays on the parents' list.
+    if (reported && (await this.lit.membership()).isKeeper) {
+      await this.room.settleReport(messageId);
+    }
+  }
+
+  /**
+   * Hides a message for this person and asks the parents to look at it. Only
+   * who, which message and whose it is are kept, never what it says.
+   */
+  async report(kind: MessageKind, messageId: string) {
+    if (!this.me) throw new RefusedError("They gave no name");
+    const messages = await (kind === "chat"
+      ? this.lit.chat(MAX_CHAT)
+      : this.lit.notices());
+    const message = messages.find(({ id }) => id === messageId);
+    if (!message || message.authorId === this.me.id) {
+      throw new RefusedError("Not a message to report");
+    }
+    await this.room.report(kind, messageId, message.authorId, this.me.id);
+  }
+
+  /** A parent has looked at it and leaves it where it is. */
+  async settleReport(messageId: string) {
+    await this.checkIsParent();
+    await this.room.settleReport(messageId);
   }
 
   async setCanWrite(memberId: string, canWrite: boolean) {
+    await this.checkIsParent();
+    if (!(await this.room.setCanWrite(memberId, canWrite))) {
+      throw new RefusedError("Not in this family");
+    }
+  }
+
+  private async checkIsParent() {
     const { isKeeper } = await this.lit.membership();
-    if (!isKeeper || !(await this.room.setCanWrite(memberId, canWrite))) {
-      throw new RefusedError("Only a parent of theirs can do this");
+    if (!isKeeper) throw new RefusedError("Only a parent can do this");
+  }
+
+  private async tell(news: LiveNews) {
+    try {
+      await this.room.tell(news);
+    } catch (error) {
+      // Screens find out for themselves when they next load the room.
+      logger.error("Could not pass on a family's news", error);
     }
   }
 

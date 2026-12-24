@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -17,7 +18,8 @@ class Socket {
   static OPEN = 1;
   static last: Socket;
   readyState = 1;
-  onmessage?: () => void;
+  onmessage?: (event: { data: string }) => void;
+  send = jest.fn();
   constructor(readonly url: string) {
     Socket.last = this;
   }
@@ -28,6 +30,7 @@ let room: FamilyRoomView;
 let status: FamilyStatus;
 let onCall: string[];
 let sent: { method: string; url: string; body: unknown }[];
+let seen: unknown[];
 let writeStatus: number;
 
 const chatMessage = (id: string, text: string, author: string) => ({
@@ -41,6 +44,7 @@ const chatMessage = (id: string, text: string, author: string) => ({
 beforeEach(() => {
   delete (window as TvWindow).ReactNativeWebView;
   sent = [];
+  seen = [];
   onCall = [];
   writeStatus = 201;
   status = {
@@ -81,7 +85,9 @@ beforeEach(() => {
     if (method === "GET") {
       return { ok: true, status: 200, json: async () => ({ data: room }) };
     }
-    sent.push({ method, url, body: JSON.parse(String(init.body ?? "null")) });
+    const body = JSON.parse(String(init.body ?? "null"));
+    if (url === "/api/family/seen") seen.push(body);
+    else sent.push({ method, url, body });
     return {
       ok: writeStatus < 400,
       status: writeStatus,
@@ -122,27 +128,159 @@ it("shows a new message as soon as the family's room says so", async () => {
   open();
   await screen.findByText(/example.com/);
   room = { ...room, chat: [...room.chat, chatMessage("2", "I'm here", "Mum")] };
-  Socket.last.onmessage?.();
+  Socket.last.onmessage?.({ data: "changed" });
   expect(await screen.findByText("I'm here")).toBeVisible();
 });
 
-it("never makes a link, and offers a child only their own Remove", async () => {
+const choose = async (text: string) =>
+  fireEvent.click(await screen.findByText(text));
+
+it("never makes a link, and lets a child remove only their own", async () => {
   room.chat.push(chatMessage("2", "mine", "Tari"));
   open();
-  await screen.findByText("mine");
+  await choose("mine");
   expect(within(screen.getByRole("list")).queryByRole("link")).toBeNull();
-  expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "Remove" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Report" })).toBeNull();
+  await choose("see https://example.com");
+  expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Report" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /people/ }));
   expect(screen.queryByRole("switch")).toBeNull();
 });
 
-it("shows Remove once someone presses their own message", async () => {
-  room.chat.push(chatMessage("2", "mine", "Tari"));
+it("gives a keyboard the same options", async () => {
   open();
-  const button = await screen.findByRole("button", { name: /^Remove/ });
-  expect(button).toHaveClass("sr-only");
-  fireEvent.click(screen.getByText("mine"));
-  expect(button).not.toHaveClass("sr-only");
+  const options = await screen.findByRole("button", { name: /^Options/ });
+  expect(options).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(options);
+  expect(screen.getByRole("button", { name: "Reply" })).toBeVisible();
+});
+
+it("answers a message, and shows what an answer is about", async () => {
+  room.chat.push({
+    ...chatMessage("2", "Yes!", "Mum"),
+    replyTo: "1",
+  });
+  room.chat.push({ ...chatMessage("3", "What?", "Mum"), replyTo: "gone" });
+  open();
+  expect(
+    await screen.findByRole("button", { name: /Answers Mum\s*see https/ }),
+  ).toBeVisible();
+  expect(screen.getByText("An earlier message")).toBeVisible();
+  await choose("Yes!");
+  fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+  const box = screen.getByLabelText("Write a message");
+  expect(box).toHaveFocus();
+  fireEvent.change(box, { target: { value: "Great" } });
+  fireEvent.keyDown(box, { key: "Enter" });
+  await waitFor(() => expect(box).toHaveValue(""));
+  expect(sent.find(({ url }) => url === "/api/family/messages")?.body).toEqual({
+    kind: "chat",
+    text: "Great",
+    replyTo: "2",
+  });
+  expect(screen.queryByText(/^Answer Mum/)).toBeNull();
+});
+
+it("reacts to a message, and takes it back", async () => {
+  room.circle = [
+    { id: "Mum", name: "Mum" },
+    { id: "Tari", name: "Tari" },
+  ];
+  room.chat = [
+    {
+      ...chatMessage("1", "hello", "Mum"),
+      reactions: [
+        { by: "Tari", key: "👍" },
+        // Not one this app draws, so it stays unseen.
+        { by: "Mum", key: "a whole sentence" },
+      ],
+    },
+  ];
+  open();
+  expect(await screen.findByText("Thumbs up from Tari")).toBeInTheDocument();
+  expect(screen.queryByText(/a whole sentence/)).toBeNull();
+  await choose("hello");
+  fireEvent.click(screen.getByRole("button", { name: "Heart" }));
+  await waitFor(() => expect(sent.at(-1)?.method).toBe("PUT"));
+  expect(sent.at(-1)?.body).toEqual({ messageId: "1", key: "❤️" });
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: "Heart" })).toBeNull(),
+  );
+  await choose("hello");
+  fireEvent.click(screen.getByRole("button", { name: "Thumbs up" }));
+  await waitFor(() => expect(sent.at(-1)?.method).toBe("DELETE"));
+});
+
+it("reports a message only after saying what happens", async () => {
+  open();
+  await choose("see https://example.com");
+  fireEvent.click(screen.getByRole("button", { name: "Report" }));
+  const dialog = screen.getByRole("dialog", { name: /Tell a parent/ });
+  expect(sent.filter(({ url }) => url.endsWith("reports"))).toEqual([]);
+  expect(within(dialog).getByRole("link")).toHaveAttribute(
+    "href",
+    expect.stringContaining("mailto:"),
+  );
+  fireEvent.click(within(dialog).getByRole("button", { name: "Report" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(sent.at(-1)).toEqual({
+    method: "POST",
+    url: "/api/family/reports",
+    body: { kind: "chat", id: "1" },
+  });
+});
+
+it("shows a parent what was reported", async () => {
+  room.me = { ...room.me, isGuardian: true };
+  room.reports = [
+    { kind: "chat", messageId: "1", author: "Rudo", by: ["Kuda"] },
+    { kind: "chat", messageId: "gone", author: "Rudo", by: ["Kuda"] },
+  ];
+  open();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "2 messages were reported" }),
+  );
+  expect(screen.getByText("see https://example.com")).toBeVisible();
+  expect(screen.getByText(/isn't among the latest messages/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Leave it" }));
+  await waitFor(() =>
+    expect(sent.at(-1)?.url).toBe("/api/family/reports?id=1"),
+  );
+});
+
+it("says who has seen the newest message, and that this person has", async () => {
+  room.circle = ["Mum", "Rudo", "Tari"].map((id) => ({ id, name: id }));
+  open();
+  await waitFor(() => expect(seen).toEqual([{ messageId: "1" }]));
+  room = { ...room, chat: [...room.chat, chatMessage("2", "mine", "Tari")] };
+  act(() => Socket.last.onmessage?.({ data: "changed" }));
+  await screen.findByText("mine");
+  expect(screen.queryByText(/^Seen/)).toBeNull();
+  for (const [by, words] of [
+    ["Mum", "Seen by Mum"],
+    ["Rudo", "Seen by everyone"],
+  ]) {
+    const data = JSON.stringify({ seen: { by, messageId: "2" } });
+    act(() => Socket.last.onmessage?.({ data }));
+    expect(await screen.findByText(words)).toBeVisible();
+  }
+});
+
+it("says who is writing until they stop or send it", async () => {
+  room.circle = [{ id: "Mum", name: "Mum" }];
+  open();
+  await screen.findByText(/example.com/);
+  expect(Socket.last.url).toContain("?with=typing");
+  act(() => Socket.last.onmessage?.({ data: '{"typing":"Mum"}' }));
+  expect(screen.getByText("Mum is writing…")).toBeVisible();
+  act(() => Socket.last.onmessage?.({ data: "changed" }));
+  expect(screen.queryByText("Mum is writing…")).toBeNull();
+
+  const box = screen.getByLabelText("Write a message");
+  for (const value of ["H", "He"]) fireEvent.change(box, { target: { value } });
+  expect(Socket.last.send.mock.calls).toEqual([["typing"]]);
 });
 
 it("invites everyone to a call that has started", async () => {
@@ -178,7 +316,7 @@ it("offers the way back down to someone reading older messages", async () => {
   fireEvent.scroll(list);
   expect(screen.getByRole("button", { name: "Latest" })).toBeVisible();
   room = { ...room, chat: [...room.chat, chatMessage("2", "News", "Mum")] };
-  Socket.last.onmessage?.();
+  Socket.last.onmessage?.({ data: "changed" });
   fireEvent.click(await screen.findByRole("button", { name: "New message" }));
   expect(list.scrollTo).toHaveBeenCalledWith({ top: 0 });
   expect(screen.queryByRole("button", { name: "New message" })).toBeNull();

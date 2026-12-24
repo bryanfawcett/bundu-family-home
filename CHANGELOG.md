@@ -4,6 +4,12 @@
 
 ### Added
 
+- Press a chat message to answer it, react to it or remove it. An answer shows the
+  message it is about, and reactions show on the TV as well.
+- The chat says who is writing, and who has seen your newest message.
+- Report a message, on the board too. It disappears for whoever reported it, and the
+  family's parents are asked to look at it. Whoever wrote the message isn't told, also
+  when that is a parent.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.

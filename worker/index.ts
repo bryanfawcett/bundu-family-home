@@ -5,6 +5,7 @@ import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
 import { CALL_SOCKET_PATH } from "@/lib/calls/protocol";
 import { LIVE_PATH } from "@/lib/family/messages";
 import { logger } from "@/lib/utils/logger";
+import { USER_HEADER } from "./family-room";
 
 export { CallRoom } from "./call-room";
 export { FamilyRoom } from "./family-room";
@@ -22,6 +23,13 @@ function readCookie(request: Request, name: string): string | undefined {
     ?.split("; ")
     .find((cookie) => cookie.startsWith(`${name}=`))
     ?.slice(name.length + 1);
+}
+
+/** The same request, saying whose it is whatever the browser claimed. */
+function asUser(request: Request, userId: string): Request {
+  const headers = new Headers(request.headers);
+  headers.set(USER_HEADER, userId);
+  return new Request(request, { headers });
 }
 
 /**
@@ -50,7 +58,7 @@ async function openLive(
     if (!session) return new Response(null, { status: 401 });
     return await bindings[room]
       .getByName(session.organizationId)
-      .fetch(request);
+      .fetch(asUser(request, session.userId));
   } catch (error) {
     logger.error("Could not open a live connection", error);
     return new Response(null, { status: 503 });

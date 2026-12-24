@@ -3,6 +3,15 @@ import { NextRequest } from "next/server";
 import { POST as join } from "@/app/api/family/join/route";
 import { PUT as setMember } from "@/app/api/family/members/route";
 import { DELETE, GET, POST } from "@/app/api/family/messages/route";
+import {
+  DELETE as takeBack,
+  PUT as react,
+} from "@/app/api/family/reactions/route";
+import {
+  DELETE as leaveReport,
+  POST as report,
+} from "@/app/api/family/reports/route";
+import { POST as markSeen } from "@/app/api/family/seen/route";
 import type { FamilySession } from "@/lib/auth/workos";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import type { FamilyRoom } from "@/worker/family-room";
@@ -94,7 +103,9 @@ it("shares a message with the family and with no other family", async () => {
 });
 
 it("lets nobody in without a sign-in", async () => {
-  for (const handler of [GET, POST, DELETE, join, setMember]) {
+  const all = [GET, POST, DELETE, join, setMember];
+  const more = [react, takeBack, report, leaveReport, markSeen];
+  for (const handler of [...all, ...more]) {
     expect((await call(handler, "nobody")).status).toBe(401);
   }
 });
@@ -333,5 +344,158 @@ describe("turning writing off", () => {
       "Mum",
       "Tari",
     ]);
+  });
+});
+
+describe("answering a message", () => {
+  it("keeps which message a reply answers, not what that one says", async () => {
+    await write("parent", "Braai on Saturday?");
+    const [asked] = (await view("child")).chat;
+    const answer = { kind: "chat", text: "Yes!", replyTo: asked.id };
+    expect((await call(POST, "child", "", answer)).status).toBe(201);
+    const [, reply] = (await view("parent")).chat;
+    expect(reply).toMatchObject({ text: "Yes!", replyTo: asked.id });
+    for (const replyTo of ["", 5, "x".repeat(101)]) {
+      const wrong = { ...answer, replyTo };
+      expect((await call(POST, "child", "", wrong)).status).toBe(400);
+    }
+  });
+
+  it("keeps one reaction from each person, who can take it back", async () => {
+    await write("parent", "hello");
+    const reactions = async () => (await view("parent")).chat[0].reactions;
+    const messageId = (await view("child")).chat[0].id;
+    for (const key of ["👍", "❤️"]) {
+      const response = await call(react, "child", "", { messageId, key });
+      expect(response.status).toBe(200);
+    }
+    expect(await reactions()).toEqual([{ by: "child", key: "❤️" }]);
+    expect(
+      (await call(react, "child", "", { messageId, key: "" })).status,
+    ).toBe(400);
+    await call(takeBack, "child", `?messageId=${messageId}`);
+    expect(await reactions()).toEqual([]);
+
+    await call(setMember, "parent", "", { id: "child", canWrite: false });
+    const refused = await call(react, "child", "", { messageId, key: "👍" });
+    expect(refused.status).toBe(403);
+  });
+
+  it("tells the others how far someone has read, without a reload", async () => {
+    const screen = (userId: string, wantsNews: boolean) => ({
+      send: jest.fn(),
+      deserializeAttachment: () => ({ userId, wantsNews, typedAt: 0 }),
+    });
+    const [phone, tv] = [screen("parent", true), screen("parent", false)];
+    await write("parent", "hello");
+    const messageId = (await view("child")).chat[0].id;
+    sockets.set("org_a", [phone, tv]);
+    expect((await call(markSeen, "child", "", { messageId })).status).toBe(200);
+    const seen = { by: "child", messageId };
+    expect(phone.send.mock.calls).toEqual([[JSON.stringify({ seen })]]);
+    expect(tv.send).not.toHaveBeenCalled();
+    expect((await view("parent")).seen).toEqual([seen]);
+    // A TV that nobody gave a name on hasn't read for anyone.
+    expect((await call(markSeen, "newcomer", "", { messageId })).status).toBe(
+      403,
+    );
+  });
+});
+
+describe("reporting a message", () => {
+  const send = (who: string, id: string, kind = "chat") =>
+    call(report, who, "", { kind, id });
+
+  it.each(["chat", "notice"] as const)(
+    "hides a %s for who reported it, and asks a parent to look",
+    async (kind) => {
+      const read = async (who: string) => {
+        const room = await view(who);
+        return kind === "chat" ? room.chat : room.notices;
+      };
+      await enter("newcomer");
+      await write("newcomer", "something unkind", kind);
+      const [{ id }] = await read("child");
+      expect((await send("child", id, kind)).status).toBe(201);
+      expect(await read("child")).toEqual([]);
+      expect(await read("newcomer")).toHaveLength(1);
+      // Neither who wrote it nor who reported it is told of the report.
+      expect((await view("newcomer")).reports).toEqual([]);
+      expect((await view("child")).reports).toEqual([]);
+      expect((await view("parent")).reports).toEqual([
+        { kind, messageId: id, author: "newcomer", by: ["Tari"] },
+      ]);
+
+      expect((await call(leaveReport, "child", `?id=${id}`)).status).toBe(403);
+      await call(leaveReport, "parent", `?id=${id}`);
+      expect((await view("parent")).reports).toEqual([]);
+      expect(await read("child")).toEqual([]);
+      expect(await read("newcomer")).toHaveLength(1);
+    },
+  );
+
+  it("never shows a parent a report about their own message", async () => {
+    await write("parent", "hello");
+    const { id } = (await view("child")).chat[0];
+    await send("child", id);
+    expect((await view("parent")).reports).toEqual([]);
+  });
+
+  it("stays when the writer removes the message, not when a parent does", async () => {
+    await enter("newcomer");
+    for (const remover of ["newcomer", "parent"]) {
+      await write("newcomer", "something unkind");
+      const { id } = (await view("child")).chat[0];
+      await send("child", id);
+      await call(DELETE, remover, `?kind=chat&id=${id}`);
+    }
+    // The first one: a parent may still want to talk about it.
+    expect((await view("parent")).reports).toHaveLength(1);
+  });
+
+  it("takes no report of their own message, or of one that isn't there", async () => {
+    await write("child", "mine");
+    const { id } = (await view("child")).chat[0];
+    expect((await send("child", id)).status).toBe(403);
+    expect((await send("stranger", id)).status).toBe(403);
+    expect((await send("parent", "nothing")).status).toBe(403);
+    expect((await send("parent", id, "other")).status).toBe(400);
+  });
+});
+
+describe("typing", () => {
+  const typist = (userId: string, wantsNews = true) => {
+    let screen = { userId, wantsNews, typedAt: 0 };
+    return {
+      send: jest.fn(),
+      deserializeAttachment: () => screen,
+      serializeAttachment: (next: typeof screen) => {
+        screen = next;
+      },
+    };
+  };
+
+  it("tells the others who is writing, now and then", async () => {
+    const [child, parent, tv] = [
+      typist("child"),
+      typist("parent"),
+      typist("parent", false),
+    ];
+    sockets.set("org_a", [child, parent, tv]);
+    const room = env.FAMILY_ROOM.getByName("org_a") as FamilyRoom;
+    const type = (from: typeof child, message = "typing") =>
+      room.webSocketMessage(from as never, message);
+    type(child, "anything else");
+    type(child);
+    type(child);
+    expect(parent.send.mock.calls).toEqual([['{"typing":"child"}']]);
+    expect(child.send).not.toHaveBeenCalled();
+    expect(tv.send).not.toHaveBeenCalled();
+
+    later();
+    await call(setMember, "parent", "", { id: "child", canWrite: false });
+    parent.send.mockClear();
+    type(child);
+    expect(parent.send).not.toHaveBeenCalled();
   });
 });

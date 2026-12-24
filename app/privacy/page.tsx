@@ -74,11 +74,19 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Your family&apos;s messages.</strong> The name you choose,
-              what you write in the chat or on the message board, and when you
-              wrote it. Messages are kept in Mukoko&apos;s database, which we
-              also run. We use them only to show them to your family. The last
-              messages are also copied onto each phone, tablet or TV that shows
-              them, so that they open quickly.
+              what you write in the chat or on the message board, when you wrote
+              it, your reactions, and the last message you have seen. Your
+              family sees all of this, and when you are writing, which
+              isn&apos;t kept. Messages are kept in Mukoko&apos;s database,
+              which we also run. We use them only to show them to your family.
+              The last messages are also copied onto each phone, tablet or TV
+              that shows them, so that they open quickly.
+            </li>
+            <li>
+              <strong>Reports.</strong> When you report a message, Cloudflare
+              keeps who reported which message and who wrote it, but not what it
+              says. The parents in your family see it, unless they wrote the
+              message themselves. We don&apos;t get a copy.
             </li>
             <li>
               <strong>Themes you upload.</strong> The pictures and words in a

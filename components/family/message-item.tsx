@@ -1,50 +1,76 @@
 "use client";
 
-import { useState } from "react";
 import { format, isToday } from "date-fns";
-import { Trash2 } from "lucide-react";
-import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
+import { MessageActions } from "./message-actions";
+import { Reactions } from "./reactions";
 
 export function messageTime(message: FamilyMessage) {
   const date = new Date(message.dateCreated);
   return format(date, isToday(date) ? "HH:mm" : "EEE d MMM, HH:mm");
 }
 
+const elementId = (messageId: string) => `message-${messageId}`;
+
+/** The message that this one answers. Pressing it goes there. */
+function Quote({ message }: { message: FamilyMessage | undefined }) {
+  const box =
+    "my-1 block min-h-[45px] w-full rounded-xl border-l-4 border-current bg-background/20 px-2.5 py-1 text-left text-base leading-snug";
+  if (!message) return <span className={box}>An earlier message</span>;
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        document
+          .getElementById(elementId(message.id))
+          ?.scrollIntoView({ block: "center" });
+      }}
+      className={cn(
+        box,
+        "outline-none focus-visible:ring-2 focus-visible:ring-current",
+      )}
+    >
+      <span className="sr-only">Answers </span>
+      <span className="block font-semibold">{message.author.name}</span>
+      <span className="line-clamp-2 [overflow-wrap:anywhere]">
+        {message.text}
+      </span>
+    </button>
+  );
+}
+
 /**
  * One chat message or notice. Links in it are only text, never clickable.
- * Pressing it shows Remove, to those who may.
+ * Pressing it shows what this person may do with it.
  */
 export function MessageItem({
   message,
-  me,
+  room,
   first = true,
   last = true,
+  chosen,
+  onChoose,
+  onReply,
 }: {
   message: FamilyMessage;
-  me: FamilyRoomView["me"];
+  room: FamilyRoomView;
   /** Of what one person said in one go. */
   first?: boolean;
   last?: boolean;
+  /** Whether its actions show. */
+  chosen: boolean;
+  onChoose: (chosen: boolean) => void;
+  onReply?: () => void;
 }) {
-  const act = useFamilyAction();
-  const [chosen, setChosen] = useState(false);
-  const [problem, setProblem] = useState("");
-  const mine = message.author.id === me.id;
+  const mine = message.author.id === room.me.id;
   const inChat = message.kind === "chat";
-  const canRemove = mine || me.isGuardian;
-
-  const remove = () => {
-    if (!window.confirm("Remove this for everyone?")) return;
-    act("DELETE", `messages?kind=${message.kind}&id=${message.id}`).catch(
-      (error: Error) => setProblem(error.message),
-    );
-  };
+  const { replyTo } = message;
 
   const choose = () => {
     // Someone copying a few words isn't choosing the message.
-    if (canRemove && !window.getSelection()?.toString()) setChosen(!chosen);
+    if (!window.getSelection()?.toString()) onChoose(!chosen);
   };
 
   const time = (
@@ -64,22 +90,22 @@ export function MessageItem({
 
   return (
     <li
+      id={elementId(message.id)}
       className={cn(
-        "flex flex-col",
-        inChat ? "max-w-[85%]" : "w-full",
-        inChat && mine ? "items-end self-end" : "items-start",
+        "flex w-full flex-col",
+        inChat && mine ? "items-end" : "items-start",
         first ? "mt-3.5" : "mt-[7px]",
       )}
     >
-      {/* A keyboard and a screen reader reach Remove without this. */}
+      {/* A keyboard and a screen reader use the button below. */}
       <div
         onClick={choose}
         className={cn(
-          "rounded-[20px] px-3.5 py-[7px]",
-          canRemove && "cursor-pointer",
+          "cursor-pointer rounded-[20px] px-3.5 py-[7px]",
           inChat && mine
             ? "bg-primary text-primary-foreground"
             : "bg-muted text-foreground",
+          inChat && "max-w-[85%]",
           inChat && last && (mine ? "rounded-br-md" : "rounded-bl-md"),
           !inChat && "w-full py-2.5",
         )}
@@ -102,28 +128,36 @@ export function MessageItem({
             {time}
           </div>
         )}
+        {replyTo && (
+          <Quote message={room.chat.find(({ id }) => id === replyTo)} />
+        )}
         <p className="whitespace-pre-wrap leading-normal [overflow-wrap:anywhere]">
           {message.text}
           {inChat && time}
         </p>
       </div>
-      {canRemove && (
-        <button
-          type="button"
-          onClick={remove}
-          aria-label={`Remove: ${message.text.slice(0, 40)}`}
-          className={cn(
-            "mt-[7px] inline-flex min-h-[45px] items-center gap-2 rounded-full border border-control-border bg-background px-[17px] text-base font-medium text-destructive outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            !chosen && "sr-only focus-visible:not-sr-only",
-          )}
-        >
-          <Trash2 className="size-5" aria-hidden="true" />
-          Remove
-        </button>
+      <Reactions
+        message={message}
+        circle={room.circle}
+        className="-mt-1 px-2 text-base [&>li]:rounded-full [&>li]:border [&>li]:border-border [&>li]:bg-card [&>li]:px-2"
+      />
+      <button
+        type="button"
+        aria-expanded={chosen}
+        aria-label={`Options: ${message.text.slice(0, 40)}`}
+        onClick={() => onChoose(!chosen)}
+        className="sr-only mt-[7px] rounded-full border border-control-border bg-background text-base font-medium outline-none focus-visible:not-sr-only focus-visible:min-h-[45px] focus-visible:px-[17px] focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Options
+      </button>
+      {chosen && (
+        <MessageActions
+          message={message}
+          room={room}
+          onReply={onReply}
+          onDone={() => onChoose(false)}
+        />
       )}
-      <div role="alert" className="text-base text-destructive">
-        {problem}
-      </div>
     </li>
   );
 }

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { logger } from "@/lib/utils/logger";
-import type { FamilyMessage, MessageKind } from "./messages";
+import type { FamilyMessage, MessageKind, Seen } from "./messages";
 
 /**
  * A family is a private circle in Mukoko: the people. Its campfire is that
@@ -48,6 +48,8 @@ interface ChatMessage {
   senderPersonId: string;
   content: string;
   sentAt: string;
+  replyToMessageId?: string | null;
+  reactions?: { reactorPersonId: string; key: string }[];
 }
 
 interface Post {
@@ -166,7 +168,12 @@ export class Campfire {
     const pages: Promise<{ data: ChatMessage[] }>[] = [];
     for (let offset = 0; offset < count; offset += PAGE) {
       const limit = Math.min(PAGE, count - offset);
-      pages.push(this.call("GET", `${path}?limit=${limit}&offset=${offset}`));
+      pages.push(
+        this.call(
+          "GET",
+          `${path}?limit=${limit}&offset=${offset}&include=reactions`,
+        ),
+      );
     }
     // A message sent between two pages would show on both.
     const byId = new Map(
@@ -180,7 +187,40 @@ export class Campfire {
       text: message.content,
       dateCreated: inUtc(message.sentAt),
       authorId: message.senderPersonId,
+      ...(message.replyToMessageId && { replyTo: message.replyToMessageId }),
+      reactions: (message.reactions ?? []).map(({ reactorPersonId, key }) => ({
+        by: reactorPersonId,
+        key,
+      })),
     }));
+  }
+
+  /** How far each person has read in the chat. */
+  async seen(): Promise<Seen[]> {
+    const { data } = await this.call<{
+      data: { readerPersonId: string; lastReadMessageId: string }[];
+    }>("GET", `${await this.conversation()}/read`);
+    return data.map(({ readerPersonId, lastReadMessageId }) => ({
+      by: readerPersonId,
+      messageId: lastReadMessageId,
+    }));
+  }
+
+  async markSeen(messageId: string) {
+    const id = encodeURIComponent(messageId);
+    await this.call(
+      "POST",
+      `${await this.conversation()}/read?message_id=${id}`,
+    );
+  }
+
+  /** Their one reaction to a chat message, or none. */
+  async react(messageId: string, key: string | null) {
+    const id = encodeURIComponent(messageId);
+    const path = `${await this.conversation()}/messages/${id}/reaction`;
+    await (key === null
+      ? this.call("DELETE", path)
+      : this.call("PUT", path, { key }));
   }
 
   /** The newest notices, newest first. */
@@ -198,7 +238,7 @@ export class Campfire {
     }));
   }
 
-  async say(kind: MessageKind, text: string) {
+  async say(kind: MessageKind, text: string, replyTo?: string) {
     if (kind === "notice") {
       await this.call("POST", `${this.circle}/posts`, {
         article_body: text,
@@ -206,6 +246,7 @@ export class Campfire {
     } else {
       await this.call("POST", `${await this.conversation()}/messages`, {
         content: text,
+        ...(replyTo && { reply_to_message_id: replyTo }),
       });
     }
   }

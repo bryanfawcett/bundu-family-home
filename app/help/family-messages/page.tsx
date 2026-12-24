@@ -83,6 +83,40 @@ export default function FamilyMessagesGuide() {
         </ul>
       </Section>
 
+      <Section title="Answer, react or report">
+        <p>
+          Press a message to choose what to do with it. With a keyboard, move to
+          the message and press <strong>Options</strong>.
+        </p>
+        <ul className={LIST}>
+          <li>
+            <strong>Reply</strong> shows the message above your answer, so that
+            everyone knows what it is about.
+          </li>
+          <li>
+            Pick a <strong>picture</strong>, such as a heart, to react. You have
+            one for each message. Press it again to take it back.
+          </li>
+          <li>
+            <strong>Remove</strong> takes your own message away for everyone.
+          </li>
+          <li>
+            <strong>Report</strong> asks your family&apos;s parents to look at
+            it. You won&apos;t see the message any more, and whoever wrote it
+            isn&apos;t told. If it is about a parent, talk to another grown-up
+            you trust, or{" "}
+            <Link href="/support" className={LINK}>
+              write to us
+            </Link>
+            .
+          </li>
+        </ul>
+        <p>
+          Under your newest message you can see who has had it on their screen.
+          Others see the same about you, and when you are writing.
+        </p>
+      </Section>
+
       <Section title="Who is in">
         <p>
           Press your family&apos;s name at the top to see who has joined, which
@@ -115,6 +149,11 @@ export default function FamilyMessagesGuide() {
           <li>
             Press your family&apos;s name at the top to turn writing off for
             someone. They can still read.
+          </li>
+          <li>
+            When someone reports a message, a yellow bar above the chat takes
+            you to it. Remove it for everyone, or leave it. You aren&apos;t told
+            about reports on your own messages.
           </li>
           <li>
             A parent goes first. When you type your name, the family&apos;s

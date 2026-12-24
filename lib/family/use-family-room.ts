@@ -1,17 +1,26 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   keepPreviousData,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 import { forgetLocalCopy, readLocalCopy, saveLocalCopy } from "./local-copy";
-import { CHAT_PAGE, LIVE_PATH, type FamilyRoomView } from "./messages";
+import {
+  CHAT_PAGE,
+  LIVE_PATH,
+  TYPING,
+  TYPING_EVERY_MS,
+  type FamilyRoomView,
+  type LiveNews,
+} from "./messages";
 
 const CANNOT_LOAD = "Can't load your family's messages. Trying again soon.";
 const ROOM = ["family-room"];
 /** Catches anything a live connection missed without noticing. */
 const BACKSTOP_MS = 60_000;
 const MAX_RECONNECT_MS = 60_000;
+/** Someone who stops writing says nothing, so this waits a little longer. */
+const TYPING_SHOWN_MS = TYPING_EVERY_MS + 2000;
 
 async function loadRoom(chatLimit: number): Promise<FamilyRoomView> {
   const response = await fetch(`/api/family/messages?chat=${chatLimit}`, {
@@ -35,9 +44,24 @@ async function loadRoom(chatLimit: number): Promise<FamilyRoomView> {
   return data;
 }
 
-/** The family's messages, kept up to date for as long as it is on screen. */
-export function useFamilyRoom(chatLimit = CHAT_PAGE) {
+/**
+ * The family's messages, kept up to date for as long as it is on screen. A
+ * screen to write on also hears who is writing and who has seen what.
+ */
+export function useFamilyRoom(chatLimit = CHAT_PAGE, { canChat = false } = {}) {
   const queryClient = useQueryClient();
+  const live = useRef<WebSocket>(undefined);
+  const lastTyped = useRef(0);
+  const [typing, setTyping] = useState<string[]>([]);
+
+  /** Tells the others that this person is writing, now and then. */
+  const sayTyping = useCallback(() => {
+    const now = Date.now();
+    if (now - lastTyped.current < TYPING_EVERY_MS) return;
+    if (live.current?.readyState !== WebSocket.OPEN) return;
+    lastTyped.current = now;
+    live.current.send(TYPING);
+  }, []);
 
   useEffect(() => {
     void readLocalCopy().then((copy) => {
@@ -56,18 +80,55 @@ export function useFamilyRoom(chatLimit = CHAT_PAGE) {
     let timer: ReturnType<typeof setTimeout>;
     let delay = 1000;
     let stopped = false;
+    const typists = new Map<string, ReturnType<typeof setTimeout>>();
     const refresh = () => queryClient.invalidateQueries({ queryKey: ROOM });
+
+    const stopTyping = (id: string) => {
+      clearTimeout(typists.get(id));
+      typists.delete(id);
+      setTyping([...typists.keys()]);
+    };
+
+    function hear(news: LiveNews) {
+      if ("typing" in news) {
+        const { typing: id } = news;
+        clearTimeout(typists.get(id));
+        typists.set(
+          id,
+          setTimeout(() => stopTyping(id), TYPING_SHOWN_MS),
+        );
+        setTyping([...typists.keys()]);
+      } else {
+        queryClient.setQueriesData<FamilyRoomView>(
+          { queryKey: ROOM },
+          (room) =>
+            room && {
+              ...room,
+              seen: [
+                ...(room.seen ?? []).filter(({ by }) => by !== news.seen.by),
+                news.seen,
+              ],
+            },
+        );
+      }
+    }
 
     function connect() {
       if (stopped || (socket && socket.readyState <= WebSocket.OPEN)) return;
       socket = new WebSocket(
-        `${window.location.origin.replace(/^http/, "ws")}${LIVE_PATH}`,
+        `${window.location.origin.replace(/^http/, "ws")}${LIVE_PATH}${canChat ? `?with=${TYPING}` : ""}`,
       );
+      live.current = socket;
       socket.onopen = () => {
         delay = 1000;
         void refresh();
       };
-      socket.onmessage = () => void refresh();
+      socket.onmessage = ({ data }: MessageEvent<string>) => {
+        if (data !== "changed") return hear(JSON.parse(data));
+        // Most often it is what they were writing.
+        for (const id of typists.keys()) stopTyping(id);
+        void refresh();
+      };
       socket.onclose = () => {
         if (stopped) return;
         clearTimeout(timer);
@@ -90,18 +151,20 @@ export function useFamilyRoom(chatLimit = CHAT_PAGE) {
     return () => {
       stopped = true;
       clearTimeout(timer);
+      typists.forEach((waiting) => clearTimeout(waiting));
       document.removeEventListener("visibilitychange", onVisible);
       socket?.close();
     };
-  }, [queryClient]);
+  }, [queryClient, canChat]);
 
-  return useQuery({
+  const query = useQuery({
     queryKey: [...ROOM, chatLimit],
     queryFn: () => loadRoom(chatLimit),
     placeholderData: keepPreviousData,
     staleTime: 0,
     refetchInterval: BACKSTOP_MS,
   });
+  return { ...query, typing, sayTyping };
 }
 
 /** Changes something in the room. Rejects with words to show the person. */
