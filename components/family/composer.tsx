@@ -1,8 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { SendHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowUp } from "lucide-react";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { MAX_TEXT_LENGTH, type MessageKind } from "@/lib/family/messages";
 
@@ -11,7 +10,14 @@ const WORDS: Record<MessageKind, { label: string; send: string }> = {
   notice: { label: "Write a notice for everyone", send: "Put up" },
 };
 
-export function Composer({ kind }: { kind: MessageKind }) {
+/** The box to write in. It grows with what is written, up to five lines. */
+export function Composer({
+  kind,
+  onSent,
+}: {
+  kind: MessageKind;
+  onSent: () => void;
+}) {
   const act = useFamilyAction();
   const formRef = useRef<HTMLFormElement>(null);
   const [text, setText] = useState("");
@@ -27,6 +33,7 @@ export function Composer({ kind }: { kind: MessageKind }) {
     try {
       await act("POST", "messages", { kind, text });
       setText("");
+      onSent();
     } catch (error) {
       // What they wrote stays in the box, ready to send again.
       setProblem((error as Error).message);
@@ -44,15 +51,14 @@ export function Composer({ kind }: { kind: MessageKind }) {
   };
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={submit}
-      className="border-t border-border bg-card px-4 pb-3 pt-3 md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-    >
-      <div role="alert" className="mx-auto max-w-2xl text-base text-error-text">
+    <form ref={formRef} onSubmit={submit} className="px-3 pb-2.5 pt-[7px]">
+      <div
+        role="alert"
+        className="mx-auto max-w-3xl text-base text-destructive"
+      >
         {problem}
       </div>
-      <div className="mx-auto flex max-w-2xl items-end gap-3">
+      <div className="mx-auto flex max-w-3xl items-end rounded-[1.625rem] border border-control-border bg-card focus-within:ring-2 focus-within:ring-ring">
         <textarea
           aria-label={label}
           placeholder={label}
@@ -61,16 +67,17 @@ export function Composer({ kind }: { kind: MessageKind }) {
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={sendOnEnter}
-          className="field-sizing-content max-h-40 min-h-12 min-w-0 flex-1 resize-none rounded-3xl border border-stone-500 bg-background px-4 py-2.5 text-lg outline-none focus:ring-2 focus:ring-ring"
+          className="field-sizing-content max-h-36 min-h-[50px] min-w-0 flex-1 resize-none bg-transparent py-3 pl-[17px] pr-2.5 leading-normal outline-none placeholder:text-muted-foreground"
         />
-        <Button
+        <button
           type="submit"
+          aria-label={send}
+          title={send}
           disabled={!text.trim() || sending}
-          className="rounded-full px-5 text-lg"
+          className="m-0.5 flex size-[45px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:bg-muted disabled:text-muted-foreground"
         >
-          <SendHorizontal className="h-5 w-5" aria-hidden="true" />
-          {send}
-        </Button>
+          <ArrowUp className="size-6" aria-hidden="true" />
+        </button>
       </div>
     </form>
   );

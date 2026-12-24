@@ -55,6 +55,35 @@ export function WeatherIcon({
   });
 }
 
+/** Only what it is like now, for a screen with little room. */
+export function WeatherNow() {
+  const weatherLocation = useSignageStore((s) => s.weatherLocation);
+  const { data } = useSignageWeather(weatherLocation);
+  const night = useLight() === "night";
+  if (!weatherLocation || !data) return null;
+  return (
+    <section
+      aria-label={`${weatherLocation.name} weather now`}
+      className="flex max-w-40 flex-col items-end rounded-xl bg-display-panel px-3 py-[7px] text-white drop-shadow-lg"
+    >
+      <div className="flex items-center gap-2">
+        <WeatherIcon
+          code={data.current.code}
+          night={night}
+          className="h-8 w-8 shrink-0"
+          label={data.current.condition}
+        />
+        <span className="text-4xl font-light">
+          {Math.round(data.current.temp)}°
+        </span>
+      </div>
+      <p className="max-w-full truncate text-base font-medium text-white/80">
+        {weatherLocation.name}
+      </p>
+    </section>
+  );
+}
+
 function WeatherMessage({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="rounded-xl bg-display-panel p-6 backdrop-blur-md drop-shadow-lg">
@@ -69,7 +98,13 @@ function WeatherMessage({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-export function WeatherWidget({ short = false }: { short?: boolean }) {
+export function WeatherWidget({
+  short = false,
+  tvApp = false,
+}: {
+  short?: boolean;
+  tvApp?: boolean;
+}) {
   const weatherLocation = useSignageStore((s) => s.weatherLocation);
   const { data, isError } = useSignageWeather(weatherLocation);
   const night = useLight() === "night";
@@ -91,6 +126,9 @@ export function WeatherWidget({ short = false }: { short?: boolean }) {
       />
     );
   }
+
+  // An upright tablet has this above the campfire, which needs the height.
+  const upright = tvApp ? "" : "md:portrait:nth-[n+3]:hidden";
 
   return (
     <section
@@ -114,7 +152,10 @@ export function WeatherWidget({ short = false }: { short?: boolean }) {
           .slice(0, short ? FORECAST_DAYS_SHORT : FORECAST_DAYS)
           .map((day) => {
             return (
-              <li key={day.date} className="flex items-center gap-3 py-2">
+              <li
+                key={day.date}
+                className={`flex items-center gap-3 py-2 ${upright}`}
+              >
                 <span className="w-14 text-base font-medium">{day.day}</span>
                 <WeatherIcon
                   code={day.code}

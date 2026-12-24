@@ -4,6 +4,13 @@
 
 ### Added
 
+- The chat works like the ones people know: your own messages on the right, everyone
+  else's on the left, grouped by person and by day, with a button back to the newest.
+  Its header has the family's name, how many are in and the call button. A bar says who
+  is on a call and leads there. Tablets and computers show the board beside the chat.
+- The newest notice stays in sight above the chat and on the display's campfire,
+  however many messages come after it.
+- The campfire on the display leads to writing and to the call, except on a TV.
 - `/api/family/on-call` names who is on the family's call now, to someone who hasn't
   joined. The chat will use it to ask the others in.
 - Family calls inside the phone and tablet app, with the same call as the website. The
@@ -134,6 +141,10 @@
 
 ### Changed
 
+- The display fits each browser: on an upright phone or tablet the clock and weather
+  share the top with the campfire right below, and large computer screens show more
+  instead of everything bigger. TVs keep their layout.
+- Remove shows after pressing a message, so many more messages fit.
 - The TV apps open on a picture that fills the screen, instead of a small one in the
   middle. The top of Apple TV's home screen shows the same homestead as the icon.
 - A TV app whose icon isn't the one in `tv/assets` is no longer sent to testers.

@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { LogOut } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowDown, ArrowLeft, ChevronRight, Pin, Video } from "lucide-react";
 import { AppNav } from "@/components/layout/app-nav";
 import { HomeLink } from "@/components/layout/home-link";
 import { Button } from "@/components/ui/button";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
-import { signOut } from "@/lib/auth/sign-out";
+import { CALL_PATH } from "@/lib/calls/protocol";
+import { useOnCall } from "@/lib/calls/use-on-call";
+import { conversationRows } from "@/lib/family/conversation";
+import { useFamilyStatus } from "@/lib/family/status";
+import { useAboveKeyboard } from "@/lib/hooks/use-above-keyboard";
 import { useFamilyRoom } from "@/lib/family/use-family-room";
 import {
   CHAT_PAGE,
@@ -22,13 +26,7 @@ import { TvMessages } from "./tv-messages";
 import { People } from "./people";
 import { FamilyStatusCards, WaitingForParent } from "./family-status";
 
-type Tab = MessageKind | "people";
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: "chat", label: "Chat" },
-  { id: "notice", label: "Board" },
-  { id: "people", label: "People" },
-];
+const TITLE: Record<MessageKind, string> = { chat: "Chat", notice: "Board" };
 
 const EMPTY: Record<MessageKind, string> = {
   chat: "No messages yet. Say hello!",
@@ -36,61 +34,263 @@ const EMPTY: Record<MessageKind, string> = {
     "Nothing on the board yet. Put up something for the whole family to see.",
 };
 
+/** How far from the newest message counts as reading older ones. */
+const AWAY_PX = 200;
+
+const ROUND =
+  "flex size-[50px] shrink-0 items-center justify-center rounded-full bg-card shadow-sm ring-1 ring-border outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
 function Conversation({
   room,
   kind,
   onEarlier,
+  className,
 }: {
   room: FamilyRoomView;
   kind: MessageKind;
   onEarlier?: () => void;
+  className?: string;
 }) {
-  const messages = kind === "chat" ? room.chat : room.notices;
+  const listRef = useRef<HTMLDivElement>(null);
+  /** The newest message when they went to read older ones. */
+  const [leftAt, setLeftAt] = useState<string | null>(null);
+  const inChat = kind === "chat";
+  const messages = inChat ? room.chat : room.notices;
+  const newest = room.chat.at(-1)?.id ?? "";
+
+  const toNewest = () => {
+    listRef.current?.scrollTo({ top: 0 });
+    setLeftAt(null);
+  };
+
+  // The chat is upside down, so its end is at 0 and older is below that.
+  const onScroll = () => {
+    const away = inChat && (listRef.current?.scrollTop ?? 0) < -AWAY_PX;
+    setLeftAt((before) => (away ? (before ?? newest) : null));
+  };
+
   return (
-    <>
-      {/* Reversed, so that a chat opens at its end and stays there. */}
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 overflow-y-auto p-4",
-          kind === "chat" ? "flex-col-reverse" : "flex-col",
-        )}
-      >
-        <div className="mx-auto w-full max-w-2xl">
-          {onEarlier && (
-            <Button
-              variant="outline"
-              onClick={onEarlier}
-              className="mb-4 w-full text-base"
-            >
-              Show earlier messages
-            </Button>
+    <section
+      aria-label={TITLE[kind]}
+      className={cn("flex min-h-0 min-w-0 flex-col", className)}
+    >
+      {!inChat && (
+        <h2 className="px-[17px] pt-2.5 text-lg max-md:hidden">Board</h2>
+      )}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {/* What scrolls away fades out, so it never runs into the words above. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-4 bg-gradient-to-b from-background"
+        />
+        {/* Reversed, so that a chat opens at its end and stays there. */}
+        <div
+          ref={listRef}
+          onScroll={onScroll}
+          className={cn(
+            "flex min-h-0 flex-1 overflow-y-auto px-3 pb-[7px] md:px-[17px]",
+            inChat ? "flex-col-reverse" : "flex-col",
           )}
-          {messages.length === 0 && (
-            <p className="py-8 text-center text-lg">{EMPTY[kind]}</p>
-          )}
-          <ul aria-live="polite" className="flex flex-col items-start gap-3.5">
-            {messages.map((message) => (
-              <MessageItem key={message.id} message={message} me={room.me} />
-            ))}
-          </ul>
+        >
+          <div className="mx-auto w-full max-w-3xl">
+            {onEarlier && (
+              <Button
+                variant="outline"
+                onClick={onEarlier}
+                className="mt-3.5 w-full rounded-full text-base"
+              >
+                Show earlier messages
+              </Button>
+            )}
+            {messages.length === 0 && (
+              <p className="px-3 py-8 text-center">{EMPTY[kind]}</p>
+            )}
+            {messages.length > 0 && (
+              <ul aria-live="polite" className="flex flex-col items-start">
+                {inChat
+                  ? conversationRows(messages, room.me.id, new Date()).map(
+                      (row) =>
+                        row.type === "day" ? (
+                          <li
+                            key={row.id}
+                            className="mt-3.5 self-center rounded-full bg-card px-3 py-0.5 text-sm font-medium text-muted-foreground"
+                          >
+                            {row.label}
+                          </li>
+                        ) : (
+                          <MessageItem key={row.id} me={room.me} {...row} />
+                        ),
+                    )
+                  : messages.map((message) => (
+                      <MessageItem
+                        key={message.id}
+                        message={message}
+                        me={room.me}
+                      />
+                    ))}
+              </ul>
+            )}
+          </div>
         </div>
+        {leftAt !== null && (
+          <button
+            type="button"
+            onClick={toNewest}
+            className="absolute bottom-2.5 left-1/2 z-10 flex min-h-[45px] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-foreground px-[17px] text-base font-medium text-background shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <ArrowDown className="size-5" aria-hidden="true" />
+            {leftAt === newest ? "Latest" : "New message"}
+          </button>
+        )}
       </div>
       {room.me.canWrite ? (
-        <Composer key={kind} kind={kind} />
+        <Composer kind={kind} onSent={toNewest} />
       ) : (
-        <p className="border-t border-border bg-card p-4 text-center text-lg">
+        <p className="px-[17px] py-3 text-center">
           A parent has turned off writing for you. You can still read.
         </p>
       )}
-    </>
+    </section>
+  );
+}
+
+const names = new Intl.ListFormat("en", { type: "conjunction" });
+
+/** The family's name and who is in, the way to the call, and Chat or Board. */
+function Header({
+  room,
+  tab,
+  peopleOpen,
+  onTab,
+  onPeople,
+}: {
+  room: FamilyRoomView | undefined;
+  tab: MessageKind;
+  peopleOpen: boolean;
+  onTab: (tab: MessageKind) => void;
+  onPeople: (open: boolean) => void;
+}) {
+  const { data: status } = useFamilyStatus();
+  const onCall = useOnCall();
+  const joined = room?.me.joined;
+  const count = room?.circle.length ?? 0;
+  const title = (
+    <h1 className="truncate text-[1.0625rem] font-semibold leading-snug">
+      {status?.familyName ?? "Family"}
+    </h1>
+  );
+
+  return (
+    // A phone on its side has room for the keyboard and little else.
+    <header className="[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden px-3 pb-[7px] pt-[max(0.625rem,env(safe-area-inset-top))] md:px-[17px]">
+      <div className="flex flex-wrap items-center gap-[9px]">
+        {peopleOpen ? (
+          <button
+            type="button"
+            aria-label="Back to messages"
+            onClick={() => onPeople(false)}
+            className={ROUND}
+          >
+            <ArrowLeft className="size-6" aria-hidden="true" />
+          </button>
+        ) : (
+          <HomeLink className={cn(ROUND, "w-auto max-md:hidden")} />
+        )}
+        {joined && !peopleOpen ? (
+          <button
+            type="button"
+            onClick={() => onPeople(true)}
+            className="flex min-h-[50px] min-w-0 flex-1 items-center gap-[9px] rounded-full bg-card px-[17px] py-1 text-left shadow-sm outline-none ring-1 ring-border focus-visible:ring-2 focus-visible:ring-ring md:max-w-sm"
+          >
+            <span className="min-w-0 flex-1">
+              {title}
+              <span className="block truncate text-sm text-muted-foreground">
+                {count === 1 ? "1 person" : `${count} people`}
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="min-w-0 flex-1 px-1.5">
+            {peopleOpen ? (
+              <h1 className="text-xl font-semibold">People</h1>
+            ) : (
+              title
+            )}
+          </div>
+        )}
+        {joined && !peopleOpen && (
+          <div
+            role="group"
+            aria-label="Chat or board"
+            className="flex rounded-full bg-muted p-0.5 max-[359px]:order-last max-[359px]:w-full md:hidden"
+          >
+            {(["chat", "notice"] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                aria-pressed={tab === kind}
+                onClick={() => onTab(kind)}
+                className={cn(
+                  "min-h-[45px] flex-1 rounded-full px-3 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  tab === kind && "bg-primary text-primary-foreground",
+                )}
+              >
+                {TITLE[kind]}
+              </button>
+            ))}
+          </div>
+        )}
+        <a
+          href={CALL_PATH}
+          aria-label="Family call"
+          title="Family call"
+          className={cn(ROUND, "md:ml-auto")}
+        >
+          <Video className="size-6" aria-hidden="true" />
+        </a>
+      </div>
+      {onCall.length > 0 && (
+        <a
+          href={CALL_PATH}
+          className="mt-[9px] flex min-h-[45px] items-center gap-[9px] rounded-full bg-primary py-1 pl-[17px] pr-1 text-base text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <Video className="size-5 shrink-0" aria-hidden="true" />
+          <span role="status" className="min-w-0 flex-1 truncate">
+            {names.format(onCall)} {onCall.length === 1 ? "is" : "are"} on a
+            call
+          </span>
+          <span className="shrink-0 rounded-full bg-primary-foreground px-[17px] py-1.5 font-semibold text-primary">
+            Join
+          </span>
+        </a>
+      )}
+      {joined && !peopleOpen && tab === "chat" && room.notices[0] && (
+        // Beside the chat there is room for the whole board.
+        <button
+          type="button"
+          onClick={() => onTab("notice")}
+          className="mt-[9px] flex min-h-[45px] w-full items-center gap-[9px] rounded-full bg-card px-[17px] text-left text-base shadow-sm outline-none ring-1 ring-border focus-visible:ring-2 focus-visible:ring-ring md:hidden pointer-coarse:[:has(textarea:focus)>&]:hidden"
+        >
+          <Pin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="sr-only">Newest on the board:</span>
+          <span className="min-w-0 flex-1 truncate">
+            {room.notices[0].text}
+          </span>
+        </button>
+      )}
+    </header>
   );
 }
 
 export function FamilyMessages() {
   const tvApp = useTvApp();
-  const [tab, setTab] = useState<Tab>("chat");
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<MessageKind>("chat");
+  const [peopleOpen, setPeopleOpen] = useState(false);
   const [chatLimit, setChatLimit] = useState(CHAT_PAGE);
   const { data: room, isError, error } = useFamilyRoom(chatLimit);
+  useAboveKeyboard(pageRef);
 
   // Nothing of the family's to show, and a reason why.
   const stuck = isError && !room?.me.joined;
@@ -98,35 +298,17 @@ export function FamilyMessages() {
   if (tvApp) return <TvMessages room={room} isError={isError} />;
 
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground">
-      <header className="border-b border-border bg-card px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <HomeLink className="max-md:hidden" />
-          <h1 className="mr-auto text-xl">Family</h1>
-          <Button variant="ghost" onClick={signOut} className="text-base">
-            <LogOut className="h-5 w-5" aria-hidden="true" />
-            Sign out
-          </Button>
-        </div>
-        {room?.me.joined && (
-          <nav
-            aria-label="Family"
-            className="mx-auto mt-2 flex max-w-2xl gap-2.5"
-          >
-            {TABS.map(({ id, label }) => (
-              <Button
-                key={id}
-                variant={tab === id ? "default" : "outline"}
-                aria-current={tab === id ? "page" : undefined}
-                onClick={() => setTab(id)}
-                className="flex-1 rounded-full text-lg"
-              >
-                {label}
-              </Button>
-            ))}
-          </nav>
-        )}
-      </header>
+    <div
+      ref={pageRef}
+      className="mzizi-page flex h-dvh flex-col bg-background text-[1.0625rem] text-foreground"
+    >
+      <Header
+        room={room}
+        tab={tab}
+        peopleOpen={peopleOpen}
+        onTab={setTab}
+        onPeople={setPeopleOpen}
+      />
       <main id="main-content" className="flex min-h-0 flex-1 flex-col">
         {room && !stuck && isError && (
           <p role="status" className="bg-warning-bg p-3 text-center text-base">
@@ -154,19 +336,29 @@ export function FamilyMessages() {
               <FamilyStatusCards />
             </div>
           </div>
-        ) : tab === "people" ? (
+        ) : peopleOpen ? (
           <People room={room} />
         ) : (
-          <Conversation
-            key={tab}
-            room={room}
-            kind={tab}
-            onEarlier={
-              tab === "chat" && room.hasEarlierChat && chatLimit < MAX_CHAT
-                ? () => setChatLimit((limit) => limit + CHAT_PAGE)
-                : undefined
-            }
-          />
+          <div className="flex min-h-0 flex-1">
+            <Conversation
+              room={room}
+              kind="chat"
+              className={cn("flex-1", tab !== "chat" && "max-md:hidden")}
+              onEarlier={
+                room.hasEarlierChat && chatLimit < MAX_CHAT
+                  ? () => setChatLimit((limit) => limit + CHAT_PAGE)
+                  : undefined
+              }
+            />
+            <Conversation
+              room={room}
+              kind="notice"
+              className={cn(
+                "border-border max-md:flex-1 md:w-[38%] md:max-w-md md:border-l",
+                tab !== "notice" && "max-md:hidden",
+              )}
+            />
+          </div>
         )}
       </main>
       {/* While someone types, a phone's keyboard needs this space. */}
