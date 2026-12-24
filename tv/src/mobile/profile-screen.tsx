@@ -5,6 +5,7 @@ import {
   MessageCircle,
   Palette,
   ShieldCheck,
+  User,
 } from "../icons";
 import type { Open, ProfileTab } from "./navigation";
 import { Columns, OwnPage, Section, type PersonProps } from "./own-page";
@@ -19,11 +20,25 @@ const TABS: { id: ProfileTab; label: string }[] = [
   { id: "family", label: "My family" },
 ];
 
-function You({ place, onOpen }: { place: string; onOpen: Open }) {
+function You({
+  person,
+  place,
+  onOpen,
+}: {
+  person: PersonProps;
+  place: string;
+  onOpen: Open;
+}) {
   const openSite = useOpenSite();
   return (
     <Columns>
       <Section title="Your details">
+        <SettingsLinkRow
+          icon={User}
+          label="Your name"
+          value={person.status.data?.name}
+          onPress={() => openSite({ title: "Your name", path: "/profile" })}
+        />
         <SettingsLinkRow
           icon={CloudSun}
           label="Place for the weather"
@@ -100,7 +115,7 @@ export function ProfileScreen({
       onSwitch={() => onOpen("settings")}
     >
       {tab === "you" ? (
-        <You place={place} onOpen={onOpen} />
+        <You person={person} place={place} onOpen={onOpen} />
       ) : (
         <MyFamily person={person} onOpen={onOpen} />
       )}
