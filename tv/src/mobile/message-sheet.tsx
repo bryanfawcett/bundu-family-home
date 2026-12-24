@@ -9,14 +9,14 @@ import {
 } from "../../../lib/family/messages";
 import { reactionsByKey } from "../../../lib/family/reactions";
 import { Text } from "../apple/text";
-import { Flag, Reply, Share as ShareIcon, Trash } from "../icons";
+import { Ban, Flag, Reply, Share as ShareIcon, Trash } from "../icons";
 import { useColours } from "./look";
 import { Button, Problem, SettingsLinkRow, Sheet, Words } from "./parts";
 import { useChange, type Change } from "./use-family";
 import { namesText } from "./words";
 
 /** What this person may do with a message, and what it asks before doing it. */
-export type Step = "options" | "remove" | "report";
+type Step = "options" | "remove" | "report" | "block";
 
 export const canRemove = (message: FamilyMessage, { me }: FamilyRoomView) =>
   message.author.id === me.id || me.isGuardian;
@@ -24,27 +24,24 @@ export const canRemove = (message: FamilyMessage, { me }: FamilyRoomView) =>
 export function MessageSheet({
   message,
   room,
-  first,
   change,
   onReply,
   onClose,
 }: {
   message: FamilyMessage;
   room: FamilyRoomView;
-  /** Where it opens. */
-  first: Step;
   change: Change;
   /** Only in the chat, and only for someone who may write. */
   onReply?: () => void;
   onClose: () => void;
 }) {
   const colours = useColours();
-  const [step, setStep] = useState(first);
+  const [step, setStep] = useState<Step>("options");
   const { busy, problem, run } = useChange(change);
   const attempt = async (...args: Parameters<Change>) => {
     if (!busy && (await run(...args))) onClose();
   };
-  const back = () => (first === "options" ? setStep("options") : onClose());
+  const back = () => setStep("options");
 
   if (step === "remove") {
     return (
@@ -120,6 +117,35 @@ export function MessageSheet({
     );
   }
 
+  if (step === "block") {
+    const { id, name } = message.author;
+    return (
+      <Sheet title={`Block ${name}?`} onClose={onClose}>
+        <Words>
+          You won&apos;t see anything {name} writes. {name} isn&apos;t told, and
+          can still read what you write to the family.
+        </Words>
+        <Words>
+          The parents in your family can see that you blocked {name}, and can
+          undo it. So can you, under People.
+        </Words>
+        <Problem>{problem}</Problem>
+        <View style={styles.buttons}>
+          <Button
+            disabled={busy}
+            onPress={() => void attempt("POST", "blocks", { id })}
+            style={styles.button}
+          >
+            Block
+          </Button>
+          <Button kind="outline" onPress={back} style={styles.button}>
+            Go back
+          </Button>
+        </View>
+      </Sheet>
+    );
+  }
+
   const { me, circle } = room;
   const words = wordsOf(message);
   const mine = message.author.id === me.id;
@@ -182,6 +208,13 @@ export function MessageSheet({
             icon={Flag}
             label="Report"
             onPress={() => setStep("report")}
+          />
+        )}
+        {!mine && me.joined && (
+          <SettingsLinkRow
+            icon={Ban}
+            label="Block"
+            onPress={() => setStep("block")}
           />
         )}
         {canRemove(message, room) && (

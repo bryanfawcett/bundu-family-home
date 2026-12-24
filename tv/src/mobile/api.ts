@@ -1,7 +1,12 @@
 import { Platform } from "react-native";
 import { openBrowserAsync } from "expo-web-browser";
 import { ON_CALL_PATH, type OnCall } from "../../../lib/calls/protocol";
-import type { FamilyRoomView, Photo } from "../../../lib/family/messages";
+import type {
+  FamilyMessage,
+  FamilyRoomView,
+  Photo,
+} from "../../../lib/family/messages";
+import { coverRudeWords } from "../../../lib/family/word-filter";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
@@ -62,6 +67,12 @@ export async function endSession() {
   }
 }
 
+/** An older app can still send a rude word. */
+const cover = (message: FamilyMessage) => ({
+  ...message,
+  text: coverRudeWords(message.text),
+});
+
 /** Rejects with words to show the person. */
 export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
   if (SAMPLE) return sample.room();
@@ -72,7 +83,14 @@ export async function fetchRoom(chat: number): Promise<FamilyRoomView> {
     throw new Error(CANNOT_LOAD);
   });
   if (status === 401) throw new SignedOutError();
-  if (ok && answer) return answer.data;
+  if (ok && answer) {
+    const room: FamilyRoomView = answer.data;
+    return {
+      ...room,
+      chat: room.chat.map(cover),
+      notices: room.notices.map(cover),
+    };
+  }
   // These two come with words for the person; anything else is a fault.
   const explained = status === 403 || status === 503;
   throw new Error((explained && answer?.error) || CANNOT_LOAD);

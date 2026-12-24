@@ -13,6 +13,7 @@ import {
   TextInput,
   View,
   type StyleProp,
+  type TextInputInstance,
   type TextInputProps,
   type TextProps,
   type ViewStyle,
@@ -83,10 +84,10 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const colours = useColours();
-  const [fill, color] = {
-    primary: [colours.primary, colours.onPrimary],
-    destructive: [colours.destructive, colours.background],
-    outline: [undefined, colours.text],
+  const { fill, color } = {
+    primary: { fill: colours.primary, color: colours.onPrimary },
+    destructive: { fill: colours.destructive, color: colours.background },
+    outline: { fill: undefined, color: colours.text },
   }[kind];
   return (
     <Pressable
@@ -155,7 +156,7 @@ export function IconButton({
 export function Input({
   style,
   ...props
-}: TextInputProps & { ref?: Ref<TextInput> }) {
+}: TextInputProps & { ref?: Ref<TextInputInstance> }) {
   const colours = useColours();
   const [focused, setFocused] = useState(false);
   return (

@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -6,11 +7,11 @@ import {
   type SetStateAction,
 } from "react";
 import {
-  Alert,
+  AppState,
   FlatList,
   Pressable,
-  Share,
   StyleSheet,
+  type TextInputInstance,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -20,18 +21,23 @@ import {
 } from "../../../lib/family/conversation";
 import {
   MAX_TEXT_LENGTH,
+  wordsOf,
   type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
 } from "../../../lib/family/messages";
+import { reactionsByKey, seenBy } from "../../../lib/family/reactions";
+import { hasRudeWord, RUDE_WORD } from "../../../lib/family/word-filter";
 import type { ClockFormat } from "../apple/clock";
-import { Text } from "../apple/text";
+import { fonts, Text } from "../apple/text";
 import { useNow } from "../apple/use-now";
 import { useColours } from "./look";
 import { BODY, Button, IconButton, Input, Problem, Words } from "./parts";
-import type { Change, Family } from "./use-family";
-import { clockTime, sentAt } from "./words";
-import { ArrowDown, Send, Trash } from "../icons";
+import { useChange, type Change, type Family } from "./use-family";
+import { clockTime, namesText, sentAt } from "./words";
+import { ArrowDown, Flag, Send, Trash, X } from "../icons";
+import { canRemove, MessageSheet } from "./message-sheet";
+import { MessagePhoto, PhotoViewer } from "./photo";
 
 /**
  * The family's chat and board. A chat looks as people know it from other apps:
@@ -50,80 +56,111 @@ const WRITE: Record<MessageKind, { label: string; send: string }> = {
 /** Scrolled up this far, the way back to the newest message shows. */
 const FAR = 400;
 
-/** Runs a change, and keeps what to say when it fails. */
-export function useChange(change: Change) {
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
-  const run = async (...args: Parameters<Change>) => {
-    setBusy(true);
-    setProblem("");
-    try {
-      await change(...args);
-      return true;
-    } catch (error) {
-      setProblem((error as Error).message);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { busy, problem, run };
+/** The message that this one answers. Pressing it goes there. */
+function Quote({
+  message,
+  color,
+  onPress,
+}: {
+  message?: FamilyMessage;
+  color: string;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      disabled={!onPress}
+      onPress={onPress}
+      style={[styles.quote, { borderColor: color }]}
+    >
+      {message && (
+        <Text numberOfLines={1} style={[styles.quoteName, { color }]}>
+          {message.author.name}
+        </Text>
+      )}
+      <Text numberOfLines={2} style={[styles.quoteWords, { color }]}>
+        {message?.text ?? "An earlier message"}
+      </Text>
+    </Pressable>
+  );
 }
 
-/** Removing asks first, because it goes for the whole family. */
-function useRemove(message: FamilyMessage, change: Change) {
-  const { problem, run } = useChange(change);
-  const remove = () =>
-    Alert.alert("Remove this for everyone?", undefined, [
-      { text: "Keep it", style: "cancel" },
-      {
-        text: "Remove",
-        style: "destructive",
-        onPress: () =>
-          void run("DELETE", `messages?kind=${message.kind}&id=${message.id}`),
-      },
-    ]);
-  /** What holding a message offers. Sharing has the phone's own Copy. */
-  const choose = () =>
-    Alert.alert("This message", undefined, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Copy or share",
-        onPress: () =>
-          void Share.share({ message: message.text }).catch(() => {}),
-      },
-      { text: "Remove", style: "destructive", onPress: remove },
-    ]);
-  return { problem, remove, choose };
+/** What people answered a message with, and how many of them. */
+function Reactions({ given }: { given: ReturnType<typeof reactionsByKey> }) {
+  const colours = useColours();
+  if (given.length === 0) return null;
+  return (
+    // The message itself says them out loud.
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.reactions}
+    >
+      {given.map(({ key, names }) => (
+        <Text
+          key={key}
+          style={[
+            styles.reaction,
+            {
+              color: colours.text,
+              backgroundColor: colours.card,
+              borderColor: colours.border,
+            },
+          ]}
+        >
+          {names.length > 1 ? `${key} ${names.length}` : key}
+        </Text>
+      ))}
+    </View>
+  );
 }
 
 /** One message. Links in it are only text, never clickable. */
 function Bubble({
   row: { message, mine, first, last },
   time,
-  canRemove,
-  change,
+  answers,
+  given,
+  onChoose,
+  onQuote,
+  onPhoto,
 }: {
   row: Extract<ConversationRow, { type: "message" }>;
   time: string;
-  canRemove: boolean;
-  change: Change;
+  /** The message that this one answers, when it is still among them. */
+  answers?: FamilyMessage;
+  given: ReturnType<typeof reactionsByKey>;
+  onChoose: () => void;
+  onQuote: () => void;
+  onPhoto: () => void;
 }) {
   const colours = useColours();
-  const { problem, remove, choose } = useRemove(message, change);
   const { name } = message.author;
+  const words = wordsOf(message);
   const background = mine ? colours.primary : colours.card;
+  const color = mine ? colours.onPrimary : colours.text;
+  const spoken = [
+    `${mine ? "You" : name}, ${time}:`,
+    answers && `Answers ${answers.author.name}.`,
+    message.photo && "Photo.",
+    words,
+    ...given.map(({ label, names }) => `${label} from ${namesText(names)}.`),
+  ];
   return (
     <View style={[styles.line, first && styles.newGroup, mine && styles.mine]}>
       <Pressable
         accessible
-        accessibilityLabel={`${mine ? "You" : name}, ${time}: ${message.text}`}
-        accessibilityHint={canRemove ? "Hold to copy or remove it" : undefined}
-        accessibilityActions={
-          canRemove ? [{ name: "remove", label: "Remove" }] : undefined
+        accessibilityLabel={spoken.filter(Boolean).join(" ")}
+        accessibilityHint="Hold for more"
+        accessibilityActions={[
+          { name: "options", label: "Options" },
+          ...(message.photo
+            ? [{ name: "photo", label: "Show the photo larger" }]
+            : []),
+        ]}
+        onAccessibilityAction={({ nativeEvent }) =>
+          nativeEvent.actionName === "photo" ? onPhoto() : onChoose()
         }
-        onAccessibilityAction={remove}
-        onLongPress={canRemove ? choose : undefined}
+        onLongPress={onChoose}
         style={({ pressed }) => [
           styles.bubble,
           mine
@@ -137,7 +174,7 @@ function Bubble({
                 !first && { borderTopLeftRadius: NEAR },
                 !last && { borderBottomLeftRadius: NEAR },
               ],
-          pressed && canRemove && styles.pressed,
+          pressed && styles.pressed,
         ]}
       >
         {first && !mine && (
@@ -145,18 +182,20 @@ function Bubble({
             {name}
           </Words>
         )}
-        {/* Holding a message picks words to copy, unless it can be removed. */}
-        <Words
-          selectable={!canRemove}
-          style={mine && { color: colours.onPrimary }}
-        >
-          {message.text}
-          {last && (
-            <Text style={[styles.time, { color: background }]}>
-              {` \u00a0${time.replace(/\s/g, "\u00a0")}`}
-            </Text>
-          )}
-        </Words>
+        {message.replyTo && (
+          <Quote message={answers} color={color} onPress={answers && onQuote} />
+        )}
+        <MessagePhoto message={message} onPress={onPhoto} onHold={onChoose} />
+        {(words !== "" || last) && (
+          <Words style={{ color }}>
+            {words}
+            {last && (
+              <Text style={[styles.time, { color: background }]}>
+                {` \u00a0${time.replace(/\s/g, "\u00a0")}`}
+              </Text>
+            )}
+          </Words>
+        )}
         {last && (
           <Text
             style={[
@@ -169,7 +208,7 @@ function Bubble({
           </Text>
         )}
       </Pressable>
-      <Problem>{problem}</Problem>
+      <Reactions given={given} />
     </View>
   );
 }
@@ -179,18 +218,19 @@ function Notice({
   mine,
   time,
   canRemove,
-  change,
+  onChoose,
 }: {
   message: FamilyMessage;
   mine: boolean;
   time: string;
   canRemove: boolean;
-  change: Change;
+  onChoose: () => void;
 }) {
   const colours = useColours();
-  const { problem, remove } = useRemove(message, change);
   return (
-    <View
+    <Pressable
+      accessible={false}
+      onLongPress={onChoose}
       style={[
         styles.noticeCard,
         { backgroundColor: colours.card, borderColor: colours.border },
@@ -205,17 +245,29 @@ function Notice({
             {`  ${time}`}
           </Text>
         </Words>
-        {canRemove && (
-          <IconButton
-            icon={Trash}
-            label={`Remove: ${message.text.slice(0, 40)}`}
-            onPress={remove}
-          />
-        )}
+        <IconButton
+          icon={canRemove ? Trash : Flag}
+          label={`${canRemove ? "Remove or share" : "Report or share"}: ${message.text.slice(0, 40)}`}
+          onPress={onChoose}
+        />
       </View>
-      <Words selectable>{message.text}</Words>
-      <Problem>{problem}</Problem>
-    </View>
+      <Words>{message.text}</Words>
+    </Pressable>
+  );
+}
+
+/** Under someone's own newest message: who has had it on their screen. */
+function SeenBy({ room }: { room: FamilyRoomView }) {
+  const colours = useColours();
+  if (room.chat.at(-1)?.author.id !== room.me.id) return null;
+  const seen = seenBy(room);
+  if (seen.length === 0) return null;
+  const others = room.circle.length - 1;
+  const who = seen.length === others ? "everyone" : namesText(seen);
+  return (
+    <Text style={[styles.note, styles.seen, { color: colours.muted }]}>
+      {others > 1 ? `Seen by ${who}` : "Seen"}
+    </Text>
   );
 }
 
@@ -238,37 +290,70 @@ function DayDivider({ children }: { children: string }) {
 export interface Draft {
   text: string;
   setText: Dispatch<SetStateAction<string>>;
+  /** The message they are answering. */
+  replyTo?: FamilyMessage;
+  setReplyTo: (message?: FamilyMessage) => void;
 }
 
 function Composer({
   kind,
   change,
-  draft: { text, setText },
+  draft: { text, setText, replyTo, setReplyTo },
+  onTyping,
   onSent,
 }: {
   kind: MessageKind;
   change: Change;
   draft: Draft;
+  onTyping?: () => void;
   onSent: () => void;
 }) {
   const colours = useColours();
   const { busy, problem, run } = useChange(change);
+  const [rude, setRude] = useState(false);
+  const box = useRef<TextInputInstance>(null);
   const { label, send } = WRITE[kind];
   const { fontScale } = useWindowDimensions();
 
+  useEffect(() => {
+    if (!replyTo) return;
+    // The keyboard doesn't open while the sheet is still closing.
+    const timer = setTimeout(() => box.current?.focus(), 400);
+    return () => clearTimeout(timer);
+  }, [replyTo]);
+
   const submit = async () => {
     if (!text.trim() || busy) return;
+    if (hasRudeWord(text)) return setRude(true);
     // What they wrote stays in the box when it fails, ready to send again.
-    if (await run("POST", "messages", { kind, text })) {
+    if (await run("POST", "messages", { kind, text, replyTo: replyTo?.id })) {
       // They may have started on the next one.
       setText((now) => (now === text ? "" : now));
+      setReplyTo(undefined);
       onSent();
     }
   };
 
   return (
     <View style={styles.composer}>
-      <Problem>{problem}</Problem>
+      <Problem>{rude ? RUDE_WORD : problem}</Problem>
+      {replyTo && (
+        <View
+          style={[
+            styles.answer,
+            { backgroundColor: colours.card, borderColor: colours.primary },
+          ]}
+        >
+          <Words numberOfLines={1} style={styles.fill}>
+            <Words bold>Answer {replyTo.author.name}:</Words> {replyTo.text}
+          </Words>
+          <IconButton
+            icon={X}
+            label="Don't answer it"
+            onPress={() => setReplyTo(undefined)}
+          />
+        </View>
+      )}
       <View
         style={[
           styles.pill,
@@ -276,12 +361,17 @@ function Composer({
         ]}
       >
         <Input
+          ref={box}
           multiline
           accessibilityLabel={label}
           placeholder={label}
           maxLength={MAX_TEXT_LENGTH}
           value={text}
-          onChangeText={setText}
+          onChangeText={(next) => {
+            setText(next);
+            setRude(false);
+            onTyping?.();
+          }}
           // iOS keeps the height of the message that was just sent.
           style={[styles.box, text === "" && { height: 20 + 26 * fontScale }]}
         />
@@ -303,6 +393,7 @@ export function Conversation({
   clockFormat,
   family,
   draft,
+  shown,
   under = 0,
 }: {
   room: FamilyRoomView;
@@ -310,6 +401,8 @@ export function Conversation({
   clockFormat: ClockFormat;
   family: Family;
   draft: Draft;
+  /** Whether it is on the screen. It stays in place when it isn't. */
+  shown: boolean;
   /** How much of the top is under the floating header. */
   under?: number;
 }) {
@@ -317,16 +410,47 @@ export function Conversation({
   const today = now.toDateString();
   const list = useRef<FlatList>(null);
   const [far, setFar] = useState(false);
-  const { showEarlier, change } = family;
-  const { me, chat, notices } = room;
+  const [sheet, setSheet] = useState<FamilyMessage>();
+  const [photo, setPhoto] = useState<FamilyMessage>();
+  const { showEarlier, change, typing, sayTyping, markSeen } = family;
+  const { me, chat, notices, circle, blocked } = room;
+  const colours = useColours();
   // The newest first, because the chat's list is upside down.
   const rows = useMemo(
     () => conversationRows(chat, me.id, new Date(today)).reverse(),
     [chat, me.id, today],
   );
-  const canRemove = (message: FamilyMessage) =>
-    message.author.id === me.id || me.isGuardian;
   const toNewest = () => list.current?.scrollToOffset({ offset: 0 });
+  const toMessage = (id?: string) =>
+    list.current?.scrollToIndex({
+      index: rows.findIndex((row) => row.id === id),
+      viewPosition: 0.5,
+    });
+  const writers = circle
+    .filter(
+      ({ id }) => id !== me.id && typing.includes(id) && !blocked?.includes(id),
+    )
+    .map(({ name }) => name);
+
+  const newest = chat.at(-1);
+  const read = room.seen?.find(({ by }) => by === me.id)?.messageId;
+  const unread =
+    newest && newest.author.id !== me.id && newest.id !== read
+      ? newest.id
+      : undefined;
+  const reading = kind === "chat" && shown && !far;
+  // Once the newest message is really in front of them.
+  useEffect(() => {
+    if (!unread || !reading) return;
+    const tell = () => {
+      if (AppState.currentState !== "active") return;
+      waking.remove();
+      markSeen(unread);
+    };
+    const waking = AppState.addEventListener("change", tell);
+    tell();
+    return () => waking.remove();
+  }, [unread, reading, markSeen]);
 
   const shared = {
     keyboardShouldPersistTaps: "handled",
@@ -356,11 +480,22 @@ export function Conversation({
                 <Bubble
                   row={item}
                   time={clockTime(item.message.dateCreated, clockFormat)}
-                  canRemove={canRemove(item.message)}
-                  change={change}
+                  answers={chat.find(({ id }) => id === item.message.replyTo)}
+                  given={reactionsByKey(item.message, circle)}
+                  onChoose={() => setSheet(item.message)}
+                  onQuote={() => toMessage(item.message.replyTo)}
+                  onPhoto={() => setPhoto(item.message)}
                 />
               )
             }
+            // Far from here, it first has to go near it.
+            onScrollToIndexFailed={({ index, averageItemLength }) => {
+              list.current?.scrollToOffset({
+                offset: index * averageItemLength,
+              });
+              setTimeout(() => toMessage(rows[index]?.id), 300);
+            }}
+            ListHeaderComponent={<SeenBy room={room} />}
             ListFooterComponent={
               showEarlier && (
                 <Button kind="outline" onPress={showEarlier}>
@@ -403,8 +538,8 @@ export function Conversation({
               message={item}
               mine={item.author.id === me.id}
               time={sentAt(item.dateCreated, clockFormat, now)}
-              canRemove={canRemove(item)}
-              change={change}
+              canRemove={canRemove(item, room)}
+              onChoose={() => setSheet(item)}
             />
           )}
           contentContainerStyle={[
@@ -414,17 +549,45 @@ export function Conversation({
           ]}
         />
       )}
+      {kind === "chat" && writers.length > 0 && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[styles.note, styles.writing, { color: colours.muted }]}
+        >
+          {`${namesText(writers)} ${writers.length === 1 ? "is" : "are"} writing\u2026`}
+        </Text>
+      )}
       {me.canWrite ? (
         <Composer
           kind={kind}
           change={change}
           draft={draft}
+          onTyping={kind === "chat" ? sayTyping : undefined}
           onSent={kind === "chat" ? toNewest : () => {}}
         />
       ) : (
         <Words style={styles.empty}>
           A parent has turned off writing for you. You can still read.
         </Words>
+      )}
+      {sheet && (
+        <MessageSheet
+          message={sheet}
+          room={room}
+          change={change}
+          onReply={
+            kind === "chat" && me.canWrite
+              ? () => {
+                  setSheet(undefined);
+                  draft.setReplyTo(sheet);
+                }
+              : undefined
+          }
+          onClose={() => setSheet(undefined)}
+        />
+      )}
+      {photo && (
+        <PhotoViewer message={photo} onClose={() => setPhoto(undefined)} />
       )}
     </View>
   );
@@ -450,6 +613,41 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: ROUND,
     borderWidth: 1,
+  },
+  quote: {
+    marginVertical: 5,
+    paddingLeft: 9,
+    paddingVertical: 2,
+    borderLeftWidth: 4,
+    borderRadius: 3,
+  },
+  quoteName: { fontSize: 15, lineHeight: 22, fontFamily: fonts.semibold },
+  quoteWords: { fontSize: 15, lineHeight: 22 },
+  reactions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 5,
+    marginTop: -5,
+    paddingHorizontal: 9,
+  },
+  reaction: {
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: "hidden",
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  note: { fontSize: 14, lineHeight: 21 },
+  seen: { marginTop: 5, paddingHorizontal: 7, textAlign: "right" },
+  writing: { paddingHorizontal: INSET + 7, paddingBottom: 3 },
+  answer: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: INSET,
+    borderLeftWidth: 4,
+    borderRadius: 14,
   },
   time: { fontSize: 14, lineHeight: 24 },
   // The time sits after the last word, or below it when there is no room: a

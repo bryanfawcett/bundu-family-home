@@ -69,6 +69,7 @@ export const Video = icon("video");
 export const X = icon("close");
 
 // TODO(mzizi): Mzizi has not drawn these yet. Swap each one when it has.
+export { default as Ban } from "lucide-react-native/icons/ban";
 export { default as CloudDrizzle } from "lucide-react-native/icons/cloud-drizzle";
 export { default as CloudFog } from "lucide-react-native/icons/cloud-fog";
 export { default as CloudLightning } from "lucide-react-native/icons/cloud-lightning";

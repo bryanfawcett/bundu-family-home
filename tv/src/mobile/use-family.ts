@@ -202,3 +202,23 @@ export function useFamily(onSignedOut: () => void): Family {
       room?.hasEarlierChat && limit < MAX_CHAT ? showEarlier : undefined,
   };
 }
+
+/** Runs a change, and keeps what to say when it fails. */
+export function useChange(change: Change) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const run = async (...args: Parameters<Change>) => {
+    setBusy(true);
+    setProblem("");
+    try {
+      await change(...args);
+      return true;
+    } catch (error) {
+      setProblem((error as Error).message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, problem, run };
+}

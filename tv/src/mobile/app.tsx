@@ -254,6 +254,7 @@ function SignedIn({
                 family={family}
                 status={status}
                 onCall={calling}
+                shown={page === "family"}
                 people={people}
                 // A phone on its side has the width for both, but not the height.
                 columns={width >= COLUMNS_WIDTH}

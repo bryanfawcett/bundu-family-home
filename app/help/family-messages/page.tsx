@@ -71,8 +71,9 @@ export default function FamilyMessagesGuide() {
 
       <Section title="Answer, react or report">
         <p>
-          Press a message to choose what to do with it. With a keyboard, move to
-          the message and press <strong>Options</strong>.
+          Press a message to choose what to do with it. In the phone and tablet
+          app, hold your finger on it. With a keyboard, move to the message and
+          press <strong>Options</strong>.
         </p>
         <ul className={LIST}>
           <li>
@@ -96,6 +97,12 @@ export default function FamilyMessagesGuide() {
             </Link>
             .
           </li>
+          <li>
+            <strong>Block</strong> hides everything that person writes from you.
+            They aren&apos;t told, but the parents in your family can see it and
+            undo it. To see them again yourself, press your family&apos;s name
+            and then <strong>Unblock</strong>.
+          </li>
         </ul>
         <p>
           Under your newest message you can see who has had it on their screen.
@@ -115,7 +122,8 @@ export default function FamilyMessagesGuide() {
             taken, and with which phone, stay behind.
           </li>
           <li>
-            Press a photo, then <strong>Larger</strong>, to see it better.
+            Press a photo, then <strong>Larger</strong>, to see it better. In
+            the phone and tablet app, press the photo itself.
           </li>
           <li>
             Only people in your family can open it. If you remove it, the photo

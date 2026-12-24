@@ -23,7 +23,7 @@ function ReportedMessage({
   );
   const words = message
     ? wordsOf(message)
-    : `It isn't among the latest messages any more. It may be older, or ${author} removed it.`;
+    : `It isn't among the messages you can see. It may be older, you may have blocked ${author}, or ${author} removed it.`;
   return (
     <View style={styles.report}>
       <Words>

@@ -23,9 +23,11 @@ const HEIGHT = 300;
 export function MessagePhoto({
   message: { photo, author },
   onPress,
+  onHold,
 }: {
   message: FamilyMessage;
   onPress?: () => void;
+  onHold?: () => void;
 }) {
   const [failed, setFailed] = useState(false);
   if (!photo) return null;
@@ -37,6 +39,7 @@ export function MessagePhoto({
       accessibilityLabel={`Photo from ${author.name}`}
       disabled={!onPress}
       onPress={onPress}
+      onLongPress={onHold}
       style={[styles.photo, size]}
     >
       <Image
@@ -45,7 +48,9 @@ export function MessagePhoto({
         onLoad={() => setFailed(false)}
         style={StyleSheet.absoluteFill}
       />
-      {failed && <Words style={styles.failed}>The photo didn&apos;t load.</Words>}
+      {failed && (
+        <Words style={styles.failed}>The photo didn&apos;t load.</Words>
+      )}
     </Pressable>
   );
 }
