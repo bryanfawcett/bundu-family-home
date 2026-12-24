@@ -48,9 +48,7 @@ export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
       className={cn(
         !tvApp && "max-md:hidden",
         "fixed inset-x-0 bottom-0 flex justify-center border-t pb-[5vmin] pt-[2.5vmin]",
-        onDark
-          ? "border-stone-700 bg-stone-950"
-          : "border-stone-300 bg-stone-50",
+        onDark ? "border-stone-700 bg-stone-950" : "border-border bg-card",
       )}
     >
       <button
@@ -61,7 +59,7 @@ export function BackToDisplay({ inBrowser, onDark }: BackToDisplayProps) {
           "min-h-12 rounded-full px-[1.5em] text-[clamp(1.125rem,3vmin,2.5rem)] font-semibold outline-none focus:ring-4 focus:ring-offset-2",
           onDark
             ? "bg-stone-50 text-stone-950 focus:ring-purple-300 focus:ring-offset-stone-950"
-            : "bg-stone-950 text-stone-50 focus:ring-purple-600",
+            : "bg-primary text-primary-foreground focus:ring-ring",
         )}
       >
         {tvApp ? "Press OK to go back" : "Back to the family home"}

@@ -161,6 +161,8 @@
 
 ### Changed
 
+- The guides, support, privacy, themes and install pages share one layout, in the same
+  look as settings. Support and privacy have a way home at the top.
 - Settings and the profile page share one new layout: a list of sections beside the one
   that shows on tablets, computers and TVs, and a list that leads to each section on a
   phone. Links go straight to a section, Back works, and every switch says what it
