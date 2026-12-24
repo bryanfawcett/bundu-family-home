@@ -47,6 +47,9 @@ picture 2-chat
 press "Our family"
 sleep 2
 picture 3-family
+# Back leads to the chat, not out of the app.
+adb shell input keyevent KEYCODE_BACK
+sleep 1
 press "Home"
 sleep 4
 picture 1-home
