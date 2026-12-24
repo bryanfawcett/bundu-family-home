@@ -67,7 +67,7 @@ town right
 picture 2-home-day 12
 
 open_at 20
-town right right right
+town down
 theme down
 picture 3-new-year 12
 theme right right
