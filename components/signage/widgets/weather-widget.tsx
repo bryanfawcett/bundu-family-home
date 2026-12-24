@@ -17,6 +17,8 @@ import { useSignageStore } from "@/lib/stores/signage-store";
 import { useSignageWeather } from "@/lib/hooks/use-signage-data";
 
 const FORECAST_DAYS = 5;
+/** When news needs some of the column. */
+const FORECAST_DAYS_SHORT = 2;
 
 /** Icon for a WMO weather code. */
 function weatherIcon(code: number): LucideIcon {
@@ -58,7 +60,7 @@ function WeatherMessage({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-export function WeatherWidget() {
+export function WeatherWidget({ short = false }: { short?: boolean }) {
   const weatherLocation = useSignageStore((s) => s.weatherLocation);
   const { data, isError } = useSignageWeather(weatherLocation);
 
@@ -94,24 +96,26 @@ export function WeatherWidget() {
       </div>
       <p className="mt-2 text-base">{data.current.condition}</p>
       <ul className="mt-4 divide-y divide-white/10">
-        {data.daily.slice(0, FORECAST_DAYS).map((day) => {
-          return (
-            <li key={day.date} className="flex items-center gap-3 py-2">
-              <span className="w-14 text-base font-medium">{day.day}</span>
-              <WeatherIcon
-                code={day.code}
-                className="h-6 w-6 shrink-0"
-                label={day.condition}
-              />
-              <span className="ml-auto text-base font-semibold">
-                {Math.round(day.high)}°
-                <span className="ml-2 font-normal text-display-muted">
-                  {Math.round(day.low)}°
+        {data.daily
+          .slice(0, short ? FORECAST_DAYS_SHORT : FORECAST_DAYS)
+          .map((day) => {
+            return (
+              <li key={day.date} className="flex items-center gap-3 py-2">
+                <span className="w-14 text-base font-medium">{day.day}</span>
+                <WeatherIcon
+                  code={day.code}
+                  className="h-6 w-6 shrink-0"
+                  label={day.condition}
+                />
+                <span className="ml-auto text-base font-semibold">
+                  {Math.round(day.high)}°
+                  <span className="ml-2 font-normal text-display-muted">
+                    {Math.round(day.low)}°
+                  </span>
                 </span>
-              </span>
-            </li>
-          );
-        })}
+              </li>
+            );
+          })}
       </ul>
       <p className="mt-2 text-xs text-display-muted">weather.mukoko.com</p>
     </section>

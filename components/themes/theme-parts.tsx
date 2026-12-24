@@ -26,19 +26,18 @@ interface ThemeParts {
   /** Fills the space under the clock. */
   UnderClock?: ComponentType;
   /**
-   * A picture for every screen but an upright phone: in the middle when news
-   * is off, or else under the weather.
+   * A picture for every screen but an upright phone: in the middle, below the
+   * family's campfire.
    */
   Picture?: ComponentType;
-  /**
-   * Puts the family's campfire under the clock, where a strip along the bottom
-   * would hide the scene. `UnderClock` is then for upright phones only.
-   */
-  fireUnderClock?: boolean;
+  /** Puts `Picture` under the clock while the campfire has the middle. */
+  pictureUnderClock?: boolean;
+  /** Nothing to see behind the campfire, so it can have the full height. */
+  plain?: boolean;
 }
 
 const BUILT_IN: Record<BuiltInThemeId, ThemeParts> = {
-  mzizi: { Backdrop: PlainBackdrop },
+  mzizi: { Backdrop: PlainBackdrop, plain: true },
   "african-christmas": {
     Backdrop: SavannaScene,
     DateNote: ChristmasCountdown,
@@ -53,7 +52,7 @@ const BUILT_IN: Record<BuiltInThemeId, ThemeParts> = {
     Backdrop: FallsScene,
     UnderClock: NewYearCountdownOnPhone,
     Picture: NewYearCountdown,
-    fireUnderClock: true,
+    pictureUnderClock: true,
   },
 };
 

@@ -201,8 +201,9 @@ export default function ThemesGuide() {
           the back and the last is at the front. Everything is measured on a
           painting 1920 wide and 1080 high, starting from the top left corner.
           On a taller or wider screen the edges are cut off, so keep important
-          things near the middle. The clock sits at the top left and the weather
-          at the top right.
+          things near the middle. The clock sits at the top left, the family
+          campfire over the top of the middle, and the weather at the right. The
+          lower third of the middle stays clear.
         </p>
         <Words
           words={[
