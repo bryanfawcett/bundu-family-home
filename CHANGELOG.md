@@ -164,6 +164,8 @@
 
 ### Changed
 
+- The people around the fire in the northern Christmas and New Year's themes, and the
+  snowman, keep still. They used to hop and sway, which looked creepy.
 - The guides, support, privacy, themes and install pages share one layout, in the same
   look as settings. Support and privacy have a way home at the top.
 - Settings and the profile page share one new layout: a list of sections beside the one
@@ -219,6 +221,9 @@
 
 ### Removed
 
+- The share price history that nothing used: its two databases, `/api/prices`,
+  `/api/cron/prices` and `CRON_SECRET`, with the guides for the old portfolio app. The
+  stocks page is unchanged. Also three unused building blocks for screens.
 - The Mukoko marketing page, and the portfolio, account settings, device setup and
   device pairing pages, which only said that they were being rebuilt. `/` opens the
   display.

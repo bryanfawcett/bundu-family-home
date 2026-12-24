@@ -34,11 +34,6 @@ show a "being rebuilt" page.
 
 None are required to build or run. See `.env.example` for the names.
 
-`CRON_SECRET` is required for the price cron: `/api/cron/prices` and
-`/api/prices/fetch` return 401 when it is unset, and expect
-`Authorization: Bearer <CRON_SECRET>`. The cron also skips (with a log line)
-when Supabase is not configured.
-
 ## Troubleshooting
 
 ### Styling not loading
