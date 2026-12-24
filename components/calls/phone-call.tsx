@@ -99,6 +99,16 @@ function Toggle({
   );
 }
 
+/** Whether this part of the page still shows, for answers that come late. */
+function useStillHere() {
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => void (here.current = false);
+  }, []);
+  return here;
+}
+
 interface Caller {
   name: string;
   media: MediaStream;
@@ -123,6 +133,7 @@ function Lobby({
   const [asking, setAsking] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const handedOver = useRef(false);
+  const here = useStillHere();
 
   useEffect(() => {
     if (!media) return;
@@ -146,6 +157,8 @@ function Lobby({
         audio: MICROPHONE,
         ...(video && { video: CAMERA }),
       });
+      // Nobody's microphone stays on after they went to another page.
+      if (!here.current) return stop(opened);
       if (video) setMedia(opened);
       else join(opened);
     } catch (error) {
@@ -288,11 +301,7 @@ function OnCall({
     client?.setDevices(on, cameraOn);
   };
 
-  const here = useRef(true);
-  useEffect(() => {
-    here.current = true;
-    return () => void (here.current = false);
-  }, []);
+  const here = useStillHere();
   const switchCamera = async (on: boolean) => {
     setChangingCamera(true);
     setProblem("");
@@ -301,7 +310,7 @@ function OnCall({
         on && (await navigator.mediaDevices.getUserMedia({ video: CAMERA }));
       // Nobody's camera stays on after they left the call.
       if (!here.current) return opened ? stop(opened) : undefined;
-      await client?.setCamera(opened ? opened.getVideoTracks()[0] : null);
+      client?.setCamera(opened ? opened.getVideoTracks()[0] : null);
       setCameraOn(on);
     } catch (error) {
       setProblem(mediaProblem(error, "camera"));
@@ -367,14 +376,14 @@ export function PhoneCall() {
   const [caller, setCaller] = useState<Caller | null>(null);
   const [notice, setNotice] = useState<string>();
 
-  const leave = useCallback(
-    (reason?: string) => {
-      setNotice(reason);
-      if (caller) stop(caller.media);
-      setCaller(null);
-    },
-    [caller],
-  );
+  const leave = useCallback((reason?: string) => {
+    setNotice(reason);
+    setCaller(null);
+  }, []);
+  // Also when they go back to another page in the middle of a call.
+  useEffect(() => {
+    if (caller) return () => stop(caller.media);
+  }, [caller]);
 
   return caller ? (
     <OnCall caller={caller} onLeave={leave} />

@@ -68,7 +68,7 @@ export async function switchCamera(
     return true;
   }
   const before = media.getVideoTracks();
-  await client.setCamera(opened?.getVideoTracks()[0] ?? null);
+  client.setCamera(opened?.getVideoTracks()[0] ?? null);
   // The call holds the new camera now, so only its first holder goes.
   (opened as (MediaStream & Released) | null)?.release(false);
   for (const track of before) (track as MediaStreamTrack & Released).release();

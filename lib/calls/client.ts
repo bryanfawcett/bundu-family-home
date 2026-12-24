@@ -128,10 +128,16 @@ export class CallClient {
    * Sends this camera, or none, and turns the one before it off. A voice call
    * starts without one, so nobody is asked for a camera they don't use.
    */
-  async setCamera(track: MediaStreamTrack | null) {
+  setCamera(track: MediaStreamTrack | null) {
     if (this.joining.role !== "person") return;
     const { media } = this.joining;
-    await this.camera?.replaceTrack(track);
+    // Joining again sends the camera that is in the media by then. A closed
+    // connection never answers, so nothing waits for one.
+    this.camera?.replaceTrack(track).catch((error: unknown) => {
+      if (this.left) return;
+      this.device.onInterrupted(error);
+      this.retry("media");
+    });
     for (const before of media.getVideoTracks()) {
       media.removeTrack(before);
       before.stop();

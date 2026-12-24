@@ -159,6 +159,29 @@ describe("the family call on a phone or iPad", () => {
     expect(setCamera).toHaveBeenLastCalledWith(camera);
   });
 
+  it("turns the microphone off when its answer comes after they left", async () => {
+    localStorage.setItem("bundu-family-caller-name", "Rudo");
+    let allow!: (media: typeof voice) => void;
+    getUserMedia.mockReturnValueOnce(
+      new Promise((resolve) => (allow = resolve)),
+    );
+    const { unmount } = render(<PhoneCall />);
+    fireEvent.click(screen.getByRole("button", { name: "Voice call" }));
+    unmount();
+    await act(async () => allow(voice));
+    expect(microphone.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it("turns the microphone off when they leave the page during a call", async () => {
+    localStorage.setItem("bundu-family-caller-name", "Rudo");
+    getUserMedia.mockResolvedValueOnce(voice);
+    const { unmount } = render(<PhoneCall />);
+    fireEvent.click(screen.getByRole("button", { name: "Voice call" }));
+    await screen.findByRole("button", { name: "Leave" });
+    unmount();
+    expect(microphone.stop).toHaveBeenCalled();
+  });
+
   it("remembers the name for the next call", async () => {
     render(<PhoneCall />);
     expect(await join()).toBe("");
