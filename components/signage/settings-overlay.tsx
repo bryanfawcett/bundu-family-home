@@ -30,6 +30,7 @@ import { useSignageStore } from "@/lib/stores/signage-store";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
+import { signOut } from "@/lib/auth/sign-out";
 import { familyThemeId } from "@/lib/family-themes/theme";
 import { useFamilyThemes } from "@/lib/hooks/use-family-themes";
 import { THEMES, type ThemeId } from "@/lib/themes";
@@ -39,6 +40,7 @@ const WIDGET_LABELS: Record<string, string> = {
   weather: "Weather",
   clock: "Clock",
   news: "News Headlines",
+  messages: "Family Campfire",
 };
 
 const SECTIONS = [
@@ -272,10 +274,6 @@ function WeatherSettings() {
 }
 
 function AccountSettings({ tvApp }: { tvApp: boolean }) {
-  const handleSignOut = async () => {
-    const response = await fetch("/api/auth/sign-out", { method: "POST" });
-    if (response.ok) window.location.replace("/sign-in");
-  };
   return (
     <SettingsCard
       title="Account"
@@ -294,7 +292,7 @@ function AccountSettings({ tvApp }: { tvApp: boolean }) {
           icon={LogOut}
           label="Sign out of this family"
           destructive
-          onSelect={() => void handleSignOut()}
+          onSelect={() => void signOut()}
         />
       </SettingsRows>
     </SettingsCard>

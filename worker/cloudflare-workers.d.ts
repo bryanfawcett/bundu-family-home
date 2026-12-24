@@ -15,6 +15,15 @@ interface ResponseInit {
 }
 
 declare module "cloudflare:workers" {
+  import type { FamilyRoom } from "@/worker/family-room";
+
+  export interface SqlStorage {
+    exec<Row>(
+      query: string,
+      ...values: (string | number)[]
+    ): { toArray(): Row[] };
+  }
+
   /** The room's end of a connection. What is attached outlives a sleep. */
   export interface RoomSocket extends WebSocket {
     serializeAttachment(value: unknown): void;
@@ -25,6 +34,7 @@ declare module "cloudflare:workers" {
     /** Holds back every other request until the callback is done. */
     blockConcurrencyWhile<T>(callback: () => Promise<T>): Promise<T>;
     storage: {
+      sql: SqlStorage;
       get<T>(key: string): Promise<T | undefined>;
       list<T>(options: { prefix: string }): Promise<Map<string, T>>;
       put(key: string, value: unknown): Promise<void>;
@@ -44,7 +54,15 @@ declare module "cloudflare:workers" {
     protected ctx: DurableObjectState;
   }
 
+  type Stub<T> = { fetch(request: Request): Promise<Response> } & {
+    [K in Exclude<keyof T, "fetch">]: T[K] extends (...args: infer A) => infer R
+      ? (...args: A) => Promise<Awaited<R>>
+      : never;
+  };
+
   export const env: {
+    FAMILY_ROOM: { getByName(name: string): Stub<FamilyRoom> };
+    SERVERS_API: { fetch(request: Request): Promise<Response> };
     CALL_ROOM: {
       getByName(name: string): {
         fetch(request: Request): Promise<Response>;

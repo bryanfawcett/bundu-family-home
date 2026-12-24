@@ -1,0 +1,101 @@
+"use client";
+
+import { QRCodeSVG } from "qrcode.react";
+import { BackToDisplay } from "@/components/layout/back-to-display";
+import {
+  MESSAGES_PATH,
+  type FamilyMessage,
+  type FamilyRoomView,
+} from "@/lib/family/messages";
+import { messageTime } from "./message-item";
+
+function List({
+  title,
+  empty,
+  messages,
+}: {
+  title: string;
+  empty: string;
+  messages: FamilyMessage[];
+}) {
+  return (
+    <section className="min-w-0 flex-1 space-y-[2vmin]">
+      <h2 className="text-[1.3em] leading-tight">{title}</h2>
+      {messages.length === 0 && <p>{empty}</p>}
+      <ul className="space-y-[2vmin]">
+        {messages.map((message) => (
+          <li
+            key={message.id}
+            className="rounded-2xl border border-border bg-card p-[2.5vmin]"
+          >
+            <div className="flex flex-wrap items-baseline gap-x-[1em]">
+              <span className="font-semibold text-primary">
+                {message.author.name}
+              </span>
+              <time dateTime={message.dateCreated}>{messageTime(message)}</time>
+            </div>
+            <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+              {message.text}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** For reading from the sofa, newest first. Everyone writes on a phone. */
+export function TvMessages({
+  room,
+  isError,
+}: {
+  room: FamilyRoomView | undefined;
+  isError: boolean;
+}) {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <BackToDisplay />
+      <main
+        id="main-content"
+        className="px-[5vw] pb-[22vmin] pt-[5vmin] text-[clamp(1.125rem,3vmin,2.5rem)] leading-normal"
+      >
+        <header className="mb-[4vmin] flex items-center justify-between gap-[4vmin]">
+          <div>
+            <h1 className="text-[2em] leading-tight">Family</h1>
+            <p>To write something, scan this with your phone or tablet.</p>
+            {isError && (
+              <p role="status">Can&apos;t get new messages right now.</p>
+            )}
+          </div>
+          <QRCodeSVG
+            value={`${window.location.origin}${MESSAGES_PATH}`}
+            title="Link for your phone"
+            marginSize={2}
+            className="h-[24vmin] w-[24vmin] shrink-0 rounded-xl bg-white"
+          />
+        </header>
+        {room && !room.me.joined && (
+          <p role="status">
+            {room.me.isWaiting
+              ? "Ask a parent to let you in on their phone. Then the messages show here."
+              : "Your phone will ask you to join your family first. Then the messages show here."}
+          </p>
+        )}
+        {room?.me.joined && (
+          <div className="flex flex-col gap-[4vmin] landscape:flex-row">
+            <List
+              title="Board"
+              empty="Nothing on the board yet."
+              messages={room.notices}
+            />
+            <List
+              title="Chat"
+              empty="No messages yet."
+              messages={[...room.chat].reverse()}
+            />
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
