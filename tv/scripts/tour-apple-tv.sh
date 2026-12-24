@@ -114,8 +114,6 @@ press back
 picture 10-news
 press back
 picture 11-apple-tv-home 4
-press right
-picture 11-top-shelf 4
 launch
 sleep 4
 show
