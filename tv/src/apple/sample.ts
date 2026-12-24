@@ -8,7 +8,10 @@ import type { Place } from "./preferences";
  * True only in the `sample` build, which shows made-up data. It is for trying
  * every screen on a simulator without a family's account.
  */
-export const SAMPLE = process.env.EXPO_PUBLIC_SAMPLE === "1";
+export const SAMPLE = !!process.env.EXPO_PUBLIC_SAMPLE;
+
+/** The `store` build's made-up family reads well in the app stores' pictures. */
+const STORE = process.env.EXPO_PUBLIC_SAMPLE === "store";
 
 /** Long enough to look at the sign-in screen, which then opens on its own. */
 const CHECKS_BEFORE_APPROVAL = 5;
@@ -52,7 +55,7 @@ function sunPlace(name: string, height: number, rising: boolean) {
 }
 
 /** Made-up towns in every light, and one where dusk ends in two minutes. */
-export const sampleTowns = [
+const testTowns = [
   sunPlace("Dawn town", -3, true),
   sunPlace("Day town", 40, true),
   sunPlace("Dusk town", 3, false),
@@ -63,7 +66,15 @@ export const sampleTowns = [
   ),
 ];
 
-export const sampleHeadlines: Headline[] = [
+/** The same lights, in the same order, under the names of real towns. */
+export const sampleTowns = STORE
+  ? ["Mutare", "Bulawayo", "Harare", "Gweru"].map((name, i) => ({
+      ...testTowns[i]!,
+      name,
+    }))
+  : testTowns;
+
+const testHeadlines: Headline[] = [
   {
     title: "Sample headline about the first summer rain",
     source: "Sample",
@@ -103,6 +114,15 @@ export const sampleHeadlines: Headline[] = [
   },
 ];
 
+export const sampleHeadlines: Headline[] = STORE
+  ? [
+      "First summer rain reaches the valley",
+      "New library opens its doors in January",
+      "School science fair draws a record crowd",
+      "Mangoes are early and very sweet this year",
+    ].map((title) => ({ title, source: "Sample News", region: "ZW" }))
+  : testHeadlines;
+
 const said = (
   hour: number,
   name: string,
@@ -117,7 +137,7 @@ const said = (
 });
 
 /** More than fits, with one message long enough to be cut. */
-export const sampleRoom: FamilyRoom = {
+const testRoom: FamilyRoom = {
   me: { joined: true, isWaiting: false },
   chat: [
     said(1, "Tariro", "This sample message is too old to fit on the TV"),
@@ -139,6 +159,25 @@ export const sampleRoom: FamilyRoom = {
   })),
 };
 
+const ago = (minutes: number, name: string, text: string) => ({
+  ...said(0, name, text),
+  id: `ago-${minutes}`,
+  dateCreated: new Date(Date.now() - minutes * 60_000).toISOString(),
+});
+
+export const sampleRoom: FamilyRoom = STORE
+  ? {
+      ...testRoom,
+      chat: [
+        ago(95, "Kuda", "Who is bringing the drum? 🥁"),
+        ago(80, "Tariro", "I am! And the mangoes"),
+        ago(42, "Nomsa", "We are past the bridge, two hours to go"),
+        ago(18, "Zoë", "Save me a place by the fire"),
+        ago(6, "Gogo", "The fire is lit. Drive slowly ❤️"),
+      ],
+    }
+  : testRoom;
+
 /** An uploaded theme, with pictures that the app already carries. */
 export const samplePictures = [
   require("../../../public/themes/african-christmas/sky.webp"),
@@ -148,7 +187,7 @@ export const samplePictures = [
   require("../../../public/themes/african-christmas/village.webp"),
 ];
 
-export const sampleThemes: SavedTheme[] = [
+const testThemes: SavedTheme[] = [
   {
     id: "sample",
     version: "sample",
@@ -186,6 +225,8 @@ export const sampleThemes: SavedTheme[] = [
     },
   },
 ];
+
+export const sampleThemes = STORE ? [] : testThemes;
 
 const day = (
   date: string,

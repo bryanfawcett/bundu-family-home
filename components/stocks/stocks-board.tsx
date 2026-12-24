@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUp } from "@/components/ui/icons";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import { BackToDisplay } from "@/components/layout/back-to-display";
 import {
   useExchangeRates,
@@ -19,7 +20,7 @@ interface QuoteProps {
 
 function Quote({ name, price, changePercent }: QuoteProps) {
   const up = (changePercent ?? 0) >= 0;
-  const Arrow = up ? ArrowUpRight : ArrowDownRight;
+  const Arrow = up ? ArrowUp : ArrowDown;
   return (
     <li className="flex items-center justify-between gap-4 rounded-xl bg-stone-800 px-6 py-4">
       <span className="font-semibold">{name}</span>
@@ -88,6 +89,7 @@ export function StocksBoard() {
 
   return (
     <div className="min-h-screen bg-stone-950 text-stone-50">
+      <AppHeader dark />
       <main
         id="main-content"
         className="mx-auto max-w-[56em] space-y-10 px-6 pb-[max(8rem,22vmin)] pt-12 text-[clamp(1.125rem,3vmin,2.5rem)] leading-relaxed"
@@ -118,7 +120,8 @@ export function StocksBoard() {
           />
         </div>
       </main>
-      <BackToDisplay onDark inBrowser />
+      <AppNav dark />
+      <BackToDisplay onDark />
     </div>
   );
 }

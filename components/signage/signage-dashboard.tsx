@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { MessageCircle, Settings, Video } from "lucide-react";
+import { MessageCircle, Settings, Video } from "@/components/ui/icons";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useLight } from "@/lib/hooks/use-light";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
@@ -13,13 +13,14 @@ import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp, tellTvAppReady } from "@/lib/signage/tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { MESSAGES_PATH } from "@/lib/family/messages";
-import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
+import { TV_CALL_PATH } from "@/lib/calls/protocol";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useFamilyColours } from "@/components/themes/family/family-theme";
 import { themeParts } from "@/components/themes/theme-parts";
-import { AppNav } from "@/components/layout/app-nav";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import { WidgetOverlay } from "./widget-overlay";
 import { ScreenSaver } from "./screen-saver";
+import { settingsSectionFrom } from "@/components/settings/sections";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
 import { detectSignageLocation } from "@/lib/signage/detect-location";
@@ -51,7 +52,12 @@ export function SignageDashboard() {
   const displayRef = useRef<HTMLDivElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   // The profile page links straight to settings.
-  const askedForSettings = useSearchParams()?.has("settings") ?? false;
+  const params = useSearchParams();
+  const askedForSettings = params?.has("settings") ?? false;
+  // Kept, because the address is cleared straight away.
+  const [firstSection] = useState(() =>
+    settingsSectionFrom(params?.get("settings")),
+  );
   const [showSettings, setShowSettings] = useState(askedForSettings);
   const [idle, setIdle] = useState(false);
   const [scale, setScale] = useState(1);
@@ -191,8 +197,6 @@ export function SignageDashboard() {
   // It replaces the display, so a TV never has to draw two moving scenes.
   if (saver.showing) return <ScreenSaver />;
 
-  const sideways = tvApp ? "" : "[@media(max-height:30rem)]:hidden";
-
   // Main signage display
   return (
     <div
@@ -218,7 +222,7 @@ export function SignageDashboard() {
         }}
       >
         <WidgetOverlay tvApp={tvApp} />
-        {/* A phone has all three in the bar below, settings under Profile. */}
+        {/* The header has the rest in a browser, and a phone has the bar below. */}
         <div
           data-remote-row
           className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 transition-opacity ${tvApp ? "" : "max-md:hidden [@media(max-height:30rem)]:bottom-3.5 [@media(max-height:30rem)]:left-3.5 [@media(max-height:30rem)]:translate-x-0"} ${idle || showSettings ? "opacity-0" : ""}`}
@@ -232,29 +236,44 @@ export function SignageDashboard() {
             <Settings className="h-5 w-5" aria-hidden="true" />
             {tvApp ? "Press OK for settings" : "Settings"}
           </button>
-          {/* A phone on its side has these two on the campfire. */}
-          <a href={MESSAGES_PATH} className={`${PILL} ${sideways}`}>
-            <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            Family messages
-          </a>
-          <a
-            href={tvApp ? TV_CALL_PATH : CALL_PATH}
-            className={`${PILL} ${sideways}`}
-          >
-            <Video className="h-5 w-5" aria-hidden="true" />
-            Family call
-          </a>
+          {tvApp && (
+            <>
+              <a href={MESSAGES_PATH} className={PILL}>
+                <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                Family messages
+              </a>
+              <a href={TV_CALL_PATH} className={PILL}>
+                <Video className="h-5 w-5" aria-hidden="true" />
+                Family call
+              </a>
+            </>
+          )}
         </div>
       </div>
 
+      {/* A phone on its side has no room for it. */}
+      {!showSettings && (
+        <AppHeader
+          clear
+          dark
+          className={`absolute inset-x-0 transition-opacity [@media(max-height:30rem)]:hidden ${idle ? "md:opacity-0 md:focus-within:opacity-100" : ""}`}
+        />
+      )}
       {/* Settings overlay */}
       {showSettings && (
         <SettingsOverlay
+          first={firstSection}
           scale={Math.max(1, scale)}
           onClose={() => setShowSettings(false)}
         />
       )}
-      <AppNav dark={!showSettings} />
+      {/* Settings are under Profile on a phone. */}
+      <AppNav
+        // The picture goes on behind the bar.
+        className={showSettings ? undefined : "bg-none"}
+        dark={!showSettings}
+        current={showSettings ? "profile" : undefined}
+      />
     </div>
   );
 }

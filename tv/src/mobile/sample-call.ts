@@ -7,7 +7,9 @@ import type {
 /**
  * A made-up call room for sample builds. It is on the phone itself, and sends
  * the person's own picture and sound back as a cousin's, through the same
- * connections as a real call.
+ * connections as a real call. On Android the cousin stays black once the camera
+ * has been off: sending a received picture on stalls there. A real call never
+ * does that, and what this phone sends does arrive again.
  */
 export function openSampleCall(): WebSocket {
   const listeners: Record<string, ((event: { data?: string }) => void)[]> = {};
@@ -23,10 +25,19 @@ export function openSampleCall(): WebSocket {
     micOn: true,
     live: true,
   });
-  const roster = (others: CallPerson[]) =>
+  // The cousin does what this phone does: joins after it, camera on or off.
+  let cameraOn = true;
+  let joined = false;
+  const showRoster = () =>
     answer({
       type: "roster",
-      roster: { people: [person("me", "Me", true), ...others], screens: 1 },
+      roster: {
+        people: [
+          person("me", "Me", cameraOn),
+          ...(joined ? [person("cousin", "Zoë", cameraOn)] : []),
+        ],
+        screens: 1,
+      },
     });
 
   let incoming: RTCPeerConnection | undefined;
@@ -36,8 +47,13 @@ export function openSampleCall(): WebSocket {
   async function handle(message: ClientMessage) {
     switch (message.type) {
       case "join":
+        cameraOn = message.role === "person" && message.cameraOn !== false;
         answer({ type: "joined", id: "me", iceServers: [] });
-        roster([]);
+        showRoster();
+        return;
+      case "state":
+        cameraOn = message.cameraOn;
+        showRoster();
         return;
       case "publish":
         incoming = new RTCPeerConnection();
@@ -53,7 +69,8 @@ export function openSampleCall(): WebSocket {
         });
         return;
       case "published":
-        roster([person("cousin", "Zoë", true)]);
+        joined = true;
+        showRoster();
         return;
       case "watch": {
         if (message.personIds.length === 0 || !incoming) {

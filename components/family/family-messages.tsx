@@ -1,9 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ChevronRight, Pin, Video } from "lucide-react";
-import { AppNav } from "@/components/layout/app-nav";
-import { HomeLink } from "@/components/layout/home-link";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ChevronRight,
+  Pin,
+  Video,
+} from "@/components/ui/icons";
+import { AppHeader, AppNav } from "@/components/layout/app-nav";
 import { Button } from "@/components/ui/button";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { CALL_PATH } from "@/lib/calls/protocol";
@@ -11,7 +16,7 @@ import { useOnCall } from "@/lib/calls/use-on-call";
 import { conversationRows } from "@/lib/family/conversation";
 import { useFamilyStatus } from "@/lib/family/status";
 import { useAboveKeyboard } from "@/lib/hooks/use-above-keyboard";
-import { useFamilyRoom } from "@/lib/family/use-family-room";
+import { sealText, useFamilyRoom } from "@/lib/family/use-family-room";
 import {
   CHAT_PAGE,
   MAX_CHAT,
@@ -20,6 +25,7 @@ import {
 } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
+import { ThisDevice } from "./devices";
 import { JoinForm } from "./join-form";
 import { MessageItem } from "./message-item";
 import { TvMessages } from "./tv-messages";
@@ -55,6 +61,7 @@ function Conversation({
   /** The newest message when they went to read older ones. */
   const [leftAt, setLeftAt] = useState<string | null>(null);
   const inChat = kind === "chat";
+  const isSealed = typeof room.sealedFor === "string";
   const messages = inChat ? room.chat : room.notices;
   const newest = room.chat.at(-1)?.id ?? "";
 
@@ -143,8 +150,16 @@ function Conversation({
           </button>
         )}
       </div>
-      {room.me.canWrite ? (
-        <Composer kind={kind} onSent={toNewest} />
+      {inChat && isSealed && !room.seal?.isIn ? (
+        <div className="px-3 pb-2.5 pt-[7px] md:px-[17px]">
+          <ThisDevice room={room} />
+        </div>
+      ) : room.me.canWrite ? (
+        <Composer
+          kind={kind}
+          seal={inChat && isSealed ? (text) => sealText(text, room) : undefined}
+          onSent={toNewest}
+        />
       ) : (
         <p className="px-[17px] py-3 text-center">
           A parent has turned off writing for you. You can still read.
@@ -155,6 +170,10 @@ function Conversation({
 }
 
 const names = new Intl.ListFormat("en", { type: "conjunction" });
+
+/** A phone on its side has room for the keyboard and little else. */
+const TYPING_SIDEWAYS =
+  "[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden";
 
 /** The family's name and who is in, the way to the call, and Chat or Board. */
 function Header({
@@ -181,10 +200,14 @@ function Header({
   );
 
   return (
-    // A phone on its side has room for the keyboard and little else.
-    <header className="[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden px-3 pb-[7px] pt-[max(0.625rem,env(safe-area-inset-top))] md:px-[17px]">
+    <header
+      className={cn(
+        TYPING_SIDEWAYS,
+        "px-3 pb-[7px] pt-[max(0.625rem,env(safe-area-inset-top))] md:px-[17px] md:pt-2.5",
+      )}
+    >
       <div className="flex flex-wrap items-center gap-[9px]">
-        {peopleOpen ? (
+        {peopleOpen && (
           <button
             type="button"
             aria-label="Back to messages"
@@ -193,8 +216,6 @@ function Header({
           >
             <ArrowLeft className="size-6" aria-hidden="true" />
           </button>
-        ) : (
-          <HomeLink className={cn(ROUND, "w-auto max-md:hidden")} />
         )}
         {joined && !peopleOpen ? (
           <button
@@ -245,7 +266,7 @@ function Header({
           href={CALL_PATH}
           aria-label="Family call"
           title="Family call"
-          className={cn(ROUND, "md:ml-auto")}
+          className={cn(ROUND, "md:hidden")}
         >
           <Video className="size-6" aria-hidden="true" />
         </a>
@@ -302,6 +323,8 @@ export function FamilyMessages() {
       ref={pageRef}
       className="mzizi-page flex h-dvh flex-col bg-background text-[1.0625rem] text-foreground"
     >
+      {/* A phone keeps the room for the chat, whose own header has the family. */}
+      <AppHeader className={cn(TYPING_SIDEWAYS, "max-md:hidden")} />
       <Header
         room={room}
         tab={tab}
@@ -361,8 +384,13 @@ export function FamilyMessages() {
           </div>
         )}
       </main>
-      {/* While someone types, a phone's keyboard needs this space. */}
-      <AppNav className="static pointer-coarse:[:has(:is(input,textarea):focus)>&]:hidden" />
+      {/* While someone types, a phone's keyboard needs this space. It stays away
+          for the whole form: back in the middle of a tap on the form's button,
+          it would take the tap. */}
+      <AppNav
+        inFlow
+        className="pointer-coarse:[:has(form:focus-within)>&]:hidden"
+      />
     </div>
   );
 }

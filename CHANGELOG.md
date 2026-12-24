@@ -4,6 +4,14 @@
 
 ### Added
 
+- End-to-end encryption for the family chat, switched off for every family while it is
+  tried with a made-up one (`seal/`, `lib/family/sealed/`). Messages are locked on the
+  device that writes them, and only devices a parent let in can open them, so the server
+  holds nothing readable. The keys also hold against a future quantum computer. Under
+  People, a parent compares a code before letting a phone, tablet or TV in, and can take
+  one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
+- A Christmas train in the northern Christmas theme. It steams along the far shore of
+  the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.
@@ -19,6 +27,9 @@
 
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
+- A family call starts as a voice call or a video call, in the app and on the website.
+  Anyone can turn their camera on or off during the call, and a voice call never asks
+  for the camera. The others and the TV see the first letter of the name meanwhile.
 - A page to install the Android app: a button on the device itself, and a QR code and
   link for any other one, with numbered steps for phones, tablets and Google TV. It
   shows once after signing in, and stays under Profile. Only signed-in family members
@@ -163,8 +174,25 @@
 
 ### Changed
 
-- The app is now called Bundu Family, instead of Bundu Family Home. Its address and
-  package names stay the same. bundu.family and www.bundu.family lead to
+- Every page has the same Bundu header, with the app's name, its sections, the family
+  call and the profile, and the seven mineral colours down its left edge. On a phone
+  the menu at the foot floats over the page. The chat keeps its own smaller header on
+  a phone, and a TV has neither.
+- An icon at the start of the header opens a sidebar with everything in the app, from
+  the chat to installing it on another device and signing out. Not on a TV.
+- The website's icons are Mzizi's own, from one list that the apps can share.
+- The people around the fire in the northern Christmas and New Year's themes, and the
+  snowman, keep still. They used to hop and sway, which looked creepy.
+- The guides, support, privacy, themes and install pages share one layout, in the same
+  look as settings. Support and privacy have a way home at the top.
+- Settings and the profile page share one new layout: a list of sections beside the one
+  that shows on tablets, computers and TVs, and a list that leads to each section on a
+  phone. Links go straight to a section, Back works, and every switch says what it
+  does. The remote works as before.
+- The app is now called Bundu Family, instead of Bundu Family Home. The apps show it
+  under their icon, on their first screen and in the TV apps' pictures. Its address and
+  package names stay the same, so they update in place. bundu.family and
+  www.bundu.family lead to
   home.bundu.family.
 - The install page has the TestFlight steps for iPhone, iPad and Apple TV ready. They
   show once there is a link.
@@ -212,6 +240,9 @@
 
 ### Removed
 
+- The share price history that nothing used: its two databases, `/api/prices`,
+  `/api/cron/prices` and `CRON_SECRET`, with the guides for the old portfolio app. The
+  stocks page is unchanged. Also three unused building blocks for screens.
 - The Mukoko marketing page, and the portfolio, account settings, device setup and
   device pairing pages, which only said that they were being rebuilt. `/` opens the
   display.
@@ -220,6 +251,8 @@
 
 ### Fixed
 
+- On a touch screen, the button under a form works on the first tap. The bottom bar came
+  back in the middle of the tap and took it, when joining the family among others.
 - Family calls connect from the iPhone and iPad app. The site accepts nothing older than
   TLS 1.3, and React Native's live connection on Apple devices stops at 1.2, so every
   call was turned away.

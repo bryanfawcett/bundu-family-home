@@ -1,20 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LIMITS, MOVEMENTS } from "@/lib/family-themes/theme";
+import { ReadingPage, Section } from "@/components/layout/reading-page";
+import { LINK, LIST, STEPS } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
   title: "Make a theme | Bundu Family",
   description: "Turn your own pictures into a moving scene for the family TV.",
 };
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-4">
-      <h2 className="text-2xl">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 function Code({ children }: { children: string }) {
   return (
@@ -41,10 +34,6 @@ function Words({ words }: { words: [word: string, meaning: ReactNode][] }) {
     </dl>
   );
 }
-
-const STEPS = "list-decimal space-y-3 pl-6";
-const LIST = "list-disc space-y-3 pl-6";
-const LINK = "font-semibold text-tanzanite underline";
 
 const SMALLEST = `{
   "name": "Rainy day",
@@ -107,26 +96,26 @@ const MOVEMENT_WORDS: Record<keyof typeof MOVEMENTS, string> = {
 
 export default function ThemesGuide() {
   return (
-    <main
-      id="main-content"
-      className="mx-auto min-h-screen max-w-2xl space-y-10 px-6 py-12 text-lg leading-relaxed"
+    <ReadingPage
+      title="Make a theme"
+      signedOut
+      intro={
+        <>
+          <p>
+            A theme is a painting that moves, behind the clock and the weather.
+            You make one from your own pictures: a birthday, a season, a place
+            you miss. You need a computer, a few pictures and no programming.
+          </p>
+          <p>
+            Start from one that works.{" "}
+            <a href="/help/sample-theme.zip" download className={LINK}>
+              Download the sample theme
+            </a>
+            , a dusk with elephants and fireflies, and change it bit by bit.
+          </p>
+        </>
+      }
     >
-      <header className="space-y-4">
-        <h1 className="text-4xl leading-tight">Make a theme</h1>
-        <p>
-          A theme is a painting that moves, behind the clock and the weather.
-          You make one from your own pictures: a birthday, a season, a place you
-          miss. You need a computer, a few pictures and no programming.
-        </p>
-        <p>
-          Start from one that works.{" "}
-          <a href="/help/sample-theme.zip" download className={LINK}>
-            Download the sample theme
-          </a>
-          , a dusk with elephants and fireflies, and change it bit by bit.
-        </p>
-      </header>
-
       <Section title="The short way">
         <ol className={STEPS}>
           <li>Unzip the sample theme. You get a folder.</li>
@@ -369,6 +358,6 @@ export default function ThemesGuide() {
           </li>
         </ul>
       </Section>
-    </main>
+    </ReadingPage>
   );
 }

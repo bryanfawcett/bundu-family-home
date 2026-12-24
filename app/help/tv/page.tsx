@@ -1,36 +1,24 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { ReadingPage, Section } from "@/components/layout/reading-page";
+import { LIST } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
   title: "On your TV | Bundu Family",
   description: "The remote, the screen saver, and what each TV can show.",
 };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-4">
-      <h2 className="text-2xl">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-const LIST = "list-disc space-y-3 pl-6";
-
 export default function TvGuide() {
   return (
-    <main
-      id="main-content"
-      className="mx-auto min-h-screen max-w-2xl space-y-10 px-6 py-12 text-lg leading-relaxed"
-    >
-      <header className="space-y-4">
-        <h1 className="text-4xl leading-tight">On your TV</h1>
+    <ReadingPage
+      title="On your TV"
+      signedOut
+      intro={
         <p>
           There is one app for Google TV and Android TV, and one for Apple TV.
           Both work with the remote alone.
         </p>
-      </header>
-
+      }
+    >
       <Section title="The screen saver">
         <p>
           When nobody touches the remote for four minutes, the family home turns
@@ -68,6 +56,6 @@ export default function TvGuide() {
           Google TV and in a browser for now.
         </p>
       </Section>
-    </main>
+    </ReadingPage>
   );
 }

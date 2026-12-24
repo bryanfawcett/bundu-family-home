@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { MAX_TEXT_LENGTH, type MessageKind } from "@/lib/family/messages";
 
@@ -13,9 +13,12 @@ const WORDS: Record<MessageKind, { label: string; send: string }> = {
 /** The box to write in. It grows with what is written, up to five lines. */
 export function Composer({
   kind,
+  seal,
   onSent,
 }: {
   kind: MessageKind;
+  /** In a sealed chat: makes the text one that only the family can read. */
+  seal?: (text: string) => Promise<string>;
   onSent: () => void;
 }) {
   const act = useFamilyAction();
@@ -31,7 +34,10 @@ export function Composer({
     setSending(true);
     setProblem("");
     try {
-      await act("POST", "messages", { kind, text });
+      await act("POST", "messages", {
+        kind,
+        text: seal ? await seal(text.trim()) : text,
+      });
       setText("");
       onSent();
     } catch (error) {

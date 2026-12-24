@@ -93,12 +93,16 @@ export class CallClient {
   private failures = 0;
   private left = false;
   private micOn = true;
-  private cameraOn = true;
+  private cameraOn: boolean;
+  /** Sends the camera, or nothing while it is off. */
+  private camera: RTCRtpSender | null = null;
 
   constructor(
     private readonly joining: Joining,
     private readonly device: CallDevice,
   ) {
+    this.cameraOn =
+      joining.role === "person" && joining.media.getVideoTracks().length > 0;
     void this.start();
   }
 
@@ -118,6 +122,28 @@ export class CallClient {
       }
     }
     this.send({ type: "state", micOn, cameraOn });
+  }
+
+  /**
+   * Sends this camera, or none, and turns the one before it off. A voice call
+   * starts without one, so nobody is asked for a camera they don't use.
+   */
+  setCamera(track: MediaStreamTrack | null) {
+    if (this.joining.role !== "person") return;
+    const { media } = this.joining;
+    // Joining again sends the camera that is in the media by then. A closed
+    // connection never answers, so nothing waits for one.
+    this.camera?.replaceTrack(track).catch((error: unknown) => {
+      if (this.left) return;
+      this.device.onInterrupted(error);
+      this.retry("media");
+    });
+    for (const before of media.getVideoTracks()) {
+      media.removeTrack(before);
+      before.stop();
+    }
+    if (track) media.addTrack(track);
+    this.setDevices(this.micOn, track !== null);
   }
 
   leave() {
@@ -155,7 +181,12 @@ export class CallClient {
       const { joining } = this;
       this.send(
         joining.role === "person"
-          ? { type: "join", role: "person", name: joining.name }
+          ? {
+              type: "join",
+              role: "person",
+              name: joining.name,
+              cameraOn: this.cameraOn,
+            }
           : { type: "join", role: "screen" },
       );
     });
@@ -192,6 +223,7 @@ export class CallClient {
     this.receiving?.close();
     this.sending = null;
     this.receiving = null;
+    this.camera = null;
     this.size = null;
     this.watchBusy = false;
     this.watchAgain = false;
@@ -293,6 +325,7 @@ export class CallClient {
       ],
     });
     preferVp8(video);
+    this.camera = video.sender;
     await pc.setLocalDescription();
     await routesFound(pc);
     if (pc !== this.sending) return;
@@ -315,10 +348,15 @@ export class CallClient {
 
   /** People whose picture, or sound on a phone, isn't here yet. */
   private missing() {
-    const tracks = this.joining.role === "screen" ? 1 : 2;
-    return this.wanted().filter(
-      (id) => (this.snapshot.streams.get(id)?.getTracks().length ?? 0) < tracks,
-    );
+    const { roster, streams } = this.snapshot;
+    const cameras = new Map(roster.people.map((one) => [one.id, one.cameraOn]));
+    return this.wanted().filter((id) => {
+      const stream = streams.get(id);
+      const noPicture = cameras.get(id) && !stream?.getVideoTracks().length;
+      const noSound =
+        this.joining.role === "person" && !stream?.getAudioTracks().length;
+      return noPicture || noSound;
+    });
   }
 
   /** Asks for whoever joined, and lets go of whoever left. */

@@ -8,6 +8,7 @@ import { logger } from "@/lib/utils/logger";
 
 export { CallRoom } from "./call-room";
 export { FamilyRoom } from "./family-room";
+export { SealRoom } from "./seal-room";
 
 /** Each live connection's address, and the family room that answers it. */
 const LIVE_ROOMS = {

@@ -79,7 +79,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
         style={styles.icon}
         accessibilityIgnoresInvertColors
       />
-      <PageTitle>Bundu Family Home</PageTitle>
+      <PageTitle>Bundu Family</PageTitle>
       {problem ? (
         <View accessibilityRole="alert" style={styles.words}>
           <Words bold style={styles.centre}>

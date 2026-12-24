@@ -19,12 +19,12 @@ const BACK_ROW = [
   { name: "person-2", box: [776, 780, 127, 125] },
   { name: "person-3", box: [456, 754, 116, 114] },
   { name: "person-4", box: [711, 751, 120, 116] },
-  { name: "person-5", box: [539, 766, 84, 86], child: true },
-  { name: "person-6", box: [663, 768, 83, 84], child: true },
+  { name: "person-5", box: [539, 766, 84, 86] },
+  { name: "person-6", box: [663, 768, 83, 84] },
 ] satisfies Person[];
 const FRONT_ROW = [
   { name: "person-7", box: [445, 853, 116, 111] },
-  { name: "person-8", box: [716, 868, 100, 97], child: true },
+  { name: "person-8", box: [716, 868, 100, 97] },
 ] satisfies Person[];
 
 /** The top of each chimney, and how wide its smoke is. */
@@ -39,6 +39,17 @@ const SNOW = [
   { name: "snow-far", seconds: 46 },
   { name: "snow-mid", seconds: 27 },
   { name: "snow-near", seconds: 15 },
+];
+
+/** Steam from the chimney, left behind by the train as it goes. */
+const STEAM = Array.from({ length: 8 }, (_, i) => ({
+  animationDelay: `${-i * 0.7}s`,
+}));
+
+/** Where shooting stars start, in percent, and how long until the next. */
+const SHOOTING_STARS = [
+  { left: "46%", top: "7%", animationDuration: "23s", animationDelay: "-17s" },
+  { left: "74%", top: "4%", animationDuration: "37s", animationDelay: "-14s" },
 ];
 
 export function SnowScene() {
@@ -76,6 +87,10 @@ function Snow() {
             />
           </>
         )}
+        {light === "night" &&
+          SHOOTING_STARS.map((style) => (
+            <span key={style.left} className="shooting-star" style={style} />
+          ))}
         {/* Father Christmas goes over every 70 seconds */}
         <span className="sleigh" style={place(0, 230, 340, 85)}>
           <Strip
@@ -89,6 +104,16 @@ function Snow() {
           />
         </span>
         <Layer name="land" box={[0, 330, 1920, 530]} />
+        {/* The Christmas train runs along the far shore, behind the village */}
+        <span className="train" style={place(0, 585, 456, 84)}>
+          <span
+            className="inset-0"
+            style={{ backgroundImage: picture("train") }}
+          />
+          {STEAM.map((style) => (
+            <span key={style.animationDelay} className="steam" style={style} />
+          ))}
+        </span>
         <Layer name="village" box={[0, 410, 1920, 670]} />
         {light !== "day" && (
           <Layer
@@ -117,7 +142,7 @@ function Snow() {
           style={{ animationDelay: "-2.4s" }}
         />
         <Layer name="star" box={[890, 250, 240, 240]} motion="tree-star" />
-        <Layer name="snowman" box={[1250, 700, 184, 240]} motion="sway" />
+        <Layer name="snowman" box={[1250, 700, 184, 240]} />
         {light !== "day" && (
           <Layer name="glow" box={[290, 679, 700, 420]} motion="firelight" />
         )}

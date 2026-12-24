@@ -1,0 +1,60 @@
+# The family chat's encryption library (seal/): format, clippy on the host and
+# on wasm32, where the website runs it, and the tests.
+name: seal
+
+on:
+  pull_request:
+    paths:
+      - "seal/**"
+      - "lib/family/sealed/wasm/**"
+      - ".github/workflows/seal.yml"
+  push:
+    branches: [main]
+    paths:
+      - "seal/**"
+      - "lib/family/sealed/wasm/**"
+      - ".github/workflows/seal.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seal-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: seal
+
+jobs:
+  library:
+    name: fmt, clippy, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d  # stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          workspaces: seal
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy (host)
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Clippy (wasm32, for the website)
+        run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+      - name: Test
+        run: cargo test --locked
+      - name: The website's copy is this code, built again
+        env:
+          WASM_BINDGEN: wasm-bindgen-0.2.130-x86_64-unknown-linux-musl
+        run: |
+          curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/$WASM_BINDGEN.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP/$WASM_BINDGEN:$PATH" sh build-web.sh
+          git diff --stat --exit-code -- ../lib/family/sealed/wasm
