@@ -172,6 +172,12 @@ export function WeatherWidget({
             );
           })}
       </ul>
+      {(weatherLocation.source === "ip" ||
+        weatherLocation.source === "fallback") && (
+        <p className="mt-2 text-sm">
+          Not where you are? Choose your place in Settings.
+        </p>
+      )}
       <p className="mt-2 text-xs text-display-muted">weather.mukoko.com</p>
     </section>
   );

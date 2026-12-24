@@ -1,4 +1,3 @@
-import { buildWeatherApiUrl } from "@/lib/weather-api";
 import { monitoringOptions } from "@/lib/monitoring/options";
 import { securityHeaders } from "@/lib/security-headers";
 
@@ -19,9 +18,6 @@ it("runs scripts, fonts and pictures from this site only", () => {
 
 it("lets the page reach what it talks to, and nothing else", () => {
   const sources = allowed("connect-src");
-  expect(sources).toContain(
-    new URL(buildWeatherApiUrl({ lat: 0, lon: 0 })).origin,
-  );
   // Without this, errors would stop arriving and nobody would notice.
   expect(sources).toContain(new URL(monitoringOptions.dsn).origin);
   expect(sources).toContain("wss://home.bundu.family");

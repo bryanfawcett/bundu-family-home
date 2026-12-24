@@ -66,6 +66,7 @@ declare module "cloudflare:workers" {
       limit(options: { key: string }): Promise<{ success: boolean }>;
     };
     SERVERS_API: { fetch(request: Request): Promise<Response> };
+    WEATHER_API: { fetch(request: Request): Promise<Response> };
     CALL_ROOM: {
       getByName(name: string): {
         fetch(request: Request): Promise<Response>;

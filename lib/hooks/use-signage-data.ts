@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
-import { buildWeatherApiUrl, type SignageWeather } from "@/lib/weather-api";
+import type { SignageWeather } from "@/lib/weather-api";
 import type { NewsHeadline } from "@/lib/types/signage";
 import type { StockQuote } from "@/lib/api/stocks";
 import type { ExchangeRate } from "@/app/api/signage/rates/route";
@@ -35,10 +35,11 @@ export function useExchangeRates() {
 export function useSignageWeather(
   location: { lat: number; lon: number } | null,
 ) {
-  return useQuery<SignageWeather>({
+  const query = useQuery<SignageWeather>({
     queryKey: ["signage", "weather", location?.lat, location?.lon],
     queryFn: async () => {
-      const res = await fetch(buildWeatherApiUrl(location!));
+      const { lat, lon } = location!;
+      const res = await fetch(`/api/signage/weather?lat=${lat}&lon=${lon}`);
       if (!res.ok) throw new Error("Failed to fetch weather");
       return res.json();
     },
@@ -46,6 +47,10 @@ export function useSignageWeather(
     refetchInterval: SIGNAGE_CONFIG.WEATHER_REFETCH_MS,
     staleTime: 5 * 60 * 1000,
   });
+  // The last weather stays up while a new one can't be had, but not for ever.
+  const tooOld =
+    query.errorUpdatedAt - query.dataUpdatedAt > SIGNAGE_CONFIG.WEATHER_KEPT_MS;
+  return { ...query, data: tooOld ? undefined : query.data };
 }
 
 export function useNews() {

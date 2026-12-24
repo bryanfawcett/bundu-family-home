@@ -24,7 +24,7 @@ began as a copy of Mukoko Home
 of that code remains.
 
 **The digital wall** (`/signage`) is the product. It shows the clock, weather
-(from weather.mukoko.com), and multi-region news headlines. Share prices and
+(from Mukoko Weather), and multi-region news headlines. Share prices and
 exchange rates have their own page, `/stocks`, opened from settings. Settings live in the display's browser storage. It is built to
 be left running, unattended, on a wall.
 

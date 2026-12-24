@@ -14,7 +14,7 @@ is needed; settings are kept in the display's browser storage.
 Widgets:
 
 - Clock
-- Weather (weather.mukoko.com embed)
+- Weather (Mukoko Weather, over a private Worker link)
 - Stock ticker (symbols from `SIGNAGE_STOCK_SYMBOLS`, or the defaults)
 - Exchange rates
 - News headlines

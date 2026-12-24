@@ -193,7 +193,9 @@ export default function GettingStartedGuide() {
           <li>
             <strong>Your place</strong>, under Weather, is found for you. On a
             TV it is a guess from the internet connection, so it can be another
-            town. Pick yours from the list with the remote, or type it.
+            town. Pick yours from the list with the remote, or type your suburb.
+            In a web browser you can also press Use my location. What you choose
+            stays until you change it.
           </li>
           <li>
             <strong>Screen saver</strong> plays a moving scene with the time

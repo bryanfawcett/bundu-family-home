@@ -4,6 +4,17 @@
 
 ### Added
 
+- Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
+  has a "Use my location" button. Browsers no longer ask for the location when the
+  display opens.
+- A better first guess of a device's place. When its time zone can't belong to the
+  country of its internet address, the time zone's main town is used.
+- The weather panel says when its place is only a guess, and where to change it.
+- Weather comes from Mukoko Weather over a private link between the two Workers. If it
+  is slow or down, the last weather stays for up to three hours. An estimate from the
+  usual season is no longer shown as today's weather.
+- Towns to pick with a remote across Singapore, not only two.
+
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
 - A page to install the Android app: a button on the device itself, and a QR code and

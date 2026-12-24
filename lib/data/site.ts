@@ -5,7 +5,5 @@ export const siteConfig = {
   location: "Zimbabwe",
   /** Shown on the support page, and where its form addresses the email. */
   supportEmail: "hello@bundu.family",
-  links: {
-    weatherApi: "https://weather.mukoko.com/api/embed/current",
-  },
+  links: {},
 } as const;
