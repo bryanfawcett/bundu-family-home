@@ -27,7 +27,14 @@ pnpm prebuild   # writes android/, which is not kept in git
 
 ## Releasing
 
-Run the Expo workflow `.eas/workflows/submit-android.yml`. It builds the app from
-GitHub with the `production` profile, then sends it to the internal testing track in
-Play Console. Nothing runs it automatically. The Play Store key and the signing key
-stay in Expo.
+Merging a change to `tv/` releases it. GitHub tags the version `tv-v…`, and that tag
+starts the Expo workflow `.eas/workflows/release.yml`, which builds the apps and sends
+them to Google Play's internal testing track and to TestFlight.
+
+- The pull request's title decides the version: `feat:` raises the middle number,
+  anything else the last. A major is made by hand, by running **Release TV app** from
+  the Actions tab with `bump: major`.
+- Expo counts the build numbers. Leave `version` in `app.json` alone.
+- The Expo project's GitHub base directory must be `tv`, or the tag starts nothing.
+
+The store keys and signing keys stay in Expo.

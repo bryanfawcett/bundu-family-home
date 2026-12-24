@@ -1,0 +1,120 @@
+# Every merge to main that changes the TV app is a release of it: this tags the
+# commit tv-vX.Y.Z and writes a GitHub release. The tag starts the Expo workflow
+# tv/.eas/workflows/release.yml, which builds the apps and sends them to testers.
+#
+# The TV app has its own versions because the website changes far more often, and
+# those changes reach the TV without an app update. The website's versions are the
+# plain v tags, from release.yml. The rule is the same for both: a `feat:` title
+# is a minor, anything else a patch, and a major is only ever made by hand.
+name: Release TV app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tv/**"
+      - "!tv/**/*.md"
+      - "!tv/**/*.test.ts"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Override the bump: patch, minor or major. Empty decides from the PR title."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-tv
+  cancel-in-progress: false
+
+env:
+  TAG_PREFIX: tv-v
+
+jobs:
+  release:
+    name: Test and tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          package_json_file: tv/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: tv/pnpm-lock.yaml
+      - name: Test
+        working-directory: tv
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
+
+      - name: Decide the bump from the PR title
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OVERRIDE: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+          echo "files=$(jq -r .expo.version tv/app.json)" >> "$GITHUB_OUTPUT"
+          if [ -n "$OVERRIDE" ]; then
+            echo "bump=$OVERRIDE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          titles=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[].title')
+          [ -n "$titles" ] || titles=$(git log -1 --format=%s)
+          if grep -qE '^[A-Za-z]+(\([^)]*\))?!:' <<<"$titles"; then
+            echo "::error::A breaking title (!) is a major, and a major is made by hand: run Release TV app with bump: major."
+            exit 1
+          fi
+          if grep -qE '^feat(\([^)]*\))?:' <<<"$titles"; then bump="minor"; else bump="patch"; fi
+          echo "bump=$bump" >> "$GITHUB_OUTPUT"
+
+      - name: Compute the next version
+        id: v
+        uses: nyuchi/.github/.github/actions/next-version@66379fec670f810b90e5ac143de6c3f77721660c  # v0.44.0
+        with:
+          channel: trunk
+          bump: ${{ steps.bump.outputs.bump }}
+          manual: ${{ github.event_name == 'workflow_dispatch' }}
+          tag-prefix: ${{ env.TAG_PREFIX }}
+          current-from-files: ${{ steps.bump.outputs.files }}
+
+      - name: Tag and write the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch -q --tags "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          previous=$(git tag --list "${TAG_PREFIX}[0-9]*" | sort -V | tail -n1)
+          # A run again on a released commit only adds a release that is missing.
+          tagged=$(git tag --points-at HEAD --list "${TAG_PREFIX}[0-9]*" | sort -V | tail -n1)
+          if [ -n "$tagged" ]; then
+            TAG="$tagged"
+            previous=$(git tag --list "${TAG_PREFIX}[0-9]*" | grep -vxF "$TAG" | sort -V | tail -n1 || true)
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "$TAG"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already has its release."
+            exit 0
+          fi
+          args=()
+          [ -z "$previous" ] || args+=(--notes-start-tag "$previous")
+          gh release create "$TAG" --verify-tag --latest=false --title "$TAG" --generate-notes ${args[@]+"${args[@]}"}
+          echo "Released $TAG" >> "$GITHUB_STEP_SUMMARY"
