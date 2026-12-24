@@ -1,183 +1,196 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { StickyHeader } from "@/components/layout/sticky-header";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  TrendingUp,
-  Tv,
-  Users,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
-import {
-  gettingStartedSteps,
-  gettingStartedFeatures,
-  nextStepLinks,
-} from "@/lib/data/content";
-import { siteConfig } from "@/lib/data/site";
+import type { ReactNode } from "react";
 
-const iconMap: Record<string, LucideIcon> = {
-  TrendingUp,
-  Tv,
-  Users,
+export const metadata: Metadata = {
+  title: "Start here | Bundu Family Home",
+  description:
+    "Set up the family home on a TV, phone or tablet, and find your way around.",
 };
 
-export default function GettingStartedPage() {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-page-light">
-      <StickyHeader>
-        <Link
-          href="/help"
-          className="flex items-center gap-2 text-purple-600 hover:text-purple-700"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          <span className="font-medium">Back to Help Center</span>
-        </Link>
-        <Link href="/">
-          <Button size="sm" className="bg-primary hover:bg-primary/90">
-            Back to Home
-          </Button>
-        </Link>
-      </StickyHeader>
+    <section className="space-y-4">
+      <h2 className="text-2xl">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
-      {/* Content */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="max-w-4xl mx-auto">
-          {/* Title */}
-          <div className="mb-12">
-            <Badge
-              className="mb-4 bg-purple-100 text-purple-700"
-              variant="secondary"
-            >
-              <Sparkles className="mr-2 h-3 w-3" />
-              Getting Started
-            </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-              Welcome to {siteConfig.name}
-            </h1>
-            <p className="text-xl text-gray-900">
-              Everything you need to know to put the digital signage display on
-              your TV.
-            </p>
-          </div>
+const STEPS = "list-decimal space-y-3 pl-6";
+const LIST = "list-disc space-y-3 pl-6";
+const LINK = "font-semibold text-tanzanite underline";
 
-          {/* Quick Overview */}
-          <Card className="mb-12 border-2 border-purple-200 bg-[image:var(--gradient-cta)]">
-            <CardHeader>
-              <CardTitle className="text-2xl">What You Can Do</CardTitle>
-              <CardDescription className="text-base">
-                {siteConfig.name} turns any TV into a family dashboard. Accounts
-                and the portfolio are being rebuilt.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {gettingStartedFeatures.map((feature, idx) => {
-                  const Icon = iconMap[feature.icon] || TrendingUp;
-                  return (
-                    <div key={idx} className="text-center">
-                      <div className="mx-auto mb-4 w-12 h-12 rounded-xl bg-white flex items-center justify-center">
-                        <Icon className="h-6 w-6 text-purple-600" />
-                      </div>
-                      <h3 className="font-semibold text-gray-900 mb-2">
-                        {feature.name}
-                      </h3>
-                      <p className="text-sm text-gray-900">
-                        {feature.description}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+export default function GettingStartedGuide() {
+  return (
+    <main
+      id="main-content"
+      className="mx-auto min-h-screen max-w-2xl space-y-10 px-6 py-12 text-lg leading-relaxed"
+    >
+      <header className="space-y-4">
+        <h1 className="text-4xl leading-tight">Start here</h1>
+        <p>
+          The family home turns your TV into a screen for the whole family, with
+          the time, the weather, moving scenes and family calls. It works on
+          phones, tablets and computers too.
+        </p>
+      </header>
 
-          {/* Steps */}
-          <div className="space-y-8">
-            <h2 className="text-3xl font-bold text-gray-900">
-              Getting Started in {gettingStartedSteps.length} Steps
-            </h2>
+      <Section title="Before you start">
+        <p>
+          Ask the person who set up your family to add your email address. Until
+          they do, you can sign in but not see your family home.
+        </p>
+      </Section>
 
-            {gettingStartedSteps.map((step, idx) => (
-              <Card
-                key={idx}
-                className="border-2 hover:border-purple-200 transition-all"
-              >
-                <CardHeader>
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[image:var(--gradient-brand)] flex items-center justify-center">
-                      <span className="text-xl font-bold text-white">
-                        {step.position}
-                      </span>
-                    </div>
-                    <div className="flex-1">
-                      <CardTitle className="text-2xl mb-2">
-                        {step.name}
-                      </CardTitle>
-                      <CardDescription className="text-base">
-                        {step.text}
-                      </CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="ml-16 space-y-3">
-                    {step.details?.map((detail, detailIdx) => (
-                      <div key={detailIdx} className="flex items-start gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-gray-900">{detail}</p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      <Section title="Put it on your TV">
+        <p>
+          These steps are for Google TV and Android TV. Apple TV has its own
+          app, still being tested: ask the person who set up your family for an
+          invite.{" "}
+          <Link href="/help/tv" className={LINK}>
+            See what each TV shows
+          </Link>
+          .
+        </p>
+        <ol className={STEPS}>
+          <li>
+            Send your family the email address of the Google account your TV
+            uses. They send you back an invite link.
+          </li>
+          <li>
+            Open the link on your phone with that same Google account, and
+            accept the invite.
+          </li>
+          <li>
+            Follow the link there to Google Play, and install{" "}
+            <strong>Bundu Family Home</strong> on your TV.
+          </li>
+          <li>Open the app on the TV. It shows a QR code and a short code.</li>
+          <li>
+            Scan the QR code with your phone, and sign in there with your family
+            account.
+          </li>
+          <li>
+            If your phone asks for a code, type the 8 letters and numbers from
+            the TV.
+          </li>
+        </ol>
+        <p>
+          The TV opens your family home by itself. If the code runs out first,
+          press OK for a new one.
+        </p>
+      </Section>
 
-          {/* Next Steps */}
-          <Card className="mt-12 border-2 border-blue-200 bg-[image:var(--gradient-cta)]">
-            <CardHeader>
-              <CardTitle className="text-2xl">Next Steps</CardTitle>
-              <CardDescription className="text-base">
-                Now that you&apos;re set up, explore these topics to get the
-                most out of {siteConfig.name}.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {nextStepLinks.map((link) => (
-                  <Link key={link.href} href={link.href}>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start h-auto py-4 px-6 text-left"
-                    >
-                      <div>
-                        <p className="font-semibold text-gray-900 mb-1">
-                          {link.title}
-                        </p>
-                        <p className="text-sm text-gray-900">
-                          {link.description}
-                        </p>
-                      </div>
-                    </Button>
-                  </Link>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+      <Section title="Use it on a phone, tablet or computer">
+        <ol className={STEPS}>
+          <li>
+            Open <strong>home.bundu.family</strong> in the browser.
+          </li>
+          <li>
+            Press <strong>Sign in on this device</strong>, and sign in with your
+            family account.
+          </li>
+          <li>Go back to the first page. Your family home opens.</li>
+        </ol>
+      </Section>
+
+      <Section title="Find your way with the remote">
+        <ul className={LIST}>
+          <li>
+            <strong>OK</strong> opens settings.
+          </li>
+          <li>
+            <strong>Right</strong>, then OK, opens the family call.
+          </li>
+          <li>
+            In settings, the <strong>arrows</strong> move around and OK chooses.
+            A ring shows where you are.
+          </li>
+          <li>
+            <strong>Back</strong> closes what is open.
+          </li>
+        </ul>
+        <p>
+          On a computer, press S for settings, F to fill the screen and Esc to
+          close.
+        </p>
+      </Section>
+
+      <Section title="Make it yours">
+        <p>Each TV, phone and tablet keeps its own settings:</p>
+        <ul className={LIST}>
+          <li>
+            <strong>Theme</strong> changes the whole look. Pick a scene such as
+            African Christmas or New Year&apos;s, or go back to Mzizi, the
+            everyday look. You can also{" "}
+            <Link href="/help/themes" className={LINK}>
+              make your own
+            </Link>
+            .
+          </li>
+          <li>
+            <strong>Clock format</strong> is 12 or 24 hours.
+          </li>
+          <li>
+            <strong>Widgets</strong> turns the weather, clock and news on or
+            off. News starts off, because the headlines aren&apos;t written for
+            children.
+          </li>
+          <li>
+            <strong>Weather location</strong> is found for you. If it shows the
+            wrong place, type your town and choose Set.
+          </li>
+          <li>
+            <strong>Screen saver</strong> plays a moving scene with the time
+            after four quiet minutes. It starts on in the TV apps.
+          </li>
+          <li>
+            <strong>Keep the screen on</strong> stops the TV going to sleep
+            while the family home is open.
+          </li>
+        </ul>
+        <p>
+          Settings also has a page with share prices and exchange rates, and the
+          button to sign out.
+        </p>
+      </Section>
+
+      <Section title="Call your family">
+        <p>
+          You talk from a phone or tablet, and the TV shows everyone together.
+          The{" "}
+          <Link href="/help/family-calls" className={LINK}>
+            family calls guide
+          </Link>{" "}
+          shows how.
+        </p>
+      </Section>
+
+      <Section title="If something goes wrong">
+        <ul className={LIST}>
+          <li>
+            <strong>
+              &ldquo;That account isn&apos;t in a family here&rdquo;
+            </strong>
+            : you signed in with an email address your family hasn&apos;t added.
+            Use another one, or ask them to add it.
+          </li>
+          <li>
+            <strong>
+              &ldquo;Sign-in isn&apos;t available right now&rdquo;
+            </strong>
+            : check that the TV or phone is online, then try again.
+          </li>
+          <li>
+            For anything else,{" "}
+            <Link href="/support" className={LINK}>
+              write to us
+            </Link>
+            .
+          </li>
+        </ul>
+      </Section>
+    </main>
   );
 }
