@@ -30,7 +30,7 @@ class Family {
     accessToken: string,
   ) {
     this.userId = userId;
-    this.campfire = new Campfire(circleId, accessToken);
+    this.campfire = new Campfire(circleId, userId, accessToken);
     this.room = env.FAMILY_ROOM.getByName(organizationId);
   }
 

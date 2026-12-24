@@ -14,6 +14,11 @@ const TIMEOUT_MS = 10_000;
 const PAGE = 200;
 /** The board keeps older notices; it only shows this many. */
 const MAX_NOTICES = 100;
+/**
+ * Each person's way to their circle's chat, once the API has seated them in it.
+ * It never changes, so asking again for every view would be a wasted call.
+ */
+const seats = new Map<string, string>();
 /** The people who look after a circle: a family's parents. */
 const KEEPERS = ["owner", "admin", "moderator"];
 
@@ -52,12 +57,16 @@ const inUtc = (time: string) =>
 
 export class Campfire {
   private readonly circle: string;
+  /** This person in this circle. */
+  private readonly seat: string;
 
   constructor(
     circleId: string,
+    userId: string,
     private readonly accessToken: string,
   ) {
     this.circle = `circles/${encodeURIComponent(circleId)}`;
+    this.seat = `${this.circle} ${userId}`;
   }
 
   /** Whether this person is in the circle, and whether they look after it. */
@@ -147,11 +156,15 @@ export class Campfire {
 
   /** The circle's chat, made the first time and with this person in it. */
   private async conversation(): Promise<string> {
+    const known = seats.get(this.seat);
+    if (known) return known;
     const { conversation } = await this.call<{ conversation: { _id: string } }>(
       "POST",
       `${this.circle}/conversation`,
     );
-    return `campfire/conversations/${conversation._id}`;
+    const path = `campfire/conversations/${conversation._id}`;
+    seats.set(this.seat, path);
+    return path;
   }
 
   private async call<T>(
@@ -177,6 +190,8 @@ export class Campfire {
     }
     const problem = `Servers API: ${response.status} for ${method} ${path}`;
     if (response.status === 403 || response.status === 404) {
+      // Someone who left and came back needs a new seat.
+      seats.delete(this.seat);
       throw new RefusedError(problem);
     }
     throw new Error(problem);
