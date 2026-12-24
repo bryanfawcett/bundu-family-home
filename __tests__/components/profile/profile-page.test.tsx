@@ -12,6 +12,7 @@ let account: {
   passkeys: object[];
 };
 let isParent: boolean;
+let addresses: { home: string | null; work: string | null; canSave: boolean };
 let sent: Record<string, string>[];
 let confirmed: boolean;
 
@@ -34,6 +35,14 @@ async function server(url: string, init?: RequestInit) {
         waiting: [],
       },
     });
+  }
+  if (url === "/api/family/addresses") {
+    if (init) {
+      const { kind, address } = JSON.parse(init.body as string);
+      addresses = { ...addresses, [kind]: address ?? null };
+      return json({ data: {} });
+    }
+    return json({ data: addresses });
   }
   if (!init) return json(account);
   const body = JSON.parse(init.body as string);
@@ -69,6 +78,7 @@ beforeEach(() => {
     ],
   };
   isParent = true;
+  addresses = { home: null, work: null, canSave: true };
   sent = [];
   confirmed = false;
   global.fetch = jest.fn(server) as unknown as typeof fetch;
@@ -249,4 +259,32 @@ it("lets a new person go on without giving a name", () => {
   expect(
     screen.getByRole("button", { name: "Save and continue" }),
   ).toBeDisabled();
+});
+
+it("saves, changes and removes someone's own address", async () => {
+  openProfile("addresses");
+  const home = await screen.findByLabelText("Home address");
+  fireEvent.change(home, { target: { value: " Avondale, Harare " } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText("Saved");
+  expect(addresses.home).toBe("Avondale, Harare");
+  fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+  await screen.findByText("The address is removed");
+  expect(addresses.home).toBeNull();
+  expect(home).toHaveValue("");
+});
+
+it("has a row for the addresses, but not for a child", async () => {
+  addresses.work = "Avondale";
+  const { unmount } = openProfile();
+  expect(
+    await screen.findByRole("link", {
+      name: /Home and work address\s*Work saved/,
+    }),
+  ).toBeInTheDocument();
+  unmount();
+  addresses.canSave = false;
+  openProfile();
+  await screen.findByText(/Two-step sign-in is/);
+  expect(screen.queryByText("Home and work address")).toBeNull();
 });

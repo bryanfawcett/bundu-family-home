@@ -79,6 +79,14 @@ export default function PrivacyPolicyPage() {
             photos until a parent allows it.
           </li>
           <li>
+            <strong>Your home and work address.</strong> Only if you are an
+            adult and type one on your Profile page. It is kept in Mukoko&apos;s
+            database, so that your other Mukoko apps can use it too. Nobody else
+            can see it, not even your family. With it we keep roughly where it
+            is, to about a kilometre, for the weather. You can change or remove
+            it at any time, and it is deleted with your account.
+          </li>
+          <li>
             <strong>Reports.</strong> When you report a message, Cloudflare
             keeps who reported which message and who wrote it, but not what it
             says. The parents in your family see it, unless they wrote the
@@ -188,7 +196,8 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>OpenStreetMap</strong> receives the name of a place you type
             in settings, and roughly which region you are in, to find it on the
-            map.
+            map. For an address you save, it receives the street and town
+            without the house number, and nothing that says it is yours.
           </li>
         </ul>
         <p>
