@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Pressable,
   ScrollView,
@@ -6,16 +6,15 @@ import {
   TVFocusGuideView,
   View,
 } from "react-native";
-import X from "lucide-react-native/icons/x";
 import { mzizi } from "../colors";
 import { fonts, Text } from "./text";
+import { X, type Icon } from "../icons";
 
 /**
  * Mzizi's standard settings page, drawn as the website draws it
  * (components/ui/mzizi-settings-page.tsx and settings-parts.tsx).
  */
 
-type Icon = ComponentType<{ size: number; color: string }>;
 const ICON = 34;
 
 export function SettingsPage<Id extends string>({
@@ -108,10 +107,13 @@ export function SettingsRows({ children }: { children: ReactNode }) {
 
 export function ToggleRow({
   label,
+  description,
   checked,
   onChange,
 }: {
   label: string;
+  /** What it does, in a line. */
+  description?: string;
   checked: boolean;
   onChange: () => void;
 }) {
@@ -122,7 +124,10 @@ export function ToggleRow({
       onPress={onChange}
       style={({ focused }) => [styles.row, focused && styles.focused]}
     >
-      <Text style={[styles.label, styles.fill]}>{label}</Text>
+      <View style={styles.fill}>
+        <Text style={styles.label}>{label}</Text>
+        {description && <Text style={styles.description}>{description}</Text>}
+      </View>
       <Text style={[styles.label, styles.muted]}>{checked ? "On" : "Off"}</Text>
       <View style={[styles.track, checked && styles.trackOn]}>
         <View style={[styles.knob, checked && styles.knobOn]} />
@@ -250,6 +255,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 20,
     paddingHorizontal: 28 - RING,
+    paddingVertical: 8,
     borderRadius: 22,
     borderWidth: RING,
     borderColor: "transparent",

@@ -33,6 +33,7 @@ export const ArrowDown = icon("arrow-down");
 export const ArrowLeft = icon("arrow-left");
 export const ArrowUp = icon("arrow-up");
 export const BookOpen = icon("book-open");
+export const Calendar = icon("calendar");
 export const Camera = icon("camera");
 export const Check = icon("check");
 export const ChevronLeft = icon("chevron-left");
@@ -43,6 +44,7 @@ export const CloudSun = icon("cloud-sun");
 export const Download = icon("download");
 export const Edit = icon("edit");
 export const Flame = icon("flame");
+export const Grid = icon("grid");
 export const House = icon("home");
 export const Info = icon("info");
 export const Key = icon("key");
@@ -56,6 +58,8 @@ export const Moon = icon("moon");
 export const Newspaper = icon("newspaper");
 export const Palette = icon("palette");
 export const PanelLeft = icon("panel-left");
+export const Pencil = icon("pencil");
+export const Phone = icon("phone");
 export const Search = icon("search");
 export const Settings = icon("settings");
 export const ShieldCheck = icon("shield-check");
@@ -66,6 +70,7 @@ export const Trash = icon("trash");
 export const TrendingUp = icon("trending-up");
 export const Upload = icon("upload");
 export const User = icon("user");
+export const Users = icon("users");
 export const Video = icon("video");
 export const X = icon("close");
 
@@ -81,7 +86,6 @@ export {
   Flag,
   ImagePlus,
   MicOff,
-  Phone,
   PhoneOff,
   Pin,
   Reply,

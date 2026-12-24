@@ -20,6 +20,8 @@ jest.mock("@/components/signage/widgets/weather-widget", () => ({
   WeatherWidget: () => null,
 }));
 
+type TvWindow = { ReactNativeWebView?: { postMessage: jest.Mock } };
+
 const press = (key: string) =>
   fireEvent.keyDown(document.activeElement ?? document.body, { key });
 
@@ -30,7 +32,10 @@ beforeEach(() => {
     useQuestStore.setState({ done: [] });
   });
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+  delete (window as TvWindow).ReactNativeWebView;
+});
 
 it("keeps the normal look at Christmas until someone picks a theme", () => {
   render(<SignageDashboard />, { wrapper: Providers });
@@ -39,6 +44,7 @@ it("keeps the normal look at Christmas until someone picks a theme", () => {
 });
 
 it("picks a theme with the remote, and goes back", () => {
+  (window as TvWindow).ReactNativeWebView = { postMessage: jest.fn() };
   render(<SignageDashboard />, { wrapper: Providers });
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   press("ArrowRight");
@@ -162,14 +168,14 @@ describe("African Christmas", () => {
       })[0],
     ).toBeVisible();
     press("ArrowDown");
-    expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveFocus();
   });
 
   it("gives OK back to settings when nobody has pressed a key", () => {
     render(<SignageDashboard />, { wrapper: Providers });
     press("ArrowUp");
     act(() => jest.advanceTimersByTime(SIGNAGE_CONFIG.CURSOR_HIDE_MS + 1000));
-    expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveFocus();
   });
 
   it("puts the quests away outside the season", () => {

@@ -1,5 +1,4 @@
 import { StyleSheet, View } from "react-native";
-import Flame from "lucide-react-native/icons/flame";
 import { colors } from "../colors";
 import { isSealed } from "../seal";
 import { whyLocked } from "../seal/words";
@@ -12,6 +11,7 @@ import {
   type FamilyRoom,
 } from "./family";
 import { fonts, Text } from "./text";
+import { Flame } from "../icons";
 
 const CIRCLE = { width: 420, height: 224 };
 const SEAT = 64;

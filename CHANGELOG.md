@@ -4,6 +4,15 @@
 
 ### Added
 
+- A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a
+  honeycomb card with your name, and tabs. Profile has You and My family. Settings has
+  General, Privacy and Security, and works the same on a phone and a computer. Only
+  parents see an email address or the links to other Bundu apps.
+- The phone, tablet and Apple TV apps look and work like the website: the same header with
+  search, call and profile, the same sidebar, mineral strip, floating bar, page design,
+  colours and icons. Search is in the phone and tablet app too.
+- A bar along the bottom of the Apple TV app, and a sidebar left of it. The bar fades after
+  ten seconds, and the next press only brings it back.
 - Block someone in the family chat. What they write and how they react disappears for
   whoever blocked them. They aren't told. The family's parents see it under People, and
   can undo it.

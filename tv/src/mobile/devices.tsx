@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
-import Key from "lucide-react-native/icons/key";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { SealedChat } from "../../../lib/family/sealed/chat";
 import type { DeviceKind } from "../../../lib/family/sealed/protocol";
@@ -9,6 +8,7 @@ import { whyLocked } from "../seal/words";
 import { useColours } from "./look";
 import { Button, Card, Problem, Words } from "./parts";
 import type { Family } from "./use-family";
+import { Key } from "../icons";
 
 /**
  * The locked chat's devices, as on the website (components/family/devices.tsx),

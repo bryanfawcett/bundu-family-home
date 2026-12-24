@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
-import { settingsSectionFrom } from "@/components/settings/sections";
+import { screenSectionFrom } from "@/components/settings/sections";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
@@ -31,7 +31,9 @@ const asTvApp = () => {
     postMessage.mock.calls.map(([message]) => JSON.parse(message as string));
 };
 
+/** Over the display, as only a TV has them. */
 function openSettings() {
+  if (!(window as TvWindow).ReactNativeWebView) asTvApp();
   render(<SignageDashboard />, { wrapper: Providers });
   fireEvent.click(screen.getByRole("button", { name: /settings/i }));
 }
@@ -53,13 +55,11 @@ beforeEach(() => {
 });
 
 describe("using the display with a remote", () => {
-  it("holds the focus on the settings button, so OK opens settings", () => {
+  it("holds the focus on the way to settings, so OK opens them", () => {
     render(<SignageDashboard />, { wrapper: Providers });
-    const button = screen.getByRole("button", { name: "Settings" });
-    expect(button).toHaveFocus();
-    fireEvent.click(button);
-    expect(screen.getByRole("dialog", { name: "Settings" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Theme" })).toHaveFocus();
+    const link = screen.getByRole("link", { name: "Settings" });
+    expect(link).toHaveFocus();
+    expect(link).toHaveAttribute("href", "/settings");
   });
 
   it.each(SECTIONS)("reaches all of %s with the arrow keys alone", (name) => {
@@ -121,10 +121,14 @@ describe("using the display with a remote", () => {
     render(<SignageDashboard />, { wrapper: Providers });
     act(() => (focused() as HTMLElement).blur());
     press("ArrowDown");
-    expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+    const link = screen.getByRole("link", { name: "Settings" });
+    expect(link).toHaveFocus();
+    const pressed = jest.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", pressed);
     act(() => (focused() as HTMLElement).blur());
     press("Enter");
-    expect(screen.getByRole("dialog", { name: "Settings" })).toBeVisible();
+    press("s");
+    expect(pressed).toHaveBeenCalledTimes(2);
   });
 
   it("says so when a place can't be found", async () => {
@@ -149,7 +153,7 @@ describe("using the display with a remote", () => {
     expect(screen.getByRole("dialog")).toBeVisible();
     fireEvent.keyDown(box, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+    expect(focused()).toHaveTextContent("Home");
   });
 });
 
@@ -239,19 +243,12 @@ describe("inside the TV app", () => {
     expect(messages().at(-1)).toEqual({ type: "keep-awake", on: true });
   });
 
-  it("hides the full screen button", () => {
-    asTvApp();
-    openSettings();
-    goInto("Display");
-    expect(screen.queryByText(/fullscreen/i)).toBeNull();
-  });
-
   it("sends people to a phone to change how they sign in", () => {
     asTvApp();
     openSettings();
     goInto("Account");
     expect(screen.queryByRole("link", { name: "Your profile" })).toBeNull();
-    expect(screen.getByText(/home.bundu.family\/profile/)).toBeVisible();
+    expect(screen.getByText(/home.bundu.family\/settings/)).toBeVisible();
   });
 });
 
@@ -260,24 +257,7 @@ it("keeps a browser display on, as before", () => {
   expect(wakeLock).toHaveBeenLastCalledWith(true);
 });
 
-describe("settings in a browser", () => {
-  it("leads to the sign-in sections of the profile", () => {
-    openSettings();
-    for (let i = 0; i < 3; i += 1) press("ArrowDown");
-    expect(focused()).toBe(
-      screen.getByRole("link", { name: "Two-step sign-in" }),
-    );
-    expect(focused()).toHaveAttribute("href", "/profile#two-step");
-    // Going past a link leaves the section that shows alone.
-    expect(screen.getByRole("heading", { name: "Weather" })).toBeVisible();
-    press("ArrowDown");
-    press("ArrowDown");
-    expect(focused()).toHaveTextContent("Help and more");
-    expect(screen.getByRole("link", { name: "Guides" })).toBeVisible();
-  });
-
-  it("opens on the section a link asks for", () => {
-    expect(settingsSectionFrom("weather")).toBe("weather");
-    expect(settingsSectionFrom("1")).toBe("theme");
-  });
+it("opens on the section an older link asks for", () => {
+  expect(screenSectionFrom("weather")).toBe("weather");
+  expect(screenSectionFrom("1")).toBe("theme");
 });

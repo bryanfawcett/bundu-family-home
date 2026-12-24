@@ -19,13 +19,12 @@ import { MziziBottomNav } from "@/components/ui/mzizi-bottom-nav";
 import { MziziHeader } from "@/components/ui/mzizi-header";
 import { MziziSidebar } from "@/components/ui/mzizi-sidebar";
 import { SignOutRow } from "@/components/settings/account-parts";
-import { settingsPath } from "@/components/settings/sections";
+import { PROFILE_PATH, SETTINGS_PATH } from "@/components/settings/sections";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
-import { SEARCH_PATH } from "@/lib/search";
 
 const APP_NAME = "Bundu Family";
 
@@ -46,20 +45,20 @@ const THEMES = {
 const PROFILE = {
   id: "profile",
   label: "Profile",
-  href: "/profile",
+  href: PROFILE_PATH,
   icon: User,
 };
 
 const SEARCH = {
   id: "search",
   label: "Search",
-  href: SEARCH_PATH,
+  href: "/search",
   icon: Search,
 };
 const SETTINGS = {
   id: "settings",
   label: "Settings",
-  href: settingsPath("theme"),
+  href: SETTINGS_PATH,
   icon: Settings,
 };
 

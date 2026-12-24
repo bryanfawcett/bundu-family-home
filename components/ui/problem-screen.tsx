@@ -5,8 +5,7 @@ import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { tellTvAppReady } from "@/lib/signage/tv-app";
 
 type Action = { label: string } & (
-  | { href: string; onSelect?: never }
-  | { onSelect: () => void; href?: never }
+  { href: string; onSelect?: never } | { onSelect: () => void; href?: never }
 );
 
 const ACTION =

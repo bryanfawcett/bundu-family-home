@@ -14,10 +14,6 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import ArrowDown from "lucide-react-native/icons/arrow-down";
-import Key from "lucide-react-native/icons/key";
-import SendHorizontal from "lucide-react-native/icons/send-horizontal";
-import Trash from "lucide-react-native/icons/trash-2";
 import {
   conversationRows,
   type ConversationRow,
@@ -37,6 +33,7 @@ import { useColours } from "./look";
 import { BODY, Button, IconButton, Input, Problem, Words } from "./parts";
 import type { Change, Family } from "./use-family";
 import { clockTime, sentAt } from "./words";
+import { ArrowDown, Key, Send, Trash } from "../icons";
 
 /**
  * The family's chat and board. A chat looks as people know it from other apps:
@@ -295,7 +292,7 @@ function Composer({
           style={[styles.box, text === "" && { height: 20 + 26 * fontScale }]}
         />
         <IconButton
-          icon={SendHorizontal}
+          icon={Send}
           label={send}
           primary
           disabled={!text.trim() || busy}
