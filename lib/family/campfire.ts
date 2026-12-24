@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { logger } from "@/lib/utils/logger";
 import type { FamilyMessage, MessageKind, Seen } from "./messages";
+import { realName } from "./names";
 
 /**
  * A family is a private circle in Mukoko: the people. Its campfire is that
@@ -102,6 +103,37 @@ async function callApi<T>(
     : new RefusedError(problem);
 }
 
+/** Someone in the family, by the name every Mukoko app has for them. */
+export interface NamedPerson {
+  id: string;
+  /** Null when they haven't said. */
+  name: string | null;
+}
+
+/** The person's own name, as every Mukoko app has it. */
+export async function readOwnName(accessToken: string): Promise<string | null> {
+  const { data } = await callApi<{ data: { name: string | null } }>(
+    accessToken,
+    "GET",
+    "identity/person/me/profile",
+  );
+  return realName(data.name);
+}
+
+/** Changes the person's own name in every Mukoko app. */
+export async function changeOwnName(
+  accessToken: string,
+  name: string,
+): Promise<NamedPerson> {
+  const { data } = await callApi<{ data: { id: string; name: string } }>(
+    accessToken,
+    "PATCH",
+    "identity/person/me/profile",
+    { name },
+  );
+  return { id: data.id, name: data.name };
+}
+
 /**
  * Gives this person their place in the circle that belongs to their WorkOS
  * organization, starting it if they are its first parent. WorkOS says who is in
@@ -113,17 +145,29 @@ export async function takePlace(
   accessToken: string,
   circleId: string | null,
   isGuardian: boolean,
-): Promise<{ circleId: string; personId: string } | null> {
+): Promise<{
+  circleId: string;
+  personId: string;
+  /** Null when the API can't say who is in the family. */
+  people: NamedPerson[] | null;
+} | null> {
   try {
-    const { circle, membership } = await callApi<{
+    const { circle, membership, people } = await callApi<{
       circle: { _id: string };
       membership: { memberPersonId: string };
+      people?: { _id: string; name: string | null }[] | null;
     }>(accessToken, "PUT", "circles/family", {
       // It says nothing about which family this is.
       name: "Family",
       ...(circleId && { circle_id: circleId }),
     });
-    return { circleId: circle._id, personId: membership.memberPersonId };
+    return {
+      circleId: circle._id,
+      personId: membership.memberPersonId,
+      people:
+        people?.map(({ _id, name }) => ({ id: _id, name: realName(name) })) ??
+        null,
+    };
   } catch (error) {
     if (!(error instanceof ConflictError)) throw error;
     logger.warn(error.message, { isGuardian });

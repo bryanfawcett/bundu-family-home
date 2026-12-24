@@ -11,6 +11,7 @@ import { GET as login } from "@/app/api/auth/login/route";
 import { POST as signOut } from "@/app/api/auth/sign-out/route";
 import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
 import { proxy } from "@/proxy";
+import { KEY, resetServersApi } from "../../servers-api";
 
 const CLIENT = "client_family_app";
 const ISSUER = "https://api.workos.com/user_management/client_default";
@@ -441,6 +442,17 @@ describe("signing a phone, tablet or computer in", () => {
     expect(isLetIn(await visit(access.value))).toBe(true);
     expect(response.cookies.get("family_refresh")?.value).toBe("refresh-web");
     expect(response.cookies.get("family_login")?.value).toBe("");
+  });
+
+  it("asks someone without a name for one, on the way in", async () => {
+    resetServersApi();
+    process.env.SERVERS_API_KEY = KEY;
+    const { cookie, state } = await start("/family");
+    const response = await comeBack(`code=code-1&state=${state}`, cookie.value);
+    delete process.env.SERVERS_API_KEY;
+    expect(landing(response)).toBe(
+      "/sign-in?signed_in=1&from=%2Fwelcome%3Ffrom%3D%252Ffamily",
+    );
   });
 
   it("asks WorkOS nothing when an address has tried too often", async () => {

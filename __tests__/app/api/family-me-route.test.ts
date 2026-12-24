@@ -2,6 +2,7 @@
 import { NextRequest } from "next/server";
 import { GET } from "@/app/api/family/me/route";
 import type { FamilyRoom } from "@/worker/family-room";
+import { KEY, resetServersApi, sharedNames } from "../../servers-api";
 import { env, resetRooms } from "../../cloudflare-workers";
 
 jest.mock("@/lib/auth/workos", () => ({
@@ -25,6 +26,8 @@ const roomOf = (id: string) =>
 
 beforeEach(() => {
   resetRooms();
+  resetServersApi();
+  process.env.SERVERS_API_KEY = KEY;
   const room = roomOf("org_a");
   room.setName("p1", "mum", "Mum");
   room.wait("me", "Dad");
@@ -57,6 +60,13 @@ it("says who is signed in, and names only their own family", async () => {
       waiting: ["Rudo"],
     },
   });
+});
+
+it("uses the name every Mukoko app has", async () => {
+  jest.spyOn(console, "error").mockImplementation();
+  global.fetch = jest.fn().mockRejectedValue(new Error("down"));
+  sharedNames.set("good", "Ada Moyo");
+  expect((await (await ask("good")).json()).data.name).toBe("Ada Moyo");
 });
 
 it("still answers when WorkOS doesn't", async () => {

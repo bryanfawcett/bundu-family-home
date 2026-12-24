@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
-  MAX_NAME_LENGTH,
   type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
 } from "../../../lib/family/messages";
+import { MAX_NAME_LENGTH } from "../../../lib/family/names";
 import { hasRudeWord } from "../../../lib/family/word-filter";
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";

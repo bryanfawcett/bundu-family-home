@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * The header of every Bundu app: the app's name, its sections, and a coloured
- * capsule of round buttons. TODO(mzizi): this follows the mzizi-header that
- * Mzizi is about to release (63px on a phone, 70px from 768px), with the same
- * names. Swap it for theirs then.
+ * capsule of round buttons. It follows Mzizi's mzizi-header (4.59.0, 63px on a
+ * phone, 70px from 768px), with the same names. Theirs also brings a menu, a
+ * theme switch and nine more components, which this app has no use for.
  */
 interface HeaderLink {
   label: string;

@@ -6,10 +6,12 @@ import type { FamilySession } from "@/lib/auth/workos";
 import { logger } from "@/lib/utils/logger";
 import {
   Campfire,
+  changeOwnName,
   ConflictError,
   NoProfileError,
   RefusedError,
   takePlace,
+  type NamedPerson,
   type UnsignedMessage,
 } from "./campfire";
 import { cleanJpeg } from "./jpeg";
@@ -21,6 +23,7 @@ import {
   type MessageKind,
 } from "./messages";
 import { isSealedFamily } from "./sealed/server";
+import { realName } from "./names";
 import type { RoomState } from "@/worker/family-room";
 
 const NO_PROFILE =
@@ -129,7 +132,9 @@ export class Family {
       this.lit.seen(),
     ]);
     const { members } = this.state;
-    const names = new Map(members.map(({ id, name }) => [id, name]));
+    const names = new Map(
+      [...members, ...this.state.names].map(({ id, name }) => [id, name]),
+    );
     const sign = ({ authorId, ...message }: UnsignedMessage) => ({
       ...message,
       author: { id: authorId, name: names.get(authorId) ?? "Someone" },
@@ -235,6 +240,8 @@ export class Family {
     if (place) {
       await this.room.setCircle(place.circleId);
       await this.room.setPlace(place.personId, this.userId);
+      if (place.people)
+        await this.shareNames(place.personId, place.people, name);
       if (name) await this.room.setName(place.personId, this.userId, name);
     } else if (name && !this.me) {
       await this.room.wait(this.userId, name);
@@ -250,6 +257,37 @@ export class Family {
     ]);
     if (!person || !joined) throw new RefusedError("Not in the family");
     return { person, isKeeper };
+  }
+
+  /**
+   * Shows people by the name every Mukoko app has for them. Someone without one
+   * there gives it the name they typed here, now or earlier; a name that is
+   * already there is never replaced this way.
+   */
+  private async shareNames(
+    personId: string,
+    people: NamedPerson[],
+    typed?: string,
+  ) {
+    await this.room.setSharedNames(people);
+    const mine = people.find(({ id }) => id === personId);
+    const here =
+      typed ?? this.state.members.find(({ id }) => id === personId)?.name;
+    const name = realName(here);
+    if (!mine || mine.name || !name) return;
+    try {
+      const saved = await changeOwnName(this.accessToken, name);
+      await this.room.setSharedName(saved.id, saved.name);
+    } catch (error) {
+      // They keep the name they have here, and it is tried again later.
+      logger.error("Could not share someone's name with Mukoko", error);
+    }
+  }
+
+  /** Their name from now on, here and in every Mukoko app. */
+  async rename(name: string) {
+    const saved = await changeOwnName(this.accessToken, name);
+    await this.room.setSharedName(saved.id, saved.name);
   }
 
   private get writer() {

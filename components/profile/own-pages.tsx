@@ -11,6 +11,7 @@ import {
   type MziziProfileTabsProps,
 } from "@/components/ui/mzizi-profile-tabs";
 import { useFamilyStatus } from "@/lib/family/status";
+import { useSaveName } from "@/lib/family/use-save-name";
 import { goToPart } from "@/lib/hooks/use-address-part";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,7 @@ export function OwnPage({
 }) {
   const { data: status, isPending, isError, refetch } = useFamilyStatus();
   const isParent = status?.isParent ?? false;
+  const saveName = useSaveName();
   return (
     <div className="mzizi-page min-h-screen bg-background text-foreground">
       <AppHeader />
@@ -42,6 +44,8 @@ export function OwnPage({
           detailIcon={<Users />}
           // A child's page has nothing that could be passed on to a stranger.
           email={(isParent && status?.email) || undefined}
+          onNameSave={saveName}
+          nameSavedText="Saved. Your family and your other Mukoko apps now use this name."
           loading={isPending}
           failed={isError}
           onRetry={() => void refetch()}

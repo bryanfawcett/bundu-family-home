@@ -47,6 +47,10 @@
 - The same encryption in the phone, tablet and Apple TV apps, also switched off. For now
   only test builds carry it, and the apps in the stores are built without it. An app and
   a browser read each other's messages, and keys never go into a phone's backup.
+- One name for the family and for every Mukoko app. Change it with the pencil beside it
+  on Profile. Someone whose account has no name is asked for it once after signing in on the
+  website, and can skip it. A name typed in the chat before is kept, and becomes the
+  shared one only when there was none.
 - A Christmas train in the northern Christmas theme. It steams along the far shore of
   the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
@@ -213,6 +217,8 @@
 
 ### Changed
 
+- Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look
+  and work as before with the remote.
 - The top of the website and of the phone and tablet app, and their menus, show the wild
   dog and "Family". The app is still called Bundu Family everywhere else.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
