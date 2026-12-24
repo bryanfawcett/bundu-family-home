@@ -87,7 +87,9 @@ describe("the family call on a TV", () => {
 
   it("offers another try when calls are unavailable", () => {
     call.status = "unavailable";
+    call.problem = "service";
     render(<TvCall />);
+    expect(screen.getByText(/fault is on our side/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toHaveFocus();
   });
 });

@@ -20,4 +20,5 @@ export const browser: CallDevice = {
     return new WebSocket(url);
   },
   onInterrupted: (error) => logger.error("The call was interrupted", error),
+  onGaveUp: (message) => logger.error(message),
 };

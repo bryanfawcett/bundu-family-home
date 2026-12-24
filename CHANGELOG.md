@@ -199,6 +199,10 @@
 
 ### Fixed
 
+- Family calls connect from the iPhone and iPad app. The site accepts nothing older than
+  TLS 1.3, and React Native's live connection on Apple devices stops at 1.2, so every
+  call was turned away.
+- A call that doesn't connect says what went wrong. It blamed the internet every time.
 - The board and the chat show on every device signed in to the family. A TV, or a second
   account of someone who had already joined, was shown an empty family until a name was
   typed on it. Giving a name is still what lets someone write.

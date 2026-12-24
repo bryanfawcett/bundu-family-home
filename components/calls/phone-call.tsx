@@ -19,6 +19,7 @@ import {
 import { AppNav } from "@/components/layout/app-nav";
 import { HomeLink } from "@/components/layout/home-link";
 import type { Joining } from "@/lib/calls/client";
+import { CALL_PROBLEMS } from "@/lib/calls/problems";
 import { MAX_NAME_LENGTH } from "@/lib/calls/protocol";
 import { useCall } from "@/lib/hooks/use-call";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
@@ -230,16 +231,16 @@ function OnCall({
     return () => window.removeEventListener("pagehide", handler);
   }, [media]);
 
-  const { status, roster, id } = call;
+  const { status, problem, roster, id } = call;
   useEffect(() => {
     if (status === "full") {
       onLeave("The call is full. Try again when someone leaves.");
     } else if (status === "ended") {
       onLeave("The call has ended. Calls stop after four hours.");
-    } else if (status === "unavailable") {
-      onLeave("The call didn't connect. Check your internet, then try again.");
+    } else if (problem) {
+      onLeave(CALL_PROBLEMS[problem]);
     }
-  }, [status, onLeave]);
+  }, [status, problem, onLeave]);
 
   const change = (mic: boolean, camera: boolean) => {
     setMicOn(mic);

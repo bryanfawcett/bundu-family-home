@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ProblemScreen } from "@/components/ui/problem-screen";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { CALL_PROBLEMS } from "@/lib/calls/problems";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import type { Joining } from "@/lib/calls/client";
 import { useCall } from "@/lib/hooks/use-call";
@@ -24,11 +25,8 @@ const PROBLEMS = {
     title: "This call has ended",
     detail: "Calls stop on their own after four hours.",
   },
-  unavailable: {
-    title: "The family call isn't available right now",
-    detail: "Check that this TV is online, then try again.",
-  },
 };
+const UNAVAILABLE = "The family call isn't available right now";
 
 /**
  * The family call on the big screen. It has no camera or microphone and makes
@@ -42,10 +40,9 @@ export function TvCall() {
   useWakeLock(true);
 
   const { people } = call.roster;
-  const problem =
-    call.status === "full" ||
-    call.status === "ended" ||
-    call.status === "unavailable"
+  const problem = call.problem
+    ? { title: UNAVAILABLE, detail: CALL_PROBLEMS[call.problem] }
+    : call.status === "full" || call.status === "ended"
       ? PROBLEMS[call.status]
       : null;
 
@@ -62,7 +59,8 @@ export function TvCall() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  useEffect(() => buttonRef.current?.focus(), [problem]);
+  const failed = problem !== null;
+  useEffect(() => buttonRef.current?.focus(), [failed]);
 
   const handleBlocked = useCallback(() => setBlocked(true), []);
   const handlePress = () => {
