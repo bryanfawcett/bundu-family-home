@@ -23,9 +23,11 @@ press() {
     adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
     spot=$(adb shell cat /sdcard/screen.xml 2> /dev/null | NAME="$1" node -e '
       const xml = require("fs").readFileSync(0, "utf8");
-      const node = (xml.match(/<node [^>]*>/g) ?? []).find((each) =>
+      const named = (xml.match(/<node [^>]*>/g) ?? []).filter((each) =>
         ["text", "content-desc"].some((key) =>
           each.toLowerCase().includes(` ${key}="${process.env.NAME.toLowerCase()}"`)));
+      // A field has the same name as the words above it.
+      const node = named.find((each) => each.includes("EditText")) ?? named[0];
       const edges = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (edges) {
         const [left, top, right, bottom] = edges.slice(1).map(Number);
@@ -44,12 +46,16 @@ press() {
 }
 
 adb wait-for-device
+# The keyboard would cover the buttons below the name.
+adb shell settings put secure show_ime_with_hard_keyboard 0
 adb install -r "$APK"
 adb logcat -c
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 
 press "Sign in"
 press "Call"
+press "Your name"
+adb shell input text Tariro
 press "Video call"
 sleep 2
 picture 1-first-question
