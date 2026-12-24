@@ -6,6 +6,9 @@
 
 - A Christmas train in the northern Christmas theme. It steams along the far shore of
   the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
+- A library for end-to-end encryption of the family chat (`seal/`), with keys that also
+  hold against a future quantum computer. The app does not use it yet: it is being
+  tried with a made-up family first.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.
@@ -220,6 +223,9 @@
 
 ### Removed
 
+- The share price history that nothing used: its two databases, `/api/prices`,
+  `/api/cron/prices` and `CRON_SECRET`, with the guides for the old portfolio app. The
+  stocks page is unchanged. Also three unused building blocks for screens.
 - The Mukoko marketing page, and the portfolio, account settings, device setup and
   device pairing pages, which only said that they were being rebuilt. `/` opens the
   display.
