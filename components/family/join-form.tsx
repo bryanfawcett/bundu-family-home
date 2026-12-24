@@ -53,8 +53,15 @@ export function JoinForm() {
           <ul className={LIST}>
             <li>Everyone in your family here can read it, on the TV too.</li>
             <li>Never write passwords, your address or where you are.</li>
-            <li>Be kind. Ask before you write about someone else.</li>
-            <li>If something upsets you, tell a grown-up you trust.</li>
+            <li>
+              Be kind. Nothing rude, frightening or hurtful. Parents remove it,
+              and can turn off your writing.
+            </li>
+            <li>Ask before you write about someone else.</li>
+            <li>
+              If something upsets you, press the message, then Report. Tell a
+              grown-up you trust as well.
+            </li>
           </ul>
         </SettingsCard>
         <button
@@ -62,7 +69,7 @@ export function JoinForm() {
           disabled={!name.trim() || saving}
           className={`${BUTTON.primary} w-full`}
         >
-          I understand, let me in
+          I agree, let me in
         </button>
       </form>
       <FamilyStatusCards />

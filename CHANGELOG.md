@@ -4,6 +4,15 @@
 
 ### Added
 
+- Photos in the family chat. Parents can send them, and children once a parent allows
+  it. The device makes a photo smaller and leaves out where it was taken. Only the
+  family can open it, and removing it deletes it.
+- Press a chat message to answer it, react to it or remove it. An answer shows the
+  message it is about, and reactions show on the TV as well.
+- The chat says who is writing, and who has seen your newest message.
+- Report a message, on the board too. It disappears for whoever reported it, and the
+  family's parents are asked to look at it. Whoever wrote the message isn't told, also
+  when that is a parent.
 - Search, first in the header and in the sidebar. It finds people, messages, notices,
   settings, themes and guides, and looks only on the device: nothing typed is sent
   anywhere. It says when older messages aren't covered.

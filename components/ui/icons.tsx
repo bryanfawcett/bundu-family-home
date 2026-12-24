@@ -77,9 +77,12 @@ export {
   CloudMoon,
   CloudRain,
   CloudSnow,
+  Flag,
+  ImagePlus,
   MicOff,
   Phone,
   PhoneOff,
   Pin,
+  Reply,
   VideoOff,
 } from "lucide-react";
