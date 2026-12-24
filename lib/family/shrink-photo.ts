@@ -1,6 +1,4 @@
-/** The longest side a photo needs to look good on a tablet. */
-const LONGEST = 1600;
-const QUALITY = 0.8;
+import { PHOTO_LONGEST, PHOTO_QUALITY } from "./photo-size";
 
 /**
  * Draws the photo again, smaller. The new picture has only what can be seen:
@@ -13,7 +11,10 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
   }).catch(() => {
     throw problem;
   });
-  const scale = Math.min(1, LONGEST / Math.max(picture.width, picture.height));
+  const scale = Math.min(
+    1,
+    PHOTO_LONGEST / Math.max(picture.width, picture.height),
+  );
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(picture.width * scale));
   canvas.height = Math.max(1, Math.round(picture.height * scale));
@@ -25,7 +26,7 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
   pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
   picture.close();
   const small = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", QUALITY),
+    canvas.toBlob(resolve, "image/jpeg", PHOTO_QUALITY),
   );
   if (!small) throw problem;
   return small;

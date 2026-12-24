@@ -356,10 +356,18 @@ export function FamilyScreen({
   const [tab, setTab] = useState<MessageKind>("chat");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [photo, setPhoto] = useState<string>();
   const [replyTo, setReplyTo] = useState<FamilyMessage>();
   const [under, setUnder] = useState(0);
   const drafts: Record<MessageKind, Draft> = {
-    chat: { text: message, setText: setMessage, replyTo, setReplyTo },
+    chat: {
+      text: message,
+      setText: setMessage,
+      photo,
+      setPhoto,
+      replyTo,
+      setReplyTo,
+    },
     notice: { text: notice, setText: setNotice, setReplyTo },
   };
   const { room, problem, change } = family;

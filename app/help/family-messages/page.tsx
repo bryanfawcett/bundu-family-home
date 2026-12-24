@@ -114,8 +114,9 @@ export default function FamilyMessagesGuide() {
         <ul className={LIST}>
           <li>
             Press the <strong>picture button</strong> beside the box you write
-            in. Choose a photo or take one, add a few words if you like, and
-            send it. You only see the button if you may send photos.
+            in. Choose a photo, add a few words if you like, and send it. On the
+            website you can also take one. You only see the button if you may
+            send photos.
           </li>
           <li>
             Your device makes the photo smaller first. Where and when it was

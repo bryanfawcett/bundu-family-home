@@ -1,8 +1,9 @@
-import type {
-  FamilyMessage,
-  FamilyRoomView,
-  MessageKind,
-  Reaction,
+import {
+  PHOTO_TEXT,
+  type FamilyMessage,
+  type FamilyRoomView,
+  type MessageKind,
+  type Reaction,
 } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import { sampleRoom } from "../apple/sample";
@@ -13,6 +14,7 @@ const ME = "Tariro";
 export const ON_CALL = ["Zoë"];
 /** Stands in for a photo from the family. */
 export const PHOTO = require("../../../public/themes/african-christmas/village.webp");
+const SAMPLE_PHOTO = { id: "sample", width: 441, height: 211 };
 const LIKED: Reaction[] = [
   { by: "Nomsa", key: "\u{1F44D}" },
   { by: "Zoë", key: "\u{1F44D}" },
@@ -24,12 +26,12 @@ let view: FamilyRoomView = {
     isWaiting: false,
     isGuardian: true,
     canWrite: true,
+    canSendPhotos: true,
   },
   // Someone answers the first message, others like it, and one has a photo.
   chat: sampleRoom.chat.map((message, i, [first]) => {
     if (i === 0) return { ...message, reactions: LIKED };
-    if (i === 2)
-      return { ...message, photo: { id: "sample", width: 441, height: 211 } };
+    if (i === 2) return { ...message, photo: SAMPLE_PHOTO };
     return i === 1 ? { ...message, replyTo: first.id } : message;
   }),
   hasEarlierChat: false,
@@ -70,7 +72,8 @@ const answered = (messageId: string | null, reaction?: Reaction) => {
 };
 
 export function change(method: string, path: string, body: object = {}) {
-  const said = body as {
+  const isForm = body instanceof FormData;
+  const said = (isForm ? Object.fromEntries(body.entries()) : body) as {
     kind?: MessageKind;
     text?: string;
     id?: string;
@@ -121,14 +124,16 @@ export function change(method: string, path: string, body: object = {}) {
         notices: without(view.notices, id),
       };
       break;
+    case "POST photos":
     case "POST messages": {
       const message: FamilyMessage = {
         id: `mine-${Date.now()}`,
         kind: said.kind ?? "chat",
-        text: said.text?.trim() ?? "",
+        text: said.text?.trim() || (isForm ? PHOTO_TEXT : ""),
         dateCreated: new Date().toISOString(),
         author: { id: ME, name: ME },
         replyTo: said.replyTo,
+        ...(what === "photos" && { photo: SAMPLE_PHOTO }),
       };
       view =
         message.kind === "chat"

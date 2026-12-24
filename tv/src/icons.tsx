@@ -77,6 +77,7 @@ export { default as CloudMoon } from "lucide-react-native/icons/cloud-moon";
 export { default as CloudRain } from "lucide-react-native/icons/cloud-rain";
 export { default as CloudSnow } from "lucide-react-native/icons/cloud-snow";
 export { default as Flag } from "lucide-react-native/icons/flag";
+export { default as ImagePlus } from "lucide-react-native/icons/image-plus";
 export { default as MicOff } from "lucide-react-native/icons/mic-off";
 export { default as PhoneOff } from "lucide-react-native/icons/phone-off";
 export { default as Reply } from "lucide-react-native/icons/reply";

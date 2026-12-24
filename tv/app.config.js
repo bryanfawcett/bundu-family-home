@@ -34,6 +34,10 @@ const CAMERA =
 const MICROPHONE =
   "Your family hears you while you are on a family call, and only then.";
 
+// Apple asks for these words because of the part that shows the photos. It
+// gives the app only what someone picks, so an iPhone never shows the question.
+const PHOTOS = "The app gets only the photo you choose to send to your family.";
+
 /**
  * TVs have no camera or microphone. Google Play would hide
  * the app from them, because asking for a permission implies needing the part.
@@ -73,6 +77,7 @@ module.exports = ({ config }) => ({
       infoPlist: {
         NSCameraUsageDescription: CAMERA,
         NSMicrophoneUsageDescription: MICROPHONE,
+        NSPhotoLibraryUsageDescription: PHOTOS,
       },
     }),
   },

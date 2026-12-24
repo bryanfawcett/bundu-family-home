@@ -9,6 +9,7 @@ import {
 import {
   AppState,
   FlatList,
+  Image,
   Pressable,
   StyleSheet,
   type TextInputInstance,
@@ -36,8 +37,10 @@ import { BODY, Button, IconButton, Input, Problem, Words } from "./parts";
 import { useChange, type Change, type Family } from "./use-family";
 import { clockTime, namesText, sentAt } from "./words";
 import { ArrowDown, Flag, Send, Trash, X } from "../icons";
+import { photoForm } from "./api";
 import { canRemove, MessageSheet } from "./message-sheet";
 import { MessagePhoto, PhotoViewer } from "./photo";
+import { forget, PhotoPicker } from "./photo-picker";
 
 /**
  * The family's chat and board. A chat looks as people know it from other apps:
@@ -290,6 +293,9 @@ function DayDivider({ children }: { children: string }) {
 export interface Draft {
   text: string;
   setText: Dispatch<SetStateAction<string>>;
+  /** Where the photo they picked is on this device. */
+  photo?: string;
+  setPhoto?: (uri?: string) => void;
   /** The message they are answering. */
   replyTo?: FamilyMessage;
   setReplyTo: (message?: FamilyMessage) => void;
@@ -297,12 +303,14 @@ export interface Draft {
 
 function Composer({
   kind,
+  me,
   change,
-  draft: { text, setText, replyTo, setReplyTo },
+  draft: { text, setText, photo, setPhoto, replyTo, setReplyTo },
   onTyping,
   onSent,
 }: {
   kind: MessageKind;
+  me: FamilyRoomView["me"];
   change: Change;
   draft: Draft;
   onTyping?: () => void;
@@ -311,6 +319,8 @@ function Composer({
   const colours = useColours();
   const { busy, problem, run } = useChange(change);
   const [rude, setRude] = useState(false);
+  const [photoProblem, setPhotoProblem] = useState("");
+  const canSend = (!!text.trim() || !!photo) && !busy;
   const box = useRef<TextInputInstance>(null);
   const { label, send } = WRITE[kind];
   const { fontScale } = useWindowDimensions();
@@ -322,11 +332,20 @@ function Composer({
     return () => clearTimeout(timer);
   }, [replyTo]);
 
+  const dropPhoto = () => {
+    if (photo) forget(photo);
+    setPhoto?.(undefined);
+  };
+
   const submit = async () => {
-    if (!text.trim() || busy) return;
+    if (!canSend) return;
     if (hasRudeWord(text)) return setRude(true);
     // What they wrote stays in the box when it fails, ready to send again.
-    if (await run("POST", "messages", { kind, text, replyTo: replyTo?.id })) {
+    const sent = photo
+      ? await run("POST", "photos", photoForm(photo, text, replyTo?.id))
+      : await run("POST", "messages", { kind, text, replyTo: replyTo?.id });
+    if (sent) {
+      if (photo) dropPhoto();
       // They may have started on the next one.
       setText((now) => (now === text ? "" : now));
       setReplyTo(undefined);
@@ -336,7 +355,7 @@ function Composer({
 
   return (
     <View style={styles.composer}>
-      <Problem>{rude ? RUDE_WORD : problem}</Problem>
+      <Problem>{rude ? RUDE_WORD : photoProblem || problem}</Problem>
       {replyTo && (
         <View
           style={[
@@ -354,12 +373,36 @@ function Composer({
           />
         </View>
       )}
+      {photo && (
+        <View style={[styles.photo, { backgroundColor: colours.card }]}>
+          <Image
+            accessibilityLabel="The photo you are about to send"
+            source={{ uri: photo }}
+            resizeMode="contain"
+            style={styles.preview}
+          />
+          <IconButton
+            icon={X}
+            label="Don't send this photo"
+            disabled={busy}
+            onPress={dropPhoto}
+          />
+        </View>
+      )}
       <View
         style={[
           styles.pill,
           { backgroundColor: colours.card, borderColor: colours.controlBorder },
         ]}
       >
+        {setPhoto && me.canSendPhotos && (
+          <PhotoPicker
+            me={me}
+            disabled={busy}
+            onPick={setPhoto}
+            onProblem={setPhotoProblem}
+          />
+        )}
         <Input
           ref={box}
           multiline
@@ -379,7 +422,7 @@ function Composer({
           icon={Send}
           label={send}
           primary
-          disabled={!text.trim() || busy}
+          disabled={!canSend}
           onPress={() => void submit()}
         />
       </View>
@@ -560,6 +603,7 @@ export function Conversation({
       {me.canWrite ? (
         <Composer
           kind={kind}
+          me={me}
           change={change}
           draft={draft}
           onTyping={kind === "chat" ? sayTyping : undefined}
@@ -649,6 +693,13 @@ const styles = StyleSheet.create({
     borderLeftWidth: 4,
     borderRadius: 14,
   },
+  photo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: 7,
+    borderRadius: 14,
+  },
+  preview: { width: 144, height: 144 },
   time: { fontSize: 14, lineHeight: 24 },
   // The time sits after the last word, or below it when there is no room: a
   // copy in the message's own colour ends the words and keeps its place. Android

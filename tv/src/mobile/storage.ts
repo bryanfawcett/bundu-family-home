@@ -53,6 +53,15 @@ export const readCaller = () => safely(() => Storage.getItemSync(CALLER));
 export const saveCaller = (name: string) =>
   safely(() => Storage.setItemSync(CALLER, name));
 
+const photoReminder = (personId: string) => `photo-reminder-${personId}`;
+
+/** Whether this person has read, on this phone, what to think of first. */
+export const hasReadPhotoReminder = (personId: string) =>
+  !!safely(() => Storage.getItemSync(photoReminder(personId)));
+
+export const savePhotoReminder = (personId: string) =>
+  safely(() => Storage.setItemSync(photoReminder(personId), "read"));
+
 /** Nobody is signed in any more. The settings belong to the phone, and stay. */
 export function forgetPerson() {
   safely(() => Storage.removeItemSync(MESSAGES));

@@ -11,7 +11,9 @@
   ten seconds, and the next press only brings it back.
 - The phone and tablet app's chat has what the website's has: hold a message to answer it,
   react to it, report it or block who wrote it. It shows photos, who is writing and who
-  has seen your newest message, and doesn't send rude words. Sending photos comes next.
+  has seen your newest message, and doesn't send rude words.
+- Send a photo from the phone and tablet app. The app gets only the photo you pick, and
+  sends a smaller copy without where and when it was taken.
 - Block someone in the family chat. What they write and how they react disappears for
   whoever blocked them. They aren't told. The family's parents see it under People, and
   can undo it.
