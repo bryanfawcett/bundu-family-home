@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import { useLight } from "@/lib/hooks/use-light";
+import { themePicture, type PaintedTheme } from "@/lib/theme-light";
 
 /**
  * What painted theme scenes are built from. Positions are pixels of a
@@ -56,8 +58,12 @@ export function Embers({ x, y }: { x: number; y: number }) {
 }
 
 /** The building blocks, drawing from one theme's folder of pictures. */
-export function sceneParts(theme: string) {
-  const picture = (name: string) => `url(/themes/${theme}/${name}.webp)`;
+export function sceneParts(theme: PaintedTheme) {
+  /** Finds a picture as it is painted in the light outside. */
+  function usePicture() {
+    const light = useLight() ?? "night";
+    return (name: string) => `url(${themePicture(theme, light, name)})`;
+  }
 
   function Layer({
     name,
@@ -70,6 +76,7 @@ export function sceneParts(theme: string) {
     motion?: string;
     style?: CSSProperties;
   }) {
+    const picture = usePicture();
     return (
       <span
         className={motion}
@@ -95,6 +102,7 @@ export function sceneParts(theme: string) {
     width: number;
     height: number;
   }) {
+    const picture = usePicture();
     return (
       <span
         className="sprite"
@@ -165,5 +173,5 @@ export function sceneParts(theme: string) {
     ));
   }
 
-  return { picture, Layer, People, Strip, Puffs };
+  return { usePicture, Layer, People, Strip, Puffs };
 }

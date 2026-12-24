@@ -63,6 +63,8 @@ const DEFAULT_SETTINGS: SignageSettings = {
  * v9 drops the stock and exchange rate switches: they have their own page.
  *
  * v10 adds the family campfire, which starts on.
+ *
+ * v11 rounds a saved place to about a kilometre.
  */
 export function migrateSignageSettings(
   persisted: unknown,
@@ -128,7 +130,7 @@ export const useSignageStore = create<SignageState>()(
     }),
     {
       name: "bundu-signage-settings",
-      version: 10,
+      version: 11,
       migrate: migrateSignageSettings,
       merge: (persisted, current) => {
         const saved = persisted as Partial<SignageSettings> | undefined;

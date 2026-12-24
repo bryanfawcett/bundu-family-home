@@ -1,16 +1,19 @@
 "use client";
 
 import { useClock } from "@/lib/hooks/use-clock";
+import { useLight } from "@/lib/hooks/use-light";
 import { isFireworksHour } from "@/lib/new-year";
+import { Daylit } from "../daylit";
 import { Embers, place, sceneParts, type Person } from "../scene";
 
 /**
  * The backdrop: a family around a campfire above Victoria Falls, under the
- * Southern Cross. The faint bow in the spray is real: a full moon makes one.
+ * Southern Cross once it is dark. The bow in the spray is real: the sun makes
+ * one by day, and a full moon makes a faint one at night.
  * Decorative, so it is hidden from assistive tech.
  */
 
-const { picture, Layer, People, Puffs, Strip } = sceneParts("new-year");
+const { usePicture, Layer, People, Puffs, Strip } = sceneParts("new-year");
 
 /** Everyone around the fire, back row first. The children bounce. */
 const BACK_ROW = [
@@ -49,11 +52,15 @@ const ROCKETS = [
 ];
 
 /**
- * A burst every 12 seconds, or about one a second in the year's first hour.
+ * After dark, a burst every 12 seconds, or about one a second in the year's first hour.
  * A turn is one launch and the wait after it; theme.css has its steps.
  */
 function Fireworks() {
+  const picture = usePicture();
+  const light = useLight();
   const party = useClock(isFireworksHour);
+  // Midnight can be light near the poles, and the party still goes on.
+  if (!party && (light === "day" || light === "dawn")) return null;
   const count = party ? ROCKETS.length : 2;
   const turn = party ? 14 : 24;
   return ROCKETS.slice(0, count).map(([x, y, width], i) => {
@@ -85,18 +92,32 @@ function Fireworks() {
 
 export function FallsScene() {
   return (
+    <Daylit>
+      <Falls />
+    </Daylit>
+  );
+}
+
+function Falls() {
+  const picture = usePicture();
+  const light = useLight();
+  return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden bg-(image:--sky)"
     >
       <div className="scene">
         <Layer name="sky" />
-        <Layer name="twinkle" box={[0, 0, 1896, 362]} motion="twinkle" />
+        {(light === "night" || light === "dusk") && (
+          <Layer name="twinkle" box={[0, 0, 1896, 362]} motion="twinkle" />
+        )}
         <span className="falling" style={place(0, 456, 1920, 290)}>
           <span style={{ backgroundImage: picture("falling") }} />
         </span>
         <Layer name="lip" box={[0, 424, 1920, 51]} />
-        <Layer name="moonbow" box={[430, 300, 1100, 560]} motion="moonbow" />
+        {(light === "night" || light === "day") && (
+          <Layer name="moonbow" box={[430, 300, 1100, 560]} motion="moonbow" />
+        )}
         <Layer name="fog" box={[0, 548, 1920, 330]} />
         {[90, 560, 1130, 1600].map((x, i) => (
           <Puffs
@@ -110,7 +131,9 @@ export function FallsScene() {
         ))}
         <Fireworks />
         <Layer name="ledge" box={[0, 656, 1920, 424]} />
-        <Layer name="glow" box={[610, 600, 700, 420]} motion="firelight" />
+        {light !== "day" && (
+          <Layer name="glow" box={[610, 600, 700, 420]} motion="firelight" />
+        )}
         <People row={BACK_ROW} />
         <Layer name="hearth" box={[910, 807, 101, 42]} />
         <span style={place(905, 686, 110, 150)}>

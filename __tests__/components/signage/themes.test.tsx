@@ -66,20 +66,59 @@ it("remembers the theme, and drops one it doesn't have", async () => {
   expect(knownTheme(undefined)).toBe("mzizi");
 });
 
-it.each(["african-christmas", "northern-christmas", "new-year"] as const)(
-  "has every picture %s asks for",
+const PLACE = { name: "Harare", lat: -17.83, lon: 31.05, source: "manual" };
+const HOURS = { dawn: 3, day: 10, dusk: 16, night: 22 } as const;
+
+describe.each(["african-christmas", "northern-christmas", "new-year"] as const)(
+  "%s",
   (theme) => {
-    // All the fireworks go up in the first hour of the year.
-    jest.setSystemTime(new Date(2027, 0, 1, 0, 30));
-    act(() => useSignageStore.getState().setTheme(theme));
-    const { container } = render(<SignageDashboard />, { wrapper: Providers });
-    const pictures = container.innerHTML.match(/\/themes\/[\w/-]+\.webp/g)!;
-    expect(pictures.length).toBeGreaterThan(20);
-    for (const picture of new Set(pictures)) {
-      expect(existsSync(join(process.cwd(), "public", picture))).toBe(true);
-    }
+    it.each(["dawn", "day", "dusk", "night"] as const)(
+      "has every picture it asks for at %s",
+      (light) => {
+        jest.setSystemTime(Date.UTC(2026, 11, 24, HOURS[light], 25));
+        act(() => {
+          useSignageStore.getState().setTheme(theme);
+          useSignageStore.getState().setWeatherLocation({ ...PLACE } as never);
+        });
+        const { container } = render(<SignageDashboard />, {
+          wrapper: Providers,
+        });
+        expect(container.querySelector("[data-theme]")).toHaveAttribute(
+          "data-light",
+          light,
+        );
+        const pictures = container.innerHTML.match(/\/themes\/[\w/-]+\.webp/g)!;
+        expect(pictures.length).toBeGreaterThan(20);
+        for (const picture of new Set(pictures)) {
+          expect(existsSync(join(process.cwd(), "public", picture))).toBe(true);
+        }
+      },
+    );
   },
 );
+
+it("fades to the next light, then lets the old scene go", () => {
+  jest.setSystemTime(Date.UTC(2026, 11, 24, 15, 0));
+  act(() => {
+    useSignageStore.getState().setTheme("african-christmas");
+    useSignageStore.getState().setWeatherLocation({ ...PLACE } as never);
+  });
+  const { container } = render(<SignageDashboard />, { wrapper: Providers });
+  const scenes = () =>
+    Array.from(
+      container.querySelectorAll<HTMLElement>("div:not([data-theme])"),
+    ).filter((one) => one.dataset.light);
+  expect(scenes().map((one) => one.dataset.light)).toEqual(["day"]);
+
+  jest.setSystemTime(Date.UTC(2026, 11, 24, 16, 25));
+  act(() => jest.advanceTimersByTime(1000));
+  expect(scenes().map((one) => one.dataset.light)).toEqual(["day", "dusk"]);
+  // A twinkling star ends nothing; the fade itself does.
+  fireEvent.animationEnd(scenes()[1].querySelector("span")!);
+  expect(scenes()).toHaveLength(2);
+  fireEvent.animationEnd(scenes()[1]);
+  expect(scenes().map((one) => one.dataset.light)).toEqual(["dusk"]);
+});
 
 it("counts the sleeps in the northern theme, without the baobab's quests", () => {
   act(() => useSignageStore.getState().setTheme("northern-christmas"));

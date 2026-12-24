@@ -1,5 +1,9 @@
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
-import { FALLBACK_LOCATION, type SignageLocation } from "./location";
+import {
+  approximate,
+  FALLBACK_LOCATION,
+  type SignageLocation,
+} from "./location";
 
 async function geolocationAllowed(): Promise<boolean> {
   if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
@@ -67,7 +71,7 @@ async function ipLocation(): Promise<SignageLocation> {
 /**
  * Detects the display's location. The IP location (from the server's geo
  * headers) arrives first and fills the screen; browser geolocation, when it
- * is allowed and answers, replaces it with the precise spot. A permission
+ * is allowed and answers, replaces it with a closer one, still approximate. A permission
  * prompt nobody answers on a TV never blocks the IP result.
  */
 export async function detectSignageLocation(
@@ -79,11 +83,16 @@ export async function detectSignageLocation(
     if (!(await geolocationAllowed())) return;
     try {
       const pos = await currentPosition();
-      const lat = Number(pos.coords.latitude.toFixed(4));
-      const lon = Number(pos.coords.longitude.toFixed(4));
-      const name = await placeName(lat, lon);
+      // Rounded before anything is kept, or sent to find the name.
+      const here = approximate({
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        name: "",
+        source: "gps",
+      });
+      const name = await placeName(here.lat, here.lon);
       gpsDelivered = true;
-      onLocation({ lat, lon, name, source: "gps" });
+      onLocation({ ...here, name });
     } catch {
       // Denied, unavailable or timed out: the IP location stands.
     }

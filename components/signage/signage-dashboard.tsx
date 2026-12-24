@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { MessageCircle, Settings, Video } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
+import { useLight } from "@/lib/hooks/use-light";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { moveFocus } from "@/lib/hooks/use-remote-navigation";
@@ -33,6 +34,7 @@ export function SignageDashboard() {
   const theme = useSignageStore((s) => s.theme);
   const { Backdrop } = themeParts(theme);
   const familyColours = useFamilyColours();
+  const light = useLight();
   const tvApp = useTvApp();
   // A TV app must let the TV's own screen saver start unless someone chose
   // otherwise. A browser display stays on, as it always has.
@@ -185,6 +187,7 @@ export function SignageDashboard() {
   return (
     <div
       data-theme={theme}
+      data-light={light ?? undefined}
       className={`relative h-full w-full ${idle ? "cursor-none" : ""}`}
       style={{
         ...familyColours,

@@ -1,8 +1,12 @@
+"use client";
+
 import type { CSSProperties } from "react";
+import { useLight } from "@/lib/hooks/use-light";
+import { Daylit } from "../daylit";
 import { place, sceneParts, type StripPosition } from "../scene";
 
 /**
- * The backdrop: a stormy December dusk on the Zambezi. Elephants and giraffes
+ * The backdrop: December on the Zambezi, in the light outside. Elephants and giraffes
  * walk past a village, egrets fly home, and the spray of Victoria Falls rises
  * on the horizon. Decorative, so it is hidden from assistive tech.
  *
@@ -10,7 +14,7 @@ import { place, sceneParts, type StripPosition } from "../scene";
  * how the pictures were made, and theme.css holds the movement.
  */
 
-const { picture, Layer, Puffs, Strip } = sceneParts("african-christmas");
+const { usePicture, Layer, Puffs, Strip } = sceneParts("african-christmas");
 
 const FRAMES = {
   elephant: { count: 16, width: 240, height: 156 },
@@ -76,23 +80,40 @@ const FIREFLIES = Array.from({ length: 14 }, (_, i) => ({
 
 export function SavannaScene() {
   return (
+    <Daylit>
+      <Savanna />
+    </Daylit>
+  );
+}
+
+function Savanna() {
+  const picture = usePicture();
+  const light = useLight();
+  const dark = light === "night" || light === "dusk";
+  return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden bg-(image:--sky)"
     >
       <div className="scene">
         <Layer name="sky" />
-        <Layer name="twinkle" box={[0, 0, 1896, 362]} motion="twinkle" />
-        <Layer name="rays" box={[650, -104, 1100, 720]} motion="rays" />
+        {dark && (
+          <Layer name="twinkle" box={[0, 0, 1896, 362]} motion="twinkle" />
+        )}
+        {(light === "dawn" || light === "dusk") && (
+          <Layer name="rays" box={[650, -104, 1100, 720]} motion="rays" />
+        )}
         <Layer name="cloud-left" box={[0, 339, 542, 285]} motion="cloud-left" />
         <Layer
           name="cloud-right"
           box={[1310, 147, 610, 462]}
           motion="cloud-right"
         />
-        <span className="flash" style={place(1383, 153, 494, 454)}>
-          <span style={{ backgroundImage: picture("flash") }} />
-        </span>
+        {dark && (
+          <span className="flash" style={place(1383, 153, 494, 454)}>
+            <span style={{ backgroundImage: picture("flash") }} />
+          </span>
+        )}
         <Puffs
           name="spray"
           box={[690, 668, 190]}
@@ -100,20 +121,25 @@ export function SavannaScene() {
           seconds={24}
           thick={0.95}
         />
-        <Layer name="eagle" box={[1130, 190, 84, 35]} motion="eagle" />
-        <span className="flock" style={{ ...place(0, 150, 210, 160) }}>
-          {EGRETS.map(([x, y, scale], i) => (
-            <Sprite
-              key={i}
-              name="egret"
-              x={x}
-              y={y}
-              scale={scale}
-              beat={1.1 + (i % 3) * 0.08}
-              offset={i * 0.23}
-            />
-          ))}
-        </span>
+        {/* Birds sleep at night, and fireflies by day */}
+        {light !== "night" && (
+          <>
+            <Layer name="eagle" box={[1130, 190, 84, 35]} motion="eagle" />
+            <span className="flock" style={{ ...place(0, 150, 210, 160) }}>
+              {EGRETS.map(([x, y, scale], i) => (
+                <Sprite
+                  key={i}
+                  name="egret"
+                  x={x}
+                  y={y}
+                  scale={scale}
+                  beat={1.1 + (i % 3) * 0.08}
+                  offset={i * 0.23}
+                />
+              ))}
+            </span>
+          </>
+        )}
         <Layer name="glint-a" box={[0, 663, 1920, 124]} motion="glint-a" />
         <Layer name="glint-b" box={[0, 663, 1920, 125]} motion="glint-b" />
         <Layer name="hippo" box={[1000, 712, 92, 30]} motion="hippo" />
@@ -163,13 +189,14 @@ export function SavannaScene() {
           style={{ animationDelay: "-2.7s" }}
         />
         <Layer name="front" box={[0, 789, 1920, 236]} motion="grass" />
-        {FIREFLIES.map((style) => (
-          <span
-            key={`${style.left}-${style.top}`}
-            className="firefly"
-            style={style}
-          />
-        ))}
+        {dark &&
+          FIREFLIES.map((style) => (
+            <span
+              key={`${style.left}-${style.top}`}
+              className="firefly"
+              style={style}
+            />
+          ))}
       </div>
       {/* Shade behind the clock, so the date reads over a bright sky */}
       <div className="scrim" />

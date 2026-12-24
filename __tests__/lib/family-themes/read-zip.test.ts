@@ -150,6 +150,18 @@ it.each<[string, unknown, Files | undefined, RegExp]>([
     undefined,
     /must be the month, then the day/,
   ],
+  [
+    "a time of day that doesn't exist",
+    { ...base, layers: [{ picture: "tree.png", when: ["dusk", "teatime"] }] },
+    undefined,
+    /when must be a list of dawn, day, dusk, night/,
+  ],
+  [
+    "a layer that never shows",
+    { ...base, layers: [{ picture: "tree.png", when: [] }] },
+    undefined,
+    /when must be a list/,
+  ],
   ["nothing but a list", [], undefined, /curly brackets/],
   ["null layers", { ...base, layers: [null] }, undefined, /Layer 1/],
 ])("refuses %s", (_, theme, files, expected) => {

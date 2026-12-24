@@ -8,6 +8,8 @@
  * together.
  */
 
+import type { Light } from "../signage/daylight";
+
 /** Positions and sizes are pixels of a painting this big. */
 export const PAINTING = { width: 1920, height: 1080 };
 
@@ -78,6 +80,8 @@ export interface Layer {
   /** Scatters this many of it over an area that starts at `at`. */
   copies?: number;
   spread?: [width: number, height: number];
+  /** Only in these lights. Without it, always. */
+  when?: Light[];
 }
 
 export interface Countdown {
