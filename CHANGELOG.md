@@ -211,6 +211,8 @@
 
 ### Changed
 
+- The phone and tablet app says only "Family" beside the wild dog in its header and
+  sidebar.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
   one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
   pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows

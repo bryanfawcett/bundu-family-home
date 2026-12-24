@@ -18,8 +18,8 @@ press() {
       const named = (xml.match(/<node [^>]*>/g) ?? []).filter((each) =>
         ["text", "content-desc"].some((key) =>
           fits(each.toLowerCase().match(` ${key}="([^"]*)"`)?.[1])));
-      // A field has the same name as the words above it.
-      const node = named.find((each) => each.includes("EditText")) ?? named[0];
+      // Words above a field or a button can have the same name as it.
+      const node = named.find((each) => each.includes("EditText")) ?? named.at(-1);
       const edges = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (edges) {
         const [left, top, right, bottom] = edges.slice(1).map(Number);

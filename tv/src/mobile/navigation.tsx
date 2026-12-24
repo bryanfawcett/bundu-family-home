@@ -92,14 +92,15 @@ function Mark() {
   );
 }
 
-function AppName() {
+/** The mark says "Bundu". */
+function ShortName() {
   return (
     <Text
-      numberOfLines={2}
+      numberOfLines={1}
       maxFontSizeMultiplier={1.3}
       style={[styles.name, { color: useColours().text }]}
     >
-      Bundu Family
+      Family
     </Text>
   );
 }
@@ -156,7 +157,7 @@ export function Header({
         style={styles.brand}
       >
         <Mark />
-        {!nameless && <AppName />}
+        {!nameless && <ShortName />}
       </Pressable>
       <View style={styles.sections}>
         {wide &&
@@ -398,7 +399,7 @@ export function Sidebar({
             <View style={styles.sidebarTop}>
               <Mark />
               <View style={styles.fill}>
-                <AppName />
+                <ShortName />
               </View>
               <IconButton icon={X} label="Close the menu" onPress={onClose} />
             </View>
