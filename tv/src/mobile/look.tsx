@@ -1,17 +1,12 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { StatusBar, useColorScheme } from "react-native";
-import { mzizi } from "../colors";
+import { baobab, mzizi } from "../colors";
 
 /**
  * Mzizi's colours for the app's own pages, as on the website (`.mzizi-page` in
  * app/globals.css). They follow the phone's light or dark mode.
  */
-const dark = {
-  ...mzizi,
-  /** Behind the person's own messages, and the safety advice, as on the website. */
-  mine: "#2a1f3d",
-  mineBorder: "#4f3f6e",
-};
+const dark = mzizi;
 export type Colours = typeof dark;
 
 const light: Colours = {
@@ -20,14 +15,12 @@ const light: Colours = {
   card: "#eeeeec",
   open: "#e5e4e1",
   muted: "#504f4e",
-  primary: "#4b0082",
+  primary: baobab,
   onPrimary: "#ffffff",
   destructive: "#98201a",
   border: "#e7e5e0",
   controlBorder: "#787774",
-  ring: "#0047ab",
-  mine: "#ede9fe",
-  mineBorder: "#ddd6fe",
+  ring: baobab,
 };
 
 const ColoursContext = createContext(light);

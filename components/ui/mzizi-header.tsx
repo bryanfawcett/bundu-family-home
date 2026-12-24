@@ -100,7 +100,8 @@ export function MziziHeader({
           )}
         >
           {logo}
-          <span className="line-clamp-2 font-serif text-xl font-bold leading-tight">
+          {/* A narrow phone has room for the mark, not for both. */}
+          <span className="line-clamp-2 max-[24rem]:sr-only font-serif text-xl font-bold leading-tight">
             {appName}
           </span>
         </a>

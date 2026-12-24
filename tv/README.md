@@ -6,7 +6,9 @@ One Expo project for TVs, phones and tablets, with one store listing on each sto
   iPad: home, family, themes and profile. Wide screens get two columns. It shares
   the themes, the weather and the clock with Apple TV (`src/apple/`). Calls use
   the website's own call code (`../lib/calls/client.ts`) with the phone's camera and
-  microphone. The two-step sign-in still opens in the browser.
+  microphone. Sign-in safety, adding a theme, stocks and the guides are pages of the
+  website that the app shows inside itself (`src/mobile/site-page.tsx`), with the app's
+  own sign-in cookies, so nobody signs in twice.
 - **Google TV and Android TV.** It shows `home.bundu.family` and nothing else, so what
   the family sees changes with the website, not with an app update.
 - **Apple TV.** Apple TV has no web view, so this app draws its own screens and gets
@@ -64,8 +66,9 @@ pnpm typecheck
 pnpm prebuild   # writes android/ and ios/, which are not kept in git
 ```
 
-`modules/live-socket` is the live connection of a call on iPhone and iPad. React Native's
-own one stops at TLS 1.2 there, and home.bundu.family accepts nothing older than 1.3.
+`modules/live-socket` is the live connection of the chat and calls on Apple devices. React
+Native's own one stops at TLS 1.2 there, and home.bundu.family accepts nothing older than
+1.3. Open every live connection with `openLiveSocket` in `src/live-socket.ts`.
 
 ## Releasing
 
@@ -96,3 +99,5 @@ Android. Add `-mobile` for iPhone and iPad.
 - To try a family call on Android, build `sample` and run the workflow
   `.eas/workflows/call-on-android.yml`. It joins a made-up call on an emulator, and
   keeps pictures and the phone's log.
+- `.eas/workflows/store-pictures-android.yml` walks through the newest Android
+  `store-pictures` build on a phone and a tablet, and keeps the pictures for Google Play.

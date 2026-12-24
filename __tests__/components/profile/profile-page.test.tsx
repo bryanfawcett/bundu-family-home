@@ -121,6 +121,16 @@ it("says so when WorkOS can't be reached", async () => {
   ).toBeVisible();
 }, 10_000);
 
+it("leaves signing out to the phone app, which has its own", async () => {
+  (window as { BunduFamilyApp?: true }).BunduFamilyApp = true;
+  open();
+  await screen.findByRole("button", { name: "Turn on" });
+  expect(screen.queryByText("Sign out of this family")).toBeNull();
+  expect(screen.queryByRole("link", { name: "Weather" })).toBeNull();
+  expect(screen.queryByRole("link", { name: /Close/ })).toBeNull();
+  delete (window as { BunduFamilyApp?: true }).BunduFamilyApp;
+});
+
 it("moves to the section in the address, and drops what was half done", async () => {
   open();
   await click("Turn on");

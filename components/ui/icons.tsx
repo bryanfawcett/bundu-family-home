@@ -71,15 +71,19 @@ export const X = icon("close");
 
 // TODO(mzizi): Mzizi has not drawn these yet. Swap each one when it has.
 export {
+  Ban,
   CloudDrizzle,
   CloudFog,
   CloudLightning,
   CloudMoon,
   CloudRain,
   CloudSnow,
+  Flag,
+  ImagePlus,
   MicOff,
   Phone,
   PhoneOff,
   Pin,
+  Reply,
   VideoOff,
 } from "lucide-react";

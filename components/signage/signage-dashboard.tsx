@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { MessageCircle, Settings, Video } from "@/components/ui/icons";
+import { Settings } from "@/components/ui/icons";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useLight } from "@/lib/hooks/use-light";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
@@ -12,15 +12,17 @@ import { useScreenSaver } from "@/lib/hooks/use-screen-saver";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp, tellTvAppReady } from "@/lib/signage/tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
-import { MESSAGES_PATH } from "@/lib/family/messages";
-import { TV_CALL_PATH } from "@/lib/calls/protocol";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useFamilyColours } from "@/components/themes/family/family-theme";
 import { themeParts } from "@/components/themes/theme-parts";
 import { AppHeader, AppNav } from "@/components/layout/app-nav";
+import { TvNav } from "./tv-nav";
 import { WidgetOverlay } from "./widget-overlay";
 import { ScreenSaver } from "./screen-saver";
-import { settingsSectionFrom } from "@/components/settings/sections";
+import {
+  settingsSectionFrom,
+  type SettingsSection,
+} from "@/components/settings/sections";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
 import { detectSignageLocation } from "@/lib/signage/detect-location";
@@ -50,16 +52,24 @@ export function SignageDashboard() {
   useWakeLock(holdAwake);
 
   const displayRef = useRef<HTMLDivElement>(null);
-  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  /** Has the focus while nothing else does: Settings, or Home on a TV. */
+  const startRef = useRef<HTMLButtonElement>(null);
   // The profile page links straight to settings.
   const params = useSearchParams();
   const askedForSettings = params?.has("settings") ?? false;
   // Kept, because the address is cleared straight away.
-  const [firstSection] = useState(() =>
+  const [firstSection, setFirstSection] = useState<SettingsSection>(() =>
     settingsSectionFrom(params?.get("settings")),
   );
   const [showSettings, setShowSettings] = useState(askedForSettings);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [idle, setIdle] = useState(false);
+  // For a key press, which comes before the next drawing.
+  const idleRef = useRef(false);
+  const rest = useCallback((isIdle: boolean) => {
+    idleRef.current = isIdle;
+    setIdle(isIdle);
+  }, []);
   const [scale, setScale] = useState(1);
 
   // Calculate scale based on screen width
@@ -86,25 +96,30 @@ export function SignageDashboard() {
     if (askedForSettings) window.history.replaceState(null, "", DISPLAY_PATH);
   }, [askedForSettings]);
 
-  // Hide the cursor and the settings button after inactivity
+  // Hide the cursor and the buttons after inactivity
   useEffect(() => {
     let timer: NodeJS.Timeout;
 
-    const wake = () => {
-      setIdle(false);
+    const wake = (event?: Event) => {
+      // The first press only brings the TV's bar back.
+      if (tvApp && idleRef.current && !showSettings) event?.preventDefault();
+      rest(false);
       clearTimeout(timer);
-      timer = setTimeout(() => setIdle(true), SIGNAGE_CONFIG.CURSOR_HIDE_MS);
+      timer = setTimeout(
+        () => rest(true),
+        tvApp ? SIGNAGE_CONFIG.TV_NAV_HIDE_MS : SIGNAGE_CONFIG.CURSOR_HIDE_MS,
+      );
     };
 
     wake();
     const events = ["mousemove", "mousedown", "keydown"] as const;
-    for (const event of events) window.addEventListener(event, wake);
+    for (const event of events) window.addEventListener(event, wake, true);
 
     return () => {
       clearTimeout(timer);
-      for (const event of events) window.removeEventListener(event, wake);
+      for (const event of events) window.removeEventListener(event, wake, true);
     };
-  }, []);
+  }, [tvApp, showSettings, rest]);
 
   // Find the location, without asking for it, unless a manual choice is saved.
   // Fallback locations are never persisted, so they retry here.
@@ -150,12 +165,14 @@ export function SignageDashboard() {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement && e.key !== "Escape") return;
+      if (e.defaultPrevented) return;
       if (e.key === "f" || e.key === "F") {
         toggleFullscreen();
       } else if (e.key === "s" || e.key === "S") {
         setShowSettings((prev) => !prev);
       } else if (e.key === "Escape") {
         setShowSettings(false);
+        if (sidebarOpen) startRef.current?.focus();
       } else if (e.key === "Enter" || e.key.startsWith("Arrow")) {
         // Whatever took the focus away, a remote must never be left with none.
         if (document.activeElement !== document.body) {
@@ -163,11 +180,11 @@ export function SignageDashboard() {
           if (moveFocus(displayRef.current, e.key)) e.preventDefault();
           return;
         }
-        settingsButtonRef.current?.focus();
-        if (e.key === "Enter") setShowSettings(true);
+        startRef.current?.focus();
+        if (e.key === "Enter" && !tvApp) setShowSettings(true);
       }
     },
-    [toggleFullscreen, showSettings],
+    [toggleFullscreen, showSettings, sidebarOpen, tvApp],
   );
 
   useEffect(() => {
@@ -175,24 +192,34 @@ export function SignageDashboard() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
-  // OK on a remote opens settings, because this button holds the focus
-  // whenever settings are closed.
+  // A remote always has somewhere to start from.
   useEffect(() => {
-    if (!showSettings) settingsButtonRef.current?.focus();
-    // The app's Back button closes settings or the screen saver first, and
-    // leaves only after that.
-    tellTvApp({ type: "settings", open: showSettings || saver.showing });
-  }, [showSettings, saver.showing]);
+    if (!showSettings) startRef.current?.focus();
+  }, [showSettings, saver.showing, tvApp]);
 
-  // Left alone, OK goes back to opening settings, and no ring stays on screen.
   useEffect(() => {
-    if (idle && !showSettings) settingsButtonRef.current?.focus();
+    // The app's Back button closes what is open first, and leaves only after
+    // that.
+    tellTvApp({
+      type: "settings",
+      open: showSettings || sidebarOpen || saver.showing,
+    });
+  }, [showSettings, sidebarOpen, saver.showing]);
+
+  // Left alone, it starts over, and no ring stays on screen.
+  useEffect(() => {
+    if (idle && !showSettings) startRef.current?.focus();
   }, [idle, showSettings]);
 
   useEffect(() => {
     // Until the TV app is detected, keepScreenOn still holds a browser's default.
     if (tvApp) tellTvApp({ type: "keep-awake", on: holdAwake });
   }, [tvApp, holdAwake]);
+
+  const openSettings = (section: SettingsSection) => {
+    setFirstSection(section);
+    setShowSettings(true);
+  };
 
   // It replaces the display, so a TV never has to draw two moving scenes.
   if (saver.showing) return <ScreenSaver />;
@@ -224,29 +251,26 @@ export function SignageDashboard() {
         <WidgetOverlay tvApp={tvApp} />
         {/* The header has the rest in a browser, and a phone has the bar below. */}
         <div
-          data-remote-row
-          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 transition-opacity ${tvApp ? "" : "max-md:hidden [@media(max-height:30rem)]:bottom-3.5 [@media(max-height:30rem)]:left-3.5 [@media(max-height:30rem)]:translate-x-0"} ${idle || showSettings ? "opacity-0" : ""}`}
+          className={`transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
         >
-          <button
-            ref={settingsButtonRef}
-            type="button"
-            onClick={() => setShowSettings(true)}
-            className={PILL}
-          >
-            <Settings className="h-5 w-5" aria-hidden="true" />
-            {tvApp ? "Press OK for settings" : "Settings"}
-          </button>
-          {tvApp && (
-            <>
-              <a href={MESSAGES_PATH} className={PILL}>
-                <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                Family messages
-              </a>
-              <a href={TV_CALL_PATH} className={PILL}>
-                <Video className="h-5 w-5" aria-hidden="true" />
-                Family call
-              </a>
-            </>
+          {tvApp ? (
+            <TvNav
+              homeRef={startRef}
+              onHome={() => rest(true)}
+              onSettings={openSettings}
+              onSidebar={setSidebarOpen}
+            />
+          ) : (
+            <button
+              ref={startRef}
+              type="button"
+              data-remote-row
+              onClick={() => setShowSettings(true)}
+              className={`absolute bottom-9 left-1/2 z-20 -translate-x-1/2 max-md:hidden [@media(max-height:30rem)]:bottom-3.5 [@media(max-height:30rem)]:left-3.5 [@media(max-height:30rem)]:translate-x-0 ${PILL}`}
+            >
+              <Settings className="h-5 w-5" aria-hidden="true" />
+              Settings
+            </button>
           )}
         </div>
       </div>

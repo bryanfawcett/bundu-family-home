@@ -1,5 +1,28 @@
-import { DurableObject, type DurableObjectState } from "cloudflare:workers";
-import type { FamilyMember } from "@/lib/family/messages";
+import {
+  DurableObject,
+  env,
+  type DurableObjectState,
+  type RoomSocket,
+} from "cloudflare:workers";
+import {
+  TYPING,
+  TYPING_EVERY_MS,
+  type FamilyMember,
+  type LiveNews,
+  type MessageKind,
+  type Photo,
+} from "@/lib/family/messages";
+
+/** Says whose connection it is. Set by the Worker, never by the browser. */
+export const USER_HEADER = "X-Family-User";
+
+/** What the room remembers of a connection. */
+interface Screen {
+  userId: string;
+  /** It also wants LiveNews. */
+  wantsNews: boolean;
+  typedAt: number;
+}
 
 /** `id` is the person in Mukoko, who may sign in with more than one account. */
 interface RoomMember extends FamilyMember {
@@ -18,12 +41,31 @@ export interface RoomState {
   placed: string[];
   /** People who came before any parent did. */
   waiting: { userId: string; name: string }[];
+  /** Messages someone asked the parents to look at. Not what they say. */
+  reports: {
+    kind: MessageKind;
+    messageId: string;
+    authorId: string;
+    by: string;
+    /** A parent has dealt with it. It stays hidden for who reported it. */
+    settled: boolean;
+  }[];
+  /** Who doesn't want to see what someone writes. */
+  blocks: { by: string; person: string }[];
+  photos: StoredPhoto[];
+}
+
+export interface StoredPhoto extends Photo {
+  messageId: string;
+  /** Where it is in the bucket. No screen is told. */
+  key: string;
 }
 
 /**
  * What one family's screens share that isn't a message: who is waiting to hear
- * of a change, which circle is theirs, what the family calls each person, and
- * whose writing a parent has turned off. Every family has its own, named by its
+ * of a change, which circle is theirs, what the family calls each person, whose
+ * writing a parent has turned off, who may send photos, which messages were
+ * reported, who blocked whom, and where their photos are. Every family has its own, named by its
  * WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
@@ -54,14 +96,62 @@ export class FamilyRoom extends DurableObject {
         only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
         id TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS report (
+        message_id TEXT NOT NULL,
+        by_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        author_id TEXT NOT NULL,
+        settled INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (message_id, by_id)
+      );
+      CREATE TABLE IF NOT EXISTS block (
+        by_id TEXT NOT NULL,
+        person_id TEXT NOT NULL,
+        PRIMARY KEY (by_id, person_id)
+      );
+      CREATE TABLE IF NOT EXISTS photo_sender (
+        member_id TEXT PRIMARY KEY
+      );
+      CREATE TABLE IF NOT EXISTS photo (
+        id TEXT PRIMARY KEY,
+        message_id TEXT NOT NULL UNIQUE,
+        bucket_key TEXT NOT NULL,
+        width INTEGER NOT NULL,
+        height INTEGER NOT NULL,
+        removed INTEGER NOT NULL DEFAULT 0
+      );
     `);
   }
 
   /** Connects a screen that wants to know when something changes. */
-  fetch(): Response {
+  fetch(request: Request): Response {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
+    const screen: Screen = {
+      userId: request.headers.get(USER_HEADER) ?? "",
+      wantsNews: new URL(request.url).searchParams.get("with") === TYPING,
+      typedAt: 0,
+    };
+    (server as RoomSocket).serializeAttachment(screen);
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Someone is writing. The others are told who, and nothing is kept. */
+  webSocketMessage(socket: RoomSocket, message: string | ArrayBuffer) {
+    if (message !== TYPING) return;
+    const screen = socket.deserializeAttachment() as Screen;
+    const now = Date.now();
+    // Half the time, because a phone's messages don't arrive evenly.
+    if (now - screen.typedAt < TYPING_EVERY_MS / 2) return;
+    socket.serializeAttachment({ ...screen, typedAt: now });
+    const [writer] = this.ctx.storage.sql
+      .exec<{ id: string }>(
+        `SELECT member.id FROM member JOIN account ON member_id = member.id
+         WHERE account.user_id = ? AND can_write = 1`,
+        screen.userId,
+      )
+      .toArray();
+    if (writer) this.tell({ typing: writer.id }, screen.userId);
   }
 
   look(): RoomState {
@@ -91,7 +181,115 @@ export class FamilyRoom extends DurableObject {
         }>("SELECT user_id, name FROM waiting ORDER BY name")
         .toArray()
         .map(({ user_id, name }) => ({ userId: user_id, name })),
+      reports: this.ctx.storage.sql
+        .exec<{
+          message_id: string;
+          by_id: string;
+          kind: MessageKind;
+          author_id: string;
+          settled: number;
+        }>("SELECT * FROM report ORDER BY rowid")
+        .toArray()
+        .map((row) => ({
+          kind: row.kind,
+          messageId: row.message_id,
+          authorId: row.author_id,
+          by: row.by_id,
+          settled: row.settled === 1,
+        })),
+      blocks: this.ctx.storage.sql
+        .exec<{
+          by_id: string;
+          person_id: string;
+        }>("SELECT by_id, person_id FROM block ORDER BY rowid")
+        .toArray()
+        .map(({ by_id, person_id }) => ({ by: by_id, person: person_id })),
+      photos: this.ctx.storage.sql
+        .exec<{
+          id: string;
+          message_id: string;
+          bucket_key: string;
+          width: number;
+          height: number;
+        }>("SELECT * FROM photo WHERE removed = 0")
+        .toArray()
+        .map(({ id, message_id, bucket_key, width, height }) => ({
+          id,
+          messageId: message_id,
+          key: bucket_key,
+          width,
+          height,
+        })),
     };
+  }
+
+  addPhoto({ id, messageId, key, width, height }: StoredPhoto) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO photo (id, message_id, bucket_key, width, height)
+       VALUES (?, ?, ?, ?, ?)`,
+      id,
+      messageId,
+      key,
+      width,
+      height,
+    );
+  }
+
+  /**
+   * Nobody can open the message's photo from now on. The alarm deletes the
+   * file, because an alarm that fails is tried again.
+   */
+  async removePhoto(messageId: string) {
+    const removed = this.ctx.storage.sql
+      .exec(
+        "UPDATE photo SET removed = 1 WHERE message_id = ? RETURNING id",
+        messageId,
+      )
+      .toArray();
+    if (removed.length > 0) await this.ctx.storage.setAlarm(Date.now());
+  }
+
+  async alarm() {
+    const { sql } = this.ctx.storage;
+    const removed = sql
+      .exec<{
+        id: string;
+        bucket_key: string;
+      }>("SELECT id, bucket_key FROM photo WHERE removed = 1")
+      .toArray();
+    for (const { id, bucket_key } of removed) {
+      await env.PHOTOS.delete(bucket_key);
+      sql.exec("DELETE FROM photo WHERE id = ?", id);
+    }
+  }
+
+  report(kind: MessageKind, messageId: string, authorId: string, by: string) {
+    this.ctx.storage.sql.exec(
+      `INSERT OR IGNORE INTO report (message_id, by_id, kind, author_id)
+       VALUES (?, ?, ?, ?)`,
+      messageId,
+      by,
+      kind,
+      authorId,
+    );
+  }
+
+  /** A parent has dealt with this message. */
+  settleReport(messageId: string) {
+    this.ctx.storage.sql.exec(
+      "UPDATE report SET settled = 1 WHERE message_id = ?",
+      messageId,
+    );
+  }
+
+  setBlocked(by: string, person: string, isBlocked: boolean) {
+    this.ctx.storage.sql.exec(
+      isBlocked
+        ? "INSERT OR IGNORE INTO block (by_id, person_id) VALUES (?, ?)"
+        : "DELETE FROM block WHERE by_id = ? AND person_id = ?",
+      by,
+      person,
+    );
   }
 
   private circleId(): string | null {
@@ -127,15 +325,20 @@ export class FamilyRoom extends DurableObject {
         id: string;
         name: string;
         can_write: number;
-      }>(`SELECT member.id, coalesce(shared_name.name, member.name) AS name,
-           can_write
+        sends_photos: number;
+      }>(
+        `SELECT member.id, coalesce(shared_name.name, member.name) AS name,
+           can_write,
+           member.id IN (SELECT member_id FROM photo_sender) AS sends_photos
          FROM member LEFT JOIN shared_name ON shared_name.id = member.id
-         ORDER BY 2`)
+         ORDER BY 2`,
+      )
       .toArray()
-      .map(({ id, name, can_write }) => ({
+      .map(({ id, name, can_write, sends_photos }) => ({
         id,
         name,
         canWrite: can_write === 1,
+        canSendPhotos: sends_photos === 1,
       }));
   }
 
@@ -205,14 +408,39 @@ export class FamilyRoom extends DurableObject {
     );
   }
 
+  /** A parent lets someone send photos, or stops it. It starts off. */
+  setCanSendPhotos(id: string, canSendPhotos: boolean): boolean {
+    if (!this.members().some((member) => member.id === id)) return false;
+    this.ctx.storage.sql.exec(
+      canSendPhotos
+        ? "INSERT OR IGNORE INTO photo_sender (member_id) VALUES (?)"
+        : "DELETE FROM photo_sender WHERE member_id = ?",
+      id,
+    );
+    return true;
+  }
+
   /**
    * Says that something changed, never what. Each screen then asks for it with
    * its own sign-in, so someone removed from the family reads nothing more.
    */
   announce() {
-    for (const socket of this.ctx.getWebSockets()) {
+    this.send(this.ctx.getWebSockets(), "changed");
+  }
+
+  /** Passes on news to the screens that want it, but not to who made it. */
+  tell(news: LiveNews, fromUserId?: string) {
+    const screens = this.ctx.getWebSockets().filter((socket) => {
+      const { wantsNews, userId } = socket.deserializeAttachment() as Screen;
+      return wantsNews && userId !== fromUserId;
+    });
+    this.send(screens, JSON.stringify(news));
+  }
+
+  private send(screens: RoomSocket[], text: string) {
+    for (const socket of screens) {
       try {
-        socket.send("changed");
+        socket.send(text);
       } catch {
         // That screen has gone; it asks for everything when it comes back.
       }

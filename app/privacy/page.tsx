@@ -60,11 +60,34 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Your family&apos;s messages.</strong> The name you choose,
-            what you write in the chat or on the message board, and when you
-            wrote it. Messages are kept in Mukoko&apos;s database, which we also
-            run. We use them only to show them to your family. The last messages
-            are also copied onto each phone, tablet or TV that shows them, so
-            that they open quickly.
+            what you write in the chat or on the message board, when you wrote
+            it, your reactions, and the last message you have seen. Your family
+            sees all of this, and when you are writing, which isn&apos;t kept.
+            Messages are kept in Mukoko&apos;s database, which we also run. We
+            use them only to show them to your family. The last messages are
+            also copied onto each phone, tablet or TV that shows them, so that
+            they open quickly.
+          </li>
+          <li>
+            <strong>Photos you send.</strong> Your device makes a photo smaller
+            before it sends it, and leaves out where and when it was taken and
+            with which phone. Cloudflare keeps it for us in private storage that
+            only this app can open, and the app checks each time that whoever
+            asks is in your family. We don&apos;t scan your photos. A photo
+            stays until someone removes it, and then it is deleted. Children
+            can&apos;t send photos until a parent allows it.
+          </li>
+          <li>
+            <strong>Reports.</strong> When you report a message, Cloudflare
+            keeps who reported which message and who wrote it, but not what it
+            says. The parents in your family see it, unless they wrote the
+            message themselves. We don&apos;t get a copy.
+          </li>
+          <li>
+            <strong>Blocking.</strong> When you block someone, Cloudflare keeps
+            who blocked whom until you unblock them. The parents in your family
+            see it, unless it is them you blocked. Your device looks for rude
+            words itself, and tells nobody what it finds.
           </li>
           <li>
             <strong>Themes you upload.</strong> The pictures and words in a
@@ -166,11 +189,11 @@ export default function PrivacyPolicyPage() {
           </li>
         </ul>
         <p>
-          On the website, our server asks Mukoko Weather and OpenStreetMap for
-          you, so they don&apos;t see your internet address. The apps ask them
-          directly. The other services see it, as any website does. News,
-          exchange rates and share prices are fetched by our server, which sends
-          nothing about you.
+          Our server asks Mukoko Weather and OpenStreetMap for you, so they
+          don&apos;t see your internet address. Older versions of the apps ask
+          them directly, until they are updated. The other services see it, as
+          any website does. News, exchange rates and share prices are fetched by
+          our server, which sends nothing about you.
         </p>
       </Section>
 

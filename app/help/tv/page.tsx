@@ -19,6 +19,23 @@ export default function TvGuide() {
         </p>
       }
     >
+      <Section title="Finding your way on Google TV">
+        <ul className={LIST}>
+          <li>
+            The bar at the bottom has Home, Family, Call, Themes and Profile. Go
+            left or right, and press OK to open one.
+          </li>
+          <li>
+            Keep going left for the menu with everything else, such as Settings
+            and Help. Right or Back closes it.
+          </li>
+          <li>
+            The bar goes away after ten seconds, or when you press OK on Home.
+            Press any button to see it again.
+          </li>
+        </ul>
+      </Section>
+
       <Section title="The screen saver">
         <p>
           When nobody touches the remote for four minutes, the family home turns

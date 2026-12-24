@@ -25,6 +25,10 @@ export type SignInSection = "two-step" | "passkeys";
 export type ProfileSection = "name" | SignInSection;
 export type AnySection = SettingsSection | ProfileSection;
 
+/** Settings, open at one of its sections. */
+export const settingsPath = (section: SettingsSection) =>
+  `${DISPLAY_PATH}?settings=${section}`;
+
 const SCREEN: PageSection<SettingsSection>[] = [
   { id: "theme", label: "Theme", icon: Palette },
   { id: "display", label: "Display", icon: Monitor },
@@ -59,20 +63,29 @@ export const TV_GROUPS: SectionGroup<AnySection>[] = [
 
 /**
  * Settings opens over the display and the profile is a page, but both have the
- * same list, so each links to the sections of the other.
+ * same list, so each links to the sections of the other. The phone app has its
+ * own screens for all but the sign-in.
  */
 export function browserGroups(
-  on: "settings" | "profile",
+  on: "settings" | "profile" | "phone-app",
 ): SectionGroup<AnySection>[] {
   const settings = (section: PageSection<SettingsSection>) =>
     on === "settings"
       ? section
-      : { ...section, href: `${DISPLAY_PATH}?settings=${section.id}` };
+      : { ...section, href: settingsPath(section.id) };
+  const signIn = {
+    label: "Your sign-in",
+    sections: SIGN_IN.map((section) => ({
+      ...section,
+      href: `${on === "settings" ? PROFILE_PATH : ""}#${section.id}`,
+    })),
+  };
+  if (on === "phone-app") return [signIn];
   return [
     { label: "This screen", sections: SCREEN.map(settings) },
     {
       label: "You",
-      sections: [YOU, ...SIGN_IN].map((section) => ({
+      sections: [YOU, ...signIn.sections].map((section) => ({
         ...section,
         href: `${on === "profile" ? "" : PROFILE_PATH}#${section.id}`,
       })),

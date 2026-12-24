@@ -35,7 +35,7 @@ import { themeLook } from "../apple/theme-look";
 import { useFamilyThemes } from "../apple/use-family-themes";
 import { useNow } from "../apple/use-now";
 import { useRefreshed } from "../apple/use-refreshed";
-import { endSession, fetchStatus } from "./api";
+import { endSession, fetchOnCall, fetchStatus } from "./api";
 import { CallScreen } from "./call-screen";
 import { FamilyScreen } from "./family-screen";
 import { HomeScreen } from "./home-screen";
@@ -44,6 +44,7 @@ import { Button, PageTitle, Words } from "./parts";
 import { ProfileScreen } from "./profile-screen";
 import { SignInScreen } from "./sign-in-screen";
 import { forgetPerson, readPlace, savePlace } from "./storage";
+import { SitePages } from "./site-page";
 import { ThemesScreen } from "./themes-screen";
 import { useFamily } from "./use-family";
 import { usePreferences } from "./use-preferences";
@@ -56,6 +57,7 @@ void SplashScreen.preventAutoHideAsync();
 const HALF_HOUR = 30 * 60_000;
 const STATUS_MS = 5 * 60_000;
 const RETRY_MS = 30_000;
+const ON_CALL_MS = 15_000;
 
 /** The same sections in the same order as the website (app-nav.tsx). */
 const PAGES = [
@@ -232,6 +234,14 @@ function SignedIn({
     STATUS_MS,
     onError,
   );
+  const calling =
+    useRefreshed(
+      family.room?.me.joined && (page === "home" || page === "family")
+        ? fetchOnCall
+        : null,
+      ON_CALL_MS,
+      onError,
+    ).data ?? [];
   const themes = useFamilyThemes(page === "themes", onError);
   const light = lightAt(useNow(), place);
   const look = themeLook(preferences.theme, themes, light);
@@ -261,7 +271,9 @@ function SignedIn({
               place={place}
               weather={weather}
               headlines={news.data ?? []}
+              onCall={calling}
               onOpenFamily={() => setPage("family")}
+              onOpenCall={() => setPage("call")}
             />
           )}
           <View
@@ -282,8 +294,11 @@ function SignedIn({
               <FamilyScreen
                 family={family}
                 status={status}
+                onCall={calling}
+                shown={page === "family"}
                 wide={wide}
                 clockFormat={preferences.clockFormat}
+                onOpenCall={() => setPage("call")}
               />
             </View>
             {page === "call" && (
@@ -377,7 +392,11 @@ function Session() {
         </View>
       );
     case "signed-in":
-      return <SignedIn here={session.here} onSignedOut={handleSignedOut} />;
+      return (
+        <SitePages onSignedOut={handleSignedOut}>
+          <SignedIn here={session.here} onSignedOut={handleSignedOut} />
+        </SitePages>
+      );
   }
 }
 

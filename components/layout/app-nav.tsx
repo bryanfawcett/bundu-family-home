@@ -8,6 +8,7 @@ import {
   House,
   MessageCircle,
   Palette,
+  Search,
   Settings,
   ShieldCheck,
   TrendingUp,
@@ -18,10 +19,13 @@ import { MziziBottomNav } from "@/components/ui/mzizi-bottom-nav";
 import { MziziHeader } from "@/components/ui/mzizi-header";
 import { MziziSidebar } from "@/components/ui/mzizi-sidebar";
 import { SignOutRow } from "@/components/settings/account-parts";
+import { settingsPath } from "@/components/settings/sections";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
+import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
+import { SEARCH_PATH } from "@/lib/search";
 
 const APP_NAME = "Bundu Family";
 
@@ -46,10 +50,16 @@ const PROFILE = {
   icon: User,
 };
 
+const SEARCH = {
+  id: "search",
+  label: "Search",
+  href: SEARCH_PATH,
+  icon: Search,
+};
 const SETTINGS = {
   id: "settings",
   label: "Settings",
-  href: `${DISPLAY_PATH}?settings=theme`,
+  href: settingsPath("theme"),
   icon: Settings,
 };
 
@@ -72,6 +82,7 @@ const SIDEBAR = [
   {
     label: "You and help",
     items: [
+      SEARCH,
       PROFILE,
       {
         label: "Install on another device",
@@ -99,14 +110,20 @@ const Logo = ({ dark }: { dark?: boolean }) => (
 /** `current` is for a page whose address belongs to another section. */
 function useSection(current?: string) {
   const pathname = usePathname() ?? "";
-  return [...SECTIONS, SETTINGS].find(({ id, href }) =>
+  return [...SECTIONS, SEARCH, SETTINGS].find(({ id, href }) =>
     current
       ? id === current
       : pathname === href || pathname.startsWith(`${href}/`),
   );
 }
 
-/** The floating bar of every signed-in page on a phone. Never on a TV. */
+/** The phone and tablet app has its own bars, and a TV's remote would have to pass them. */
+function useInApp() {
+  const phoneApp = usePhoneApp();
+  return useTvApp() || phoneApp;
+}
+
+/** The floating bar of every signed-in page on a phone. Never in an app. */
 export function AppNav({
   current,
   ...look
@@ -117,13 +134,12 @@ export function AppNav({
   current?: string;
 }) {
   const section = useSection(current);
-  if (useTvApp()) return null;
+  if (useInApp()) return null;
   return <MziziBottomNav items={SECTIONS} activeId={section?.id} {...look} />;
 }
 
 /**
- * The top of every page. Not on a TV, where a remote would have to pass it
- * each time.
+ * The top of every page. Never in an app.
  */
 export function AppHeader({
   signedOut,
@@ -140,7 +156,7 @@ export function AppHeader({
   const section = useSection(current);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  if (useTvApp()) return null;
+  if (useInApp()) return null;
   return (
     <>
       <MziziHeader
@@ -151,7 +167,11 @@ export function AppHeader({
         icons={
           signedOut
             ? undefined
-            : { action: { ...CALL, label: "Family call" }, profile: PROFILE }
+            : {
+                search: SEARCH,
+                action: { ...CALL, label: "Family call" },
+                profile: PROFILE,
+              }
         }
         activeHref={section?.href}
         sidebar={signedOut ? undefined : { open, onOpen: () => setOpen(true) }}

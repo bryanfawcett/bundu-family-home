@@ -4,6 +4,26 @@
 
 ### Added
 
+- Block someone in the family chat. What they write and how they react disappears for
+  whoever blocked them. They aren't told. The family's parents see it under People, and
+  can undo it.
+- A filter for rude words in English, Afrikaans, Shona and Ndebele. It works on the
+  device, so also in an encrypted chat. A message with one isn't sent, and one that
+  arrives shows stars instead (`lib/family/word-filter.ts`, for the apps too).
+- Photos in the family chat. Parents can send them, and children once a parent allows
+  it. The device makes a photo smaller and leaves out where it was taken. Only the
+  family can open it, and removing it deletes it.
+- Press a chat message to answer it, react to it or remove it. An answer shows the
+  message it is about, and reactions show on the TV as well.
+- The chat says who is writing, and who has seen your newest message.
+- Report a message, on the board too. It disappears for whoever reported it, and the
+  family's parents are asked to look at it. Whoever wrote the message isn't told, also
+  when that is a parent.
+- Search, first in the header and in the sidebar. It finds people, messages, notices,
+  settings, themes and guides, and looks only on the device: nothing typed is sent
+  anywhere. It says when older messages aren't covered.
+- Profile in the phone and tablet app shows where to write to us, and has a button to ask
+  us to delete your account.
 - End-to-end encryption for the family chat, switched off for every family while it is
   tried with a made-up one (`seal/`, `lib/family/sealed/`). Messages are locked on the
   device that writes them, and only devices a parent let in can open them, so the server
@@ -25,8 +45,9 @@
 - Weather comes from Mukoko Weather over a private link between the two Workers. If it
   is slow or down, the last weather stays for up to three hours. An estimate from the
   usual season is no longer shown as today's weather.
+- The TV, phone and tablet apps get the weather and places through the family home too,
+  so they find suburbs and no other service sees their internet address.
 - Towns to pick with a remote across Singapore, not only two.
-
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
 - A family call starts as a voice call or a video call, in the app and on the website.
@@ -48,14 +69,15 @@
 - The campfire on the display leads to writing and to the call, except on a TV.
 - `/api/family/on-call` names who is on the family's call now, to someone who hasn't
   joined. The chat will use it to ask the others in.
+- The store pictures of the phone and tablet app come from a run that shows a made-up
+  family, whose messages now sound like a family's.
 - Family calls inside the phone and tablet app, with the same call as the website. The
   app asks for the camera and microphone the first time. The TV apps never ask.
 - Every pull request also checks the TV, phone and tablet apps on their own, the way
   their release does.
 - An app for Android phones and tablets, iPhone and iPad, in the same project and
   store listings as the TV apps. It has the family home, chat, board, people, themes
-  and settings on its own screens, in the same sections as the website. Two-step
-  sign-in opens in the browser.
+  and settings on its own screens, in the same sections as the website.
 - Phones have Mzizi's standard navigation at the bottom of every signed-in page: Home,
   Family, Call, Themes and Profile. Family and the family call also lead home on
   tablets and computers, and so does every guide. TVs are unchanged.
@@ -176,10 +198,22 @@
 
 ### Changed
 
+- A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
+  one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
+  pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows
+  the dog alone, and round icons on Android keep the dog inside the circle.
+- Every page now has the same design: the same title, width, cards, rows, switches and
+  buttons as Settings. People, joining, waiting for a parent, starting a call, share
+  prices, themes and Help each had their own. Help is one short list, and a TV's family
+  page is dark like its other pages.
+- A TV opens with a floating bar: Home, Family, Call, Themes and Profile, with Home
+  chosen. Left of it a sidebar slides in with everything else, and right or Back closes
+  it. The bar fades after ten seconds, and any button brings it back.
 - Bundu Family's main colour is baobab, the brown of the tree's bark, instead of purple:
   buttons, tabs, your own messages, the header and the ring around what you chose. Dark
   screens use its lighter tone, so it can be read, and seen across a room. The themes
-  keep their own scenes. The header shows Bundu Family's mark, the wild dog.
+  keep their own scenes. The header shows Bundu Family's mark, the wild dog. The
+  apps have the same colour.
 - Every page has the same Bundu header, with the app's name, its sections, the family
   call and the profile, and the seven mineral colours down its left edge. On a phone
   the menu at the foot floats over the page. The chat keeps its own smaller header on
@@ -205,6 +239,13 @@
 - Cloudflare's records of the app no longer hold anyone's internet address or map
   position, and traces keep the path of an address without its query, as logs do.
 - The privacy page says which records of a call are kept.
+- The chat in the phone and tablet app looks like other chat apps: your own messages on
+  the right, what one person says in one go kept together, and a divider for each day.
+  The header has the family's name, who is in, and a button that calls them. While
+  someone is on a call, the chat and Home ask you to join. Hold a message to remove it.
+- The app shows sign-in safety, adding a theme, stocks, the guides and the privacy policy
+  inside itself, already signed in. It no longer sends anyone to a browser to sign in
+  again.
 - The display fits each browser: on an upright phone or tablet the clock and weather
   share the top with the campfire right below, and large computer screens show more
   instead of everything bigger. TVs keep their layout.
@@ -257,6 +298,9 @@
 
 ### Fixed
 
+- Messages reach the iPhone, iPad and Apple TV apps at once. Their live connection never
+  opened, so a new message showed up to a minute late.
+- The time shows once in each message in the Android app, not twice.
 - On a touch screen, the button under a form works on the first tap. The bottom bar came
   back in the middle of the tap and took it, when joining the family among others.
 - Family calls connect from the iPhone and iPad app. The site accepts nothing older than

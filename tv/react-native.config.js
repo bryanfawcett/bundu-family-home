@@ -1,11 +1,12 @@
 const isMobileOnly = process.env.MOBILE_APP === "1";
-/** The Apple TV app has no camera, and iPhone and iPad have a build of their own. */
+/** The Apple TV app has no camera or web pages, and iPhone and iPad have a build of their own. */
 const phones = isMobileOnly ? {} : { platforms: { ios: null } };
 
 module.exports = {
   dependencies: {
-    // Apple's apps draw their own screens. Only Google TV shows the website.
-    "react-native-webview": { platforms: { ios: null } },
+    // Google TV shows the website, and phones and tablets show pages of it.
+    // Apple TV can't.
+    "react-native-webview": phones,
     "react-native-webrtc": phones,
     "react-native-incall-manager": phones,
   },

@@ -101,7 +101,8 @@ export default function GettingStartedGuide() {
           messages. <strong>Family</strong> is for reading and writing.{" "}
           <strong>Call</strong> joins the family call with your camera.{" "}
           <strong>Themes</strong> changes how Home looks, and{" "}
-          <strong>Profile</strong> has your settings and signing out.
+          <strong>Profile</strong> has your settings and signing out, and is
+          where you write to us or ask us to delete your account.
         </p>
       </Section>
 

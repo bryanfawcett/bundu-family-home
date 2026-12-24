@@ -75,6 +75,18 @@ declare module "cloudflare:workers" {
         names(): Promise<string[]>;
       };
     };
+    /** The family's photos. Nothing in it has a public address. */
+    PHOTOS: {
+      put(
+        key: string,
+        value: Uint8Array,
+        options: { httpMetadata: { contentType: string } },
+      ): Promise<unknown>;
+      get(
+        key: string,
+      ): Promise<{ body: ReadableStream; httpEtag: string } | null>;
+      delete(key: string): Promise<void>;
+    };
     THEME_BOX: {
       getByName(
         name: string,

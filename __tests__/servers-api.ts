@@ -11,12 +11,16 @@ interface Stored {
   id: string;
   author: string;
   text: string;
+  replyTo?: string;
+  reactions: Map<string, string>;
 }
 
 export const KEY = "nyk_family.nys_test";
 const circles = new Map<string, Map<string, Member>>();
 const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
+/** For each circle's chat, how far each person has read. */
+const read = new Map<string, Map<string, string>>();
 /** Who WorkOS says is in which family. */
 export const sessions = new Map<string, { org: string; isGuardian: boolean }>();
 /** What every Mukoko app calls someone. Nobody has said, to begin with. */
@@ -32,8 +36,8 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
-  for (const all of [circles, chats, posts, families, accounts, sharedNames])
-    all.clear();
+  const kept = [circles, chats, posts, read, families, accounts, sharedNames];
+  for (const all of kept) all.clear();
   conflicts = 0;
 }
 
@@ -67,7 +71,7 @@ export async function serversApi(request: Request): Promise<Response> {
 
   const inChat = area === "campfire";
   const [circleId, part, target] = inChat
-    ? [rest[1].replace("chat-of-", ""), "messages", rest[3]]
+    ? [rest[1].replace("chat-of-", ""), rest[2], rest[3]]
     : rest;
   const me = circles.get(circleId)?.get(person);
   const active = me?.membershipStatus === "active";
@@ -122,11 +126,37 @@ export async function serversApi(request: Request): Promise<Response> {
     });
   }
 
+  if (part === "read") {
+    const receipts = read.get(circleId) ?? new Map<string, string>();
+    read.set(circleId, receipts);
+    if (method === "POST") {
+      receipts.set(person, searchParams.get("message_id") ?? "");
+    }
+    return answer(200, {
+      data: [...receipts].map(([readerPersonId, lastReadMessageId]) => ({
+        readerPersonId,
+        lastReadMessageId,
+      })),
+    });
+  }
+
   const all = inChat ? chats : posts;
   const mine = all.get(circleId) ?? [];
-  const render = ({ id, author, text }: Stored) =>
+  const render = ({ id, author, text, replyTo, reactions }: Stored) =>
     inChat
-      ? { _id: id, senderPersonId: author, content: text, sentAt: TIME }
+      ? {
+          _id: id,
+          senderPersonId: author,
+          content: text,
+          sentAt: TIME,
+          replyToMessageId: replyTo ?? null,
+          ...(searchParams.get("include") === "reactions" && {
+            reactions: [...reactions].map(([reactorPersonId, key]) => ({
+              reactorPersonId,
+              key,
+            })),
+          }),
+        }
       : {
           _id: id,
           authorPersonId: author,
@@ -146,12 +176,19 @@ export async function serversApi(request: Request): Promise<Response> {
       id: `m-${++count}`,
       author: person,
       text: inChat ? body.content : body.article_body,
+      replyTo: body.reply_to_message_id,
+      reactions: new Map<string, string>(),
     };
     all.set(circleId, [...mine, stored]);
     return answer(201, render(stored));
   }
   const message = mine.find(({ id }) => id === target);
   if (!message) return answer(404, {});
+  if (inChat && rest[4] === "reaction") {
+    if (method === "PUT") message.reactions.set(person, body.key);
+    else message.reactions.delete(person);
+    return answer(204);
+  }
   if (message.author !== person && !isStaff) return answer(403, {});
   all.set(
     circleId,
