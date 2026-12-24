@@ -22,7 +22,7 @@ mod format;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
-pub use device::{Applied, Change, Device, MAX_TEXT_BYTES, Member, Opened, code_of};
+pub use device::{Applied, Change, Device, MAX_TEXT_BYTES, Member, Opened, code_of, owner_of};
 pub use error::{Error, Result};
 
 /// The epoch a sealed message belongs to, to put messages and changes in order.

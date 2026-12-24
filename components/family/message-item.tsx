@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { format, isToday } from "date-fns";
-import { Trash } from "@/components/ui/icons";
+import { Key, Trash } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
@@ -103,7 +103,13 @@ export function MessageItem({
           </div>
         )}
         <p className="whitespace-pre-wrap leading-normal [overflow-wrap:anywhere]">
+          {message.seal === "locked" && (
+            <Key className="mr-1.5 inline size-4" aria-hidden="true" />
+          )}
           {message.text}
+          {message.seal === "plain" && (
+            <span className="ml-2 text-sm">(not locked)</span>
+          )}
           {inChat && time}
         </p>
       </div>

@@ -34,10 +34,9 @@ export async function readBytes(
 /** The request's JSON object, or an empty one when it isn't one. */
 export async function readBody(
   request: Request,
+  maxBytes = MAX_JSON_BYTES,
 ): Promise<Record<string, unknown>> {
-  const text = new TextDecoder().decode(
-    await readBytes(request, MAX_JSON_BYTES),
-  );
+  const text = new TextDecoder().decode(await readBytes(request, maxBytes));
   try {
     const body: unknown = JSON.parse(text);
     return body && typeof body === "object"

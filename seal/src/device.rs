@@ -140,6 +140,20 @@ pub fn code_of(key_package: &[u8]) -> Result<String> {
     short_code(Provider::new().map_err(internal)?.crypto(), key_package)
 }
 
+/// Whose key package it is, by its own word. Compare it with who asked.
+pub fn owner_of(key_package: &[u8]) -> Result<Member> {
+    let provider = Provider::new().map_err(internal)?;
+    let package = read_package(provider.crypto(), key_package)?;
+    Member::of(package.leaf_node().credential())
+}
+
+fn read_package(crypto: &impl OpenMlsCrypto, bytes: &[u8]) -> Result<KeyPackage> {
+    KeyPackageIn::tls_deserialize_exact_bytes(bytes)
+        .map_err(|_| Error::Damaged)?
+        .validate(crypto, ProtocolVersion::Mls10)
+        .map_err(|_| Error::Damaged)
+}
+
 impl Device {
     /// A new device with new keys, in no group yet.
     pub fn new(person: &str, device: &str) -> Result<Self> {
@@ -294,10 +308,7 @@ impl Device {
         let mut ids = self.members()?;
         let mut checked = Vec::with_capacity(key_packages.len());
         for bytes in key_packages {
-            let package = KeyPackageIn::tls_deserialize_exact_bytes(bytes)
-                .map_err(|_| Error::Damaged)?
-                .validate(self.provider.crypto(), ProtocolVersion::Mls10)
-                .map_err(|_| Error::Damaged)?;
+            let package = read_package(self.provider.crypto(), bytes)?;
             let who = Member::of(package.leaf_node().credential())?;
             if ids.contains(&who) {
                 return Err(Error::AlreadyIn);

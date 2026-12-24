@@ -4,10 +4,16 @@ name: seal
 
 on:
   pull_request:
-    paths: ["seal/**", ".github/workflows/seal.yml"]
+    paths:
+      - "seal/**"
+      - "lib/family/sealed/wasm/**"
+      - ".github/workflows/seal.yml"
   push:
     branches: [main]
-    paths: ["seal/**", ".github/workflows/seal.yml"]
+    paths:
+      - "seal/**"
+      - "lib/family/sealed/wasm/**"
+      - ".github/workflows/seal.yml"
 
 permissions:
   contents: read
@@ -44,3 +50,11 @@ jobs:
         run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
       - name: Test
         run: cargo test --locked
+      - name: The website's copy is this code, built again
+        env:
+          WASM_BINDGEN: wasm-bindgen-0.2.130-x86_64-unknown-linux-musl
+        run: |
+          curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/$WASM_BINDGEN.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP/$WASM_BINDGEN:$PATH" sh build-web.sh
+          git diff --stat --exit-code -- ../lib/family/sealed/wasm
