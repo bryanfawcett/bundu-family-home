@@ -28,10 +28,12 @@ export function StockTickerWidget() {
   const displayStocks = stocks.slice(0, 8);
 
   return (
-    <div className="flex items-center gap-5 text-white/80">
+    <div className="flex items-center gap-5 text-foreground">
       {displayStocks.map((stock) => {
         const isPositive = stock.change >= 0;
-        const changeColor = isPositive ? "text-emerald-400" : "text-red-400";
+        const changeColor = isPositive
+          ? "text-leaf-bright"
+          : "text-destructive";
         const Arrow = isPositive ? ArrowUpRight : ArrowDownRight;
         const price = usdToSgd ? stock.price * usdToSgd : stock.price;
         const currency = usdToSgd ? "S$" : "$";

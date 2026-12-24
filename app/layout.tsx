@@ -3,9 +3,9 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "Bundu Family App",
+  title: "Bundu Family Home",
   description:
-    "Portfolio tracking and digital signage platform by Nyuchi Africa",
+    "Our family's home screen: the TV display, Christmas quests and more",
 };
 
 export default function RootLayout({

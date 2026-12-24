@@ -9,7 +9,7 @@ export default function SignagePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-screen w-screen items-center justify-center bg-black text-white/50">
+        <div className="flex h-screen w-screen items-center justify-center bg-background text-muted-foreground">
           Loading signage...
         </div>
       }

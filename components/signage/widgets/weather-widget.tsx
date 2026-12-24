@@ -46,11 +46,11 @@ function WeatherIcon({
 
 function WeatherMessage({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="rounded-xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
-      <div className="flex items-center gap-4 text-white/60">
+    <div className="panel p-6">
+      <div className="flex items-center gap-4 text-muted-foreground">
         <MapPin className="h-8 w-8" />
         <div>
-          <div className="text-2xl font-medium text-white/80">{title}</div>
+          <div className="text-2xl font-medium text-foreground">{title}</div>
           <div className="text-xl">{detail}</div>
         </div>
       </div>
@@ -83,17 +83,17 @@ export function WeatherWidget() {
   return (
     <section
       aria-label={`${weatherLocation.name} weather`}
-      className="rounded-xl bg-black/50 p-6 text-white/80 backdrop-blur-md drop-shadow-lg"
+      className="panel p-6"
     >
-      <h2 className="truncate text-lg font-semibold">{weatherLocation.name}</h2>
+      <h2 className="truncate text-2xl">{weatherLocation.name}</h2>
       <div className="mt-2 flex items-center gap-4">
         <WeatherIcon code={data.current.code} className="h-12 w-12 shrink-0" />
-        <div className="text-5xl font-light text-white">
+        <div className="font-display text-6xl text-foreground">
           {Math.round(data.current.temp)}°
         </div>
       </div>
       <p className="mt-2 text-base">{data.current.condition}</p>
-      <ul className="mt-4 divide-y divide-white/10">
+      <ul className="mt-4 divide-y divide-border">
         {data.daily.slice(0, FORECAST_DAYS).map((day) => {
           return (
             <li key={day.date} className="flex items-center gap-3 py-2">
@@ -105,7 +105,7 @@ export function WeatherWidget() {
               />
               <span className="ml-auto text-base font-semibold">
                 {Math.round(day.high)}°
-                <span className="ml-2 font-normal text-white/60">
+                <span className="ml-2 font-normal text-muted-foreground">
                   {Math.round(day.low)}°
                 </span>
               </span>
@@ -113,7 +113,7 @@ export function WeatherWidget() {
           );
         })}
       </ul>
-      <p className="mt-2 text-xs text-white/60">weather.mukoko.com</p>
+      <p className="mt-2 text-xs text-muted-foreground">weather.mukoko.com</p>
     </section>
   );
 }

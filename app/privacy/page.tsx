@@ -10,7 +10,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="text-muted-foreground mb-8">
-          Last updated: October 7, 2026
+          Last updated: December 24, 2026
         </p>
 
         <div className="prose prose-gray max-w-none space-y-8">
@@ -19,11 +19,8 @@ export default function PrivacyPolicyPage() {
               1. Introduction
             </h2>
             <p className="text-foreground leading-relaxed">
-              {siteConfig.legalName} (&quot;we&quot;, &quot;us&quot;, or
-              &quot;our&quot;) operates the {siteConfig.name} platform (
-              {siteConfig.url}). This Privacy Policy explains how we collect,
-              use, disclose, and safeguard your information when you use our
-              service.
+              {siteConfig.name} is a private app for one family. This page says
+              what it keeps and where.
             </p>
           </section>
 
@@ -35,17 +32,16 @@ export default function PrivacyPolicyPage() {
               Account Information
             </h3>
             <p className="text-foreground leading-relaxed">
-              Sign-in is being rebuilt and will use your Mukoko account. Until
-              then, Mukoko Home does not create accounts or collect account
-              information.
+              There is no sign-in yet, so the app does not create accounts or
+              collect account information.
             </p>
 
             <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
               Portfolio Data
             </h3>
             <p className="text-foreground leading-relaxed">
-              The portfolio is being rebuilt. Mukoko Home does not currently
-              collect transaction or portfolio data.
+              The portfolio is not ready yet. The app does not collect
+              transaction or portfolio data.
             </p>
 
             <h3 className="text-lg font-medium text-foreground mt-4 mb-2">
@@ -55,6 +51,10 @@ export default function PrivacyPolicyPage() {
               <li>
                 Widget preferences and display settings, kept in your
                 browser&apos;s local storage on the display
+              </li>
+              <li>
+                Finished Christmas quests, kept in the browser&apos;s local
+                storage on each device
               </li>
               <li>
                 Approximate location from your IP address (for weather), kept on
@@ -142,9 +142,8 @@ export default function PrivacyPolicyPage() {
               9. Children&apos;s Privacy
             </h2>
             <p className="text-foreground leading-relaxed">
-              Our service is not directed to individuals under the age of 13. We
-              do not knowingly collect personal information from children under
-              13.
+              Children in the family can use the app. It keeps quests on the
+              device and asks for no personal details.
             </p>
           </section>
 
@@ -167,17 +166,12 @@ export default function PrivacyPolicyPage() {
               If you have questions about this Privacy Policy, please contact us
               at{" "}
               <a
-                href={`mailto:${siteConfig.email}`}
+                href={`mailto:${siteConfig.supportEmail}`}
                 className="text-primary hover:underline"
               >
-                {siteConfig.email}
+                {siteConfig.supportEmail}
               </a>
               .
-            </p>
-            <p className="text-foreground leading-relaxed mt-2">
-              {siteConfig.legalName}
-              <br />
-              {siteConfig.location}
             </p>
           </section>
         </div>

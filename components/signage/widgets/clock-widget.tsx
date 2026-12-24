@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
+import { Countdown } from "@/components/festive/family-tree";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
 export function ClockWidget() {
@@ -24,18 +25,21 @@ export function ClockWidget() {
       <div className="flex items-baseline gap-[3cqi] whitespace-nowrap">
         <span
           data-testid="clock-time"
-          className="text-[min(10rem,30cqi)] font-light leading-none tracking-tight text-white tabular-nums"
+          className="font-display text-[min(10rem,30cqi)] leading-none text-foreground tabular-nums"
         >
           {timeStr}
         </span>
         {ampm && (
-          <span className="text-[min(3.75rem,9cqi)] font-medium text-white/70">
+          <span className="text-[min(3.75rem,9cqi)] font-bold text-foreground">
             {ampm}
           </span>
         )}
       </div>
-      <div className="mt-4 text-[min(3rem,11cqi)] font-medium leading-tight text-white/70">
+      <div className="mt-2 text-[min(3rem,8.5cqi)] font-bold leading-tight text-foreground">
         {dateStr}
+      </div>
+      <div className="font-display text-[min(2.5rem,8.5cqi)] leading-tight text-mango">
+        <Countdown />
       </div>
     </div>
   );

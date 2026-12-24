@@ -46,70 +46,13 @@ export interface HelpSection {
   links: { href: string; label: string }[];
 }
 
-// --- Landing page content ---
-
-export const landingFeatures: Feature[] = [
-  {
-    "@type": "WebPageElement",
-    icon: "Tv",
-    name: "Digital Signage Dashboard",
-    description:
-      "Turn any TV into a family dashboard with the clock, weather, news headlines, exchange rates and a stock ticker.",
-  },
-  {
-    "@type": "WebPageElement",
-    icon: "Zap",
-    name: "Always Up to Date",
-    description:
-      "Live stock quotes, exchange rates and news refresh on their own, so the display can run unattended.",
-  },
-  {
-    "@type": "WebPageElement",
-    icon: "Shield",
-    name: "No Account Needed",
-    description:
-      "The display keeps its settings on the device. Accounts return with your Mukoko account in the rebuild.",
-  },
-  {
-    "@type": "WebPageElement",
-    icon: "TrendingUp",
-    name: "Portfolio (Being Rebuilt)",
-    description:
-      "Portfolio tracking is being rebuilt and returns with your Mukoko account.",
-  },
-];
-
-export const landingBenefits: string[] = [
-  "Works on any TV or spare display with a browser",
-  "Clock, weather, news, exchange rates and stock ticker",
-  "Choose which widgets to show",
-  "Runs unattended and refreshes itself",
-];
-
-export const landingUseCases: Feature[] = [
-  {
-    "@type": "WebPageElement",
-    icon: "Users",
-    name: "For Families",
-    description:
-      "Put a calm dashboard on the living room TV: the time, the weather and the day's headlines.",
-  },
-  {
-    "@type": "WebPageElement",
-    icon: "BarChart3",
-    name: "For Investors",
-    description:
-      "Keep an eye on stock quotes and exchange rates from across the room.",
-  },
-];
-
 // --- Help page content ---
 
 export const helpSections: HelpSection[] = [
   {
     "@type": "WebPageElement",
     name: "Getting Started",
-    description: "Put Mukoko Home on your TV.",
+    description: "Put the family display on your TV.",
     links: [{ href: "/help/getting-started", label: "Read the Guide" }],
   },
   {
@@ -121,7 +64,7 @@ export const helpSections: HelpSection[] = [
   {
     "@type": "WebPageElement",
     name: "Accounts, Portfolio and Device Pairing",
-    description: "Being rebuilt. These return with your Mukoko account.",
+    description: "Not ready yet. These arrive with family sign-in.",
     links: [{ href: "/setup", label: "Learn More" }],
   },
 ];
@@ -135,7 +78,7 @@ export const gettingStartedSteps: HowToStep[] = [
     name: "Open Signage on Your TV",
     text: "Open the signage display in your TV's browser.",
     details: [
-      "Open home.mukoko.com/signage in the TV or display browser",
+      "Open this site in the TV's browser and choose the TV display",
       "Press F for fullscreen",
     ],
   },
@@ -148,16 +91,16 @@ export const gettingStartedSteps: HowToStep[] = [
       "Press S on the signage screen to open its settings",
       "Choose which widgets to display",
       "Set your location for the weather",
-      "Pick the clock format and temperature unit",
+      "Pick the clock format",
     ],
   },
   {
     "@type": "HowToStep",
     position: 3,
-    name: "Your Mukoko Account",
-    text: "Accounts, the portfolio and device pairing are being rebuilt.",
+    name: "Family Sign-In",
+    text: "Accounts, the portfolio and device pairing are not ready yet.",
     details: [
-      "They return with your Mukoko account in the rebuild",
+      "They arrive once family sign-in is set up",
       "Until then, the signage display works without signing in",
     ],
   },
@@ -174,8 +117,8 @@ export const gettingStartedFeatures: Feature[] = [
   {
     "@type": "WebPageElement",
     icon: "TrendingUp",
-    name: "Portfolio (Being Rebuilt)",
-    description: "Portfolio tracking returns with your Mukoko account.",
+    name: "Portfolio (Not Ready Yet)",
+    description: "Portfolio tracking arrives with family sign-in.",
   },
 ];
 
@@ -188,7 +131,7 @@ export const nextStepLinks = [
   {
     href: "/support",
     title: "Support",
-    description: "Get in touch with the team",
+    description: "Ask for help with the app",
   },
 ];
 
@@ -199,7 +142,7 @@ export const supportQuickHelp: QuickHelpItem[] = [
     "@type": "WebPageElement",
     icon: "Book",
     name: "Documentation",
-    description: "Browse our comprehensive guides and tutorials",
+    description: "Read the guides",
     href: "/help",
     gradientKey: "blue",
   },
@@ -215,7 +158,7 @@ export const supportQuickHelp: QuickHelpItem[] = [
     "@type": "WebPageElement",
     icon: "Zap",
     name: "Getting Started",
-    description: "New to Mukoko Home? Start here",
+    description: "New here? Start with this",
     href: "/help/getting-started",
     gradientKey: "green",
   },
@@ -227,13 +170,6 @@ export const contactMethods: ContactMethod[] = [
     icon: "Mail",
     name: "Email Support",
     description: siteConfig.supportEmail,
-    detail: "We typically respond within 24 hours",
-  },
-  {
-    "@type": "WebPageElement",
-    icon: "MessageCircle",
-    name: "Support Hours",
-    description: "Monday - Friday, 9 AM - 5 PM CAT",
-    detail: "Email us and we'll get back to you",
+    detail: "For anything that is not working",
   },
 ];

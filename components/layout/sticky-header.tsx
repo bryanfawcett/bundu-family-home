@@ -16,7 +16,7 @@ export function StickyHeader({
       className={cn(
         "sticky top-0 z-50 backdrop-blur-xl border-b",
         variant === "light" && "bg-card/80 border-border",
-        variant === "dark" && "bg-surface-dark/80 border-surface-dark-border",
+        variant === "dark" && "bg-background/80 border-border",
         className,
       )}
     >

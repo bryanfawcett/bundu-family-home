@@ -7,6 +7,7 @@ import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { WidgetOverlay } from "./widget-overlay";
 import { SettingsOverlay } from "./settings-overlay";
+import { SavannaScene } from "@/components/festive/savanna-scene";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
 import { detectSignageLocation } from "@/lib/signage/detect-location";
 
@@ -138,7 +139,7 @@ export function SignageDashboard() {
         "--signage-scale": scale,
       }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900" />
+      <SavannaScene />
 
       {/* Scale the widget overlay for high-res displays */}
       <div

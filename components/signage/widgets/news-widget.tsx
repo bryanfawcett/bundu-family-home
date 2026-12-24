@@ -63,9 +63,9 @@ export function NewsWidget() {
   if (headlines.length === 0) return null;
 
   return (
-    <div className="flex h-full w-full flex-col rounded-2xl bg-black/50 p-6 backdrop-blur-md drop-shadow-lg">
+    <div className="flex h-full w-full flex-col panel p-6">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-lg font-bold text-white/50">
+        <div className="flex items-center gap-2 font-display text-2xl text-foreground">
           <Newspaper className="h-5 w-5" />
           News
         </div>
@@ -75,13 +75,13 @@ export function NewsWidget() {
             <span
               key={r}
               className={`text-xl transition-opacity ${
-                activeRegion === r ? "text-white/80" : "text-white/20"
+                activeRegion === r ? "text-foreground" : "text-muted-foreground"
               }`}
             >
               {REGION_FLAGS[r]}
             </span>
           ))}
-          <span className="text-sm font-semibold text-white/50">
+          <span className="text-sm font-semibold text-muted-foreground">
             {REGION_LABELS[activeRegion]}
           </span>
         </div>
@@ -92,12 +92,12 @@ export function NewsWidget() {
         {filtered.map((headline, i) => (
           <div
             key={`${headline.region}-${i}`}
-            className="w-full shrink-0 rounded-lg bg-white/5 px-3 py-2.5"
+            className="w-full shrink-0 rounded-xl bg-dusk-700 px-3 py-2.5"
           >
-            <div className="line-clamp-2 text-xl font-semibold leading-tight text-white/90">
+            <div className="line-clamp-2 text-xl font-semibold leading-tight text-foreground">
               {headline.title}
             </div>
-            <div className="mt-1 flex items-center gap-2 text-sm font-medium text-white/40">
+            <div className="mt-1 flex items-center gap-2 text-sm font-medium text-muted-foreground">
               {headline.source && <span>{headline.source}</span>}
               {headline.publishedAt &&
                 (() => {
@@ -113,7 +113,7 @@ export function NewsWidget() {
           </div>
         ))}
         {filtered.length === 0 && (
-          <div className="flex w-full flex-1 items-center justify-center text-sm font-semibold text-white/30">
+          <div className="flex w-full flex-1 items-center justify-center text-sm font-semibold text-muted-foreground">
             No headlines
           </div>
         )}

@@ -84,7 +84,7 @@ const Dialog = React.forwardRef<
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-50 w-full max-w-6xl max-h-[90vh] overflow-y-auto bg-slate-900 rounded-xl border border-white/20 shadow-2xl mx-4",
+          "relative z-50 w-full max-w-6xl max-h-[90vh] overflow-y-auto bg-card rounded-xl border border-border shadow-2xl mx-4",
           className,
         )}
         {...props}

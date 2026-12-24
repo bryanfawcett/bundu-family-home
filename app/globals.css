@@ -1,175 +1,181 @@
-/* Nyuchi Brand System — Noto Sans + JetBrains Mono */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700;800&family=Noto+Serif:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+/* Family Christmas theme: a December dusk at home, played like a game. */
+@import url("https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @import "tailwindcss";
 
 @theme {
-  /* ── Nyuchi Five African Minerals (accent palette) ── */
-  --color-cobalt: #0047ab;
-  --color-tanzanite: #4b0082;
-  --color-malachite: #004d40;
-  --color-gold: #5d4037;
-  --color-terracotta: #a0522d;
+  /* ── Dusk sky ── */
+  --color-dusk-950: #160c28;
+  --color-dusk-900: #21123b;
+  --color-dusk-800: #321b52;
+  --color-dusk-700: #472870;
+  --color-dusk-600: #674294;
 
-  /* ── Purple scale (Tanzanite brand) ── */
-  --color-purple-50: #f5f3ff;
-  --color-purple-100: #ede9fe;
-  --color-purple-200: #ddd6fe;
-  --color-purple-300: #c4b5fd;
-  --color-purple-400: #a78bfa;
-  --color-purple-500: #8b5cf6;
-  --color-purple-600: #4b0183;
-  --color-purple-700: #3d0066;
-  --color-purple-800: #2e004d;
-  --color-purple-900: #1e0033;
+  /* ── Flamboyant flowers, ripe mango, new leaves, jacaranda ── */
+  --color-flame: #ff5a3c;
+  --color-flame-deep: #c4281c;
+  --color-flame-dark: #7f1512;
+  --color-mango: #ffbe2e;
+  --color-mango-dark: #a86a00;
+  --color-leaf: #1d7a4c;
+  --color-leaf-bright: #4cd08a;
+  --color-lilac: #c3a2ff;
+  --color-bark: #8a5a44;
+  --color-bark-dark: #63392c;
 
-  /* ── Blue scale (Cobalt accent) ── */
-  --color-blue-50: #eff6ff;
-  --color-blue-100: #dbeafe;
-  --color-blue-200: #bfdbfe;
-  --color-blue-300: #93c5fd;
-  --color-blue-400: #60a5fa;
-  --color-blue-500: #3b82f6;
-  --color-blue-600: #0048ac;
-  --color-blue-700: #003880;
-  --color-blue-800: #002a5c;
-  --color-blue-900: #001c3d;
+  /* ── Hills at dusk ── */
+  --color-hill-far: #6d2452;
+  --color-hill-mid: #431743;
+  --color-hill-near: #25102f;
 
-  /* ── Stone base shell ── */
-  --color-stone-50: #fafaf9;
-  --color-stone-100: #f5f5f4;
-  --color-stone-200: #e7e5e4;
-  --color-stone-300: #d6d3d1;
-  --color-stone-400: #a8a29e;
-  --color-stone-500: #78716c;
-  --color-stone-600: #57534e;
-  --color-stone-700: #44403c;
-  --color-stone-800: #292524;
-  --color-stone-900: #1c1917;
-  --color-stone-950: #0c0a09;
-
-  /* ── Semantic tokens (stone shell + tanzanite primary) ── */
-  --color-background: var(--color-stone-50);
-  --color-foreground: var(--color-stone-950);
-  --color-card: #ffffff;
-  --color-card-foreground: var(--color-stone-950);
-  --color-popover: #ffffff;
-  --color-popover-foreground: var(--color-stone-950);
-  --color-primary: var(--color-tanzanite);
-  --color-primary-foreground: var(--color-stone-50);
-  --color-secondary: var(--color-stone-100);
-  --color-secondary-foreground: var(--color-stone-900);
-  --color-muted: var(--color-stone-100);
-  --color-muted-foreground: var(--color-stone-500);
-  --color-accent: var(--color-stone-100);
-  --color-accent-foreground: var(--color-stone-900);
-  --color-destructive: #dc2626;
-  --color-destructive-foreground: var(--color-stone-50);
-  --color-border: var(--color-stone-200);
-  --color-input: var(--color-stone-200);
-  --color-ring: var(--color-tanzanite);
-
-  /* ── Sidebar tokens ── */
-  --color-sidebar: var(--color-stone-50);
-  --color-sidebar-foreground: var(--color-stone-950);
-  --color-sidebar-primary: var(--color-tanzanite);
-  --color-sidebar-primary-foreground: var(--color-stone-50);
-  --color-sidebar-accent: var(--color-stone-100);
-  --color-sidebar-accent-foreground: var(--color-stone-900);
-  --color-sidebar-border: var(--color-stone-200);
-  --color-sidebar-ring: var(--color-tanzanite);
+  /* ── Semantic tokens ── */
+  --color-background: var(--color-dusk-900);
+  --color-foreground: #fff5e4;
+  --color-card: var(--color-dusk-800);
+  --color-card-foreground: var(--color-foreground);
+  --color-popover: var(--color-dusk-800);
+  --color-popover-foreground: var(--color-foreground);
+  --color-primary: var(--color-flame-deep);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-dusk-700);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-muted: var(--color-dusk-700);
+  --color-muted-foreground: #dcc6ec;
+  --color-accent: var(--color-dusk-700);
+  --color-accent-foreground: var(--color-foreground);
+  --color-destructive: #ff8a7a;
+  --color-destructive-foreground: var(--color-dusk-950);
+  --color-border: var(--color-dusk-600);
+  --color-input: var(--color-dusk-600);
+  --color-ring: var(--color-mango);
 
   /* ── Status tokens ── */
-  --color-error-bg: #fef2f2;
-  --color-error-icon: #dc2626;
-  --color-error-text: #991b1b;
-  --color-success-bg: #f0fdf4;
-  --color-success-icon: #16a34a;
-  --color-success-text: #166534;
-  --color-warning-bg: #fffbeb;
-  --color-warning-icon: #d97706;
-  --color-warning-text: #92400e;
+  --color-error-bg: #4d1622;
+  --color-error-text: #ffc9c0;
 
-  /* ── Dark surface tokens (signage/login) ── */
-  --color-surface-dark: #000000;
-  --color-surface-dark-muted: rgba(255, 255, 255, 0.05);
-  --color-surface-dark-border: rgba(255, 255, 255, 0.1);
-  --color-surface-dark-error-bg: rgba(239, 68, 68, 0.2);
-  --color-surface-dark-error-icon: #f87171;
+  /* ── Display (TV) surface ── */
+  --color-panel: rgb(33 18 59 / 0.86);
 
-  /* ── Page background variants ── */
-  --color-page-light: var(--color-stone-50);
-  --color-page-dark: #000000;
-  --color-page-auth: #1a0a2e;
-
-  /* ── Gradient tokens ── */
-  --gradient-brand: linear-gradient(
-    to right,
-    var(--color-purple-600),
-    var(--color-blue-600)
-  );
-  --gradient-brand-hover: linear-gradient(
-    to right,
-    var(--color-purple-700),
-    var(--color-blue-700)
-  );
-  --gradient-hero: linear-gradient(
-    135deg,
-    var(--color-purple-50),
-    #ffffff,
-    var(--color-blue-50)
-  );
-  --gradient-hero-dark: linear-gradient(135deg, #1a0a2e, #0a1628);
-  --gradient-card-blue: linear-gradient(135deg, #3b82f6, #2563eb);
-  --gradient-card-purple: linear-gradient(135deg, #8b5cf6, #7c3aed);
-  --gradient-card-green: linear-gradient(135deg, #10b981, #059669);
-  --gradient-icon-bg: linear-gradient(
-    135deg,
-    var(--color-purple-100),
-    var(--color-blue-100)
-  );
-  --gradient-section-alt: linear-gradient(
-    135deg,
-    var(--color-stone-50),
-    var(--color-stone-100)
-  );
-  --gradient-cta: linear-gradient(
-    135deg,
-    var(--color-purple-50),
-    var(--color-blue-50)
+  --gradient-dusk: linear-gradient(
+    to bottom,
+    var(--color-dusk-950) 0%,
+    #4a1a63 38%,
+    #b0315c 64%,
+    #f4703a 82%
   );
 
   /* ── Border radius (large preset) ── */
   --radius: 0.625rem;
 
   /* ── Font families ── */
-  --font-sans: "Noto Sans", system-ui, sans-serif;
-  --font-serif: "Noto Serif", serif;
+  --font-sans: "Nunito", system-ui, sans-serif;
+  --font-display: "Lilita One", "Nunito", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-
-  /* ── WCAG AAA Text Colors ── */
-  --color-text-dark: var(--color-stone-950);
-  --color-text-light: var(--color-stone-50);
-
-  /* ── Gray scale mapped to Stone ── */
-  --color-gray-900: var(--color-stone-900);
-  --color-gray-50: var(--color-stone-50);
 }
 
 body {
-  font-family:
-    "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
 h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: "Noto Sans", sans-serif;
-  font-weight: 600;
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+@layer components {
+  /* A game card: a chunky lower edge you could press. */
+  .panel {
+    border: 2px solid var(--color-border);
+    border-radius: 1.25rem;
+    background: var(--color-panel);
+    box-shadow: 0 6px 0 var(--color-dusk-950);
+  }
+
+  .button-game {
+    border-radius: 1rem;
+    background: var(--color-flame-deep);
+    color: var(--color-primary-foreground);
+    font-family: var(--font-display);
+    box-shadow: 0 5px 0 var(--color-flame-dark);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+  .button-game:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--color-flame-dark);
+  }
+
+  .quest {
+    border-radius: 0.875rem;
+    background: var(--color-dusk-700);
+    box-shadow: 0 3px 0 var(--color-dusk-950);
+    transition: transform 120ms ease-out;
+  }
+  .quest:active {
+    transform: translateY(2px);
+  }
+
+  .button-game:focus-visible,
+  .quest:focus-visible {
+    outline: 3px solid var(--color-mango);
+    outline-offset: 3px;
+  }
+
+  .firefly {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-mango);
+    opacity: 0;
+    animation: firefly 8s ease-in-out infinite;
+  }
+
+  .ornament {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: hang 500ms ease-out;
+  }
+}
+
+@keyframes firefly {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.25;
+    transform: translate(26px, -38px);
+  }
+  80% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes hang {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firefly,
+  .ornament {
+    animation: none;
+  }
+  .firefly {
+    opacity: 0.6;
+  }
 }

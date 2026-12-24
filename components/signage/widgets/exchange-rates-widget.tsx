@@ -10,16 +10,16 @@ export function ExchangeRatesWidget() {
   if (rates.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-5 text-white/80">
+    <div className="flex items-center gap-5 text-foreground">
       {rates.map((rate) => {
         const isCommodity = rate.pair.startsWith("XA");
         const hasChange = rate.change !== undefined && rate.change !== null;
         const isPositive = hasChange && (rate.change ?? 0) >= 0;
         const changeColor = !hasChange
-          ? "text-white/50"
+          ? "text-muted-foreground"
           : isPositive
-            ? "text-emerald-400"
-            : "text-red-400";
+            ? "text-leaf-bright"
+            : "text-destructive";
         const Arrow = isPositive ? ArrowUpRight : ArrowDownRight;
 
         return (

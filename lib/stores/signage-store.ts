@@ -11,6 +11,7 @@ export interface WidgetVisibility {
   clock: boolean;
   rates: boolean;
   news: boolean;
+  quests: boolean;
 }
 
 type WeatherLocation = SignageLocation;
@@ -37,6 +38,7 @@ const DEFAULT_SETTINGS: SignageSettings = {
     clock: true,
     rates: true,
     news: true,
+    quests: true,
   },
   weatherLocation: null,
 };
@@ -91,8 +93,8 @@ export const useSignageStore = create<SignageState>()(
     }),
     {
       name: "bundu-signage-settings",
-      // v7: run the migration once more to drop a saved London fallback.
-      version: 7,
+      // v8: run the migration once more to add the quests widget.
+      version: 8,
       migrate: (persisted) => migrateSignageSettings(persisted),
       partialize: (state) => ({
         clockFormat: state.clockFormat,

@@ -26,7 +26,7 @@ describe("Signage Store", () => {
     it("should only have widgets the display still renders", () => {
       expect(
         Object.keys(useSignageStore.getState().widgetVisibility).sort(),
-      ).toEqual(["clock", "news", "rates", "stocks", "weather"]);
+      ).toEqual(["clock", "news", "quests", "rates", "stocks", "weather"]);
     });
 
     it("should toggle a widget off and on", () => {
@@ -124,6 +124,7 @@ describe("Signage Store", () => {
           portfolio: true,
           rates: false,
           news: true,
+          quests: true,
         },
       });
 
@@ -136,6 +137,7 @@ describe("Signage Store", () => {
           clock: true,
           rates: false,
           news: true,
+          quests: true,
         },
       });
     });
@@ -150,6 +152,7 @@ describe("Signage Store", () => {
           clock: true,
           rates: true,
           news: true,
+          quests: true,
         },
       });
     });

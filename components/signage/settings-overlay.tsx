@@ -12,6 +12,7 @@ const WIDGET_LABELS: Record<string, string> = {
   clock: "Clock",
   rates: "Exchange Rates",
   news: "News Headlines",
+  quests: "Family Tree and Quests",
 };
 
 interface SettingsOverlayProps {
@@ -55,10 +56,10 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
       {/* Panel */}
-      <div className="relative z-10 h-full w-80 overflow-y-auto bg-slate-900/95 p-6 backdrop-blur-xl">
+      <div className="relative z-10 h-full w-80 overflow-y-auto bg-background/95 p-6 backdrop-blur-xl">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Monitor className="h-5 w-5 text-purple-400" />
+            <Monitor className="h-5 w-5 text-mango" />
             <h2 className="text-lg font-semibold text-white">Settings</h2>
           </div>
           <button onClick={onClose} className="text-white/50 hover:text-white">
@@ -79,7 +80,7 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
                   onClick={() => store.setClockFormat(fmt)}
                   className={`rounded-lg px-4 py-2 text-sm ${
                     store.clockFormat === fmt
-                      ? "bg-purple-600 text-white"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-white/10 text-white/50 hover:bg-white/20"
                   }`}
                 >
@@ -106,7 +107,7 @@ export function SettingsOverlay({ onClose }: SettingsOverlayProps) {
                     type="checkbox"
                     checked={store.widgetVisibility[widget]}
                     onChange={() => store.toggleWidget(widget)}
-                    className="rounded accent-purple-500"
+                    className="rounded accent-mango"
                   />
                   {WIDGET_LABELS[widget] ||
                     widget.charAt(0).toUpperCase() + widget.slice(1)}

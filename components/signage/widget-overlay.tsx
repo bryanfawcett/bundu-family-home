@@ -6,17 +6,18 @@ import { WeatherWidget } from "./widgets/weather-widget";
 import { StockTickerWidget } from "./widgets/stock-ticker-widget";
 import { NewsWidget } from "./widgets/news-widget";
 import { ExchangeRatesWidget } from "./widgets/exchange-rates-widget";
+import { FamilyTree } from "@/components/festive/family-tree";
+import { QuestPanel } from "@/components/festive/quest-panel";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
 export function WidgetOverlay() {
   const visibility = useSignageStore((s) => s.widgetVisibility);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden p-8">
+    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col overflow-hidden p-6">
       {/* Three-column layout */}
       <div className="flex min-h-0 flex-1 gap-6">
-        {/* Left column: Clock/Date. The space below is the slot the
-            rebuild's calendar returns to (mukoko-home#24). */}
+        {/* Left column: clock and date, then the family tree and quests */}
         <div className="flex w-full sm:w-96 md:w-[28%] shrink-0 flex-col gap-4 overflow-hidden">
           <div className="shrink-0">
             {visibility.clock && (
@@ -25,6 +26,16 @@ export function WidgetOverlay() {
               </ComponentErrorBoundary>
             )}
           </div>
+          {visibility.quests && (
+            <ComponentErrorBoundary name="Quests">
+              <div className="min-h-0 flex-1">
+                <FamilyTree />
+              </div>
+              <div className="shrink-0 px-0.5 pb-2">
+                <QuestPanel compact />
+              </div>
+            </ComponentErrorBoundary>
+          )}
         </div>
 
         {/* Center column: News, several headlines rotating ZW / US / SG */}
@@ -55,7 +66,7 @@ export function WidgetOverlay() {
         {/* Stocks and rates */}
         <div className="min-w-0 flex-1">
           {(visibility.stocks || visibility.rates) && (
-            <div className="flex h-full flex-wrap items-center gap-5 rounded-xl bg-black/50 px-6 py-4 backdrop-blur-md">
+            <div className="panel flex h-full flex-wrap items-center gap-5 px-6 py-4">
               {visibility.stocks && (
                 <ComponentErrorBoundary name="Stocks">
                   <StockTickerWidget />

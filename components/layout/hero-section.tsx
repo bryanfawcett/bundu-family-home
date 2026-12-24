@@ -21,7 +21,7 @@ export function HeroSection({
     <section
       className={cn(
         "py-20",
-        variant === "brand" && "bg-[image:var(--gradient-brand)] text-white",
+        variant === "brand" && "bg-primary text-white",
         variant === "light" && "bg-background text-foreground",
         className,
       )}
@@ -35,7 +35,7 @@ export function HeroSection({
               className={cn(
                 "text-xl",
                 variant === "brand"
-                  ? "text-purple-100"
+                  ? "text-foreground"
                   : "text-muted-foreground",
               )}
             >

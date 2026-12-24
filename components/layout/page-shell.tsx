@@ -27,9 +27,9 @@ export function PageShell({
     <div
       className={cn(
         "min-h-screen",
-        variant === "light" && "bg-page-light",
-        variant === "dark" && "bg-page-dark text-white",
-        variant === "auth" && "bg-page-auth text-white",
+        variant === "light" && "bg-background",
+        variant === "dark" && "bg-dusk-950 text-foreground",
+        variant === "auth" && "bg-background text-foreground",
         className,
       )}
     >

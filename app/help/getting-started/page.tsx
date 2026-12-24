@@ -35,11 +35,11 @@ const iconMap: Record<string, LucideIcon> = {
 
 export default function GettingStartedPage() {
   return (
-    <div className="min-h-screen bg-page-light">
+    <div className="min-h-screen bg-background">
       <StickyHeader>
         <Link
           href="/help"
-          className="flex items-center gap-2 text-purple-600 hover:text-purple-700"
+          className="flex items-center gap-2 text-mango hover:text-foreground"
         >
           <ArrowLeft className="h-5 w-5" />
           <span className="font-medium">Back to Help Center</span>
@@ -56,24 +56,21 @@ export default function GettingStartedPage() {
         <div className="max-w-4xl mx-auto">
           {/* Title */}
           <div className="mb-12">
-            <Badge
-              className="mb-4 bg-purple-100 text-purple-700"
-              variant="secondary"
-            >
+            <Badge className="mb-4 bg-muted text-mango" variant="secondary">
               <Sparkles className="mr-2 h-3 w-3" />
               Getting Started
             </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
               Welcome to {siteConfig.name}
             </h1>
-            <p className="text-xl text-gray-900">
+            <p className="text-xl text-foreground">
               Everything you need to know to put the digital signage display on
               your TV.
             </p>
           </div>
 
           {/* Quick Overview */}
-          <Card className="mb-12 border-2 border-purple-200 bg-[image:var(--gradient-cta)]">
+          <Card className="mb-12 border-2 border-border bg-card">
             <CardHeader>
               <CardTitle className="text-2xl">What You Can Do</CardTitle>
               <CardDescription className="text-base">
@@ -87,13 +84,13 @@ export default function GettingStartedPage() {
                   const Icon = iconMap[feature.icon] || TrendingUp;
                   return (
                     <div key={idx} className="text-center">
-                      <div className="mx-auto mb-4 w-12 h-12 rounded-xl bg-white flex items-center justify-center">
-                        <Icon className="h-6 w-6 text-purple-600" />
+                      <div className="mx-auto mb-4 w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
+                        <Icon className="h-6 w-6 text-mango" />
                       </div>
-                      <h3 className="font-semibold text-gray-900 mb-2">
+                      <h3 className="font-semibold text-foreground mb-2">
                         {feature.name}
                       </h3>
-                      <p className="text-sm text-gray-900">
+                      <p className="text-sm text-foreground">
                         {feature.description}
                       </p>
                     </div>
@@ -105,18 +102,18 @@ export default function GettingStartedPage() {
 
           {/* Steps */}
           <div className="space-y-8">
-            <h2 className="text-3xl font-bold text-gray-900">
+            <h2 className="text-3xl font-bold text-foreground">
               Getting Started in {gettingStartedSteps.length} Steps
             </h2>
 
             {gettingStartedSteps.map((step, idx) => (
               <Card
                 key={idx}
-                className="border-2 hover:border-purple-200 transition-all"
+                className="border-2 hover:border-mango transition-all"
               >
                 <CardHeader>
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[image:var(--gradient-brand)] flex items-center justify-center">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary flex items-center justify-center">
                       <span className="text-xl font-bold text-white">
                         {step.position}
                       </span>
@@ -135,8 +132,8 @@ export default function GettingStartedPage() {
                   <div className="ml-16 space-y-3">
                     {step.details?.map((detail, detailIdx) => (
                       <div key={detailIdx} className="flex items-start gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-gray-900">{detail}</p>
+                        <CheckCircle2 className="h-5 w-5 text-leaf-bright flex-shrink-0 mt-0.5" />
+                        <p className="text-foreground">{detail}</p>
                       </div>
                     ))}
                   </div>
@@ -146,7 +143,7 @@ export default function GettingStartedPage() {
           </div>
 
           {/* Next Steps */}
-          <Card className="mt-12 border-2 border-blue-200 bg-[image:var(--gradient-cta)]">
+          <Card className="mt-12 border-2 border-border bg-card">
             <CardHeader>
               <CardTitle className="text-2xl">Next Steps</CardTitle>
               <CardDescription className="text-base">
@@ -163,10 +160,10 @@ export default function GettingStartedPage() {
                       className="w-full justify-start h-auto py-4 px-6 text-left"
                     >
                       <div>
-                        <p className="font-semibold text-gray-900 mb-1">
+                        <p className="font-semibold text-foreground mb-1">
                           {link.title}
                         </p>
-                        <p className="text-sm text-gray-900">
+                        <p className="text-sm text-foreground">
                           {link.description}
                         </p>
                       </div>
