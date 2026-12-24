@@ -41,6 +41,9 @@ press "Sign in"
 press "Family"
 press "Your name"
 adb shell input text Tariro
+# On a phone, the button is below the floating bar.
+adb shell input swipe $((${SIZE%x*} / 2)) $((${SIZE#*x} * 6 / 10)) $((${SIZE%x*} / 2)) $((${SIZE#*x} / 4)) 600
+sleep 2
 press "I understand, let me in"
 sleep 3
 picture 2-chat
@@ -60,7 +63,7 @@ picture 4-themes
 press "Home"
 sleep 6
 picture 6-home-in-a-theme
-press "Call"
+press "Family call"
 press "Video call"
 sleep 4
 press "Join the call"
