@@ -4,7 +4,7 @@ export interface HelpSection {
   "@type": "WebPageElement";
   name: string;
   description: string;
-  href: string;
+  href: `/help/${string}`;
 }
 
 export const helpSections: HelpSection[] = [

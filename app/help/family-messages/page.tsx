@@ -143,7 +143,7 @@ export default function FamilyMessagesGuide() {
           Family messages, then OK. Up and down scroll. OK or Back returns to
           the display. Any TV signed in with an account in your family shows
           them, and nobody has to type a name on it. To hide the campfire on the
-          display, open settings and turn off Family Campfire.
+          display, open settings and turn off Family campfire.
         </p>
       </Section>
 

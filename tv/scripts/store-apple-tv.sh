@@ -35,17 +35,16 @@ open_at() {
   xcrun simctl launch "$tv" "$id"
   sleep 28
 }
+# Up brings the bar back, and Home hides it at once.
 theme() {
-  sleep 5
-  press select select right "$@" select
-  press back
+  press up right select right "$@" select
+  press back select
 }
 # "Find my place for me" is above the towns after the first pick.
 above=()
 town() {
-  sleep 5
-  press select select down down right down ${above[@]+"${above[@]}"} "$@" select
-  press back
+  press up right select down down right down ${above[@]+"${above[@]}"} "$@" select
+  press back select
   above=(down)
 }
 
@@ -57,7 +56,7 @@ open_at 18
 town right right
 theme right
 picture 1-home-dusk 12
-press select select
+press up right select
 picture 4-themes 3
 press back
 picture 5-screen-saver 55
@@ -77,7 +76,6 @@ picture 7-northern-christmas 12
 open_at 9
 town right
 theme
-sleep 5
-press select select down right down down down select
-press back
+press up right right select right down down down select
+press back select
 picture 6-mzizi-news 12

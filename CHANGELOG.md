@@ -4,6 +4,11 @@
 
 ### Added
 
+- The phone, tablet and Apple TV apps look and work like the website: the same header with
+  search, call and profile, the same sidebar, mineral strip, floating bar, page design,
+  colours and icons. Search is in the phone and tablet app too.
+- A bar along the bottom of the Apple TV app, and a sidebar left of it. The bar fades after
+  ten seconds, and the next press only brings it back.
 - Photos in the family chat. Parents can send them, and children once a parent allows
   it. The device makes a photo smaller and leaves out where it was taken. Only the
   family can open it, and removing it deletes it.

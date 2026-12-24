@@ -56,6 +56,7 @@ export const Moon = icon("moon");
 export const Newspaper = icon("newspaper");
 export const Palette = icon("palette");
 export const PanelLeft = icon("panel-left");
+export const Phone = icon("phone");
 export const Search = icon("search");
 export const Settings = icon("settings");
 export const ShieldCheck = icon("shield-check");
@@ -80,7 +81,6 @@ export {
   Flag,
   ImagePlus,
   MicOff,
-  Phone,
   PhoneOff,
   Pin,
   Reply,

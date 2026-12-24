@@ -6,7 +6,6 @@ import {
   TVFocusGuideView,
   View,
 } from "react-native";
-import CircleCheck from "lucide-react-native/icons/circle-check";
 import {
   familyThemeId,
   type SavedTheme,
@@ -18,6 +17,7 @@ import { MotionContext } from "./motion";
 import { themeFile } from "./pictures";
 import { THEMES, type BuiltInThemeId, type ThemeId } from "./preferences";
 import { fonts, Text } from "./text";
+import { CheckCircle } from "../icons";
 
 const PICTURE = { width: 320, height: 180 };
 
@@ -81,7 +81,7 @@ export function ThemeCards({
               <Text style={styles.name} numberOfLines={1}>
                 {name}
               </Text>
-              {id === chosen && <CircleCheck size={34} color={mzizi.primary} />}
+              {id === chosen && <CheckCircle size={34} color={mzizi.primary} />}
             </View>
           </Pressable>
         ))}

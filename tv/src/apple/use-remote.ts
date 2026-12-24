@@ -26,6 +26,18 @@ export function useBack(goBack: (() => void) | null) {
   }, [goBack]);
 }
 
+/** Right on the remote, or a swipe to the right on its touch surface. */
+export function useRight(goRight: () => void) {
+  useTVEventHandler(
+    useCallback(
+      ({ eventType }) => {
+        if (eventType === "right" || eventType === "swipeRight") goRight();
+      },
+      [goRight],
+    ),
+  );
+}
+
 export function useKeepAwake(on: boolean) {
   useEffect(() => {
     if (!on) return;
@@ -34,7 +46,13 @@ export function useKeepAwake(on: boolean) {
   }, [on]);
 }
 
-/** True when nobody has touched the remote for `after` milliseconds. */
+/** One press of the remote can reach the app twice, on both of its ways in. */
+export const SAME_PRESS_MS = 500;
+
+/**
+ * True when nobody has touched the remote for `after` milliseconds, or since
+ * `rest`.
+ */
 export function useIdle(after: number) {
   const [idle, setIdle] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -43,6 +61,12 @@ export function useIdle(after: number) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setIdle(true), after);
   }, [after]);
+  const restedAt = useRef(0);
+  const rest = useCallback(() => {
+    clearTimeout(timer.current);
+    restedAt.current = Date.now();
+    setIdle(true);
+  }, []);
   const wake = useCallback(() => {
     setIdle(false);
     restart();
@@ -57,12 +81,13 @@ export function useIdle(after: number) {
     useCallback(
       ({ eventType }) => {
         // These two follow the highlight, which the app moves by itself too.
-        if (eventType !== "focus" && eventType !== "blur") wake();
+        if (eventType === "focus" || eventType === "blur") return;
+        if (Date.now() - restedAt.current > SAME_PRESS_MS) wake();
       },
       [wake],
     ),
   );
-  return [idle, wake] as const;
+  return [idle, wake, rest] as const;
 }
 
 /** The screen saver, and whether it still keeps the TV from sleeping. */

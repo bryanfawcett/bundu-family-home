@@ -109,7 +109,7 @@
   /* ── Page background variants ── */
   --color-page-light: var(--color-stone-50);
   --color-page-dark: #000000;
-  --color-page-auth: #1a0a2e;
+  --color-page-auth: #0e0d0c;
 
   /* ── Border radius (large preset) ── */
   --radius: 0.625rem;

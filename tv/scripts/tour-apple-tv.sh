@@ -44,8 +44,18 @@ show
 picture 01-sign-in 4
 show
 picture 02-home 25
-# The first press shows where settings are, and the second opens them.
-press select select
+# Up only brings the bar back. Left of its first button, the sidebar opens.
+press up
+picture 02-home-bar
+press left
+picture 02-sidebar
+press right
+picture 02-sidebar-closed
+press left down down down select
+picture 02-sidebar-weather
+press back left back
+picture 02-sidebar-back
+press up right select
 picture 03-settings
 press down
 picture 03-settings-display
@@ -57,22 +67,21 @@ press down
 picture 03-settings-more
 press up up up up right right select
 picture 04-theme-chosen
-press back
+# Home hides the bar at once.
+press back select
 picture 05-african-christmas
 # Picks a theme by its card, counted from the first one.
 theme() {
-  sleep 5
-  press select select right "$@" select
-  press back
+  press up right select right "$@" select
+  press back select
 }
 # Picks a made-up town, counted from the first one. The sun is in a different
 # place over each. "Find my place for me" is above the towns after the first pick.
 above=()
 town() {
-  sleep 5
-  press select select down down right down ${above[@]+"${above[@]}"} "$@" select
+  press up right select down down right down ${above[@]+"${above[@]}"} "$@" select
   picture 03-settings-town
-  press back
+  press back select
   above=(down)
 }
 # The chosen theme from sunrise to night. A test checks the other themes' pictures.
@@ -105,10 +114,7 @@ wait "$recording" || true
 picture 07-clock-moved 50
 press select
 picture 08-woken
-# The hint hides after three seconds. Wait for that, so the first press always
-# brings it back and the second always opens settings.
-sleep 5
-press select select down right down down down select
+press up right right select right down down down select
 picture 09-news-on
 press back
 picture 10-news
