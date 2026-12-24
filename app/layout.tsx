@@ -3,7 +3,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "Bundu Family Home",
+  title: "Bundu Family",
   description:
     "A private home screen for one family's TVs, phones and tablets.",
   manifest: "/manifest.webmanifest",

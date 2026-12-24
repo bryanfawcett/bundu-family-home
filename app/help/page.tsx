@@ -3,7 +3,7 @@ import Link from "next/link";
 import { helpSections } from "@/lib/data/content";
 
 export const metadata: Metadata = {
-  title: "Help | Bundu Family Home",
+  title: "Help | Bundu Family",
   description: "Guides for using the family home on a TV, phone or tablet.",
 };
 

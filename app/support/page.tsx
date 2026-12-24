@@ -82,7 +82,7 @@ export default function SupportPage() {
         </p>
       </form>
 
-      <p>{siteConfig.legalName} runs Bundu Family Home.</p>
+      <p>{siteConfig.legalName} runs the Bundu Family app.</p>
     </main>
   );
 }

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { LIMITS, MOVEMENTS } from "@/lib/family-themes/theme";
 
 export const metadata: Metadata = {
-  title: "Make a theme | Bundu Family Home",
+  title: "Make a theme | Bundu Family",
   description: "Turn your own pictures into a moving scene for the family TV.",
 };
 

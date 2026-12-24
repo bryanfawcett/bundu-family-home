@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "On your TV | Bundu Family Home",
+  title: "On your TV | Bundu Family",
   description: "The remote, the screen saver, and what each TV can show.",
 };
 
@@ -53,8 +53,8 @@ export default function TvGuide() {
           </li>
           <li>
             Some Android TVs do. Look for <strong>Screen saver</strong> in the
-            TV&apos;s settings, and choose <strong>Bundu Family Home</strong> if
-            it is listed.
+            TV&apos;s settings, and choose <strong>Bundu Family</strong> if it
+            is listed.
           </li>
         </ul>
       </Section>

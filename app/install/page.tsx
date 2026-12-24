@@ -3,7 +3,7 @@ import { InstallPage } from "@/components/install/install-page";
 import { safeReturnPath } from "@/lib/auth/paths";
 
 export const metadata: Metadata = {
-  title: "Install the app | Bundu Family Home",
+  title: "Install the app | Bundu Family",
   description: "Get the family app on a phone, tablet or TV.",
 };
 

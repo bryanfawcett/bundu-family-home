@@ -1,5 +1,7 @@
-/* Nyuchi Brand System — Noto Sans + JetBrains Mono */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700;800&family=Noto+Serif:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+/* Mzizi's typefaces, from this site: no visitor's address goes to a font host. */
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-serif";
+@import "@fontsource-variable/jetbrains-mono";
 
 @import "tailwindcss";
 @import "../components/themes/scene.css";
@@ -153,9 +155,9 @@
   --radius: 0.625rem;
 
   /* ── Font families ── */
-  --font-sans: "Noto Sans", system-ui, sans-serif;
-  --font-serif: "Noto Serif", serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
+  --font-serif: "Noto Serif Variable", serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
 
   /* ── WCAG AAA Text Colors ── */
   --color-text-dark: var(--color-stone-950);
@@ -167,9 +169,7 @@
 }
 
 body {
-  font-family:
-    "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -180,7 +180,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Noto Sans", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 600;
 }
 

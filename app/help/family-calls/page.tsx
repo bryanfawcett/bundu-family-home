@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Family calls | Bundu Family Home",
+  title: "Family calls | Bundu Family",
   description: "How to call your family and see everyone on the TV.",
 };
 

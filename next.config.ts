@@ -1,17 +1,16 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./lib/security-headers";
 
 const nextConfig: NextConfig = {
   async headers() {
+    const headers = securityHeaders(process.env.NODE_ENV === "development");
     return [
       {
         source: "/:path*",
-        headers: [
-          {
-            key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https:; frame-src 'self' https://weather.mukoko.com;",
-          },
-        ],
+        headers: Object.entries(headers).map(([key, value]) => ({
+          key,
+          value,
+        })),
       },
     ];
   },

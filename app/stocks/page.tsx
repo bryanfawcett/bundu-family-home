@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { StocksBoard } from "@/components/stocks/stocks-board";
 
 export const metadata: Metadata = {
-  title: "Stocks and exchange rates | Bundu Family Home",
+  title: "Stocks and exchange rates | Bundu Family",
   description: "Share prices, exchange rates, gold and silver.",
 };
 
