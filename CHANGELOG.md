@@ -206,6 +206,8 @@
 
 ### Changed
 
+- The top of the website and its menu show the wild dog and "Family". The app is still
+  called Bundu Family everywhere else.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
   one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
   pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows
