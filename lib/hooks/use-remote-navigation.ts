@@ -24,10 +24,21 @@ function landingIn(place: HTMLElement) {
 }
 
 const COLUMN = "[data-remote-column]";
+const GRID = "[data-remote-grid]";
+
+/** Straight above or below, when both rows are in the same grid. */
+function sameSpotIn(row: HTMLElement, target: HTMLElement, active: Element) {
+  const grid = target.closest(GRID);
+  if (!grid?.contains(row)) return undefined;
+  const controls = controlsIn(target);
+  const spot = controlsIn(row).indexOf(active as HTMLElement);
+  return controls[Math.min(spot, controls.length - 1)];
+}
 
 /**
  * Moves focus the way a TV remote or arrow keys expect: up and down between
- * the elements marked `data-remote-row`, left and right inside one. Where a
+ * the elements marked `data-remote-row`, left and right inside one. Where
+ * rows are inside a `data-remote-grid`, up and down keep to the same spot. Where a
  * page also has `data-remote-column`s, up and down stay in the column and left
  * and right cross to the next. Returns false when the key is not its to handle.
  */
@@ -48,7 +59,8 @@ export function moveFocus(panel: HTMLElement, key: string): boolean {
     const next = row < 0 ? 0 : row + step;
     const target = rows[Math.min(Math.max(next, 0), rows.length - 1)];
     if (target && target !== rows[row]) {
-      landingIn(target)?.focus();
+      const spot = active && rows[row] && sameSpotIn(rows[row], target, active);
+      (spot || landingIn(target))?.focus();
     }
     return true;
   }

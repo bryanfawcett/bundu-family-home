@@ -4,6 +4,8 @@
 
 ### Added
 
+- Themes are picture cards in settings instead of buttons. Each shows the theme, with
+  a mark on the one in use. Uploaded themes show their own sky and biggest pictures.
 - A profile page at `/profile`, opened from settings on phones, tablets and
   computers. Each person sees how they sign in, turns two-step sign-in on or off, and
   removes passkeys. Changes need a code sent to their email. It uses the person's own
