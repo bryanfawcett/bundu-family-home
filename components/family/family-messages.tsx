@@ -161,11 +161,11 @@ function Conversation({
 
 const names = new Intl.ListFormat("en", { type: "conjunction" });
 
-/** The family's name and who is in, the way to the call, and Chat or Board. */
 /** A phone on its side has room for the keyboard and little else. */
 const TYPING_SIDEWAYS =
   "[@media(max-height:16rem)]:pointer-coarse:[:has(textarea:focus)>&]:hidden";
 
+/** The family's name and who is in, the way to the call, and Chat or Board. */
 function Header({
   room,
   tab,

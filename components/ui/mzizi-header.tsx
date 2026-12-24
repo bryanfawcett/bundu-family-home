@@ -30,8 +30,8 @@ interface MziziHeaderProps {
   icons?: HeaderIcons;
   /** The link or button of the page that is open. */
   activeHref?: string;
-  /** Opens and closes the list beside the page, where a page has one. */
-  sidebar?: { open: boolean; onToggle: () => void };
+  /** Opens the sidebar, where someone is signed in. */
+  sidebar?: { open: boolean; onOpen: () => void };
   /** Lies over a picture instead of on a page. */
   clear?: boolean;
   dark?: boolean;
@@ -80,11 +80,12 @@ export function MziziHeader({
         {sidebar && (
           <button
             type="button"
-            aria-label={sidebar.open ? "Close the list" : "Open the list"}
+            aria-label="Open the menu"
+            aria-haspopup="dialog"
             aria-expanded={sidebar.open}
-            onClick={sidebar.onToggle}
+            onClick={sidebar.onOpen}
             className={cn(
-              "-ml-2 flex size-[45px] shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground max-md:hidden",
+              "-ml-2 flex size-[45px] shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground",
               FOCUS,
             )}
           >

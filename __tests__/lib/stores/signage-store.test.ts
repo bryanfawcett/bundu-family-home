@@ -136,7 +136,6 @@ describe("Signage Store", () => {
         weatherLocation: { lat: 1, lon: 2, name: "Harare" },
         keepScreenOn: null,
         screenSaver: null,
-        sidebarOpen: true,
         widgetVisibility: {
           weather: false,
           clock: true,
@@ -153,7 +152,6 @@ describe("Signage Store", () => {
         weatherLocation: null,
         keepScreenOn: null,
         screenSaver: null,
-        sidebarOpen: true,
         widgetVisibility: {
           weather: true,
           clock: true,

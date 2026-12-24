@@ -1,19 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
+  Download,
   House,
   MessageCircle,
   Palette,
+  Settings,
+  ShieldCheck,
+  TrendingUp,
   User,
   Video,
 } from "@/components/ui/icons";
 import { MziziBottomNav } from "@/components/ui/mzizi-bottom-nav";
 import { MziziHeader } from "@/components/ui/mzizi-header";
+import { MziziSidebar } from "@/components/ui/mzizi-sidebar";
+import { SignOutRow } from "@/components/settings/account-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
+
+const APP_NAME = "Bundu Family";
 
 const HOME = { id: "home", label: "Home", href: DISPLAY_PATH, icon: House };
 const FAMILY = {
@@ -38,6 +48,49 @@ const PROFILE = {
 
 /** The phone app has the same sections in the same order. */
 const SECTIONS = [HOME, FAMILY, CALL, THEMES, PROFILE];
+
+const SIDEBAR = [
+  {
+    label: "Family",
+    items: [HOME, { ...FAMILY, label: "Chat and board" }, CALL],
+  },
+  {
+    label: "This screen",
+    items: [
+      THEMES,
+      {
+        label: "Settings",
+        href: `${DISPLAY_PATH}?settings=theme`,
+        icon: Settings,
+      },
+      { label: "Stock prices", href: "/stocks", icon: TrendingUp },
+    ],
+  },
+  {
+    label: "You and help",
+    items: [
+      PROFILE,
+      {
+        label: "Install on another device",
+        href: "/install",
+        icon: Download,
+      },
+      { label: "Help", href: "/help", icon: BookOpen },
+      { label: "Privacy", href: "/privacy", icon: ShieldCheck },
+    ],
+  },
+];
+
+const LOGO = (
+  // eslint-disable-next-line @next/next/no-img-element -- a small static icon, already sized
+  <img
+    src="/icons/icon-180.png"
+    alt=""
+    width={28}
+    height={28}
+    className="size-7 shrink-0 rounded-[7px]"
+  />
+);
 
 /** `current` is for a page whose address belongs to another section. */
 function useSection(current?: string) {
@@ -76,35 +129,45 @@ export function AppHeader({
   /** For the pages that anyone can open: only the name, as the way home. */
   signedOut?: boolean;
   current?: string;
-  sidebar?: { open: boolean; onToggle: () => void };
   clear?: boolean;
   dark?: boolean;
   className?: string;
 }) {
   const section = useSection(current);
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
   if (useTvApp()) return null;
   return (
-    <MziziHeader
-      appName="Bundu Family"
-      logo={
-        // eslint-disable-next-line @next/next/no-img-element -- a small static icon, already sized
-        <img
-          src="/icons/icon-180.png"
-          alt=""
-          width={28}
-          height={28}
-          className="size-7 shrink-0 rounded-[7px]"
+    <>
+      <MziziHeader
+        appName={APP_NAME}
+        logo={LOGO}
+        homeHref={DISPLAY_PATH}
+        navItems={signedOut ? [] : [HOME, FAMILY, THEMES]}
+        icons={
+          signedOut
+            ? undefined
+            : { action: { ...CALL, label: "Family call" }, profile: PROFILE }
+        }
+        activeHref={section?.href}
+        sidebar={signedOut ? undefined : { open, onOpen: () => setOpen(true) }}
+        {...look}
+      />
+      {open && (
+        <MziziSidebar
+          sections={SIDEBAR}
+          header={
+            <span className="flex min-w-0 items-center gap-3 font-serif text-xl font-bold leading-tight">
+              {LOGO}
+              {APP_NAME}
+            </span>
+          }
+          footer={<SignOutRow />}
+          activeHref={section?.href ?? pathname ?? undefined}
+          dark={look.dark}
+          onClose={() => setOpen(false)}
         />
-      }
-      homeHref={DISPLAY_PATH}
-      navItems={signedOut ? [] : [HOME, FAMILY, THEMES]}
-      icons={
-        signedOut
-          ? undefined
-          : { action: { ...CALL, label: "Family call" }, profile: PROFILE }
-      }
-      activeHref={section?.href}
-      {...look}
-    />
+      )}
+    </>
   );
 }

@@ -29,8 +29,6 @@ export interface SectionGroup<Id extends string> {
 interface MziziSectionsPageProps<Id extends string> {
   /** Across the top, over the list and the section. */
   header?: ReactNode;
-  /** On a larger screen: the whole list, or only its icons. */
-  sidebarOpen: boolean;
   title: string;
   titleId?: string;
   /** Under the title, such as who is signed in. */
@@ -58,7 +56,6 @@ const RAIL_ROW =
 
 export function MziziSectionsPage<Id extends string>({
   header,
-  sidebarOpen,
   title,
   titleId,
   lead,
@@ -77,18 +74,13 @@ export function MziziSectionsPage<Id extends string>({
   const heading = groups
     .flatMap(({ sections }) => sections)
     .find(({ id }) => id === active)?.label;
-  const hideLabel = sidebarOpen ? undefined : "md:sr-only";
   const closeLabel = (
     <>
       <X className="size-5" aria-hidden="true" />
-      <span className={hideLabel}>Close</span>
+      Close
     </>
   );
-  const closeClass = cn(
-    BUTTON.outline,
-    "max-md:hidden",
-    !sidebarOpen && "size-[45px] min-h-0 shrink-0 p-0",
-  );
+  const closeClass = cn(BUTTON.outline, "max-md:hidden");
   const screenHeight = `calc(100dvh / ${scale})`;
 
   return (
@@ -101,8 +93,7 @@ export function MziziSectionsPage<Id extends string>({
       <div className="flex flex-1">
         <div
           className={cn(
-            "w-full shrink-0 md:border-r md:border-border md:bg-card",
-            sidebarOpen ? "md:w-80" : "md:w-20",
+            "w-full shrink-0 md:w-80 md:border-r md:border-border md:bg-card",
             open && "max-md:hidden",
           )}
         >
@@ -117,18 +108,10 @@ export function MziziSectionsPage<Id extends string>({
               BOTTOM_NAV_CLEARANCE,
             )}
           >
-            <div
-              className={cn(
-                "flex items-center justify-between gap-3",
-                sidebarOpen && "md:pl-3",
-              )}
-            >
+            <div className="flex items-center justify-between gap-3 md:pl-3">
               <h1
                 id={titleId}
-                className={cn(
-                  "font-serif! text-[2.1875rem] font-bold leading-tight md:text-2xl",
-                  hideLabel,
-                )}
+                className="font-serif! text-[2.1875rem] font-bold leading-tight md:text-2xl"
               >
                 {title}
               </h1>
@@ -147,7 +130,7 @@ export function MziziSectionsPage<Id extends string>({
                 </button>
               )}
             </div>
-            {lead && <div className={hideLabel && "md:hidden"}>{lead}</div>}
+            {lead}
             <nav
               aria-label={`${title} sections`}
               data-remote-column
@@ -156,12 +139,7 @@ export function MziziSectionsPage<Id extends string>({
               {groups.map(({ label, sections }, i) => (
                 <div key={label ?? i}>
                   {label && (
-                    <p
-                      className={cn(
-                        "px-3 pb-1.5 text-sm font-semibold text-muted-foreground",
-                        hideLabel,
-                      )}
-                    >
+                    <p className="px-3 pb-1.5 text-sm font-semibold text-muted-foreground">
                       {label}
                     </p>
                   )}
@@ -171,7 +149,6 @@ export function MziziSectionsPage<Id extends string>({
                       const row = {
                         "data-remote-row": true,
                         "aria-current": current ? ("page" as const) : undefined,
-                        title: sidebarOpen ? undefined : name,
                         className: cn(
                           RAIL_ROW,
                           "hover:bg-muted max-md:rounded-none max-md:focus-visible:ring-inset",
@@ -183,9 +160,7 @@ export function MziziSectionsPage<Id extends string>({
                         children: (
                           <>
                             <Icon className="size-5 shrink-0" aria-hidden />
-                            <span className={cn("min-w-0 flex-1", hideLabel)}>
-                              {name}
-                            </span>
+                            <span className="min-w-0 flex-1">{name}</span>
                             <ChevronRight
                               className="size-5 shrink-0 text-muted-foreground md:hidden"
                               aria-hidden
@@ -215,11 +190,7 @@ export function MziziSectionsPage<Id extends string>({
                   </ul>
                 </div>
               ))}
-              {footer && (
-                <div className={cn("md:-mx-1", hideLabel && "md:hidden")}>
-                  {footer}
-                </div>
-              )}
+              {footer && <div className="md:-mx-1">{footer}</div>}
             </nav>
           </div>
         </div>

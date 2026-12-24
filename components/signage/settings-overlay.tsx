@@ -27,7 +27,6 @@ import {
   ToggleRow,
 } from "@/components/ui/settings-parts";
 import { useSignageStore } from "@/lib/stores/signage-store";
-import { useSidebar } from "@/lib/hooks/use-sidebar";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { ThemeCards } from "./theme-cards";
@@ -77,7 +76,6 @@ export function SettingsOverlay({
   scale,
 }: SettingsOverlayProps) {
   const tvApp = useTvApp();
-  const sidebar = useSidebar();
   const [section, setSection] = useState<AnySection>(first);
   const pageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -103,9 +101,7 @@ export function SettingsOverlay({
       className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background"
     >
       <MziziSectionsPage
-        header={!tvApp && <AppHeader current="profile" sidebar={sidebar} />}
-        // A remote needs the names, and has nothing to open the list with.
-        sidebarOpen={tvApp || sidebar.open}
+        header={!tvApp && <AppHeader current="profile" />}
         title="Settings"
         titleId="settings-title"
         lead={!tvApp && <SignedInAs />}

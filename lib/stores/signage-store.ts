@@ -25,8 +25,6 @@ interface SignageSettings {
   keepScreenOn: boolean | null;
   /** null until someone chooses: off in a browser, on in the TV app. */
   screenSaver: boolean | null;
-  /** Whether the list beside settings and the profile shows its names. */
-  sidebarOpen: boolean;
 }
 
 interface SignageState extends SignageSettings {
@@ -36,7 +34,6 @@ interface SignageState extends SignageSettings {
   setWeatherLocation: (location: WeatherLocation | null) => void;
   setKeepScreenOn: (on: boolean) => void;
   setScreenSaver: (on: boolean) => void;
-  toggleSidebar: () => void;
   resetSettings: () => void;
 }
 
@@ -53,7 +50,6 @@ const DEFAULT_SETTINGS: SignageSettings = {
   weatherLocation: null,
   keepScreenOn: null,
   screenSaver: null,
-  sidebarOpen: true,
 };
 
 /**
@@ -110,8 +106,6 @@ export function migrateSignageSettings(
       typeof old.screenSaver === "boolean"
         ? old.screenSaver
         : DEFAULT_SETTINGS.screenSaver,
-    // Newer than every version that needs a change.
-    sidebarOpen: DEFAULT_SETTINGS.sidebarOpen,
   };
 }
 
@@ -132,8 +126,6 @@ export const useSignageStore = create<SignageState>()(
       setWeatherLocation: (location) => set({ weatherLocation: location }),
       setKeepScreenOn: (on) => set({ keepScreenOn: on }),
       setScreenSaver: (on) => set({ screenSaver: on }),
-      toggleSidebar: () =>
-        set((state) => ({ sidebarOpen: !state.sidebarOpen })),
       resetSettings: () => set({ ...DEFAULT_SETTINGS }),
     }),
     {
@@ -152,7 +144,6 @@ export const useSignageStore = create<SignageState>()(
         weatherLocation: persistableLocation(state.weatherLocation),
         keepScreenOn: state.keepScreenOn,
         screenSaver: state.screenSaver,
-        sidebarOpen: state.sidebarOpen,
       }),
     },
   ),
