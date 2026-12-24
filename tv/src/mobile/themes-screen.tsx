@@ -2,7 +2,8 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import Palette from "lucide-react-native/icons/palette";
 import type { SavedTheme } from "../../../lib/family-themes/theme";
 import type { ThemeId } from "../apple/preferences";
-import { ActionRow, Card, openSite, PageTitle } from "./parts";
+import { ActionRow, Card, PageTitle } from "./parts";
+import { useOpenSite } from "./site-page";
 import { ThemeCards } from "./theme-cards";
 
 export function ThemesScreen({
@@ -15,6 +16,7 @@ export function ThemesScreen({
   chosen: ThemeId;
   onChoose: (theme: ThemeId) => void;
 }) {
+  const openSite = useOpenSite();
   return (
     <View style={styles.page}>
       <View style={styles.title}>
@@ -29,12 +31,12 @@ export function ThemesScreen({
         </Card>
         <Card
           title="Make your own"
-          description="You add a theme on the website. Then it shows here for the whole family."
+          description="Add a theme from a file. Then it shows here for the whole family."
         >
           <ActionRow
             icon={Palette}
             label="Add your own theme"
-            onPress={openSite("/themes")}
+            onPress={() => openSite({ title: "Your themes", path: "/themes" })}
           />
         </Card>
       </ScrollView>

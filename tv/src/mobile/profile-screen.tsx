@@ -1,13 +1,16 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import CircleHelp from "lucide-react-native/icons/circle-question-mark";
 import CircleUser from "lucide-react-native/icons/circle-user";
 import CloudSun from "lucide-react-native/icons/cloud-sun";
 import Info from "lucide-react-native/icons/info";
 import LogOut from "lucide-react-native/icons/log-out";
+import Mail from "lucide-react-native/icons/mail";
 import Monitor from "lucide-react-native/icons/monitor";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import TrendingUp from "lucide-react-native/icons/trending-up";
+import UserX from "lucide-react-native/icons/user-x";
+import { siteConfig } from "../../../lib/data/site";
 import { clockDisagrees } from "../../../lib/signage/daylight";
 import { chosenPlace, fetchTowns, findPlaces, type Town } from "../apple/api";
 import type { Place, Preferences } from "../apple/preferences";
@@ -18,11 +21,11 @@ import {
   Card,
   ChoicePills,
   Input,
-  openSite,
   PageTitle,
   ToggleRow,
   Words,
 } from "./parts";
+import { useOpenSite } from "./site-page";
 import { useColours } from "./look";
 import { YouCard, type StatusProps } from "./status-cards";
 
@@ -202,16 +205,17 @@ function WeatherSettings({
 
 function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [failed, setFailed] = useState(false);
+  const openSite = useOpenSite();
   return (
     <Card
       title="Your sign-in"
-      description="Turn two-step sign-in on or off, or remove passkeys. It opens in your browser, and you sign in there once."
+      description="Turn two-step sign-in on or off, or remove passkeys."
     >
       <View>
         <ActionRow
           icon={CircleUser}
           label="Keep your sign-in safe"
-          onPress={openSite("/profile")}
+          onPress={() => openSite({ title: "Your sign-in", path: "/profile" })}
         />
         <ActionRow
           icon={LogOut}
@@ -226,6 +230,45 @@ function AccountSettings({ onSignOut }: { onSignOut: () => Promise<void> }) {
       {failed && (
         <Words accessibilityRole="alert">
           Couldn&apos;t sign out. Try again.
+        </Words>
+      )}
+    </Card>
+  );
+}
+
+const EMAIL = siteConfig.supportEmail;
+const DELETE_ACCOUNT = "Please delete my account";
+
+/** Opens the person's own email app. Nothing is sent before they send it. */
+function ContactCard() {
+  const [failed, setFailed] = useState(false);
+  const write = (subject?: string) => {
+    setFailed(false);
+    const about = subject ? `?subject=${encodeURIComponent(subject)}` : "";
+    Linking.openURL(`mailto:${EMAIL}${about}`).catch(() => setFailed(true));
+  };
+  return (
+    <Card
+      title="Write to us"
+      description={`We are at ${EMAIL}. When you ask us to delete your account, we do it within 30 days.`}
+    >
+      <View>
+        <ActionRow
+          icon={Mail}
+          label="Ask us something"
+          onPress={() => write()}
+        />
+        <ActionRow
+          icon={UserX}
+          label="Ask us to delete my account"
+          onPress={() => write(DELETE_ACCOUNT)}
+        />
+      </View>
+      {failed && (
+        <Words accessibilityRole="alert">
+          Couldn&apos;t open an email app. Write to {EMAIL} from another device,
+          with &quot;{DELETE_ACCOUNT}&quot; as the subject if that is what you
+          want.
         </Words>
       )}
     </Card>
@@ -247,6 +290,7 @@ export function ProfileScreen({
     onSignOut: () => Promise<void>;
   }) {
   const colours = useColours();
+  const openSite = useOpenSite();
   const [section, setSection] = useState<Section>("you");
 
   const pages: Record<Section, ReactNode> = {
@@ -254,6 +298,7 @@ export function ProfileScreen({
       <>
         <YouCard status={status} room={room} />
         <AccountSettings onSignOut={onSignOut} />
+        <ContactCard />
       </>
     ),
     display: <DisplaySettings preferences={preferences} onChange={onChange} />,
@@ -270,17 +315,21 @@ export function ProfileScreen({
           <ActionRow
             icon={CircleHelp}
             label="Help"
-            onPress={openSite("/help")}
+            onPress={() => openSite({ title: "Help", path: "/help" })}
           />
           <ActionRow
             icon={TrendingUp}
             label="Stocks and exchange rates"
-            onPress={openSite("/stocks")}
+            onPress={() =>
+              openSite({ title: "Stocks and exchange rates", path: "/stocks" })
+            }
           />
           <ActionRow
             icon={ShieldCheck}
             label="Privacy policy"
-            onPress={openSite("/privacy")}
+            onPress={() =>
+              openSite({ title: "Privacy policy", path: "/privacy" })
+            }
           />
         </View>
       </Card>

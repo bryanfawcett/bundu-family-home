@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const RETRY_MS = 60_000;
+
+/** True while the family's website is open over the app, which then asks nothing. */
+export const PausedContext = createContext(false);
 
 /**
  * Loads something, keeps it fresh, and holds on to the last answer when a
@@ -16,8 +19,9 @@ export function useRefreshed<T>(
     data: null,
   });
 
+  const paused = useContext(PausedContext);
   useEffect(() => {
-    if (!load) return;
+    if (!load || paused) return;
     let timer: ReturnType<typeof setTimeout>;
     let stopped = false;
     const run = async () => {
@@ -40,7 +44,7 @@ export function useRefreshed<T>(
       stopped = true;
       clearTimeout(timer);
     };
-  }, [load, every, onError]);
+  }, [load, every, onError, paused]);
 
   const current = result.from === load;
   return {

@@ -3,7 +3,8 @@ import BookOpen from "lucide-react-native/icons/book-open";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import { useColours } from "./look";
-import { ActionRow, Card, openSite, Words } from "./parts";
+import { ActionRow, Card, Words } from "./parts";
+import { useOpenSite } from "./site-page";
 
 /**
  * Who is signed in here and who is in their family, as on the website
@@ -59,6 +60,7 @@ export function YouCard({ status: { data, failed }, room }: StatusProps) {
 
 export function StatusCards({ status, room }: StatusProps) {
   const colours = useColours();
+  const openSite = useOpenSite();
   const here = room?.me.joined
     ? room.circle.map(({ name }) => name)
     : status.data?.here;
@@ -94,7 +96,9 @@ export function StatusCards({ status, room }: StatusProps) {
         <ActionRow
           icon={BookOpen}
           label="How family messages work"
-          onPress={openSite("/help/family-messages")}
+          onPress={() =>
+            openSite({ title: "Help", path: "/help/family-messages" })
+          }
         />
       </Card>
     </>

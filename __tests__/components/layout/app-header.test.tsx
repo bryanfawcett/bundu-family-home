@@ -81,4 +81,17 @@ describe("the header of every page", () => {
     );
     expect(screen.queryAllByRole("link")).toEqual([]);
   });
+
+  it("leaves both to the phone app, which has its own", () => {
+    const page = window as { BunduFamilyApp?: true };
+    page.BunduFamilyApp = true;
+    const { container } = render(
+      <>
+        <AppHeader />
+        <AppNav />
+      </>,
+    );
+    delete page.BunduFamilyApp;
+    expect(container).toBeEmptyDOMElement();
+  });
 });
