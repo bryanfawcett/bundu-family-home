@@ -208,6 +208,8 @@
 
 ### Changed
 
+- Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look
+  and work as before with the remote.
 - The top of the website and its menu show the wild dog and "Family". The app is still
   called Bundu Family everywhere else.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
