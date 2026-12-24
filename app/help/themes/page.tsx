@@ -98,7 +98,7 @@ export default function ThemesGuide() {
   return (
     <ReadingPage
       title="Make a theme"
-      back="home"
+      signedOut
       intro={
         <>
           <p>

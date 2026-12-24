@@ -10,12 +10,14 @@
 @import "../components/themes/northern-christmas/theme.css";
 
 @theme {
-  /* ── Nyuchi Five African Minerals (accent palette) ── */
+  /* ── The seven African minerals (accent palette) ── */
   --color-cobalt: #0047ab;
   --color-tanzanite: #4b0082;
   --color-malachite: #004d40;
   --color-gold: #5d4037;
   --color-terracotta: #a0522d;
+  --color-sodalite: #283593;
+  --color-copper: #bf5a36;
 
   /* ── Purple scale (Tanzanite brand) ── */
   --color-purple-50: #f5f3ff;

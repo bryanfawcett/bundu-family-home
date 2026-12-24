@@ -9,6 +9,7 @@ import {
   Smartphone,
   TrendingUp,
 } from "@/components/ui/icons";
+import { AppHeader } from "@/components/layout/app-nav";
 import { SignedInAs, SignOutRow } from "@/components/settings/account-parts";
 import {
   browserGroups,
@@ -83,7 +84,9 @@ export function SettingsOverlay({
   useEffect(() => {
     // A phone has no list beside the section, so the heading gets it there.
     headingRef.current?.focus();
-    pageRef.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
+    pageRef.current
+      ?.querySelector<HTMLElement>("[data-remote-column] [aria-current]")
+      ?.focus();
     // A page that opens on settings finds out only then that it is on a TV.
   }, [tvApp]);
 
@@ -98,6 +101,7 @@ export function SettingsOverlay({
       className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background"
     >
       <MziziSectionsPage
+        header={!tvApp && <AppHeader current="settings" />}
         title="Settings"
         titleId="settings-title"
         lead={!tvApp && <SignedInAs />}

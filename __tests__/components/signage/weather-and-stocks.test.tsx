@@ -126,6 +126,6 @@ it("lists shares and rates, and leads back to the display", async () => {
   expect(await screen.findByText("AAPL")).toBeInTheDocument();
   expect(await screen.findByText("0.8000")).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Back to the family home" }),
+    screen.getByRole("link", { name: "Bundu Family" }),
   ).toBeInTheDocument();
 });
