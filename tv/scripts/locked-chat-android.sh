@@ -17,9 +17,10 @@ finish() {
 }
 trap finish EXIT
 
+# Quotes come out of this list in more than one way, so it takes a pattern.
 on_screen() {
   adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
-  adb shell cat /sdcard/screen.xml 2> /dev/null | grep -qF "$1"
+  adb shell cat /sdcard/screen.xml 2> /dev/null | grep -q "$1"
 }
 
 # Waits for these words, anywhere on the screen.
@@ -77,7 +78,7 @@ adb shell input keyevent KEYCODE_BACK
 
 write "Kisimusi"
 # Her tablet has keys of its own, and answers only what it could open.
-sees "I can read &quot;Kisimusi&quot;"
+sees "I can read .*Kisimusi"
 picture 4-both-ways
 
 press "Our family"
@@ -90,7 +91,7 @@ adb shell input keyevent KEYCODE_BACK
 write "Secret"
 sees "Secret"
 sleep 8
-if on_screen "I can read &quot;Secret&quot;"; then
+if on_screen "I can read .*Secret"; then
   echo "A device that was taken out still reads"
   exit 1
 fi
