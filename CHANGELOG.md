@@ -23,6 +23,8 @@
   sends a smaller copy without where and when it was taken.
 - App Store pictures of the Apple TV app's bar and sidebar. A change to a script that only
   takes store pictures no longer releases the TV apps.
+- Every release tells TestFlight's testers what is new and what to try
+  (`tv/scripts/test-notes.mjs`), from the titles of the merged pull requests.
 - Block someone in the family chat. What they write and how they react disappears for
   whoever blocked them. They aren't told. The family's parents see it under People, and
   can undo it.
@@ -222,6 +224,7 @@
 
 ### Changed
 
+- Every icon in the phone, tablet and TV apps is Mzizi's own. `lucide-react-native` is gone.
 - The website's phone bar and profile card are Mzizi's own again (4.61.0), and so is every
   icon. `lucide-react` is gone.
 - Settings on a TV are Mzizi's own page now, so a fix there reaches this app too. They look

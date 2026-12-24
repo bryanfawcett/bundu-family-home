@@ -9,6 +9,24 @@ on:
     tags: ["tv-v*"]
 
 jobs:
+  test_notes:
+    name: Write the notes for TestFlight's testers
+    runs_on: linux-medium
+    outputs:
+      apple_tv: ${{ steps.write.outputs.apple_tv }}
+      iphone: ${{ steps.write.outputs.iphone }}
+    steps:
+      - uses: eas/checkout
+      - id: write
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Without GitHub's answer the testers still learn what to try.
+          release=$(curl -sSf --retry 5 --retry-delay 10 --retry-all-errors "https://api.github.com/repos/bryanfawcett/bundu-family-home/releases/tags/$TAG" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).body' || true)
+          apple_tv=$(node scripts/test-notes.mjs apple-tv <<<"$release")
+          iphone=$(node scripts/test-notes.mjs iphone <<<"$release")
+          set-output apple_tv "$apple_tv"
+          set-output iphone "$iphone"
   build_android:
     name: Build for Google TV, and Android phones and tablets
     type: build
@@ -60,11 +78,14 @@ jobs:
         run: node scripts/check-pictures.mjs "${{ steps.app.outputs.artifact_path }}"
   submit_ios:
     name: Send to TestFlight
-    needs: [build_ios, check_ios]
-    type: submit
+    needs: [build_ios, check_ios, test_notes]
+    type: testflight
     params:
       profile: production
       build_id: ${{ needs.build_ios.outputs.build_id }}
+      changelog: ${{ needs.test_notes.outputs.apple_tv }}
+      # Only a person sends a version to Apple's review.
+      submit_beta_review: false
   # Expo keeps one App Store profile per app id and makes a new one when Apple's
   # platform changes, so the two Apple builds must never run together.
   build_iphone:
@@ -78,8 +99,11 @@ jobs:
       profile: production-mobile
   submit_iphone:
     name: Send the iPhone and iPad app to TestFlight
-    needs: [build_iphone]
-    type: submit
+    needs: [build_iphone, test_notes]
+    type: testflight
     params:
       profile: production
       build_id: ${{ needs.build_iphone.outputs.build_id }}
+      changelog: ${{ needs.test_notes.outputs.iphone }}
+      # Only a person sends a version to Apple's review.
+      submit_beta_review: false
