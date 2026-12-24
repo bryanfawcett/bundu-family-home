@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HOME_ORIGIN, START_URL, isHome, readMessage } from "./home.ts";
+import {
+  HOME_ORIGIN,
+  START_URL,
+  isHome,
+  keepsCrashing,
+  readMessage,
+} from "./home.ts";
 
 test("opens on the display, over HTTPS", () => {
   assert.equal(new URL(START_URL).protocol, "https:");
@@ -41,4 +47,10 @@ test("reads only the messages the site is meant to send", () => {
   ]) {
     assert.equal(readMessage(raw), null, raw);
   }
+});
+
+test("reopens a page that crashed once, but not one that keeps crashing", () => {
+  assert.ok(!keepsCrashing(null, 5_000));
+  assert.ok(keepsCrashing(5_000, 13_000));
+  assert.ok(!keepsCrashing(5_000, 3_600_000));
 });

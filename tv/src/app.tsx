@@ -3,13 +3,24 @@ import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
-import { START_URL, isHome, readMessage } from "./home";
+import { START_URL, isHome, keepsCrashing, readMessage } from "./home";
 import { colors } from "./colors";
 
 void SplashScreen.preventAutoHideAsync();
 
 /** How often to look for the family home again while it can't be reached. */
 const RETRY_MS = 30_000;
+
+const PROBLEMS = {
+  unreachable: {
+    heading: "Your family home can't be reached",
+    detail: "Check that this TV is online. It keeps trying on its own.",
+  },
+  crashing: {
+    heading: "Your family home stopped working",
+    detail: "Restarting the TV may help. It keeps trying on its own.",
+  },
+};
 
 const CLOSE_SETTINGS = `
   window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
@@ -20,18 +31,19 @@ export default function App() {
   const webView = useRef<WebView<object>>(null);
   const settingsOpen = useRef(false);
   const [attempt, setAttempt] = useState(0);
-  const [unreachable, setUnreachable] = useState(false);
+  const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
+  const lastCrash = useRef<number | null>(null);
 
   const load = useCallback(() => {
     settingsOpen.current = false;
-    setUnreachable(false);
+    setProblem(null);
     setAttempt((n) => n + 1);
   }, []);
 
-  const giveUp = useCallback(() => {
+  const giveUp = useCallback((reason: keyof typeof PROBLEMS) => {
     settingsOpen.current = false;
     deactivateKeepAwake();
-    setUnreachable(true);
+    setProblem(reason);
     SplashScreen.hide();
   }, []);
 
@@ -47,10 +59,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!unreachable) return;
+    if (!problem) return;
     const timer = setTimeout(load, RETRY_MS);
     return () => clearTimeout(timer);
-  }, [unreachable, load]);
+  }, [problem, load]);
+
+  const handleCrash = () => {
+    const now = Date.now();
+    const again = keepsCrashing(lastCrash.current, now);
+    lastCrash.current = now;
+    if (again) giveUp("crashing");
+    else load();
+  };
 
   const handleMessage = ({ nativeEvent }: WebViewMessageEvent) => {
     if (!isHome(nativeEvent.url)) return;
@@ -62,13 +82,11 @@ export default function App() {
     }
   };
 
-  if (unreachable) {
+  if (problem) {
     return (
       <View style={styles.problem}>
-        <Text style={styles.heading}>Your family home can't be reached</Text>
-        <Text style={styles.detail}>
-          Check that this TV is online. It keeps trying on its own.
-        </Text>
+        <Text style={styles.heading}>{PROBLEMS[problem].heading}</Text>
+        <Text style={styles.detail}>{PROBLEMS[problem].detail}</Text>
         <Pressable
           hasTVPreferredFocus
           accessibilityRole="button"
@@ -104,12 +122,11 @@ export default function App() {
           SplashScreen.hide();
           webView.current?.requestFocus();
         }}
-        onError={giveUp}
+        onError={() => giveUp("unreachable")}
         onHttpError={({ nativeEvent }) => {
-          if (nativeEvent.statusCode >= 500) giveUp();
+          if (nativeEvent.statusCode >= 500) giveUp("unreachable");
         }}
-        // The TV reclaims memory from pages; start again instead of closing.
-        onRenderProcessGone={load}
+        onRenderProcessGone={handleCrash}
       />
     </View>
   );

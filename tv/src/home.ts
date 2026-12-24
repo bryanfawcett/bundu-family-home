@@ -35,3 +35,14 @@ export function readMessage(raw: string): HomeMessage | null {
   }
   return null;
 }
+
+/** Two crashes closer together than this mean the page can't run right now. */
+const CRASH_WINDOW_MS = 60_000;
+
+/**
+ * The TV may close a page to get memory back, and then it is enough to open it
+ * again. A page that keeps crashing would leave a black screen that way.
+ */
+export function keepsCrashing(previous: number | null, now: number): boolean {
+  return previous !== null && now - previous < CRASH_WINDOW_MS;
+}
