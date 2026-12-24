@@ -14,7 +14,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
     useSignageStore((s) => s.theme),
   );
   const picture = Picture && (
-    <div className="min-h-0 flex-1">
+    <div className="min-h-0 flex-1 max-md:portrait:hidden">
       <ComponentErrorBoundary name="Theme">
         <Picture />
       </ComponentErrorBoundary>
@@ -25,9 +25,10 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const fireInMiddle = !picture && !visibility.news;
 
   return (
-    // Some TVs cut off the outer 5% of the picture.
+    // Some TVs cut off the outer 5% of the picture. An upright phone has room
+    // for one column, which scrolls, with space below for the buttons.
     <div
-      className={`pointer-events-none absolute inset-0 z-10 flex gap-6 overflow-hidden max-md:portrait:flex-col ${tvApp ? "px-16 py-9" : "p-8"}`}
+      className={`pointer-events-none absolute inset-0 z-10 flex gap-6 overflow-hidden max-md:portrait:pointer-events-auto max-md:portrait:flex-col max-md:portrait:overflow-y-auto max-md:portrait:pb-40 ${tvApp ? "px-16 py-9" : "p-8"}`}
     >
       {/* Left column: clock and date, then whatever the theme puts below. */}
       <div className="flex w-[28%] shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">
@@ -57,14 +58,14 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
         )}
       </div>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">
-        <div className="flex min-h-0 flex-1 gap-6 max-md:portrait:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 max-md:portrait:flex-none">
+        <div className="flex min-h-0 flex-1 gap-6 max-md:portrait:order-last max-md:portrait:flex-none max-md:portrait:flex-col">
           {/* Center column: the campfire, news or the theme's picture */}
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden max-md:portrait:order-last max-md:portrait:flex-none">
             {!visibility.news && picture}
             {visibility.messages && fireInMiddle && (
               // Room below for the buttons that a key press brings up.
-              <div className="min-h-0 flex-1 pb-16">
+              <div className="min-h-0 flex-1 pb-16 max-md:portrait:hidden">
                 <ComponentErrorBoundary name="Campfire">
                   <CampfireWidget />
                 </ComponentErrorBoundary>
@@ -80,7 +81,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
           </div>
 
           {/* Right column: Weather */}
-          <div className="flex w-1/3 min-w-44 shrink-0 flex-col gap-4 overflow-hidden">
+          <div className="flex w-1/3 min-w-44 shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">
             {visibility.weather && (
               <div className="shrink-0">
                 <ComponentErrorBoundary name="Weather">
@@ -94,7 +95,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
 
         {visibility.messages && (
           <div
-            className={`shrink-0 pb-16 max-md:portrait:min-h-0 max-md:portrait:flex-1 ${fireInMiddle || fireUnderClock ? "hidden max-md:portrait:block" : ""}`}
+            className={`shrink-0 pb-16 max-md:portrait:h-96 max-md:portrait:pb-0 ${fireInMiddle || fireUnderClock ? "hidden max-md:portrait:block" : ""}`}
           >
             <ComponentErrorBoundary name="Campfire">
               <CampfireWidget wide />
