@@ -1,8 +1,11 @@
 /** @jest-environment node */
+import { createHash } from "node:crypto";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { NextRequest } from "next/server";
+import { NextRequest, type NextResponse } from "next/server";
+import { GET as callback } from "@/app/api/auth/callback/route";
 import { POST as poll } from "@/app/api/auth/device/poll/route";
 import { POST as start } from "@/app/api/auth/device/route";
+import { GET as login } from "@/app/api/auth/login/route";
 import { POST as signOut } from "@/app/api/auth/sign-out/route";
 import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
 import { proxy } from "@/proxy";
@@ -24,6 +27,8 @@ let memberships: Record<string, string[]>;
 let deviceAnswer: { status: number; body: unknown };
 let workosDown: boolean;
 let refreshCalls: URLSearchParams[];
+/** The verifier each sign-in code was started with, and whose it is. */
+let codes: Record<string, { challenge: string; organizationId: string }>;
 
 async function token(
   organizationId: string | undefined,
@@ -76,6 +81,21 @@ async function workos(input: RequestInfo | URL, init?: RequestInit) {
     });
   }
   const form = new URLSearchParams(init?.body as URLSearchParams);
+  if (form.get("grant_type") === "authorization_code") {
+    const started = codes[form.get("code") ?? ""];
+    const challenge = createHash("sha256")
+      .update(form.get("code_verifier") ?? "")
+      .digest("base64url");
+    if (started?.challenge !== challenge) {
+      return json({ error: "invalid_grant" }, 400);
+    }
+    return json({
+      access_token: await token(started.organizationId, {
+        claims: { sid: "session_1" },
+      }),
+      refresh_token: "refresh-web",
+    });
+  }
   if (form.get("grant_type") !== "refresh_token") {
     return json(deviceAnswer.body, deviceAnswer.status);
   }
@@ -123,6 +143,7 @@ beforeEach(() => {
   process.env.FAMILY_ORGANIZATION_IDS = `${FAMILY_A}, ${FAMILY_B}`;
   memberships = {};
   refreshCalls = [];
+  codes = {};
   workosDown = false;
   deviceAnswer = { status: 400, body: { error: "authorization_pending" } };
   global.fetch = jest.fn(workos) as typeof fetch;
@@ -338,9 +359,147 @@ describe("signing a TV in", () => {
     expect(response.headers.get("set-cookie")).not.toContain("family_access");
   });
 
-  it("forgets the family on sign-out", () => {
-    const cookies = signOut().headers.getSetCookie().join("\n");
+  it("forgets the family on sign-out, and signs a browser out of WorkOS", async () => {
+    const response = signOut(
+      request("/api/auth/sign-out", {
+        family_access: await token(FAMILY_A, { claims: { sid: "session_1" } }),
+      }),
+    );
+    const cookies = response.headers.getSetCookie().join("\n");
     expect(cookies).toMatch(/family_access=;/);
     expect(cookies).toMatch(/family_refresh=;/);
+    const next = new URL((await response.json()).next);
+    expect(next.pathname).toBe("/user_management/sessions/logout");
+    expect(next.searchParams.get("session_id")).toBe("session_1");
+    expect(next.searchParams.get("return_to")).toBe(
+      "https://home.example/sign-in",
+    );
+  });
+
+  it("still signs out when there is no sign-in left", async () => {
+    const response = signOut(request("/api/auth/sign-out"));
+    expect((await response.json()).next).toBe("https://home.example/sign-in");
+  });
+});
+
+describe("signing a phone, tablet or computer in", () => {
+  /** Goes to WorkOS's page, as a browser would, and signs in there. */
+  async function start(from?: string, organizationId = FAMILY_A) {
+    const query = from ? `?from=${encodeURIComponent(from)}` : "";
+    const response = (await login(
+      request(`/api/auth/login${query}`),
+    )) as NextResponse;
+    const workosPage = new URL(response.headers.get("location")!);
+    codes["code-1"] = {
+      challenge: workosPage.searchParams.get("code_challenge")!,
+      organizationId,
+    };
+    const cookie = response.cookies.get("family_login")!;
+    return { workosPage, cookie, state: workosPage.searchParams.get("state")! };
+  }
+  const comeBack = (query: string, cookie?: string) =>
+    callback(
+      request(
+        `/api/auth/callback?${query}`,
+        cookie ? { family_login: encodeURIComponent(cookie) } : {},
+      ),
+    );
+  const landing = (response: Response) => {
+    const url = new URL(response.headers.get("location")!);
+    return url.pathname + url.search;
+  };
+
+  it("goes to WorkOS's own page, with this app's address to come back to", async () => {
+    const { workosPage, cookie, state } = await start("/family");
+    expect(workosPage.origin + workosPage.pathname).toBe(
+      "https://api.workos.com/user_management/authorize",
+    );
+    expect(Object.fromEntries(workosPage.searchParams)).toMatchObject({
+      client_id: CLIENT,
+      response_type: "code",
+      provider: "authkit",
+      redirect_uri: "https://home.example/api/auth/callback",
+      code_challenge_method: "S256",
+    });
+    expect(state.length).toBeGreaterThan(40);
+    expect(cookie.httpOnly).toBe(true);
+    expect(cookie.sameSite).toBe("lax");
+    const { codeVerifier } = JSON.parse(cookie.value);
+    expect(workosPage.href).not.toContain(codeVerifier);
+  });
+
+  it("comes back signed in, on the way to the page it started from", async () => {
+    const { cookie, state } = await start("/family?tab=board");
+    const response = await comeBack(`code=code-1&state=${state}`, cookie.value);
+    expect(landing(response)).toBe(
+      "/sign-in?signed_in=1&from=%2Ffamily%3Ftab%3Dboard",
+    );
+    const access = response.cookies.get("family_access")!;
+    expect(access.httpOnly).toBe(true);
+    expect(isLetIn(await visit(access.value))).toBe(true);
+    expect(response.cookies.get("family_refresh")?.value).toBe("refresh-web");
+    expect(response.cookies.get("family_login")?.value).toBe("");
+  });
+
+  it("never sends anyone to another site", async () => {
+    const { cookie } = await start("https://evil.example/");
+    expect(JSON.parse(cookie.value).returnTo).toBe("/signage");
+    const forged = JSON.stringify({
+      ...JSON.parse(cookie.value),
+      returnTo: "//evil.example",
+    });
+    const { state } = JSON.parse(cookie.value);
+    const response = await comeBack(`code=code-1&state=${state}`, forged);
+    expect(landing(response)).toBe("/sign-in?signed_in=1&from=%2Fsignage");
+  });
+
+  it("refuses a sign-in that another browser started", async () => {
+    const { cookie, state } = await start("/family");
+    for (const response of [
+      await comeBack(`code=code-1&state=${state}`),
+      await comeBack("code=code-1&state=someone-else", cookie.value),
+      await comeBack("code=code-1", cookie.value),
+    ]) {
+      expect(landing(response)).toContain("problem=expired");
+      expect(response.cookies.get("family_access")).toBeUndefined();
+    }
+  });
+
+  it("refuses a code that was started with another secret", async () => {
+    const { cookie, state } = await start("/family");
+    codes["code-1"].challenge = "another";
+    const response = await comeBack(`code=code-1&state=${state}`, cookie.value);
+    expect(landing(response)).toBe("/sign-in?problem=expired&from=%2Ffamily");
+  });
+
+  it("signs someone in no approved family out of WorkOS, to pick another account", async () => {
+    const { cookie, state } = await start("/family", BUSINESS);
+    memberships = { "refresh-web": [BUSINESS] };
+    const response = await comeBack(`code=code-1&state=${state}`, cookie.value);
+    const next = new URL(response.headers.get("location")!);
+    expect(next.pathname).toBe("/user_management/sessions/logout");
+    expect(next.searchParams.get("return_to")).toBe(
+      "https://home.example/sign-in?problem=no_family",
+    );
+    expect(response.cookies.get("family_access")).toBeUndefined();
+  });
+
+  it("explains a cancelled sign-in and an outage", async () => {
+    const { cookie, state } = await start("/family");
+    expect(
+      landing(
+        await comeBack(`error=access_denied&state=${state}`, cookie.value),
+      ),
+    ).toContain("problem=denied");
+    workosDown = true;
+    expect(
+      landing(await comeBack(`code=code-1&state=${state}`, cookie.value)),
+    ).toContain("problem=unavailable");
+  });
+
+  it("stays shut until the app is set up", async () => {
+    delete process.env.WORKOS_CLIENT_ID;
+    const response = await login(request("/api/auth/login"));
+    expect(landing(response)).toContain("problem=unavailable");
   });
 });

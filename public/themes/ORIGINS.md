@@ -1,5 +1,7 @@
 # Where the theme pictures come from
 
+Each theme's `card.webp` is a picture of the theme itself, for the list in settings.
+
 ## African Christmas
 
 Everything in `african-christmas/` was made for this app and is under the

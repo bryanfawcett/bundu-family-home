@@ -38,7 +38,7 @@ const REGION_LABELS: Record<string, string> = {
 };
 
 export function NewsWidget() {
-  const { data } = useNews();
+  const { data, isError } = useNews();
   const headlines = data?.headlines || [];
   const [activeRegion, setActiveRegion] = useState<"ZW" | "US" | "SG">("ZW");
 
@@ -60,7 +60,8 @@ export function NewsWidget() {
     .filter((h) => h.region === activeRegion)
     .slice(0, SIGNAGE_CONFIG.NEWS_HEADLINES_SHOWN);
 
-  if (headlines.length === 0) return null;
+  // Someone turned news on, so say why there isn't any.
+  if (headlines.length === 0 && !isError) return null;
 
   return (
     <div className="flex h-full w-full flex-col rounded-2xl bg-display-panel p-6 backdrop-blur-md drop-shadow-lg">
@@ -114,7 +115,9 @@ export function NewsWidget() {
         ))}
         {filtered.length === 0 && (
           <div className="flex w-full flex-1 items-center justify-center text-sm font-semibold text-display-muted">
-            No headlines
+            {headlines.length === 0
+              ? "News can't be reached right now. It will try again."
+              : "No headlines"}
           </div>
         )}
       </div>

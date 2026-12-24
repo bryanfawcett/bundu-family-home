@@ -10,6 +10,8 @@
   as the website.
 - The family campfire on Apple TV: who is around it, and the latest chat and notices
   as they arrive. People write on a phone or tablet. It has a switch in settings.
+- Themes are picture cards in settings instead of buttons. Each shows the theme, with
+  a mark on the one in use. Uploaded themes show their own sky and biggest pictures.
 - A family chat and message board at `/family`. Messages arrive on every screen at
   once. People write on a phone or tablet, where the page can be added to the home
   screen, and the TV shows the messages with a code to scan. Links are never
@@ -104,6 +106,11 @@
 
 ### Changed
 
+- Phones, tablets and computers sign in on WorkOS's own page and come straight back
+  to where they were. The QR code and short code are for TVs only. Signing out in a
+  browser also signs out of WorkOS, so the next person on a shared tablet is asked
+  who they are. Devices already signed in stay signed in.
+- The home screen icon on phones and tablets is the family's baobab, like the TV app.
 - A merged change to the TV app releases it by itself: it gets a version, notes on
   GitHub, and new builds for the Google TV and Apple TV testers.
 - Share prices and exchange rates have left the family's display. They have their
@@ -130,6 +137,13 @@
 
 ### Fixed
 
+- News shows when someone turns it on. Google News refuses requests from Cloudflare,
+  so headlines now come from the publishers' own feeds: New Zimbabwe, NewsDay, BBC
+  News, The Guardian, The Straits Times and CNA. When none answers, the display says
+  so instead of showing nothing. News still starts off.
+- On a phone held upright, weather and news were off the side of the screen. They now
+  sit below the clock, and the page scrolls. The buttons at the
+  bottom fit too.
 - African Christmas stands still on devices set to reduce motion. It kept moving.
 - The clock no longer makes the whole display draw twice on devices outside UTC. The
   server used to write its own time first, which the page then had to throw away.

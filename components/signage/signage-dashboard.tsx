@@ -207,7 +207,7 @@ export function SignageDashboard() {
         <WidgetOverlay tvApp={tvApp} />
         <div
           data-remote-row
-          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
+          className={`absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 max-md:portrait:w-full max-md:portrait:flex-wrap max-md:portrait:justify-center max-md:portrait:px-4 transition-opacity ${idle || showSettings ? "opacity-0" : ""}`}
         >
           <button
             ref={settingsButtonRef}
