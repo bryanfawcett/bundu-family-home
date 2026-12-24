@@ -63,6 +63,7 @@ declare module "cloudflare:workers" {
   export const env: {
     FAMILY_ROOM: { getByName(name: string): Stub<FamilyRoom> };
     SERVERS_API: { fetch(request: Request): Promise<Response> };
+    WEATHER_API: { fetch(request: Request): Promise<Response> };
     CALL_ROOM: {
       getByName(name: string): {
         fetch(request: Request): Promise<Response>;

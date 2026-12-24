@@ -1,10 +1,9 @@
 /**
  * Location helpers for the legacy signage display.
  *
- * Detection order on the display: browser geolocation (when the permission is
- * granted or can be asked for) wins, and the IP location from
- * `/api/signage/location` (Cloudflare's guess) covers the wait and
- * the denied case. A `fallback` location is shown but never persisted, so a
+ * Someone's own choice wins. Without one, a browser that already may share its
+ * location is asked for it, and the guess from `/api/signage/location` covers
+ * the wait and everything else, TVs included. A `fallback` location is shown but never persisted, so a
  * display that once failed to detect is retried on the next load.
  */
 
@@ -98,13 +97,18 @@ export function persistableLocation(
   return approximate(location);
 }
 
+const toKilometre = (degrees: number) => Math.round(degrees * 100) / 100;
+
 /**
  * Two decimals is about a kilometre: enough for the weather and the sunset, and
  * not enough to find a child's home.
  */
 export function approximate(location: SignageLocation): SignageLocation {
-  const round = (n: number) => Math.round(n * 100) / 100;
-  return { ...location, lat: round(location.lat), lon: round(location.lon) };
+  return {
+    ...location,
+    lat: toKilometre(location.lat),
+    lon: toKilometre(location.lon),
+  };
 }
 
 function parseCoordinate(
@@ -114,6 +118,16 @@ function parseCoordinate(
   if (!value?.trim()) return undefined;
   const n = Number(value);
   return Number.isFinite(n) && Math.abs(n) <= limit ? n : undefined;
+}
+
+/** The point that an address asks about, rounded, or null when it isn't one. */
+export function pointFrom(
+  query: URLSearchParams,
+): Pick<SignageLocation, "lat" | "lon"> | null {
+  const lat = parseCoordinate(query.get("lat") ?? undefined, 90);
+  const lon = parseCoordinate(query.get("lon") ?? undefined, 180);
+  if (lat === undefined || lon === undefined) return null;
+  return { lat: toKilometre(lat), lon: toKilometre(lon) };
 }
 
 /** Where Cloudflare places a request (`request.geo` under vinext). */

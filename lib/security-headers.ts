@@ -14,9 +14,6 @@ const CONTENT_SECURITY_POLICY: Record<string, string[]> = {
     "'self'",
     // Older Safari and TV browsers don't count live connections as 'self'.
     "wss://home.bundu.family",
-    "https://weather.mukoko.com",
-    // Finds the name of a place, and places by name.
-    "https://nominatim.openstreetmap.org",
     // Errors, and nothing else (lib/monitoring/options.ts).
     "https://o4510681534824448.ingest.de.sentry.io",
   ],
