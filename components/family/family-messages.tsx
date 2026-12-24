@@ -254,7 +254,8 @@ function Header({
                 onClick={() => onTab(kind)}
                 className={cn(
                   "min-h-[45px] flex-1 rounded-full px-3 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  tab === kind && "bg-primary text-primary-foreground",
+                  tab === kind &&
+                    "bg-primary text-primary-foreground focus-visible:ring-inset focus-visible:ring-primary-foreground",
                 )}
               >
                 {TITLE[kind]}

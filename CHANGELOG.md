@@ -172,6 +172,10 @@
 
 ### Changed
 
+- Bundu Family's main colour is baobab, the brown of the tree's bark, instead of purple:
+  buttons, tabs, your own messages, the header and the ring around what you chose. Dark
+  screens use its lighter tone, so it can be read, and seen across a room. The themes
+  keep their own scenes. The header shows Bundu Family's mark, the wild dog.
 - Every page has the same Bundu header, with the app's name, its sections, the family
   call and the profile, and the seven mineral colours down its left edge. On a phone
   the menu at the foot floats over the page. The chat keeps its own smaller header on

@@ -53,7 +53,7 @@ function Tile({
           aria-hidden="true"
           className="absolute inset-0 flex items-center justify-center"
         >
-          <span className="flex aspect-square w-[30cqw] items-center justify-center rounded-full bg-tanzanite text-[14cqw] font-semibold text-stone-50">
+          <span className="flex aspect-square w-[30cqw] items-center justify-center rounded-full bg-baobab text-[14cqw] font-semibold text-stone-50">
             {(Array.from(person.name)[0] ?? "?").toUpperCase()}
           </span>
         </div>
