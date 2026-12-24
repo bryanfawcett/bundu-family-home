@@ -18,6 +18,7 @@ import {
   type LiveNews,
   type MessageKind,
 } from "./messages";
+import { isSealedFamily } from "./sealed/server";
 import type { RoomState } from "@/worker/family-room";
 
 const NO_PROFILE =
@@ -38,6 +39,7 @@ const room = (organizationId: string) =>
 
 /** What someone without a place in the family sees: nothing of it. */
 const outsider = (isWaiting: boolean): FamilyRoomView => ({
+  sealedFor: null,
   me: {
     id: "",
     joined: false,
@@ -53,7 +55,8 @@ const outsider = (isWaiting: boolean): FamilyRoomView => ({
 });
 
 /** The signed-in person's own family, and nobody else's. */
-class Family {
+export class Family {
+  readonly organizationId: string;
   private readonly userId: string;
   private readonly room;
   /** Null until someone here has a place in the family's circle. */
@@ -64,6 +67,7 @@ class Family {
     private readonly state: RoomState,
     private readonly accessToken: string,
   ) {
+    this.organizationId = session.organizationId;
     this.userId = session.userId;
     this.room = room(session.organizationId);
     this.campfire =
@@ -138,6 +142,9 @@ class Family {
     const shown = ({ id }: UnsignedMessage) => !hidden.has(id);
     const isGuardian = !!me && place.isKeeper;
     return {
+      sealedFor: isSealedFamily(this.organizationId)
+        ? ((await this.room.personOf(this.userId)) ?? "")
+        : null,
       me: {
         id: me?.id ?? "",
         joined: !!me,
@@ -192,6 +199,16 @@ class Family {
       await this.room.wait(this.userId, name);
     }
     return place !== null;
+  }
+
+  /** Who they are in Mukoko, for someone with a place in the circle. */
+  async place(): Promise<{ person: string; isKeeper: boolean }> {
+    const [person, { joined, isKeeper }] = await Promise.all([
+      this.room.personOf(this.userId),
+      this.lit.membership(),
+    ]);
+    if (!person || !joined) throw new RefusedError("Not in the family");
+    return { person, isKeeper };
   }
 
   private get writer() {

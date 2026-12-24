@@ -7,6 +7,7 @@ import {
   type FamilyMessage,
   type FamilyRoomView,
 } from "@/lib/family/messages";
+import { ThisDevice } from "./devices";
 import { messageTime } from "./message-item";
 import { Reactions } from "./reactions";
 
@@ -86,6 +87,11 @@ export function TvMessages({
               ? "Ask a parent to open Family on their phone first. Then the messages show here."
               : "Your phone will ask you to join your family first. Then the messages show here."}
           </p>
+        )}
+        {isOpen && typeof room.sealedFor === "string" && !room.seal?.isIn && (
+          <div className="mb-[4vmin]">
+            <ThisDevice room={room} />
+          </div>
         )}
         {isOpen && (
           <div className="flex flex-col gap-[4vmin] landscape:flex-row">

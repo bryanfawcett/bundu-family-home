@@ -1,8 +1,9 @@
 # family-seal
 
 End-to-end encryption for the family chat: one library for the website, the
-phones and the TVs. **The app does not use it yet.** It is being tried with a
-made-up family first.
+phones and the TVs. The website uses it (`lib/family/sealed/`) **only for the
+families in `SEALED_CHAT_ORGANIZATION_IDS`, and that is nobody yet.** It is being
+tried with a made-up family first. The phone and TV apps don't have it yet.
 
 All cryptography is [OpenMLS](https://github.com/openmls/openmls), an
 implementation of Messaging Layer Security (RFC 9420). This crate only decides
@@ -29,6 +30,10 @@ how the family uses it, and writes no cryptography of its own.
 - Any device in the group can make a change that every other device accepts.
   Who may let people in is up to the server, which refuses changes from anyone
   but a parent.
+- The website's own code comes from the server at every visit, so someone who
+  could change the site could also read what is on the screen. An installed app
+  doesn't have this weakness.
+- The website locks the chat only, not the board or the family's names.
 - Someone holding an unlocked device reads what that device reads.
 
 ## Rules for the app
@@ -52,3 +57,6 @@ cargo clippy --all-targets -- -D warnings
 cargo clippy --target wasm32-unknown-unknown -- -D warnings
 cargo test
 ```
+
+After a change, build the website's copy again with `./build-web.sh` and commit
+it. CI builds it too, and fails when the two differ.

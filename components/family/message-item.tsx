@@ -1,6 +1,7 @@
 "use client";
 
 import { format, isToday } from "date-fns";
+import { Key } from "@/components/ui/icons";
 import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
 import { MessageActions } from "./message-actions";
@@ -132,7 +133,13 @@ export function MessageItem({
           <Quote message={room.chat.find(({ id }) => id === replyTo)} />
         )}
         <p className="whitespace-pre-wrap leading-normal [overflow-wrap:anywhere]">
+          {message.seal === "locked" && (
+            <Key className="mr-1.5 inline size-4" aria-hidden="true" />
+          )}
           {message.text}
+          {message.seal === "plain" && (
+            <span className="ml-2 text-sm">(not locked)</span>
+          )}
           {inChat && time}
         </p>
       </div>

@@ -1,5 +1,7 @@
 //! A made-up family with made-up messages. Nothing here talks to a server.
-use family_seal::{Applied, Device, Error, MAX_TEXT_BYTES, Member, code_of, epoch_of, is_sealed};
+use family_seal::{
+    Applied, Device, Error, MAX_TEXT_BYTES, Member, code_of, epoch_of, is_sealed, owner_of,
+};
 
 const FAMILY: &str = "made-up-family";
 
@@ -263,6 +265,8 @@ fn codes_match_on_both_sides_and_only_there() {
     let (one, two) = (one.key_package().unwrap(), two.key_package().unwrap());
     let code = code_of(&one).unwrap();
     assert_eq!(code.len(), 14);
+    assert_eq!(owner_of(&one).unwrap(), id("nyasha", "phone"));
+    assert_eq!(owner_of(b"nonsense"), Err(Error::Damaged));
     assert_ne!(code, code_of(&two).unwrap());
     let mut other = device("rudo", "phone");
     other.create(FAMILY).unwrap();

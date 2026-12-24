@@ -22,9 +22,11 @@ export class DurableObject {
 }
 
 const rooms = new Map<string, unknown>();
+const sealRooms = new Map<string, unknown>();
 export const sockets = new Map<string, { send: jest.Mock }[]>();
 export const resetRooms = () => {
   rooms.clear();
+  sealRooms.clear();
   sockets.clear();
 };
 
@@ -32,6 +34,16 @@ export const env = {
   SIGN_IN_LIMIT: { limit: jest.fn(async () => ({ success: true })) },
   SERVERS_API: { fetch: serversApi },
   WEATHER_API: { fetch: jest.fn() },
+  SEAL_ROOM: {
+    getByName(name: string) {
+      if (!sealRooms.has(name)) {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { SealRoom } = require("@/worker/seal-room");
+        sealRooms.set(name, new SealRoom({ storage: { sql: new Sql() } }, {}));
+      }
+      return sealRooms.get(name);
+    },
+  },
   FAMILY_ROOM: {
     getByName(name: string) {
       if (!rooms.has(name)) {

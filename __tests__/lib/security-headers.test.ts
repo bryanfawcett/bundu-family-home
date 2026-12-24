@@ -14,6 +14,8 @@ it("runs scripts, fonts and pictures from this site only", () => {
     expect(allowed(directive)).not.toContain("https:");
   }
   expect(allowed("script-src")).not.toContain("'unsafe-eval'");
+  // The sealed chat needs WebAssembly, and only that.
+  expect(allowed("script-src")).toContain("'wasm-unsafe-eval'");
 });
 
 it("lets the page reach what it talks to, and nothing else", () => {

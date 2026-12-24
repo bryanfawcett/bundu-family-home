@@ -8,6 +8,8 @@ import {
   isMessageId,
   readText,
 } from "@/lib/family/messages";
+import { looksSealed, MAX_SEALED_LENGTH } from "@/lib/family/sealed/protocol";
+import { isSealedFamily } from "@/lib/family/sealed/server";
 import { withFamily } from "@/lib/family/session";
 
 /** GET /api/family/messages?chat=50: the chat's latest messages and the board. */
@@ -23,12 +25,17 @@ export const GET = withFamily(async (request, family) => {
 /** POST /api/family/messages {kind, text, replyTo?} */
 export const POST = withFamily(async (request, family) => {
   const { kind, text: value, replyTo } = await readBody(request);
-  const text = readText(value, MAX_TEXT_LENGTH);
+  const sealed = kind === "chat" && isSealedFamily(family.organizationId);
+  const text = readText(value, sealed ? MAX_SEALED_LENGTH : MAX_TEXT_LENGTH);
   if (!isKind(kind) || !text) {
     return reply({ error: "Write a message first" }, 400);
   }
   if (replyTo !== undefined && !isMessageId(replyTo)) {
     return reply({ error: "Choose a message first" }, 400);
+  }
+  // An app that doesn't lock its messages must not put a readable one here.
+  if (sealed && !looksSealed(text)) {
+    return reply({ error: "Update the app first, then write again" }, 400);
   }
   await family.post(kind, text, replyTo);
   await family.announce();
