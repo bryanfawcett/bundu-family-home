@@ -7,6 +7,7 @@ import {
   Maximize,
   Monitor,
   MapPin,
+  Palette,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
@@ -15,7 +16,9 @@ import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { signOut } from "@/lib/auth/sign-out";
-import { THEMES } from "@/lib/themes";
+import { familyThemeId } from "@/lib/family-themes/theme";
+import { useFamilyThemes } from "@/lib/hooks/use-family-themes";
+import { THEMES, type ThemeId } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -65,6 +68,14 @@ interface SettingsOverlayProps {
 export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
   const store = useSignageStore();
   const tvApp = useTvApp();
+  const { data: uploaded = [] } = useFamilyThemes();
+  const themes: { id: ThemeId; name: string }[] = [
+    ...THEMES,
+    ...uploaded.map(({ id, theme }) => ({
+      id: familyThemeId(id),
+      name: theme.name,
+    })),
+  ];
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   const [locationInput, setLocationInput] = useState(
     store.weatherLocation?.name || "",
@@ -106,6 +117,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
   // The TV app lets the TV sleep unless the family asks it not to; a browser
   // display has always stayed on.
   const keepScreenOn = store.keepScreenOn ?? !tvApp;
+  const screenSaver = store.screenSaver ?? tvApp;
 
   return (
     <div className="pointer-events-auto absolute inset-0 z-50 flex justify-end">
@@ -149,7 +161,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
               Theme
             </div>
             <div data-remote-row className="flex flex-wrap gap-3">
-              {THEMES.map(({ id, name }) => (
+              {themes.map(({ id, name }) => (
                 <button
                   key={id}
                   type="button"
@@ -161,6 +173,22 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
                 </button>
               ))}
             </div>
+            {/* A TV has no files to choose from, so it only says where to go. */}
+            {tvApp ? (
+              <p className="mt-3 text-base text-stone-300">
+                To add your own, open home.bundu.family/themes on a phone or
+                computer.
+              </p>
+            ) : (
+              <a
+                href="/themes"
+                data-remote-row
+                className={cn(PILL, "mt-3 w-full")}
+              >
+                <Palette className="h-5 w-5" aria-hidden="true" />
+                Add your own theme
+              </a>
+            )}
           </div>
 
           {/* Clock Format */}
@@ -243,6 +271,13 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
           </form>
 
           <div className="flex flex-col gap-3">
+            <Switch
+              checked={screenSaver}
+              onChange={() => store.setScreenSaver(!screenSaver)}
+            >
+              Screen saver
+            </Switch>
+
             <Switch
               checked={keepScreenOn}
               onChange={() => store.setKeepScreenOn(!keepScreenOn)}

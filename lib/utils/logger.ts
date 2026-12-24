@@ -1,8 +1,10 @@
+import { captureException } from "@sentry/core";
+
 /**
  * Logging Utility
  *
  * Centralized logging with log levels and structured output.
- * In production, this could be extended to send logs to external services.
+ * Errors also go to Sentry, without their context (lib/monitoring).
  */
 
 export enum LogLevel {
@@ -75,6 +77,7 @@ class Logger {
           : error,
     };
     console.error(this.formatMessage(LogLevel.ERROR, message, errorContext));
+    captureException(error ?? new Error(message), { tags: { where: message } });
   }
 
   /**

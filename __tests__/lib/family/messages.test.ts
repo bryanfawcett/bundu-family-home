@@ -9,7 +9,7 @@ import { DELETE, GET, POST } from "@/app/api/family/messages/route";
 import type { FamilySession } from "@/lib/auth/workos";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import { env, resetRooms, sockets } from "../../cloudflare-workers";
-import { KEY, resetServersApi } from "../../servers-api";
+import { clashOnce, KEY, resetServersApi } from "../../servers-api";
 
 const PEOPLE: Record<string, [organizationId: string, isGuardian?: boolean]> = {
   parent: ["org_a", true],
@@ -199,6 +199,13 @@ describe("joining", () => {
     await view("parent");
     expect((await view("child")).me.isGuardian).toBe(true);
     PEOPLE.child = ["org_a"];
+  });
+
+  it("opens the chat when two screens open it at once", async () => {
+    await enter("newcomer");
+    await letIn("parent", "newcomer");
+    clashOnce();
+    expect((await view("newcomer")).me.joined).toBe(true);
   });
 
   it("waits for a parent to start the family", async () => {

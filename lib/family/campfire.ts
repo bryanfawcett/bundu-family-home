@@ -27,6 +27,11 @@ export class RefusedError extends Error {
   override name = "RefusedError";
 }
 
+/** Someone else changed the same thing at the same moment. */
+class ConflictError extends Error {
+  override name = "ConflictError";
+}
+
 /** They signed in, but Mukoko has no profile for that account. */
 export class NoProfileError extends RefusedError {
   override name = "NoProfileError";
@@ -84,6 +89,7 @@ async function callApi<T>(
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
   const problem = `Servers API: ${response.status} for ${method} ${path}`;
+  if (response.status === 409) throw new ConflictError(problem);
   if (response.status !== 403 && response.status !== 404) {
     throw new Error(problem);
   }
@@ -224,10 +230,17 @@ export class Campfire {
   private async conversation(): Promise<string> {
     const known = seats.get(this.seat);
     if (known) return known;
-    const { conversation } = await this.call<{ conversation: { _id: string } }>(
-      "POST",
-      `${this.circle}/conversation`,
-    );
+    const open = () =>
+      this.call<{ conversation: { _id: string } }>(
+        "POST",
+        `${this.circle}/conversation`,
+      );
+    // Two screens opening it at once get in each other's way. Asking again is
+    // harmless: it returns the chat that is there.
+    const { conversation } = await open().catch((error) => {
+      if (error instanceof ConflictError) return open();
+      throw error;
+    });
     const path = `campfire/conversations/${conversation._id}`;
     seats.set(this.seat, path);
     return path;

@@ -14,6 +14,7 @@ const LIVE_ROOMS = {
   [LIVE_PATH]: "FAMILY_ROOM",
   [CALL_SOCKET_PATH]: "CALL_ROOM",
 } as const;
+export { ThemeBox } from "./theme-box";
 
 function readCookie(request: Request, name: string): string | undefined {
   return request.headers

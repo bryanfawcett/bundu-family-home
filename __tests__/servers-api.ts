@@ -17,9 +17,16 @@ const circles = new Map<string, Map<string, Member>>();
 const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
 let count = 0;
+let conflicts = 0;
+
+/** The next time someone opens a chat, another screen got there first. */
+export function clashOnce() {
+  conflicts = 1;
+}
 
 export function resetServersApi() {
   for (const all of [circles, chats, posts]) all.clear();
+  conflicts = 0;
 }
 
 const answer = (status: number, body?: unknown) =>
@@ -88,6 +95,10 @@ export async function serversApi(request: Request): Promise<Response> {
     return answer(200, {});
   }
   if (part === "conversation") {
+    if (conflicts > 0) {
+      conflicts -= 1;
+      return answer(409, {});
+    }
     return answer(200, {
       conversation: { _id: `chat-of-${circleId}` },
       created: false,

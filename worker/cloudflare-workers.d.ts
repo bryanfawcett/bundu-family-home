@@ -31,8 +31,15 @@ declare module "cloudflare:workers" {
   }
 
   export interface DurableObjectState {
+    /** Holds back every other request until the callback is done. */
+    blockConcurrencyWhile<T>(callback: () => Promise<T>): Promise<T>;
     storage: {
       sql: SqlStorage;
+      get<T>(key: string): Promise<T | undefined>;
+      list<T>(options: { prefix: string }): Promise<Map<string, T>>;
+      put(key: string, value: unknown): Promise<void>;
+      /** At most 128 keys. */
+      delete(keys: string[]): Promise<number>;
       getAlarm(): Promise<number | null>;
       setAlarm(time: number): Promise<void>;
     };
@@ -60,6 +67,14 @@ declare module "cloudflare:workers" {
       getByName(name: string): {
         fetch(request: Request): Promise<Response>;
       };
+    };
+    THEME_BOX: {
+      getByName(
+        name: string,
+      ): Pick<
+        import("./theme-box").ThemeBox,
+        "list" | "save" | "remove" | "picture"
+      >;
     };
   };
 }

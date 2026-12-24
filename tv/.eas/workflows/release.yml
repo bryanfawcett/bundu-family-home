@@ -1,0 +1,40 @@
+name: Release the TV app
+
+# Starts when GitHub tags a TV app release (.github/workflows/release-tv.yml).
+# Builds that version, then sends it to the testers: Google Play's internal
+# testing track and TestFlight. Expo counts the build numbers, so none is reused.
+on:
+  push:
+    tags: ["tv-v*"]
+
+jobs:
+  build_android:
+    name: Build for Google TV
+    type: build
+    env:
+      TV_APP_VERSION: ${{ replaceAll(github.ref_name, 'tv-v', '') }}
+    params:
+      platform: android
+      profile: production
+  submit_android:
+    name: Send to Google Play internal testing
+    needs: [build_android]
+    type: submit
+    params:
+      profile: production
+      build_id: ${{ needs.build_android.outputs.build_id }}
+  build_ios:
+    name: Build for Apple TV
+    type: build
+    env:
+      TV_APP_VERSION: ${{ replaceAll(github.ref_name, 'tv-v', '') }}
+    params:
+      platform: ios
+      profile: production
+  submit_ios:
+    name: Send to TestFlight
+    needs: [build_ios]
+    type: submit
+    params:
+      profile: production
+      build_id: ${{ needs.build_ios.outputs.build_id }}

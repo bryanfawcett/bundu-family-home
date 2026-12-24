@@ -1,4 +1,4 @@
-# Mukoko Home
+# Bundu Family Home
 
 > A smart home interface and digital wall for families — clock, weather,
 > and news on any TV.
@@ -18,13 +18,10 @@ Cloudflare Worker
 
 ## What it is
 
-Mukoko Home turns a television or a spare display into a family hub. This
-codebase is legacy and is being rebuilt
-([#24](https://github.com/mukoko-dev/mukoko-home/issues/24)). The
-retired Stytch, Google OAuth (Photos, Calendar, Tasks) and OpenWeatherMap
-integrations have been removed. The portfolio, device pairing and AI features
-needed the old sign-in, so `/dashboard`, `/settings` and `/setup` show a
-"being rebuilt" page; AI returns via Shamwari in the rebuild.
+Bundu Family Home turns a television or a spare display into a family hub. It
+began as a copy of Mukoko Home
+([mukoko-dev/mukoko-home](https://github.com/mukoko-dev/mukoko-home)), and some
+of that code remains.
 
 **The digital wall** (`/signage`) is the product. It shows the clock, weather
 (from weather.mukoko.com), and multi-region news headlines. Share prices and
@@ -52,10 +49,9 @@ app stays closed.
 Stock price history comes from `/api/cron/prices`, which nothing calls on a
 schedule: it needs CouchDB, and this app has none.
 
-The repository slug, the package name and the README title have disagreed with
-each other for a while. The product is **Mukoko Home**; `package.json` still
-says `bundu-family`, and the `*.bundu.family` domains are the previous name.
-`lib/data/site.ts` is the authority.
+How to use it, and how to make a theme, is written for families at
+[home.bundu.family/help](https://home.bundu.family/help). Change those guides in
+`app/help/` whenever the app changes.
 
 ---
 
@@ -87,7 +83,6 @@ app/
   signage/          The digital wall
   calls/            Video calls, and the TV's view of them
   family/           Chat and message board
-  dashboard/ settings/ setup/  "Being rebuilt" pages
   help/ support/ privacy/
 components/
   signage/          Dashboard, widgets, settings

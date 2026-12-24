@@ -20,6 +20,8 @@ export default defineConfig({
       FamilyRoom: exports.durableObject({ storage: "sqlite" }),
       // One per family: who is on its video call right now.
       CallRoom: exports.durableObject({ storage: "sqlite" }),
+      // One per family: the themes it has uploaded.
+      ThemeBox: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
       ASSETS: bindings.assets(),
@@ -33,6 +35,10 @@ export default defineConfig({
       }),
       // Mukoko's servers API, which keeps the messages, over a private route.
       SERVERS_API: bindings.worker({ worker: "nyuchi-servers-api-edge" }),
+      THEME_BOX: bindings.durableObject({
+        worker: "bundu-family-home",
+        exportName: "ThemeBox",
+      }),
       // Created on the first deploy.
       VINEXT_KV_CACHE: bindings.kv(),
       // Set in Cloudflare, not here: which families may sign in is nobody

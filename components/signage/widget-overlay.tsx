@@ -5,13 +5,14 @@ import { ClockWidget } from "./widgets/clock-widget";
 import { WeatherWidget } from "./widgets/weather-widget";
 import { NewsWidget } from "./widgets/news-widget";
 import { CampfireWidget } from "./widgets/campfire-widget";
-import { THEME_PARTS } from "@/components/themes/theme-parts";
+import { themeParts } from "@/components/themes/theme-parts";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
 export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
-  const { UnderClock, Picture, fireUnderClock } =
-    THEME_PARTS[useSignageStore((s) => s.theme)];
+  const { UnderClock, Picture, fireUnderClock } = themeParts(
+    useSignageStore((s) => s.theme),
+  );
   const picture = Picture && (
     <div className="min-h-0 flex-1">
       <ComponentErrorBoundary name="Theme">

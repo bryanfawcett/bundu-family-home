@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Walks through the sample Apple TV app with the remote alone, on a Mac, and
+# saves a picture of every screen.
+#   scripts/tour-apple-tv.sh <path to the .app> <folder for the pictures>
+set -euo pipefail
+
+app=$1
+out=$2
+id=family.bundu.home
+mkdir -p "$out"
+
+tv=$(xcrun simctl create "Family TV" "Apple TV 4K (3rd generation)")
+trap 'xcrun simctl delete "$tv"' EXIT
+xcrun simctl bootstatus "$tv" -b
+xcrun simctl install "$tv" "$app"
+
+agent() {
+  npx --yes agent-device@0.22.11 "$@" --platform ios --target tv --udid "$tv" --session tour
+}
+press() {
+  for button in "$@"; do agent tv-remote press "$button"; done
+}
+picture() {
+  sleep "${2:-2}"
+  xcrun simctl io "$tv" screenshot "$out/$1.png"
+}
+launch() {
+  xcrun simctl launch --terminate-running-process "$tv" "$id"
+}
+# Brings the running app back to the front without restarting it. Stopping the
+# app while the remote is attached sends the TV to its own home screen.
+show() {
+  xcrun simctl launch "$tv" "$id"
+}
+
+# The first command prepares the remote, which takes minutes.
+agent open "$id"
+agent snapshot -i || true
+
+launch
+sleep 4
+show
+picture 01-sign-in 4
+show
+picture 02-home 25
+# The first press shows where settings are, and the second opens them.
+press select select
+picture 03-settings
+press down right select
+picture 04-theme-chosen
+press back
+picture 05-african-christmas
+picture 06-screen-saver 45
+xcrun simctl io "$tv" recordVideo --codec h264 --force "$out/screen-saver.mp4" &
+recording=$!
+sleep 12
+kill -INT "$recording"
+wait "$recording" || true
+picture 07-clock-moved 50
+press select
+picture 08-woken
+# The hint hides after three seconds. Wait for that, so the first press always
+# brings it back and the second always opens settings.
+sleep 5
+press select select down down down down down select
+picture 09-news-on
+press back
+picture 10-news
+press back
+picture 11-apple-tv-home 4
+launch
+sleep 4
+show
+picture 12-opened-again 35

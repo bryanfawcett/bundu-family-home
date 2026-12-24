@@ -1,9 +1,8 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { useClock } from "@/lib/hooks/use-clock";
 import { isFireworksHour } from "@/lib/new-year";
-import { place, sceneParts } from "../scene";
+import { Embers, place, sceneParts, type Person } from "../scene";
 
 /**
  * The backdrop: a family around a campfire above Victoria Falls, under the
@@ -11,7 +10,7 @@ import { place, sceneParts } from "../scene";
  * Decorative, so it is hidden from assistive tech.
  */
 
-const { picture, Layer, Puffs, Strip } = sceneParts("new-year");
+const { picture, Layer, People, Puffs, Strip } = sceneParts("new-year");
 
 /** Everyone around the fire, back row first. The children bounce. */
 const BACK_ROW = [
@@ -28,35 +27,6 @@ const FRONT_ROW = [
   { name: "person-9", box: [1023, 802, 92, 88], child: true },
   { name: "person-10", box: [1087, 752, 124, 122] },
 ] satisfies Person[];
-
-interface Person {
-  name: string;
-  box: [number, number, number, number];
-  child?: boolean;
-}
-
-function People({ row }: { row: Person[] }) {
-  return row.map(({ name, box, child }, i) => (
-    <Layer
-      key={name}
-      name={name}
-      box={box}
-      motion={child ? "bounce" : "sway"}
-      style={{
-        animationDelay: `${-i * 0.43}s`,
-        animationDuration: child ? `${1.1 + (i % 3) * 0.12}s` : `${3 + i / 2}s`,
-      }}
-    />
-  ));
-}
-
-const EMBERS = Array.from({ length: 9 }, (_, i) => ({
-  left: `${48.4 + ((i * 7) % 32) / 10}%`,
-  top: "71%",
-  "--drift": `${((i * 5) % 9) - 4}`,
-  animationDelay: `${-i * 0.61}s`,
-  animationDuration: `${4 + ((i * 3) % 4)}s`,
-})) as CSSProperties[];
 
 const COLOURS = ["gold", "lilac", "flame", "green"];
 /**
@@ -154,9 +124,7 @@ export function FallsScene() {
             offset={0}
           />
         </span>
-        {EMBERS.map((style, i) => (
-          <span key={i} className="ember" style={style} />
-        ))}
+        <Embers x={48.4} y={71} />
         <People row={FRONT_ROW} />
         <Layer name="grass" box={[0, 871, 1920, 125]} motion="grass" />
       </div>

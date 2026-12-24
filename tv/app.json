@@ -3,11 +3,17 @@
     "name": "Bundu Family Home",
     "slug": "bundu-family-home",
     "owner": "nyuchi-web-services",
-    "version": "1.0.0",
-    "platforms": ["android"],
+    "version": "1.1.0",
+    "platforms": ["android", "ios"],
     "orientation": "landscape",
     "backgroundColor": "#1a0a2e",
     "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "family.bundu.home",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
     "android": {
       "package": "family.bundu.home",
       "allowBackup": false,
@@ -19,7 +25,9 @@
       ]
     },
     "extra": {
-      "eas": { "projectId": "bd59ad2a-a707-4dc9-b579-4e3e959ff123" }
+      "eas": {
+        "projectId": "bd59ad2a-a707-4dc9-b579-4e3e959ff123"
+      }
     },
     "plugins": [
       [
@@ -28,7 +36,26 @@
           "isTV": true,
           "androidTVRequired": true,
           "androidTVBanner": "./assets/banner.png",
-          "androidTVIcon": "./assets/icon.png"
+          "androidTVIcon": "./assets/icon.png",
+          "tvosDeploymentTarget": "16.4",
+          "appleTVImages": {
+            "iconLayers": {
+              "front": "./assets/apple-tv/front-1280x768.png",
+              "back": "./assets/apple-tv/back-1280x768.png"
+            },
+            "iconSmallLayers": {
+              "front": "./assets/apple-tv/front-400x240.png",
+              "back": "./assets/apple-tv/back-400x240.png"
+            },
+            "iconSmall2xLayers": {
+              "front": "./assets/apple-tv/front-800x480.png",
+              "back": "./assets/apple-tv/back-800x480.png"
+            },
+            "topShelf": "./assets/apple-tv/shelf-1920x720.png",
+            "topShelf2x": "./assets/apple-tv/shelf-3840x1440.png",
+            "topShelfWide": "./assets/apple-tv/shelf-2320x720.png",
+            "topShelfWide2x": "./assets/apple-tv/shelf-4640x1440.png"
+          }
         }
       ],
       [

@@ -47,8 +47,8 @@ export default function PrivacyPolicyPage() {
             Bundu Family Home is a private home screen for one family&apos;s
             TVs, phones and tablets. It shows the time, weather, news, exchange
             rates and share prices. {siteConfig.legalName} runs it, in the
-            Google TV app and at home.bundu.family. There are no ads and no
-            tracking, and we never sell what we know about you.
+            Google TV and Apple TV apps and at home.bundu.family. There are no
+            ads and no tracking, and we never sell what we know about you.
           </p>
         </header>
 
@@ -79,10 +79,25 @@ export default function PrivacyPolicyPage() {
               them, so that they open quickly.
             </li>
             <li>
+              <strong>Themes you upload.</strong> The pictures and words in a
+              theme are kept by Cloudflare, which hosts the app, and only your
+              family can see them. They stay until someone in your family
+              removes the theme.
+            </li>
+            <li>
               <strong>Technical records.</strong> Cloudflare, which hosts the
               app, records requests to it for a few days so that we can fix
               faults. A record can include your internet address and the rough
               area it belongs to.
+            </li>
+            <li>
+              <strong>Faults.</strong> When something in the app breaks, a
+              report goes to Sentry, a service for finding faults. It says what
+              broke, when, and where in our code. We take out names, email
+              addresses, messages and sign-in codes first, and Sentry is set not
+              to keep your internet address or the area it belongs to. Nothing
+              on the screen is recorded. Reports are kept in the European Union
+              for up to 90 days.
             </li>
           </ul>
         </Section>
@@ -124,6 +139,10 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>MongoDB</strong> hosts the Mukoko database where your
               family&apos;s messages are kept.
+            </li>
+            <li>
+              <strong>Sentry</strong> receives a report when something breaks,
+              as described above.
             </li>
             <li>
               <strong>Mukoko Weather</strong>, which we also run, receives the
@@ -168,6 +187,10 @@ export default function PrivacyPolicyPage() {
               no family can see it, until you ask us to delete it. Backups can
               hold both a while longer. Signing out removes the copy on that
               device.
+            </li>
+            <li>
+              Anyone in your family can remove an uploaded theme at
+              home.bundu.family/themes. Its pictures are deleted with it.
             </li>
             <li>
               We keep your account for as long as you belong to a family here.

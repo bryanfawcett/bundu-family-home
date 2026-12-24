@@ -18,6 +18,24 @@
 - The display has a campfire: the family in a circle around the fire, with the
   latest chat and notices, live. Settings can hide it.
 - Phones and tablets keep a copy of the last messages, which signing out removes.
+- A new app icon: a homestead under a baobab at sunset. It is on both TV apps, and
+  the website now has it in browser tabs and on phone and tablet home screens.
+- A screen saver. When nobody has touched a TV for four minutes, the family home
+  becomes a moving picture with the time on it, and any button brings it back. It is
+  on in the TV apps and off in a browser, with a switch in settings. Android TVs that
+  let people choose a screen saver can also pick it from their own list.
+- An Apple TV app, in `tv/`. Apple TV has no web view, so it has its own screens for
+  signing in, the time, weather, news and settings, with the Mzizi and African
+  Christmas themes. Family calls, quests, the other themes, uploaded themes, share
+  prices and exchange rates are not in it yet.
+- Errors on the website go to Sentry, so a fault on a family's screen is noticed
+  without anyone reporting it. Errors only: no timings, logs or recordings, and
+  names, emails, messages, codes and addresses are taken out before anything is
+  sent (`lib/monitoring`). The privacy policy says so. Nothing is sent from a build
+  that Cloudflare didn't make.
+- A guide at `/help/getting-started` for the family home itself: the TV app,
+  signing in, the remote, settings and calls. The help and support pages are
+  plainer, and nothing on them mentions Mukoko any more.
 - Family video calls. A phone, tablet or computer joins at `/calls` with its camera
   and microphone, and the TV shows everyone in a grid at `/calls/tv`, reached with
   the remote. Sound stays on the phones, so the TV causes no echo. Calls are never
@@ -37,6 +55,17 @@
   Year, then the hours and seconds on the last day. At midnight it wishes everyone
   a happy New Year in English, Shona and Ndebele, with an hour of fireworks. It
   stands still on devices set to reduce motion.
+- A northern Christmas theme: a snowy village under the northern lights, with the
+  family round a fire beside a lit tree. Snow falls, chimneys smoke, the tree lights
+  take turns, and Father Christmas crosses the sky. It counts the sleeps to
+  Christmas, and stands still on devices set to reduce motion.
+- Families can add their own themes. Someone uploads a zip at `/themes` on a phone or
+  computer, and it appears in settings on every screen of that family. A theme is
+  pictures, colours, movement and a countdown, described in a `theme.json`, and never
+  code. A zip that is wrong, too heavy for a TV, hard to read or flashing is refused
+  with what to fix. Pictures are kept per family in a new Durable Object, `ThemeBox`,
+  and need a sign-in to see. The guide, with a sample to start from, is at
+  `/help/themes`.
 - A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo
@@ -57,6 +86,8 @@
 
 ### Changed
 
+- A merged change to the TV app releases it by itself: it gets a version, notes on
+  GitHub, and new builds for the Google TV and Apple TV testers.
 - Share prices and exchange rates have left the family's display. They have their
   own page, `/stocks`, which opens from settings and works with a TV remote.
 - News headlines start switched off, and go off once on screens that already show
@@ -73,6 +104,9 @@
 
 ### Removed
 
+- The Mukoko marketing page, and the portfolio, account settings, device setup and
+  device pairing pages, which only said that they were being rebuilt. `/` opens the
+  display.
 - The Vercel settings, the Python health check (now part of the app) and the
   price update schedule, which had no database to update.
 

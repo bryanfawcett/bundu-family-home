@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Providers } from "@/app/providers";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { questsFor } from "@/lib/christmas";
@@ -32,13 +33,13 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 it("keeps the normal look at Christmas until someone picks a theme", () => {
-  render(<SignageDashboard />);
+  render(<SignageDashboard />, { wrapper: Providers });
   expect(screen.queryByText(/sleep to Christmas/)).toBeNull();
   expect(screen.queryByRole("region", { name: "Family quests" })).toBeNull();
 });
 
 it("picks a theme with the remote, and goes back", () => {
-  render(<SignageDashboard />);
+  render(<SignageDashboard />, { wrapper: Providers });
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   press("ArrowDown");
   expect(document.activeElement).toHaveTextContent("Mzizi");
@@ -65,13 +66,13 @@ it("remembers the theme, and drops one it doesn't have", async () => {
   expect(knownTheme(undefined)).toBe("mzizi");
 });
 
-it.each(["african-christmas", "new-year"] as const)(
+it.each(["african-christmas", "northern-christmas", "new-year"] as const)(
   "has every picture %s asks for",
   (theme) => {
     // All the fireworks go up in the first hour of the year.
     jest.setSystemTime(new Date(2027, 0, 1, 0, 30));
     act(() => useSignageStore.getState().setTheme(theme));
-    const { container } = render(<SignageDashboard />);
+    const { container } = render(<SignageDashboard />, { wrapper: Providers });
     const pictures = container.innerHTML.match(/\/themes\/[\w/-]+\.webp/g)!;
     expect(pictures.length).toBeGreaterThan(20);
     for (const picture of new Set(pictures)) {
@@ -80,10 +81,17 @@ it.each(["african-christmas", "new-year"] as const)(
   },
 );
 
+it("counts the sleeps in the northern theme, without the baobab's quests", () => {
+  act(() => useSignageStore.getState().setTheme("northern-christmas"));
+  render(<SignageDashboard />, { wrapper: Providers });
+  expect(screen.getByText("1 sleep to Christmas")).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Family quests" })).toBeNull();
+});
+
 it("counts down to midnight, then wishes everyone a happy New Year", () => {
   jest.setSystemTime(new Date(2026, 11, 31, 23, 59, 58));
   act(() => useSignageStore.getState().setTheme("new-year"));
-  render(<SignageDashboard />);
+  render(<SignageDashboard />, { wrapper: Providers });
   // Upright and wide screens each have their own place for the countdown.
   expect(screen.getAllByText("1 sleep to 2027")).toHaveLength(2);
   expect(screen.getAllByText("2")).toHaveLength(2);
@@ -101,7 +109,7 @@ describe("African Christmas", () => {
   );
 
   it("finishes a quest with the remote and hangs an ornament", () => {
-    render(<SignageDashboard />);
+    render(<SignageDashboard />, { wrapper: Providers });
     const last = questsFor("2026-12-24")[2];
     press("ArrowUp");
     const quest = screen.getByRole("button", { name: new RegExp(last.title) });
@@ -119,7 +127,7 @@ describe("African Christmas", () => {
   });
 
   it("gives OK back to settings when nobody has pressed a key", () => {
-    render(<SignageDashboard />);
+    render(<SignageDashboard />, { wrapper: Providers });
     press("ArrowUp");
     act(() => jest.advanceTimersByTime(SIGNAGE_CONFIG.CURSOR_HIDE_MS + 1000));
     expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
@@ -127,7 +135,7 @@ describe("African Christmas", () => {
 
   it("puts the quests away outside the season", () => {
     jest.setSystemTime(new Date(2027, 5, 1));
-    render(<SignageDashboard />);
+    render(<SignageDashboard />, { wrapper: Providers });
     expect(screen.queryByRole("region", { name: "Family quests" })).toBeNull();
     expect(screen.getAllByRole("img", { name: /baobab/ })[0]).toBeVisible();
   });

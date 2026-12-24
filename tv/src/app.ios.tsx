@@ -1,0 +1,155 @@
+import { useCallback, useEffect, useState } from "react";
+import { AccessibilityInfo, View } from "react-native";
+import * as SplashScreen from "expo-splash-screen";
+import {
+  fetchNews,
+  fetchPlace,
+  fetchWeather,
+  signOut,
+  SignedOutError,
+} from "./apple/api";
+import { Display } from "./apple/display";
+import { MotionContext } from "./apple/motion";
+import type { Place } from "./apple/preferences";
+import { ScreenSaver } from "./apple/screen-saver";
+import { SettingsScreen } from "./apple/settings-screen";
+import { SignInScreen } from "./apple/sign-in-screen";
+import { Message } from "./apple/ui";
+import { usePreferences } from "./apple/use-preferences";
+import { useRefreshed } from "./apple/use-refreshed";
+import { useBack, useKeepAwake, useScreenSaver } from "./apple/use-remote";
+import { colors } from "./colors";
+
+void SplashScreen.preventAutoHideAsync();
+
+const HALF_HOUR = 30 * 60_000;
+const RETRY_MS = 30_000;
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
+    const change = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduced,
+    );
+    return () => change.remove();
+  }, []);
+  return reduced;
+}
+
+/** The family home, for a TV that has signed in. */
+function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
+  const [preferences, change] = usePreferences();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const saver = useScreenSaver(preferences.screenSaver);
+  useKeepAwake(preferences.keepScreenOn || saver.holdsScreen);
+  useBack(saver.showing ? saver.wake : null);
+
+  const onError = useCallback(
+    (error: unknown) => {
+      if (error instanceof SignedOutError) onSignedOut();
+    },
+    [onSignedOut],
+  );
+  // Asking again also renews the sign-in, however long the TV stays on.
+  const latest = useRefreshed(fetchPlace, HALF_HOUR, onError);
+  const place = preferences.place ?? latest.data ?? here;
+  const { lat, lon, name } = place;
+  const loadWeather = useCallback(
+    () => fetchWeather({ lat, lon, name }),
+    [lat, lon, name],
+  );
+  const weather = useRefreshed(
+    preferences.weather ? loadWeather : null,
+    HALF_HOUR,
+  );
+  const news = useRefreshed(
+    preferences.news ? fetchNews : null,
+    HALF_HOUR / 3,
+    onError,
+  );
+  const data = {
+    place,
+    weather: weather.data,
+    weatherFailed: weather.failed,
+    headlines: news.data ?? [],
+  };
+
+  if (saver.showing) {
+    return (
+      <ScreenSaver preferences={preferences} data={data} onWake={saver.wake} />
+    );
+  }
+  if (settingsOpen) {
+    return (
+      <SettingsScreen
+        preferences={preferences}
+        place={place}
+        onChange={change}
+        onClose={() => setSettingsOpen(false)}
+        onSignOut={() => signOut().then(onSignedOut)}
+      />
+    );
+  }
+  return (
+    <Display
+      preferences={preferences}
+      data={data}
+      onOpenSettings={() => setSettingsOpen(true)}
+    />
+  );
+}
+
+type Session =
+  | { status: "checking" | "signed-out" | "unreachable" }
+  | { status: "signed-in"; here: Place };
+
+export default function App() {
+  const [session, setSession] = useState<Session>({ status: "checking" });
+  const reducedMotion = useReducedMotion();
+
+  const check = useCallback(async () => {
+    try {
+      setSession({ status: "signed-in", here: await fetchPlace() });
+    } catch (error) {
+      setSession({
+        status: error instanceof SignedOutError ? "signed-out" : "unreachable",
+      });
+    }
+  }, []);
+  const handleSignedOut = useCallback(
+    () => setSession({ status: "signed-out" }),
+    [],
+  );
+
+  useEffect(() => {
+    if (session.status === "checking") void check();
+    else SplashScreen.hide();
+    if (session.status !== "unreachable") return;
+    const timer = setInterval(check, RETRY_MS);
+    return () => clearInterval(timer);
+  }, [session.status, check]);
+
+  switch (session.status) {
+    case "checking":
+      return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+    case "signed-out":
+      return <SignInScreen onSignedIn={check} />;
+    case "unreachable":
+      return (
+        <Message
+          heading="Your family home can't be reached"
+          detail="Check that this TV is online. It keeps trying on its own."
+          action="Try again"
+          onPress={check}
+        />
+      );
+    case "signed-in":
+      return (
+        <MotionContext.Provider value={!reducedMotion}>
+          <Home here={session.here} onSignedOut={handleSignedOut} />
+        </MotionContext.Provider>
+      );
+  }
+}

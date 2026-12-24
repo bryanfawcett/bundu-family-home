@@ -2,6 +2,7 @@
 
 import { Component, ReactNode } from "react";
 import { ProblemScreen } from "@/components/ui/problem-screen";
+import { logger } from "@/lib/utils/logger";
 
 interface Props {
   children: ReactNode;
@@ -23,7 +24,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
+    logger.error("The app stopped", error, {
+      componentStack: errorInfo.componentStack ?? undefined,
+    });
   }
 
   render() {
