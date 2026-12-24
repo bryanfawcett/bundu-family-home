@@ -4,6 +4,14 @@
 
 ### Added
 
+- A screen saver. When nobody has touched a TV for four minutes, the family home
+  becomes a moving picture with the time on it, and any button brings it back. It is
+  on in the TV apps and off in a browser, with a switch in settings. Android TVs that
+  let people choose a screen saver can also pick it from their own list.
+- An Apple TV app, in `tv/`. Apple TV has no web view, so it has its own screens for
+  signing in, the time, weather, news and settings, with the Mzizi and African
+  Christmas themes. Family calls, quests, the other themes, uploaded themes, share
+  prices and exchange rates are not in it yet.
 - A guide at `/help/getting-started` for the family home itself: the TV app,
   signing in, the remote, settings and calls. The help and support pages are
   plainer, and nothing on them mentions Mukoko any more.

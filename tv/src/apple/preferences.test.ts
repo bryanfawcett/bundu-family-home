@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DEFAULTS, readPreferences } from "./preferences.ts";
+
+test("starts from the family defaults", () => {
+  for (const raw of [undefined, null, "", "not json", "null", 4]) {
+    assert.deepEqual(readPreferences(raw), DEFAULTS);
+  }
+  // A seasonal look and the news are only ever chosen.
+  assert.equal(DEFAULTS.theme, "mzizi");
+  assert.equal(DEFAULTS.news, false);
+});
+
+test("keeps what was chosen", () => {
+  const chosen = {
+    ...DEFAULTS,
+    theme: "african-christmas",
+    clockFormat: "24h",
+    screenSaver: false,
+    place: { lat: -17.8, lon: 31, name: "Harare" },
+  };
+  assert.deepEqual(readPreferences(JSON.stringify(chosen)), chosen);
+});
+
+test("drops what it can't use", () => {
+  const odd = { theme: "gone", clockFormat: 3, news: "yes", place: { lat: 1 } };
+  assert.deepEqual(readPreferences(JSON.stringify(odd)), DEFAULTS);
+});

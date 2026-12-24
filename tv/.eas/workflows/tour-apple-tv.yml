@@ -1,0 +1,36 @@
+name: Take pictures of the Apple TV app
+
+# Walks through the newest `sample` build with the remote on a simulator, and
+# keeps a picture of every screen. Run it by hand, after building that profile.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  tour:
+    name: Walk through every screen
+    runs_on: macos-medium
+    image: latest
+    steps:
+      - uses: eas/checkout
+      - name: Get the newest sample build
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          mkdir -p /tmp/app /tmp/pictures
+          sw_vers > /tmp/pictures/about.txt
+          xcodebuild -version >> /tmp/pictures/about.txt
+          npx --yes pnpm@9.15.4 install --frozen-lockfile
+          npx --yes eas-cli@latest build:list --platform ios --build-profile sample \
+            --status finished --limit 1 --json --non-interactive > /tmp/builds.json
+          url=$(node -p 'JSON.parse(require("fs").readFileSync("/tmp/builds.json"))[0].artifacts.applicationArchiveUrl')
+          curl -fsSL "$url" -o /tmp/app.tar.gz
+          tar xzf /tmp/app.tar.gz -C /tmp/app
+      - name: Walk through the app
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          ./scripts/tour-apple-tv.sh "$(find /tmp/app -maxdepth 2 -name '*.app' | head -1)" /tmp/pictures
+      - uses: eas/upload_artifact
+        if: ${{ always() }}
+        with:
+          type: other
+          name: apple-tv-pictures
+          path: /tmp/pictures/*

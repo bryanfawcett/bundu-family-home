@@ -120,6 +120,7 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
   // The TV app lets the TV sleep unless the family asks it not to; a browser
   // display has always stayed on.
   const keepScreenOn = store.keepScreenOn ?? !tvApp;
+  const screenSaver = store.screenSaver ?? tvApp;
 
   return (
     <div className="pointer-events-auto absolute inset-0 z-50 flex justify-end">
@@ -273,6 +274,13 @@ export function SettingsOverlay({ onClose, scale = 1 }: SettingsOverlayProps) {
           </form>
 
           <div className="flex flex-col gap-3">
+            <Switch
+              checked={screenSaver}
+              onChange={() => store.setScreenSaver(!screenSaver)}
+            >
+              Screen saver
+            </Switch>
+
             <Switch
               checked={keepScreenOn}
               onChange={() => store.setKeepScreenOn(!keepScreenOn)}

@@ -22,6 +22,8 @@ interface SignageSettings {
   weatherLocation: WeatherLocation | null;
   /** null until someone chooses: on in a browser, off in the TV app. */
   keepScreenOn: boolean | null;
+  /** null until someone chooses: off in a browser, on in the TV app. */
+  screenSaver: boolean | null;
 }
 
 interface SignageState extends SignageSettings {
@@ -30,6 +32,7 @@ interface SignageState extends SignageSettings {
   toggleWidget: (widget: keyof WidgetVisibility) => void;
   setWeatherLocation: (location: WeatherLocation | null) => void;
   setKeepScreenOn: (on: boolean) => void;
+  setScreenSaver: (on: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -44,6 +47,7 @@ const DEFAULT_SETTINGS: SignageSettings = {
   },
   weatherLocation: null,
   keepScreenOn: null,
+  screenSaver: null,
 };
 
 /**
@@ -66,6 +70,7 @@ export function migrateSignageSettings(
     weatherLocation: unknown;
     theme: unknown;
     keepScreenOn: unknown;
+    screenSaver: unknown;
   }>;
   const widgetVisibility = { ...DEFAULT_SETTINGS.widgetVisibility };
   for (const key of Object.keys(widgetVisibility) as Array<
@@ -91,6 +96,10 @@ export function migrateSignageSettings(
       typeof old.keepScreenOn === "boolean"
         ? old.keepScreenOn
         : DEFAULT_SETTINGS.keepScreenOn,
+    screenSaver:
+      typeof old.screenSaver === "boolean"
+        ? old.screenSaver
+        : DEFAULT_SETTINGS.screenSaver,
   };
 }
 
@@ -110,6 +119,7 @@ export const useSignageStore = create<SignageState>()(
         })),
       setWeatherLocation: (location) => set({ weatherLocation: location }),
       setKeepScreenOn: (on) => set({ keepScreenOn: on }),
+      setScreenSaver: (on) => set({ screenSaver: on }),
       resetSettings: () => set({ ...DEFAULT_SETTINGS }),
     }),
     {
@@ -127,6 +137,7 @@ export const useSignageStore = create<SignageState>()(
         // Never persist a fallback: it would stick and hide the real location.
         weatherLocation: persistableLocation(state.weatherLocation),
         keepScreenOn: state.keepScreenOn,
+        screenSaver: state.screenSaver,
       }),
     },
   ),

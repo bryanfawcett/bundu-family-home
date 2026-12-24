@@ -6,6 +6,7 @@ import { useSignageStore } from "@/lib/stores/signage-store";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { moveFocus } from "@/lib/hooks/use-remote-navigation";
+import { useScreenSaver } from "@/lib/hooks/use-screen-saver";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
 import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
@@ -13,6 +14,7 @@ import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useFamilyColours } from "@/components/themes/family/family-theme";
 import { themeParts } from "@/components/themes/theme-parts";
 import { WidgetOverlay } from "./widget-overlay";
+import { ScreenSaver } from "./screen-saver";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
 import { detectSignageLocation } from "@/lib/signage/detect-location";
@@ -34,7 +36,9 @@ export function SignageDashboard() {
   // A TV app must let the TV's own screen saver start unless someone chose
   // otherwise. A browser display stays on, as it always has.
   const keepScreenOn = useSignageStore((s) => s.keepScreenOn) ?? !tvApp;
-  useWakeLock(keepScreenOn);
+  const saver = useScreenSaver(useSignageStore((s) => s.screenSaver) ?? tvApp);
+  const holdAwake = keepScreenOn || saver.holdsScreen;
+  useWakeLock(holdAwake);
 
   const displayRef = useRef<HTMLDivElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
@@ -158,9 +162,10 @@ export function SignageDashboard() {
   // whenever settings are closed.
   useEffect(() => {
     if (!showSettings) settingsButtonRef.current?.focus();
-    // The app's Back button closes settings first, and leaves only after that.
-    tellTvApp({ type: "settings", open: showSettings });
-  }, [showSettings]);
+    // The app's Back button closes settings or the screen saver first, and
+    // leaves only after that.
+    tellTvApp({ type: "settings", open: showSettings || saver.showing });
+  }, [showSettings, saver.showing]);
 
   // Left alone, OK goes back to opening settings, and no ring stays on screen.
   useEffect(() => {
@@ -169,8 +174,11 @@ export function SignageDashboard() {
 
   useEffect(() => {
     // Until the TV app is detected, keepScreenOn still holds a browser's default.
-    if (tvApp) tellTvApp({ type: "keep-awake", on: keepScreenOn });
-  }, [tvApp, keepScreenOn]);
+    if (tvApp) tellTvApp({ type: "keep-awake", on: holdAwake });
+  }, [tvApp, holdAwake]);
+
+  // It replaces the display, so a TV never has to draw two moving scenes.
+  if (saver.showing) return <ScreenSaver />;
 
   // Main signage display
   return (
