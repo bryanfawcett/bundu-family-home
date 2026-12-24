@@ -276,6 +276,7 @@
 
 ### Fixed
 
+- The time shows once in each message in the Android app, not twice.
 - On a touch screen, the button under a form works on the first tap. The bottom bar came
   back in the middle of the tap and took it, when joining the family among others.
 - Family calls connect from the iPhone and iPad app. The site accepts nothing older than

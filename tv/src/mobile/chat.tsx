@@ -114,6 +114,7 @@ function Bubble({
   const colours = useColours();
   const { problem, remove, choose } = useRemove(message, change);
   const { name } = message.author;
+  const background = mine ? colours.primary : colours.card;
   return (
     <View style={[styles.line, first && styles.newGroup, mine && styles.mine]}>
       <Pressable
@@ -129,15 +130,12 @@ function Bubble({
           styles.bubble,
           mine
             ? [
-                {
-                  backgroundColor: colours.primary,
-                  borderColor: colours.primary,
-                },
+                { backgroundColor: background, borderColor: background },
                 !first && { borderTopRightRadius: NEAR },
                 !last && { borderBottomRightRadius: NEAR },
               ]
             : [
-                { backgroundColor: colours.card, borderColor: colours.border },
+                { backgroundColor: background, borderColor: colours.border },
                 !first && { borderTopLeftRadius: NEAR },
                 !last && { borderBottomLeftRadius: NEAR },
               ],
@@ -156,7 +154,7 @@ function Bubble({
         >
           {message.text}
           {last && (
-            <Text style={[styles.time, styles.room]}>
+            <Text style={[styles.time, { color: background }]}>
               {` \u00a0${time.replace(/\s/g, "\u00a0")}`}
             </Text>
           )}
@@ -456,9 +454,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   time: { fontSize: 14, lineHeight: 24 },
-  // The time sits after the last word, or below it when there is no room: an
-  // unseen copy ends the words and keeps its place.
-  room: { color: "transparent" },
+  // The time sits after the last word, or below it when there is no room: a
+  // copy in the message's own colour ends the words and keeps its place. Android
+  // shows the copy when its colour is "transparent".
   timeEnd: { position: "absolute", right: INSET, bottom: 9 },
   day: {
     alignSelf: "center",
