@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
-  MAX_NAME_LENGTH,
+  MAX_TEXT_LENGTH,
+  type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
 } from "../../../lib/family/messages";
+import { MAX_NAME_LENGTH } from "../../../lib/family/names";
 import type { ClockFormat } from "../apple/clock";
 import { fonts, Text } from "../apple/text";
 import { Conversation, useChange, type Draft } from "./chat";

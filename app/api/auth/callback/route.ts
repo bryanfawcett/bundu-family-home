@@ -22,6 +22,7 @@ import {
   OFFERED_COOKIE,
   offerNow,
 } from "@/lib/install/links";
+import { needsName, WELCOME_PATH } from "@/lib/family/welcome";
 import { logger } from "@/lib/utils/logger";
 
 async function finish(
@@ -62,9 +63,12 @@ async function finish(
   const offer = offerNow(installLinks());
   const isNew =
     offer !== null && request.cookies.get(OFFERED_COOKIE)?.value !== offer;
-  const next = isNew
+  const after = isNew
     ? `${INSTALL_PATH}?from=${encodeURIComponent(from)}`
     : from;
+  const next = (await needsName(established.tokens.accessToken))
+    ? `${WELCOME_PATH}?from=${encodeURIComponent(after)}`
+    : after;
   const response = NextResponse.redirect(
     new URL(signInPath({ signedIn: true, from: next }), origin),
   );

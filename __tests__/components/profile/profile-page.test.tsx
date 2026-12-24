@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
 import { ProfilePage } from "@/components/profile/profile-page";
+import { WelcomePage } from "@/components/profile/welcome-page";
 import { SettingsPage } from "@/components/settings/settings-page";
 
 const realFetch = global.fetch;
@@ -199,4 +200,53 @@ it("shows neither to anyone else", async () => {
 it("shows who is in under My family", async () => {
   openProfile("family");
   expect(await screen.findByText("Tariro")).toBeVisible();
+});
+
+describe("their name", () => {
+  let saved: string[];
+  let refuses: boolean;
+  beforeEach(() => {
+    saved = [];
+    refuses = false;
+    global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/family/me") {
+        return json({ data: { name: saved.at(-1) ?? "Ada", here: [] } });
+      }
+      if (url !== "/api/family/name") return json(account);
+      if (refuses) return json({ error: "Type your name" }, 400);
+      saved.push(JSON.parse(init!.body as string).name);
+      return json({ data: {} });
+    }) as unknown as typeof fetch;
+  });
+  const change = async (name: string) => {
+    openProfile();
+    await click(/name/i);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: name } });
+    await click(/^Save/);
+  };
+
+  it("changes it for every Mukoko app", async () => {
+    await change("Ada Moyo");
+    expect(await screen.findByText(/now use this name/)).toBeVisible();
+    expect(saved).toEqual(["Ada Moyo"]);
+    expect(await screen.findByText("Ada Moyo")).toBeVisible();
+  });
+
+  it("keeps what they typed when it can't be saved", async () => {
+    refuses = true;
+    await change("ada@example.com");
+    expect(await screen.findByDisplayValue("ada@example.com")).toBeVisible();
+    expect(saved).toEqual([]);
+  });
+});
+
+it("lets a new person go on without giving a name", () => {
+  render(<WelcomePage next="/family" />, { wrapper: Providers });
+  expect(screen.getByRole("link", { name: "Not now" })).toHaveAttribute(
+    "href",
+    "/family",
+  );
+  expect(
+    screen.getByRole("button", { name: "Save and continue" }),
+  ).toBeDisabled();
 });

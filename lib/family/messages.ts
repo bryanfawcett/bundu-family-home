@@ -110,7 +110,6 @@ export interface FamilyMember extends Person {
 }
 
 export const MAX_TEXT_LENGTH = 2000;
-export const MAX_NAME_LENGTH = 30;
 export const CHAT_PAGE = 50;
 export const MAX_CHAT = 1000;
 
