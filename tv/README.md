@@ -27,6 +27,7 @@ pnpm prebuild   # writes android/, which is not kept in git
 
 ## Releasing
 
-Expo builds it from GitHub with the `production` profile and base directory `tv`,
-then sends it to the internal testing track in Play Console. The Play Store key and
-the signing key stay in Expo.
+Run the Expo workflow `.eas/workflows/submit-android.yml`. It builds the app from
+GitHub with the `production` profile, then sends it to the internal testing track in
+Play Console. Nothing runs it automatically. The Play Store key and the signing key
+stay in Expo.
