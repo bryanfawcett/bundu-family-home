@@ -1,10 +1,10 @@
 name: Try the chat and a call on Android
 
-# Uses a made-up family's chat, and joins its call, with a `sample` build
-# of the same commit, or else the newest one, on an Android phone emulator. Keeps pictures and the phone's log. Run it
-# by hand, after building that profile. Expo's hosted simulators can't do this:
-# their tools close Android's microphone question before it can be answered, and
-# can't hold a message.
+# Uses a made-up family's chat, and joins its call, with a `sample` build on an
+# Android phone emulator: this commit's own build, or else the newest one. Keeps
+# pictures and the phone's log. Run it by hand, after building that profile.
+# Expo's hosted simulators can't do this: their tools close Android's microphone
+# question before it can be answered, and can't hold a message.
 on:
   workflow_dispatch: {}
 
