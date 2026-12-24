@@ -27,6 +27,7 @@ until they are set, and the app stays closed without the first two.
 | `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                        |
 | `FAMILY_ORGANIZATION_IDS`  | The WorkOS organizations of the families let in, separated by commas |
 | `SERVERS_API_KEY`          | This app's own key for the servers API                               |
+| `PLAY_TEST_URL`            | The link that invited testers install the Android app from           |
 | `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls                 |
 | `REALTIME_APP_SECRET`      | That app's secret                                                    |
 | `REALTIME_TURN_KEY_ID`     | Cloudflare TURN key, for networks that block direct video            |

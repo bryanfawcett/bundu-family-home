@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import {
+  AndroidSteps,
+  InstallProblems,
+  TvSteps,
+} from "@/components/install/install-steps";
+import { INSTALL_PATH } from "@/lib/install/links";
 
 export const metadata: Metadata = {
   title: "Start here | Bundu Family Home",
@@ -85,20 +91,20 @@ export default function GettingStartedGuide() {
       <Section title="Put it on your phone or tablet">
         <p>
           Phones and tablets have an app of their own, for Android, iPhone and
-          iPad. It is still being tested, so ask the person who set up your
-          family for an invite.
+          iPad. It is still being tested, so only people who were invited can
+          install it. The{" "}
+          <Link href={INSTALL_PATH} className={LINK}>
+            install page
+          </Link>{" "}
+          has the link and a QR code, once you are signed in. You also find it
+          under Profile, at <strong>Install on another device</strong>.
         </p>
-        <ol className={STEPS}>
-          <li>
-            Open the invite link on the phone or tablet, and install{" "}
-            <strong>Bundu Family Home</strong>.
-          </li>
-          <li>
-            Open the app and press <strong>Sign in</strong>. Use the email
-            address your family added.
-          </li>
-          <li>You come straight back to the app, and it stays signed in.</li>
-        </ol>
+        <h3 className="text-xl">On an Android phone or tablet</h3>
+        <AndroidSteps />
+        <h3 className="text-xl">On a Google TV</h3>
+        <TvSteps />
+        <h3 className="text-xl">If it doesn&apos;t work</h3>
+        <InstallProblems />
         <p>
           <strong>Home</strong> has the time, the weather and the newest
           messages. <strong>Family</strong> is for reading and writing.{" "}
