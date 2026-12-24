@@ -240,6 +240,56 @@ it("reports a message only after saying what happens", async () => {
   });
 });
 
+it("blocks someone only after saying what happens, and can undo it", async () => {
+  room.circle = [{ id: "Mum", name: "Mum" }];
+  open();
+  await choose("see https://example.com");
+  fireEvent.click(screen.getByRole("button", { name: "Block" }));
+  const dialog = screen.getByRole("dialog", { name: "Block Mum?" });
+  expect(sent.filter(({ url }) => url.endsWith("blocks"))).toEqual([]);
+  room = { ...room, blocked: ["Mum"], chat: [] };
+  fireEvent.click(within(dialog).getByRole("button", { name: "Block" }));
+  await waitFor(() =>
+    expect(sent.at(-1)).toEqual({
+      method: "POST",
+      url: "/api/family/blocks",
+      body: { id: "Mum" },
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: /people|person/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Unblock Mum" }));
+  await waitFor(() =>
+    expect(sent.at(-1)?.url).toBe("/api/family/blocks?id=Mum"),
+  );
+});
+
+it("lets a parent undo what someone else blocked", async () => {
+  room.me = { ...room.me, isGuardian: true };
+  room.blocks = [
+    { by: { id: "7", name: "Kuda" }, person: { id: "8", name: "Rudo" } },
+  ];
+  open();
+  fireEvent.click(await screen.findByRole("button", { name: /people|person/ }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Unblock Rudo for Kuda" }),
+  );
+  await waitFor(() =>
+    expect(sent.at(-1)?.url).toBe("/api/family/blocks?id=8&by=7"),
+  );
+});
+
+it("sends no rude word, keeps what was written, and covers one that came", async () => {
+  room.chat = [chatMessage("1", "you shit", "Mum")];
+  open();
+  expect(await screen.findByText("you ****")).toBeVisible();
+  const box = screen.getByRole("textbox", { name: "Write a message" });
+  fireEvent.change(box, { target: { value: "sh1t!" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  expect(await screen.findByText(/There is a rude word/)).toBeVisible();
+  expect(box).toHaveValue("sh1t!");
+  expect(sent.filter(({ url }) => url.endsWith("messages"))).toEqual([]);
+});
+
 it("shows a parent what was reported", async () => {
   room.me = { ...room.me, isGuardian: true };
   room.reports = [
@@ -251,7 +301,9 @@ it("shows a parent what was reported", async () => {
     await screen.findByRole("button", { name: "2 messages were reported" }),
   );
   expect(screen.getByText("see https://example.com")).toBeVisible();
-  expect(screen.getByText(/isn't among the latest messages/)).toBeVisible();
+  expect(
+    screen.getByText(/isn't among the messages you can see/),
+  ).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Leave it" }));
   await waitFor(() =>
     expect(sent.at(-1)?.url).toBe("/api/family/reports?id=1"),

@@ -11,13 +11,12 @@ import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
 import { PausedContext } from "../apple/use-refreshed";
 import type { SealedChat } from "../../../lib/family/sealed/chat";
-import { HOME_ORIGIN } from "../home";
+import { openLiveSocket } from "../live-socket";
 import { isSealed, sealedChat, sealText } from "../seal";
 import { LOCKED_SAMPLE } from "../seal/sample";
 import { changeRoom, fetchRoom } from "./api";
 import { readMessages, saveMessages } from "./storage";
 
-const LIVE_URL = HOME_ORIGIN.replace(/^http/, "ws") + LIVE_PATH;
 /** Catches anything a live connection missed without noticing. */
 const BACKSTOP_MS = LOCKED_SAMPLE ? 3_000 : 60_000;
 const MAX_RECONNECT_MS = 60_000;
@@ -78,25 +77,21 @@ export function useFamily(onSignedOut: () => void): Family {
     const connect = () => {
       if (stopped || SAMPLE || AppState.currentState === "background") return;
       if (socket && socket.readyState <= WebSocket.OPEN) return;
-      // The site only answers its own pages, which a browser vouches for.
-      // @ts-expect-error React Native's types leave out these options.
-      const next = new WebSocket(LIVE_URL, null, {
-        headers: { origin: HOME_ORIGIN },
-      }) as WebSocket;
+      const next = openLiveSocket(LIVE_PATH);
       socket = next;
-      next.onopen = () => {
+      next.addEventListener("open", () => {
         delay = 1000;
         void look();
-      };
-      next.onmessage = () => void look();
-      next.onclose = () => {
+      });
+      next.addEventListener("message", () => void look());
+      next.addEventListener("close", () => {
         if (stopped || socket !== next) return;
         clearTimeout(timer);
         // Looking first also renews an expired sign-in, which the live
         // connection can't do for itself.
         timer = setTimeout(() => void look().then(connect), delay);
         delay = Math.min(delay * 2, MAX_RECONNECT_MS);
-      };
+      });
     };
 
     // A phone that was asleep has missed everything since.

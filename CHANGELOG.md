@@ -4,6 +4,12 @@
 
 ### Added
 
+- Block someone in the family chat. What they write and how they react disappears for
+  whoever blocked them. They aren't told. The family's parents see it under People, and
+  can undo it.
+- A filter for rude words in English, Afrikaans, Shona and Ndebele. It works on the
+  device, so also in an encrypted chat. A message with one isn't sent, and one that
+  arrives shows stars instead (`lib/family/word-filter.ts`, for the apps too).
 - Photos in the family chat. Parents can send them, and children once a parent allows
   it. The device makes a photo smaller and leaves out where it was taken. Only the
   family can open it, and removing it deletes it.
@@ -291,6 +297,9 @@
 
 ### Fixed
 
+- Messages reach the iPhone, iPad and Apple TV apps at once. Their live connection never
+  opened, so a new message showed up to a minute late.
+- The time shows once in each message in the Android app, not twice.
 - On a touch screen, the button under a form works on the first tap. The bottom bar came
   back in the middle of the tap and took it, when joining the family among others.
 - Family calls connect from the iPhone and iPad app. The site accepts nothing older than

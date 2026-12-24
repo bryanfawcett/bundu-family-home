@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flag, Maximize, Reply, Trash } from "@/components/ui/icons";
+import { Ban, Flag, Maximize, Reply, Trash } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { reactionsByKey } from "@/lib/family/reactions";
 import {
@@ -10,6 +10,7 @@ import {
   type FamilyRoomView,
 } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
+import { BlockDialog } from "./block-dialog";
 import { PhotoDialog } from "./photo-dialog";
 import { ReportDialog } from "./report-dialog";
 
@@ -34,6 +35,7 @@ export function MessageActions({
   const act = useFamilyAction();
   const boxRef = useRef<HTMLDivElement>(null);
   const [reporting, setReporting] = useState(false);
+  const [blocking, setBlocking] = useState(false);
   const [enlarged, setEnlarged] = useState(false);
   const [problem, setProblem] = useState("");
   const { me, circle } = room;
@@ -126,6 +128,16 @@ export function MessageActions({
             Report
           </button>
         )}
+        {!mine && me.joined && (
+          <button
+            type="button"
+            onClick={() => setBlocking(true)}
+            className={ACTION}
+          >
+            <Ban className="size-5" aria-hidden="true" />
+            Block
+          </button>
+        )}
       </div>
       {given.length > 0 && (
         <ul aria-label="Who reacted" className="px-3.5 pb-2 text-base">
@@ -141,6 +153,12 @@ export function MessageActions({
       </div>
       {enlarged && (
         <PhotoDialog message={message} onClose={() => setEnlarged(false)} />
+      )}
+      {blocking && (
+        <BlockDialog
+          person={message.author}
+          onClose={() => setBlocking(false)}
+        />
       )}
       {reporting && (
         <ReportDialog message={message} onClose={() => setReporting(false)} />

@@ -17,17 +17,33 @@ finish() {
 }
 trap finish EXIT
 
+on_screen() {
+  adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
+  adb shell cat /sdcard/screen.xml 2> /dev/null | grep -qF "$1"
+}
+
 # Waits for these words, anywhere on the screen.
 sees() {
   for _ in $(seq 20); do
-    adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
-    if adb shell cat /sdcard/screen.xml 2> /dev/null | grep -qF "$1"; then
+    if on_screen "$1"; then
       echo "Sees $1"
       return
     fi
     sleep 1
   done
   echo "\"$1\" is not on the screen"
+  return 1
+}
+# Goes down the page, half a screen at a time, until these words are on it.
+down_to() {
+  for _ in $(seq 8); do
+    if on_screen "$1"; then
+      echo "Came to $1"
+      return
+    fi
+    adb shell input swipe 500 1500 500 700 800
+  done
+  echo "\"$1\" is not on the page"
   return 1
 }
 write() {
@@ -51,9 +67,9 @@ write "Mhoro"
 sees "Mhoro"
 picture 1-first-message
 press "Our family"
-for _ in 1 2 3; do adb shell input swipe 500 1600 500 500; done
-sees "asks to come in"
+down_to "asks to come in"
 picture 2-zoe-asks
+down_to "The codes match, let it in"
 press "The codes match, let it in"
 sees "tablet"
 picture 3-zoe-is-in
@@ -65,7 +81,7 @@ sees "I can read &quot;Kisimusi&quot;"
 picture 4-both-ways
 
 press "Our family"
-for _ in 1 2 3; do adb shell input swipe 500 1600 500 500; done
+down_to "Take out Zoë's tablet"
 press "Take out Zoë's tablet"
 press "Take out"
 sleep 3
@@ -74,8 +90,7 @@ adb shell input keyevent KEYCODE_BACK
 write "Secret"
 sees "Secret"
 sleep 8
-if adb shell uiautomator dump /sdcard/screen.xml > /dev/null &&
-  adb shell cat /sdcard/screen.xml | grep -qF "I can read &quot;Secret&quot;"; then
+if on_screen "I can read &quot;Secret&quot;"; then
   echo "A device that was taken out still reads"
   exit 1
 fi
