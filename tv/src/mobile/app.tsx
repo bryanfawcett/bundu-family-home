@@ -42,11 +42,12 @@ import {
   Sidebar,
   type Open,
   type PageId,
-  type ProfileSection,
+  type Part,
 } from "./navigation";
 import { Button, FootContext, PageTitle, Words } from "./parts";
-import { ProfileScreen, SignOutRow } from "./profile-screen";
+import { ProfileScreen } from "./profile-screen";
 import { SearchScreen } from "./search-screen";
+import { settingsPart, SettingsScreen, SignOutRow } from "./settings-screen";
 import { SignInScreen } from "./sign-in-screen";
 import { forgetPerson, readPlace, savePlace } from "./storage";
 import { SitePages } from "./site-page";
@@ -112,7 +113,7 @@ function SignedIn({
   const wide = isWide(width, height);
   const typing = useTyping();
   const [page, setPage] = useState<PageId>("home");
-  const [section, setSection] = useState<ProfileSection>("you");
+  const [part, setPart] = useState<Part>();
   const [people, setPeople] = useState(false);
   const [menu, setMenu] = useState(false);
   const [onCall, setOnCall] = useState(false);
@@ -124,12 +125,12 @@ function SignedIn({
     return () => void deactivateKeepAwake();
   }, [preferences.keepScreenOn]);
 
-  const open = useCallback<Open>((next, at = "you") => {
+  const open = useCallback<Open>((next, at) => {
     Keyboard.dismiss();
     setPage(next);
-    setSection(at);
+    setPart(at);
     // Someone who comes back to the family starts at the messages.
-    setPeople(false);
+    setPeople(at === "people");
   }, []);
   const openCall = () => open("call");
 
@@ -138,11 +139,14 @@ function SignedIn({
     if (page === "home") return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       if (people) setPeople(false);
-      else open("home");
+      else if (part === "name") open("profile");
+      else if (page !== "settings") open("home");
+      else if (part === "display" || part === "weather") open("settings");
+      else open("profile");
       return true;
     });
     return () => back.remove();
-  }, [page, people, open]);
+  }, [page, part, people, open]);
 
   const onError = useCallback(
     (error: unknown) => {
@@ -168,10 +172,13 @@ function SignedIn({
     onError,
   );
   const family = useFamily(onSignedOut);
+  // Settings belong to the profile, which is where the bar shows them.
+  const isOwn = page === "profile" || page === "settings";
+  const barPage = isOwn ? "profile" : page;
+  // A new one asks again.
+  const [loadStatus, setLoadStatus] = useState(() => () => fetchStatus());
   const status = useRefreshed(
-    page === "family" || page === "profile" || page === "call"
-      ? fetchStatus
-      : null,
+    page === "family" || isOwn || page === "call" ? loadStatus : null,
     STATUS_MS,
     onError,
   );
@@ -213,7 +220,7 @@ function SignedIn({
           {hasHeader && (
             <Tone>
               <Header
-                page={page}
+                page={barPage}
                 wide={wide}
                 nameless={width < NAME_WIDTH}
                 clear={isHome}
@@ -283,14 +290,22 @@ function SignedIn({
             )}
             {page === "profile" && (
               <ProfileScreen
-                wide={wide}
+                part={part === "family" || part === "name" ? part : "you"}
+                person={{ status, room: family.room }}
+                place={place.name}
+                change={family.change}
+                onOpen={open}
+                onNamed={() => setLoadStatus(() => () => fetchStatus())}
+              />
+            )}
+            {page === "settings" && (
+              <SettingsScreen
+                part={settingsPart(part)}
+                person={{ status, room: family.room }}
                 preferences={preferences}
-                status={status}
-                room={family.room}
                 place={place}
                 whereIAm={whereIAm}
-                section={section}
-                onSection={setSection}
+                onOpen={open}
                 onChange={change}
                 onSignOut={signOut}
               />
@@ -305,7 +320,7 @@ function SignedIn({
           </View>
           {hasBar && (
             <Tone>
-              <BottomBar page={page} inFlow={chatting} onOpen={open} />
+              <BottomBar page={barPage} inFlow={chatting} onOpen={open} />
             </Tone>
           )}
           {!onCall && <MineralStrip />}

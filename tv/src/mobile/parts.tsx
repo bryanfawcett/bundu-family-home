@@ -49,6 +49,15 @@ export function Words({
   );
 }
 
+/** Mzizi's smallest text, for what matters least. */
+export function SmallWords({ children }: { children: string }) {
+  return (
+    <Text style={[styles.small, { color: useColours().muted }]}>
+      {children}
+    </Text>
+  );
+}
+
 /** Says what went wrong, out loud too. */
 export function Problem({ children }: { children: string }) {
   const colours = useColours();
@@ -288,6 +297,22 @@ interface Back {
   onPress: () => void;
 }
 
+export function BackLink({ label, onPress }: Back) {
+  const colours = useColours();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.back, pressed && styles.faint]}
+    >
+      <ChevronLeft size={24} color={colours.primary} />
+      <Words bold style={{ color: colours.primary }}>
+        {label}
+      </Words>
+    </Pressable>
+  );
+}
+
 /**
  * The title and the content of a page, as the website's PageBody
  * (components/layout/reading-page.tsx).
@@ -303,25 +328,13 @@ export function Page({
   back?: Back;
   children: ReactNode;
 }) {
-  const colours = useColours();
   const paddingBottom = useContext(FootContext);
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.page, { paddingBottom }]}
     >
-      {back && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={back.onPress}
-          style={({ pressed }) => [styles.back, pressed && styles.faint]}
-        >
-          <ChevronLeft size={24} color={colours.primary} />
-          <Words bold style={{ color: colours.primary }}>
-            {back.label}
-          </Words>
-        </Pressable>
-      )}
+      {back && <BackLink {...back} />}
       <PageTitle>{title}</PageTitle>
       {intro}
       {children}
@@ -450,6 +463,7 @@ export function ChoicePills<T extends string>({
 
 const styles = StyleSheet.create({
   words: { fontSize: BODY, lineHeight: 26 },
+  small: { fontSize: 14, lineHeight: 21 },
   faint: { opacity: 0.6 },
   fill: { flex: 1 },
   button: {

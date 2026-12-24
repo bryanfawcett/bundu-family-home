@@ -25,7 +25,21 @@ function Fact({ label, children }: { label: string; children: string }) {
   );
 }
 
-export function YouCard({ status: { data, failed }, room }: StatusProps) {
+/** Once someone is in, the family's own circle knows best. */
+export function whoIs({ status: { data }, room }: StatusProps) {
+  const joined = room?.me.joined ? room : undefined;
+  return {
+    name:
+      joined?.circle.find(({ id }) => id === joined.me.id)?.name ??
+      data?.name ??
+      undefined,
+    isParent: joined ? joined.me.isGuardian : (data?.isParent ?? false),
+  };
+}
+
+function YouCard({ status, room }: StatusProps) {
+  const { data, failed } = status;
+  const { name, isParent } = whoIs({ status, room });
   if (!data) {
     return (
       <Card title="You">
@@ -37,10 +51,6 @@ export function YouCard({ status: { data, failed }, room }: StatusProps) {
       </Card>
     );
   }
-  // Once someone is in, the family's own circle knows best.
-  const isParent = room?.me.joined ? room.me.isGuardian : data.isParent;
-  const name =
-    room?.circle.find(({ id }) => id === room.me.id)?.name ?? data.name;
   return (
     <Card title="You">
       {name && <Fact label="Name">{name}</Fact>}
@@ -58,40 +68,45 @@ export function YouCard({ status: { data, failed }, room }: StatusProps) {
   );
 }
 
-export function StatusCards({ status, room }: StatusProps) {
+export function WhoIsIn({ status, room }: StatusProps) {
   const colours = useColours();
-  const openSite = useOpenSite();
   const here = room?.me.joined
     ? room.circle.map(({ name }) => name)
     : status.data?.here;
   const waiting = status.data?.waiting ?? [];
+  if (!here) return null;
+  return (
+    <Card title="Who is in">
+      {here.length === 0 && (
+        <Words>Nobody yet. A parent goes first, then everyone else.</Words>
+      )}
+      <View style={styles.names}>
+        {here.map((name, i) => (
+          <Words
+            key={i}
+            style={[
+              styles.name,
+              {
+                borderColor: colours.controlBorder,
+                backgroundColor: colours.background,
+              },
+            ]}
+          >
+            {name}
+          </Words>
+        ))}
+      </View>
+      {waiting.length > 0 && <Words>Waiting: {waiting.join(", ")}</Words>}
+    </Card>
+  );
+}
+
+export function StatusCards(props: StatusProps) {
+  const openSite = useOpenSite();
   return (
     <>
-      <YouCard status={status} room={room} />
-      {here && (
-        <Card title="Who is in">
-          {here.length === 0 && (
-            <Words>Nobody yet. A parent goes first, then everyone else.</Words>
-          )}
-          <View style={styles.names}>
-            {here.map((name, i) => (
-              <Words
-                key={i}
-                style={[
-                  styles.name,
-                  {
-                    borderColor: colours.controlBorder,
-                    backgroundColor: colours.background,
-                  },
-                ]}
-              >
-                {name}
-              </Words>
-            ))}
-          </View>
-          {waiting.length > 0 && <Words>Waiting: {waiting.join(", ")}</Words>}
-        </Card>
-      )}
+      <YouCard {...props} />
+      <WhoIsIn {...props} />
       <Card title="More">
         <SettingsLinkRow
           icon={BookOpen}

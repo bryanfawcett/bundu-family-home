@@ -101,8 +101,10 @@ export default function GettingStartedGuide() {
           messages. <strong>Family</strong> is for reading and writing.{" "}
           <strong>Call</strong> joins the family call with your camera.{" "}
           <strong>Themes</strong> changes how Home looks, and{" "}
-          <strong>Profile</strong> has your settings and signing out, and is
-          where you write to us or ask us to delete your account.
+          <strong>Profile</strong> has who is in your family.{" "}
+          <strong>Settings</strong>, at the top of Profile, has everything you
+          can change and signing out. Under <strong>Privacy</strong> you write
+          to us or ask us to delete your account.
         </p>
       </Section>
 
@@ -225,10 +227,9 @@ export default function GettingStartedGuide() {
       <Section title="Keep your sign-in safe">
         <p>
           Open <strong>Profile</strong>, press <strong>Settings</strong>, then{" "}
-          <strong>Security</strong>. In the phone app, press{" "}
-          <strong>Your sign-in</strong> under Profile. You can turn two-step
-          sign-in on or off, and remove passkeys you don&apos;t use. We email
-          you a code before anything changes.
+          <strong>Security</strong>. You can turn two-step sign-in on or off,
+          and remove passkeys you don&apos;t use. We email you a code before
+          anything changes.
         </p>
         <p>
           Getting a new phone? Turn two-step sign-in off before you give up the
