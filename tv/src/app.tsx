@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  BackHandler,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
@@ -32,6 +39,7 @@ export default function App() {
   const webView = useRef<WebView<object>>(null);
   const settingsOpen = useRef(false);
   const [attempt, setAttempt] = useState(0);
+  const [opened, setOpened] = useState(false);
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
   const lastCrash = useRef<number | null>(null);
 
@@ -122,7 +130,7 @@ export default function App() {
           settingsOpen.current = false;
         }}
         onLoadEnd={() => {
-          SplashScreen.hide();
+          setOpened(true);
           webView.current?.requestFocus();
         }}
         onError={() => giveUp("unreachable")}
@@ -131,12 +139,24 @@ export default function App() {
         }}
         onRenderProcessGone={handleCrash}
       />
+      {/* Android's own opening screen only has room for a small icon, so it
+          stays plain until this picture can fill the screen. */}
+      {!opened && (
+        <Image
+          source={require("../assets/opening.png")}
+          style={styles.opening}
+          resizeMode="cover"
+          fadeDuration={0}
+          onLoadEnd={() => SplashScreen.hide()}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  opening: { position: "absolute", width: "100%", height: "100%" },
   problem: {
     flex: 1,
     alignItems: "center",

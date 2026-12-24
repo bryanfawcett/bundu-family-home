@@ -116,6 +116,9 @@
 
 ### Changed
 
+- The TV apps open on a picture that fills the screen, instead of a small one in the
+  middle. The top of Apple TV's home screen shows the same homestead as the icon.
+- A TV app whose icon isn't the one in `tv/assets` is no longer sent to testers.
 - Apple TV uses the same typefaces as the website: Noto Sans, Noto Serif for the
   settings title and JetBrains Mono for the sign-in code, all built into the app.
 - The screen saver's card says AM or PM, and has the weather on its own line with an

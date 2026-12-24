@@ -38,6 +38,7 @@ agent open "$id"
 agent snapshot -i || true
 
 launch
+for n in 1 2 3 4; do picture "00-opening-$n" 0; done
 sleep 4
 show
 picture 01-sign-in 4
@@ -113,6 +114,8 @@ press back
 picture 10-news
 press back
 picture 11-apple-tv-home 4
+press right
+picture 11-top-shelf 4
 launch
 sleep 4
 show
