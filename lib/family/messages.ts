@@ -99,7 +99,7 @@ export interface FamilyMember {
   id: string;
   name: string;
   canWrite: boolean;
-  canSendPhotos: boolean;
+  canSendPhotos?: boolean;
 }
 
 export const MAX_TEXT_LENGTH = 2000;
