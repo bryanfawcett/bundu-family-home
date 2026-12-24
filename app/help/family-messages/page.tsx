@@ -48,10 +48,6 @@ export default function FamilyMessagesGuide() {
             that belongs to the person using it. You come straight back.
           </li>
           <li>Type the name your family calls you.</li>
-          <li>
-            The first time, a parent lets you in from their own phone. The page
-            then opens by itself.
-          </li>
         </ol>
       </Section>
 
@@ -89,13 +85,13 @@ export default function FamilyMessagesGuide() {
             read.
           </li>
           <li>
-            The first parent to type their name starts the family&apos;s circle.
-            The other parents join by themselves once that parent has the app
-            open.
+            A parent goes first. When you type your name, the family&apos;s
+            circle starts.
           </li>
           <li>
-            Nobody else can join on their own. Add them to your family, then
-            open People and press Let in.
+            Everyone who belongs to your family&apos;s account can join, and
+            nobody else. So only add people you know. Someone you take out of
+            the family can no longer read or write.
           </li>
         </ul>
       </Section>

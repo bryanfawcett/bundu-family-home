@@ -16,6 +16,9 @@ export const KEY = "nyk_family.nys_test";
 const circles = new Map<string, Map<string, Member>>();
 const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
+/** Who WorkOS says is in which family. */
+export const sessions = new Map<string, { org: string; isGuardian: boolean }>();
+const families = new Map<string, string>();
 let count = 0;
 let conflicts = 0;
 
@@ -25,7 +28,7 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
-  for (const all of [circles, chats, posts]) all.clear();
+  for (const all of [circles, chats, posts, families]) all.clear();
   conflicts = 0;
 }
 
@@ -33,6 +36,16 @@ const answer = (status: number, body?: unknown) =>
   body === undefined
     ? new Response(null, { status })
     : Response.json(body, { status });
+
+/** A circle a parent started before circles had a family. */
+export function startCircle(owner: string): string {
+  const id = `circle-${++count}`;
+  circles.set(
+    id,
+    new Map([[owner, { role: "owner", membershipStatus: "active" }]]),
+  );
+  return id;
+}
 
 /** As the API reads times back: in UTC, without saying so. */
 const TIME = "2026-12-24T09:00:00.123000";
@@ -54,46 +67,34 @@ export async function serversApi(request: Request): Promise<Response> {
   const active = me?.membershipStatus === "active";
   const isStaff = active && me.role !== "member";
   if (person === "no-profile") return answer(403, { code: "person_not_found" });
-  if (!circleId && method === "POST") {
-    const id = `circle-${++count}`;
-    circles.set(
-      id,
-      new Map([[person, { role: "owner", membershipStatus: "active" }]]),
-    );
-    return answer(201, { _id: id });
+  if (circleId === "family" && method === "PUT") {
+    const session = sessions.get(person);
+    if (!session) return answer(403, {});
+    const { org, isGuardian } = session;
+    if (!families.has(org)) {
+      if (!isGuardian) return answer(409, {});
+      const theirs = body.circle_id;
+      if (theirs && circles.get(theirs)?.get(person)?.role !== "owner") {
+        return answer(409, {});
+      }
+      families.set(org, theirs ?? startCircle(person));
+    }
+    const id = families.get(org) ?? "";
+    const seats = circles.get(id);
+    const role = isGuardian ? "admin" : "member";
+    const seat = seats?.get(person) ?? { role, membershipStatus: "active" };
+    if (seat.role !== "owner") seat.role = role;
+    seats?.set(person, seat);
+    return answer(200, {
+      circle: { _id: id },
+      membership: { ...seat, memberPersonId: person },
+    });
   }
-  // A secret circle is not there at all for anyone who isn't invited.
+  // A secret circle is not there at all for anyone who isn't in it.
   if (!me) return answer(inChat ? 403 : 404, {});
 
   if (!part) return answer(200, { _id: circleId, viewerMembership: me });
-  if (part === "join") {
-    me.membershipStatus = "active";
-    return answer(200, { membership: { ...me, memberPersonId: person } });
-  }
   if (!active) return answer(403, {});
-  if (part === "invites") {
-    if (!isStaff) return answer(403, {});
-    circles.get(circleId)?.set(body.workos_user_id, {
-      role: "member",
-      membershipStatus: "invited",
-    });
-    return answer(201, {});
-  }
-  if (part === "members") {
-    // PUT circles/{id}/members/{person}/role: only below the giver's own.
-    const ranks = ["guest", "member", "moderator", "admin", "owner"];
-    const them = circles.get(circleId)?.get(target);
-    if (them === me) return answer(409, {});
-    if (
-      !them ||
-      ranks.indexOf(me.role) < ranks.indexOf("admin") ||
-      ranks.indexOf(body.role) >= ranks.indexOf(me.role)
-    ) {
-      return answer(403, {});
-    }
-    them.role = body.role;
-    return answer(200, {});
-  }
   if (part === "conversation") {
     if (conflicts > 0) {
       conflicts -= 1;

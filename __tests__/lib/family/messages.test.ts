@@ -1,15 +1,19 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 import { POST as join } from "@/app/api/family/join/route";
-import {
-  POST as addMember,
-  PUT as setMember,
-} from "@/app/api/family/members/route";
+import { PUT as setMember } from "@/app/api/family/members/route";
 import { DELETE, GET, POST } from "@/app/api/family/messages/route";
 import type { FamilySession } from "@/lib/auth/workos";
 import type { FamilyRoomView } from "@/lib/family/messages";
+import type { FamilyRoom } from "@/worker/family-room";
 import { env, resetRooms, sockets } from "../../cloudflare-workers";
-import { clashOnce, KEY, resetServersApi } from "../../servers-api";
+import {
+  clashOnce,
+  KEY,
+  resetServersApi,
+  sessions,
+  startCircle,
+} from "../../servers-api";
 
 const PEOPLE: Record<string, [organizationId: string, isGuardian?: boolean]> = {
   parent: ["org_a", true],
@@ -51,17 +55,28 @@ const write = (who: string, text: unknown, kind = "chat") =>
 
 const NAMES: Record<string, string> = { parent: "Mum", child: "Tari" };
 const enter = (who: string) => call(join, who, "", { name: NAMES[who] ?? who });
-const letIn = (who: string, id: string) => call(addMember, who, "", { id });
+/** WorkOS puts them in this family, or takes them out of it. */
+const belongs = (who: string, org: string | null, isGuardian = false) =>
+  org ? sessions.set(who, { org, isGuardian }) : sessions.delete(who);
+/** Long enough for a place to be checked against WorkOS again. */
+const later = () => {
+  now += 10 * 60_000;
+};
+let now = Date.now();
 
 beforeEach(async () => {
+  jest.spyOn(Date, "now").mockImplementation(() => now);
+  later();
+  sessions.clear();
+  for (const [who, [org, isGuardian]] of Object.entries(PEOPLE)) {
+    belongs(who, org, isGuardian);
+  }
   process.env.SERVERS_API_KEY = KEY;
   resetRooms();
   resetServersApi();
   // Everyone sees the page before they give a name.
   await view("parent");
   for (const who of ["parent", "stranger", "child"]) await enter(who);
-  await letIn("parent", "child");
-  await view("child");
 });
 
 it("shares a message with the family and with no other family", async () => {
@@ -77,7 +92,7 @@ it("shares a message with the family and with no other family", async () => {
 });
 
 it("lets nobody in without a sign-in", async () => {
-  for (const handler of [GET, POST, DELETE, join, addMember, setMember]) {
+  for (const handler of [GET, POST, DELETE, join, setMember]) {
     expect((await call(handler, "nobody")).status).toBe(401);
   }
 });
@@ -137,95 +152,87 @@ it("refuses anything that isn't a message", async () => {
 });
 
 describe("joining", () => {
-  it("shows nothing until a parent lets someone in, then opens itself", async () => {
+  it("shows nothing until someone gives their name", async () => {
     await write("child", "a secret");
     for (const name of ["", " ", undefined, "x".repeat(31)]) {
       expect((await call(join, "newcomer", "", { name })).status).toBe(400);
     }
-    expect((await view("newcomer")).me.isWaiting).toBe(false);
-    await call(join, "newcomer", "", { name: "Rudo" });
     const before = await view("newcomer");
-    expect(before.me).toMatchObject({ joined: false, isWaiting: true });
+    expect(before.me).toMatchObject({ joined: false, isWaiting: false });
     expect(before.chat).toEqual([]);
     expect((await write("newcomer", "hi")).status).toBe(403);
 
-    expect((await view("child")).waiting).toEqual([]);
-    const { waiting } = await view("parent");
-    expect(waiting).toEqual([{ id: "newcomer", name: "Rudo" }]);
-    expect((await letIn("parent", waiting[0].id)).status).toBe(200);
-
+    await call(join, "newcomer", "", { name: "Rudo" });
     const after = await view("newcomer");
-    expect(after.me).toMatchObject({ joined: true, isWaiting: false });
+    expect(after.me).toMatchObject({ joined: true, isGuardian: false });
     expect(after.chat).toHaveLength(1);
     expect((await write("newcomer", "hi")).status).toBe(201);
     expect((await view("child")).chat[1].author.name).toBe("Rudo");
-    expect((await view("parent")).waiting).toEqual([]);
   });
 
-  it("only lets parents let in people who asked their own family", async () => {
-    await enter("newcomer");
-    for (const who of ["child", "newcomer", "stranger"]) {
-      expect((await letIn(who, "newcomer")).status).toBe(403);
-    }
-    expect((await letIn("parent", "someone-else")).status).toBe(403);
-    expect((await view("newcomer")).me.joined).toBe(false);
-  });
-
-  it("gives every WorkOS parent a parent's place, without being asked", async () => {
-    PEOPLE.father = ["org_a", true];
-    await enter("father");
-    expect((await view("father")).me.isWaiting).toBe(true);
-    await view("child");
-    expect((await view("father")).me.joined).toBe(false);
-    await view("parent");
-    expect((await view("father")).me).toMatchObject({
-      joined: true,
-      isGuardian: false,
-    });
-    await view("parent");
-    expect((await view("father")).me.isGuardian).toBe(true);
-
-    await enter("newcomer");
-    expect((await letIn("father", "newcomer")).status).toBe(200);
-    expect((await view("newcomer")).me).toMatchObject({
-      joined: true,
-      isGuardian: false,
-    });
-  });
-
-  it("makes someone a parent once WorkOS says they are", async () => {
-    PEOPLE.child = ["org_a", true];
-    await view("child");
-    await view("parent");
+  it("follows WorkOS on who is a parent", async () => {
+    belongs("child", "org_a", true);
+    expect((await view("child")).me.isGuardian).toBe(false);
+    later();
     expect((await view("child")).me.isGuardian).toBe(true);
-    PEOPLE.child = ["org_a"];
+    belongs("child", "org_a");
+    later();
+    expect((await view("child")).me.isGuardian).toBe(false);
+  });
+
+  it("shows nothing more to someone who has left the family", async () => {
+    await write("parent", "a secret");
+    belongs("child", null);
+    later();
+    const room = await view("child");
+    expect(room.me).toMatchObject({ joined: false, isWaiting: false });
+    expect(room.chat).toEqual([]);
+    expect((await enter("child")).status).toBe(403);
   });
 
   it("opens the chat when two screens open it at once", async () => {
     await enter("newcomer");
-    await letIn("parent", "newcomer");
     clashOnce();
     expect((await view("newcomer")).me.joined).toBe(true);
   });
 
-  it("waits for a parent to start the family", async () => {
+  it("waits for a parent to go first, then opens itself", async () => {
     await enter("early");
     expect((await view("early")).me).toMatchObject({
       joined: false,
       isWaiting: true,
     });
     PEOPLE.late = ["org_c", true];
+    belongs("late", "org_c", true);
     await enter("late");
-    expect((await view("late")).waiting).toEqual([
-      { id: "early", name: "early" },
-    ]);
+    expect((await view("late")).me).toMatchObject({
+      joined: true,
+      isGuardian: true,
+    });
+    expect((await view("early")).me.joined).toBe(true);
+  });
+
+  it("keeps the circle a parent started before", async () => {
+    const circleId = startCircle("first");
+    const room = env.FAMILY_ROOM.getByName("org_d") as FamilyRoom;
+    room.setCircle(circleId);
+    room.setName("first", "first", "Mum");
+    PEOPLE.second = ["org_d", true];
+    PEOPLE.first = ["org_d", true];
+    for (const who of ["first", "second"]) belongs(who, "org_d", true);
+
+    // Only the parent who started it can bring it along.
+    await enter("second");
+    expect((await view("second")).me.isWaiting).toBe(true);
+    expect((await view("first")).me.isGuardian).toBe(true);
+    expect((await view("second")).me.isGuardian).toBe(true);
+    expect(room.look().circleId).toBe(circleId);
   });
 
   it("says so when the account has no Mukoko profile", async () => {
     const refused = await enter("no-profile");
     expect(refused.status).toBe(403);
     expect((await refused.json()).error).toMatch(/no Mukoko profile/);
-    expect((await view("parent")).waiting).toEqual([]);
   });
 });
 
