@@ -31,7 +31,7 @@ export const POST = withFamily(async (request, family) => {
     !added ||
     !removed ||
     !Number.isSafeInteger(epoch) ||
-    (added.length > 0) !== (welcome !== null)
+    added.length > 0 !== (welcome !== null)
   ) {
     return reply({ error: "That change can't be read" }, 400);
   }

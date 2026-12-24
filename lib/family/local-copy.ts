@@ -1,4 +1,5 @@
 import type { FamilyRoomView } from "./messages";
+import { browserStore } from "./sealed/store";
 
 /**
  * The last messages this device saw, in IndexedDB, so they show at once while
@@ -45,4 +46,8 @@ export const saveLocalCopy = (view: FamilyRoomView) =>
   run("readwrite", (store) => store.put(view, KEY));
 
 /** For signing out, and for a device that moves to another family. */
-export const forgetLocalCopy = () => run("readwrite", (store) => store.clear());
+export async function forgetLocalCopy() {
+  await run("readwrite", (store) => store.clear());
+  // A parent then has to let this device into a sealed chat again.
+  await browserStore.forgetAll().catch(() => undefined);
+}

@@ -128,7 +128,7 @@ export class Family {
     });
     return {
       sealedFor: isSealedFamily(this.organizationId)
-        ? await this.room.personOf(this.userId)
+        ? ((await this.room.personOf(this.userId)) ?? "")
         : null,
       me: {
         id: me?.id ?? "",

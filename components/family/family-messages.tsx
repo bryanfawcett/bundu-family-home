@@ -11,7 +11,7 @@ import { useOnCall } from "@/lib/calls/use-on-call";
 import { conversationRows } from "@/lib/family/conversation";
 import { useFamilyStatus } from "@/lib/family/status";
 import { useAboveKeyboard } from "@/lib/hooks/use-above-keyboard";
-import { useFamilyRoom } from "@/lib/family/use-family-room";
+import { sealText, useFamilyRoom } from "@/lib/family/use-family-room";
 import {
   CHAT_PAGE,
   MAX_CHAT,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
+import { ThisDevice } from "./devices";
 import { JoinForm } from "./join-form";
 import { MessageItem } from "./message-item";
 import { TvMessages } from "./tv-messages";
@@ -55,6 +56,7 @@ function Conversation({
   /** The newest message when they went to read older ones. */
   const [leftAt, setLeftAt] = useState<string | null>(null);
   const inChat = kind === "chat";
+  const isSealed = typeof room.sealedFor === "string";
   const messages = inChat ? room.chat : room.notices;
   const newest = room.chat.at(-1)?.id ?? "";
 
@@ -143,8 +145,16 @@ function Conversation({
           </button>
         )}
       </div>
-      {room.me.canWrite ? (
-        <Composer kind={kind} onSent={toNewest} />
+      {inChat && isSealed && !room.seal?.isIn ? (
+        <div className="px-3 pb-2.5 pt-[7px] md:px-[17px]">
+          <ThisDevice room={room} />
+        </div>
+      ) : room.me.canWrite ? (
+        <Composer
+          kind={kind}
+          seal={inChat && isSealed ? (text) => sealText(text, room) : undefined}
+          onSent={toNewest}
+        />
       ) : (
         <p className="px-[17px] py-3 text-center">
           A parent has turned off writing for you. You can still read.
@@ -361,8 +371,10 @@ export function FamilyMessages() {
           </div>
         )}
       </main>
-      {/* While someone types, a phone's keyboard needs this space. */}
-      <AppNav className="static pointer-coarse:[:has(:is(input,textarea):focus)>&]:hidden" />
+      {/* While someone types, a phone's keyboard needs this space. It stays away
+          for the whole form: back in the middle of a tap on the form's button,
+          it would take the tap. */}
+      <AppNav className="static pointer-coarse:[:has(form:focus-within)>&]:hidden" />
     </div>
   );
 }

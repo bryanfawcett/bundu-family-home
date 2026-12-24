@@ -1,3 +1,5 @@
+import type { SealStatus } from "./sealed/chat";
+
 /**
  * What the family writes to each other. Field names follow schema.org's
  * Message: text, author and dateCreated.
@@ -11,15 +13,21 @@ export interface FamilyMessage {
   /** RFC 3339, in UTC. */
   dateCreated: string;
   author: { id: string; name: string };
-  /** Sealed, and this device can't open it. The text says so. */
-  locked?: boolean;
+  /**
+   * In a sealed chat only. "locked": this device can't open it, and the text
+   * says so. "plain": it came unsealed, so the server could read it.
+   */
+  seal?: "locked" | "plain";
 }
 
 /** Everything one screen shows, as the person looking at it may see it. */
 export interface FamilyRoomView {
+  /** Added by the device itself, in a sealed chat. */
+  seal?: SealStatus;
   /**
    * Set when the chat is sealed: the person whose device this is. The chat's
-   * text is then for the device to open (lib/family/sealed).
+   * text is then for the device to open (lib/family/sealed). Empty for someone
+   * who has no place in the family yet.
    */
   sealedFor?: string | null;
   me: {

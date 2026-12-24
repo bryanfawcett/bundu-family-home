@@ -12,3 +12,4 @@ export RUSTFLAGS="--remap-path-prefix=$home=/cargo --remap-path-prefix=$(pwd)=/s
 cargo build --locked --release --lib --target "$target"
 wasm-bindgen --target web --out-dir "$out" \
   "${CARGO_TARGET_DIR:-target}/$target/release/family_seal.wasm"
+rm -f "$out/family_seal_bg.wasm.d.ts"

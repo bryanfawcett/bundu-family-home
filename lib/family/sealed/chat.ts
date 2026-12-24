@@ -40,6 +40,7 @@ export interface SealStore {
   ): Promise<void>;
   /** Leaves the texts. */
   forgetDevice(): Promise<void>;
+  forgetAll(): Promise<void>;
 }
 
 export interface SealServer {
@@ -74,6 +75,8 @@ export interface AskingDevice extends FamilyDevice {
 export interface SealStatus {
   me: DeviceName;
   isIn: boolean;
+  /** A parent took it out. */
+  isOut: boolean;
   /** The family's group exists. */
   isStarted: boolean;
   /** Shown here, and on the parent's device that lets this one in. */
@@ -112,7 +115,7 @@ export class SealedChat {
     view: FamilyRoomView,
     person: string,
   ): Promise<{ view: FamilyRoomView; status: SealStatus }> {
-    return this.kit.alone(async () => {
+    return this.as(person, async () => {
       const { isGuardian } = view.me;
       const opened = await this.kit.store.opened();
       const fresh = new Map<string, OpenedMessage>();
@@ -153,16 +156,23 @@ export class SealedChat {
         view: {
           ...view,
           chat: view.chat.map((message) => {
-            if (!looksSealed(message.text)) return message;
+            if (!looksSealed(message.text)) {
+              return { ...message, seal: "plain" as const };
+            }
             const text = texts.get(message.id);
             return typeof text === "string"
               ? { ...message, text }
-              : { ...message, text: isIn ? LOCKED : NOT_IN, locked: true };
+              : {
+                  ...message,
+                  text: isIn ? LOCKED : NOT_IN,
+                  seal: "locked" as const,
+                };
           }),
         },
         status: {
           me: { person, device: saved.device },
           isIn,
+          isOut: !isIn && saved.group !== null,
           isStarted: news.group !== null,
           code: saved.keyPackage && this.kit.seal.codeOf(saved.keyPackage),
           familyCode: isIn ? device.familyCode() : null,
@@ -178,7 +188,7 @@ export class SealedChat {
 
   /** Seals a text for the chat. The device is saved before anything is sent. */
   write(text: string, person: string, isGuardian: boolean): Promise<string> {
-    return this.kit.alone(async () => {
+    return this.as(person, async () => {
       const { device: open, saved } = await this.enter(person, isGuardian);
       using device = open;
       const sealed = device.seal(text);
@@ -222,7 +232,7 @@ export class SealedChat {
    * asks again, and no device can open what was written before on a new one.
    */
   startOver(person: string): Promise<void> {
-    return this.kit.alone(async () => {
+    return this.as(person, async () => {
       const old = await this.kit.store.device();
       const news = await this.kit.server.look(old?.device ?? this.newId(), 0);
       const { device: open, saved } = this.fresh(person);
@@ -233,6 +243,15 @@ export class SealedChat {
 
   private newId() {
     return this.kit.newId();
+  }
+
+  /** Alone, and with nothing here of whoever used this device before. */
+  private as<T>(person: string, run: () => Promise<T>): Promise<T> {
+    return this.kit.alone(async () => {
+      const device = await this.kit.store.device();
+      if (device && device.person !== person) await this.kit.store.forgetAll();
+      return run();
+    });
   }
 
   private fresh(person: string) {
@@ -271,11 +290,9 @@ export class SealedChat {
     const { seal, server, kind } = this.kit;
     const known = await this.kit.store.device();
     let mine: { device: Seal.SealDevice; saved: SavedDevice };
-    if (known?.person === person) {
+    if (known) {
       mine = { device: seal.SealDevice.load(known.state), saved: known };
     } else {
-      // Another person's keys are of no use here.
-      if (known) await this.kit.store.forgetDevice();
       mine = this.fresh(person);
     }
     const { device, saved } = mine;
@@ -291,7 +308,8 @@ export class SealedChat {
     }
 
     if (!news.group) {
-      if (!isGuardian) return { ...mine, news };
+      // A TV can't compare codes, so it never goes first.
+      if (!isGuardian || kind === "tv") return { ...mine, news };
       if (!(await this.start(device, saved, null))) {
         device.free();
         return this.enter(person, isGuardian, each);
@@ -357,7 +375,7 @@ export class SealedChat {
     who: Pick<NewChange, "added" | "removed">,
     make: (device: Seal.SealDevice) => Seal.Change,
   ): Promise<void> {
-    return this.kit.alone(async () => {
+    return this.as(person, async () => {
       for (let attempt = 0; attempt < TRIES; attempt += 1) {
         const { device: open, saved } = await this.enter(person, true);
         using device = open;
