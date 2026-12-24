@@ -38,7 +38,10 @@
   device that writes them, and only devices a parent let in can open them, so the server
   holds nothing readable. The keys also hold against a future quantum computer. Under
   People, a parent compares a code before letting a phone, tablet or TV in, and can take
-  one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
+  one out. The board is not locked.
+- The same encryption in the phone, tablet and Apple TV apps, also switched off. For now
+  only test builds carry it, and the apps in the stores are built without it. An app and
+  a browser read each other's messages, and keys never go into a phone's backup.
 - One name for the family and for every Mukoko app. Change it with the pencil beside it
   on Profile. Someone whose account has no name is asked for it once after signing in on the
   website, and can skip it. A name typed in the chat before is kept, and becomes the
@@ -207,6 +210,8 @@
 
 ### Changed
 
+- The top of the website and its menu show the wild dog and "Family". The app is still
+  called Bundu Family everywhere else.
 - A new app icon in the sketch style of the family's wild dog: the dog under a baobab, in
   one brown ink on savanna gold. It is on the phone, tablet and TV apps, their opening
   pictures, Google TV's banner, Apple TV's top shelf and the website. A browser tab shows

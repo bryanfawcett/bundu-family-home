@@ -25,6 +25,14 @@
         "SENTRY_ALLOW_FAILURE": "true"
       }
     },
+    "sample-locked": {
+      "extends": "sample",
+      "env": {
+        "EXPO_PUBLIC_SAMPLE": "locked",
+        "SEAL_IN_APP": "1",
+        "SENTRY_ALLOW_FAILURE": "true"
+      }
+    },
     "store-pictures": {
       "extends": "sample",
       "env": {
@@ -57,6 +65,15 @@
       "extends": "sample",
       "env": {
         "EXPO_PUBLIC_SAMPLE": "1",
+        "SENTRY_ALLOW_FAILURE": "true",
+        "MOBILE_APP": "1"
+      }
+    },
+    "sample-locked-mobile": {
+      "extends": "sample-mobile",
+      "env": {
+        "EXPO_PUBLIC_SAMPLE": "locked",
+        "SEAL_IN_APP": "1",
         "SENTRY_ALLOW_FAILURE": "true",
         "MOBILE_APP": "1"
       }

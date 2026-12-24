@@ -27,6 +27,8 @@ import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 
 const APP_NAME = "Bundu Family";
+/** The wild dog says "Bundu". */
+const SHORT_NAME = "Family";
 
 const HOME = { id: "home", label: "Home", href: DISPLAY_PATH, icon: House };
 const FAMILY = {
@@ -160,6 +162,7 @@ export function AppHeader({
     <>
       <MziziHeader
         appName={APP_NAME}
+        shortName={SHORT_NAME}
         logo={<Logo dark={look.dark} />}
         homeHref={DISPLAY_PATH}
         navItems={signedOut ? [] : [HOME, FAMILY, THEMES]}
@@ -182,7 +185,7 @@ export function AppHeader({
           header={
             <span className="flex min-w-0 items-center gap-3 font-serif text-xl font-bold leading-tight">
               <Logo dark={look.dark} />
-              {APP_NAME}
+              {SHORT_NAME}
             </span>
           }
           footer={<SignOutRow />}

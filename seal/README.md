@@ -1,9 +1,15 @@
 # family-seal
 
 End-to-end encryption for the family chat: one library for the website, the
-phones and the TVs. The website uses it (`lib/family/sealed/`) **only for the
-families in `SEALED_CHAT_ORGANIZATION_IDS`, and that is nobody yet.** It is being
-tried with a made-up family first. The phone and TV apps don't have it yet.
+phones and Apple TV. Google TV shows the website. It is used **only for the
+families in `SEALED_CHAT_ORGANIZATION_IDS`, and that is nobody yet**, while it is
+tried with a made-up family.
+
+- The website: `lib/family/sealed/`, with this library as WebAssembly.
+- The phone, tablet and Apple TV apps: `tv/src/seal/` and `tv/modules/family-seal`.
+  Everything above the library is the website's own code. **Apps for the stores are
+  built without the library for now**, so a locked chat can't be opened in them. The
+  answers to the stores about encryption have to change first: see `tv/README.md`.
 
 All cryptography is [OpenMLS](https://github.com/openmls/openmls), an
 implementation of Messaging Layer Security (RFC 9420). This crate only decides
@@ -41,7 +47,8 @@ how the family uses it, and writes no cryptography of its own.
 1. Save the device after `seal`, `add`, `remove` and `renew`, and only then
    send the result. Starting again from an older state uses a key twice.
 2. Only one copy of a device runs at a time. Two tabs are two copies, so the
-   website needs a lock.
+   website needs a lock. A backup is a copy too, so the apps keep the state in a
+   folder that backups leave out.
 3. The server takes one change per epoch. `confirm` when it was yours; `apply`
    the other one when it wasn't, and try again.
 4. A message opens once, and a device can't open its own messages. Keep the
@@ -60,3 +67,12 @@ cargo test
 
 After a change, build the website's copy again with `./build-web.sh` and commit
 it. CI builds it too, and fails when the two differ.
+
+`src/native.rs` is how the apps reach it: one function, JSON in and out, so the
+Swift and Kotlin hold no logic. `build-app.sh` builds it for them. To let an app
+and a browser talk to each other in the website's tests, as CI does:
+
+```sh
+cargo build --example ask
+cd .. && SEAL_APP=$PWD/seal/target/debug/examples/ask pnpm exec jest sealed-chat
+```

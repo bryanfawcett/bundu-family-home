@@ -5,6 +5,7 @@ import type {
 } from "../../../lib/family/messages";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import { sampleRoom } from "../apple/sample";
+import { LOCKED_SAMPLE, withZoe } from "../seal/sample";
 
 /** The made-up family of the `sample` build. Writing works, on this phone only. */
 
@@ -18,14 +19,23 @@ let view: FamilyRoomView = {
     isGuardian: true,
     canWrite: true,
   },
-  chat: sampleRoom.chat,
+  ...(LOCKED_SAMPLE && { sealedFor: ME }),
+  chat: LOCKED_SAMPLE ? [] : sampleRoom.chat,
   hasEarlierChat: false,
   notices: sampleRoom.notices,
   circle: sampleRoom.circle,
   members: sampleRoom.circle.map((person) => ({ ...person, canWrite: true })),
 };
 
-export const room = () => view;
+export async function room() {
+  if (LOCKED_SAMPLE) {
+    const before = view;
+    const after = await withZoe(before);
+    // Something written meanwhile stays, and Zoë answers next time.
+    if (view === before) view = after;
+  }
+  return view;
+}
 
 export const status = (): FamilyStatus => ({
   name: ME,
