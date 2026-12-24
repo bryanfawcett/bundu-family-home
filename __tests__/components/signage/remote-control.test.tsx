@@ -8,6 +8,7 @@ jest.mock("@/lib/hooks/use-wake-lock", () => ({
   useWakeLock: (enabled: boolean) => wakeLock(enabled),
 }));
 jest.mock("@/lib/signage/detect-location", () => ({
+  ...jest.requireActual("@/lib/signage/detect-location"),
   detectSignageLocation: () => Promise.resolve(),
 }));
 jest.mock("@/components/signage/widget-overlay", () => ({
@@ -122,7 +123,7 @@ describe("using the display with a remote", () => {
       .mockResolvedValue({ ok: true, json: async () => [] });
     openSettings();
     goInto("Weather");
-    const box = screen.getByLabelText("Type a town or city");
+    const box = screen.getByLabelText("Type a suburb, town or city");
     fireEvent.change(box, { target: { value: "Nowhere at all" } });
     fireEvent.click(screen.getByRole("button", { name: "Find" }));
     expect(await screen.findByText(/no place found/i)).toBeVisible();
@@ -132,7 +133,7 @@ describe("using the display with a remote", () => {
   it("does not take letters typed into the weather box as shortcuts", () => {
     openSettings();
     goInto("Weather");
-    const box = screen.getByLabelText("Type a town or city");
+    const box = screen.getByLabelText("Type a suburb, town or city");
     fireEvent.keyDown(box, { key: "s" });
     expect(screen.getByRole("dialog")).toBeVisible();
     fireEvent.keyDown(box, { key: "Escape" });

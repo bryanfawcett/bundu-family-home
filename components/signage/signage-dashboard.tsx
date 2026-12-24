@@ -100,8 +100,8 @@ export function SignageDashboard() {
     };
   }, []);
 
-  // Detect the location (browser geolocation, then IP) unless a manual choice
-  // is saved. Fallback locations are never persisted, so they retry here.
+  // Find the location, without asking for it, unless a manual choice is saved.
+  // Fallback locations are never persisted, so they retry here.
   useEffect(() => {
     if (!shouldRedetect(useSignageStore.getState().weatherLocation)) return;
 
