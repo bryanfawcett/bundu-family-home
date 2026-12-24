@@ -1,5 +1,6 @@
 import { HOME_ORIGIN } from "../home";
 import { isPlace, type Place } from "./preferences";
+import * as sample from "./sample";
 
 const TIMEOUT_MS = 15_000;
 
@@ -39,17 +40,27 @@ export interface SignInCode {
   interval: number;
 }
 
-export const startSignIn = (): Promise<SignInCode> =>
-  home("/api/auth/device", "POST");
+export async function startSignIn(): Promise<SignInCode> {
+  if (sample.SAMPLE) return sample.sampleCode;
+  return home("/api/auth/device", "POST");
+}
 
 export async function pollSignIn(): Promise<string> {
+  if (sample.SAMPLE) return sample.samplePoll();
   return String((await home("/api/auth/device/poll", "POST")).status);
 }
 
-export const signOut = () => home("/api/auth/sign-out", "POST");
+export async function signOut() {
+  if (sample.SAMPLE) return sample.sampleSignOut();
+  await home("/api/auth/sign-out", "POST");
+}
 
 /** Where the TV is. It also tells whether the TV is signed in, and renews that. */
 export async function fetchPlace(): Promise<Place> {
+  if (sample.SAMPLE) {
+    if (sample.sampleSignedIn()) return sample.samplePlace;
+    throw new SignedOutError();
+  }
   const place: unknown = await home("/api/signage/location");
   if (!isPlace(place)) throw new Error("The family home sent no place");
   return place;
@@ -62,6 +73,7 @@ export interface Headline {
 }
 
 export async function fetchNews(): Promise<Headline[]> {
+  if (sample.SAMPLE) return sample.sampleHeadlines;
   return (await home("/api/signage/news")).headlines;
 }
 
@@ -77,8 +89,12 @@ export interface Weather {
   }[];
 }
 
-export const fetchWeather = ({ lat, lon }: Place): Promise<Weather> =>
-  getJson(`https://weather.mukoko.com/api/embed/current?lat=${lat}&lon=${lon}`);
+export async function fetchWeather({ lat, lon }: Place): Promise<Weather> {
+  if (sample.SAMPLE) return sample.sampleWeather;
+  return getJson(
+    `https://weather.mukoko.com/api/embed/current?lat=${lat}&lon=${lon}`,
+  );
+}
 
 /** Null when there is no place by that name. */
 export async function findPlace(name: string): Promise<Place | null> {

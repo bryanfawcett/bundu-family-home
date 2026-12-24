@@ -54,4 +54,5 @@ Play Console. Nothing runs it automatically. The Play Store key and the signing 
 stay in Expo.
 
 There is no workflow for Apple TV yet. The `preview` profile builds it for the Apple
-TV simulator. Installing it on a real Apple TV needs an Apple Developer membership.
+TV simulator. The `sample` profile does the same with made-up data, so every screen can
+be tried without a family's account. Installing it on a real Apple TV needs an Apple Developer membership.
