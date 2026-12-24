@@ -134,8 +134,18 @@ export class Family {
       ...message,
       author: { id: authorId, name: names.get(authorId) ?? "Someone" },
     });
-    const { reports } = this.state;
-    const shown = ({ id }: UnsignedMessage) => !this.isReported(id);
+    const { reports, blocks } = this.state;
+    const blocked = blocks
+      .filter(({ by }) => by === me?.id)
+      .map(({ person }) => person);
+    const shown = ({ id, authorId }: UnsignedMessage) =>
+      !this.isReported(id) && !blocked.includes(authorId);
+    const withoutBlocked = ({ reactions, ...message }: UnsignedMessage) => ({
+      ...message,
+      ...(reactions && {
+        reactions: reactions.filter(({ by }) => !blocked.includes(by)),
+      }),
+    });
     const isGuardian = !!me && place.isKeeper;
     const photos = new Map(
       this.state.photos.map(({ messageId, id, width, height }) => [
@@ -166,6 +176,7 @@ export class Family {
         .slice(0, chatLimit)
         .filter(shown)
         .reverse()
+        .map(withoutBlocked)
         .map(withPhoto)
         .map(sign),
       hasEarlierChat: chat.length > chatLimit,
@@ -180,6 +191,16 @@ export class Family {
           }))
         : [],
       seen,
+      blocked,
+      // Nor that someone blocked them, or whom they blocked themselves.
+      blocks: isGuardian
+        ? blocks
+            .filter(({ by, person }) => by !== me.id && person !== me.id)
+            .map(({ by, person }) => ({
+              by: names.get(by) ?? "Someone",
+              person: names.get(person) ?? "Someone",
+            }))
+        : [],
       // A parent isn't told who reported what they wrote themselves.
       reports: isGuardian
         ? [
@@ -331,6 +352,21 @@ export class Family {
       throw new RefusedError("Not a message to report");
     }
     await this.room.report(kind, messageId, message.authorId, this.me.id);
+  }
+
+  /** This person sees nothing more of what that one writes. */
+  async block(memberId: string) {
+    const { me } = this;
+    const isMember = this.state.members.some(({ id }) => id === memberId);
+    if (!me || !isMember || memberId === me.id) {
+      throw new RefusedError("Not someone to block");
+    }
+    await this.room.setBlocked(me.id, memberId, true);
+  }
+
+  async unblock(memberId: string) {
+    if (!this.me) throw new RefusedError("They gave no name");
+    await this.room.setBlocked(this.me.id, memberId, false);
   }
 
   /** A parent has looked at it and leaves it where it is. */

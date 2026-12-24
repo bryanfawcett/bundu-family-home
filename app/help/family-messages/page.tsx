@@ -96,6 +96,12 @@ export default function FamilyMessagesGuide() {
             </Link>
             .
           </li>
+          <li>
+            <strong>Block</strong> hides everything that person writes from you.
+            They aren&apos;t told, but the parents in your family can see it. To
+            see them again, press your family&apos;s name and then{" "}
+            <strong>Unblock</strong>.
+          </li>
         </ul>
         <p>
           Under your newest message you can see who has had it on their screen.

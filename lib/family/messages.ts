@@ -91,6 +91,10 @@ export interface FamilyRoomView {
   members: FamilyMember[];
   /** How far everyone has read. */
   seen?: Seen[];
+  /** The ids of the people whose messages this person doesn't want to see. */
+  blocked?: string[];
+  /** Who blocked whom, by name. Only a parent is told, and not of themselves. */
+  blocks?: { by: string; person: string }[];
   /** What a parent still has to look at. Only a parent is told. */
   reports?: Report[];
 }
