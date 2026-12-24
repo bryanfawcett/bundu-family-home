@@ -1,9 +1,21 @@
 "use client";
 
+import { useEffect } from "react";
 import "./globals.css";
 import { ProblemScreen } from "@/components/ui/problem-screen";
+import { logger } from "@/lib/utils/logger";
 
-export default function GlobalError({ reset }: { reset: () => void }) {
+export default function GlobalError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    logger.error("The whole page stopped", error);
+  }, [error]);
+
   return (
     <html lang="en">
       <body>

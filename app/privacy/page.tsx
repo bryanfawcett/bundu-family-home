@@ -82,6 +82,15 @@ export default function PrivacyPolicyPage() {
               faults. A record can include your internet address and the rough
               area it belongs to.
             </li>
+            <li>
+              <strong>Faults.</strong> When something in the app breaks, a
+              report goes to Sentry, a service for finding faults. It says what
+              broke, when, and where in our code. We take out names, email
+              addresses, messages and sign-in codes first, and Sentry is set not
+              to keep your internet address or the area it belongs to. Nothing
+              on the screen is recorded. Reports are kept in the European Union
+              for up to 90 days.
+            </li>
           </ul>
         </Section>
 
@@ -116,6 +125,10 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Cloudflare</strong> hosts the app and carries its traffic.
+            </li>
+            <li>
+              <strong>Sentry</strong> receives a report when something breaks,
+              as described above.
             </li>
             <li>
               <strong>Mukoko Weather</strong>, which we also run, receives the

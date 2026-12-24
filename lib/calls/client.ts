@@ -6,6 +6,7 @@ import {
   type PictureSize,
   type RoomMessage,
 } from "./protocol";
+import { logger } from "@/lib/utils/logger";
 
 export type CallStatus =
   | "connecting"
@@ -163,7 +164,7 @@ export class CallClient {
       }
       this.handle(JSON.parse(data)).catch((error: unknown) => {
         if (this.socket !== socket) return;
-        console.error("The call was interrupted", error);
+        logger.error("The call was interrupted", error);
         this.retry();
       });
     });

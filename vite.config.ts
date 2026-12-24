@@ -3,6 +3,7 @@
 import { defineConfig } from "vite-plus";
 import vinext from "vinext";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { sentryCloudflareVitePlugin } from "@sentry/cloudflare/vite";
 import { kvDataAdapter } from "@vinext/cloudflare/cache/kv-data-adapter";
 
 export default defineConfig({
@@ -45,5 +46,20 @@ export default defineConfig({
         childEnvironments: ["ssr"],
       },
     }),
+    // Wraps the Worker and its Durable Objects, with the options in
+    // worker/instrument.server.ts.
+    sentryCloudflareVitePlugin({ buildTimeInstrumentation: false }),
   ],
+  define: {
+    // Workers Builds sets this. Without it, nothing is sent to Sentry.
+    __APP_RELEASE__: JSON.stringify(process.env.WORKERS_CI_COMMIT_SHA ?? ""),
+  },
+  environments: {
+    // The code is public, so Sentry can read these from the site and point at
+    // the real line. Browsers fetch them only for their developer tools.
+    client: { build: { sourcemap: true } },
+    // Nobody can fetch the Worker's own code, so it keeps its names instead.
+    rsc: { build: { minify: false } },
+    ssr: { build: { minify: false } },
+  },
 });
