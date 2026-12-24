@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import { MAX_TEXT_LENGTH, type MessageKind } from "@/lib/family/messages";
 

@@ -1,7 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ChevronRight, Pin, Video } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ChevronRight,
+  Pin,
+  Video,
+} from "@/components/ui/icons";
 import { AppNav } from "@/components/layout/app-nav";
 import { HomeLink } from "@/components/layout/home-link";
 import { Button } from "@/components/ui/button";

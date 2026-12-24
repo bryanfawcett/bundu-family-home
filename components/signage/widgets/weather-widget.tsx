@@ -13,8 +13,8 @@ import {
   MapPin,
   Moon,
   Sun,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/ui/icons";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useLight } from "@/lib/hooks/use-light";
 import { useSignageWeather } from "@/lib/hooks/use-signage-data";
@@ -24,7 +24,7 @@ const FORECAST_DAYS = 5;
 const FORECAST_DAYS_SHORT = 2;
 
 /** Icon for a WMO weather code. */
-function weatherIcon(code: number, night: boolean): LucideIcon {
+function weatherIcon(code: number, night: boolean): Icon {
   if (code <= 1) return night ? Moon : Sun;
   if (code === 2) return night ? CloudMoon : CloudSun;
   if (code === 3) return Cloud;

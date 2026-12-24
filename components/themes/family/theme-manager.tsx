@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Trash2, Upload } from "lucide-react";
+import { Check, Trash, Upload } from "@/components/ui/icons";
 import { ReadingPage, Section } from "@/components/layout/reading-page";
 import {
   familyThemeId,
@@ -277,7 +277,7 @@ function ThemeRow({
             onClick={() => setAsking(true)}
             className={BUTTON.outline}
           >
-            <Trash2 className="h-5 w-5" aria-hidden="true" />
+            <Trash className="h-5 w-5" aria-hidden="true" />
             Remove
           </button>
         </div>

@@ -10,6 +10,8 @@
   holds nothing readable. The keys also hold against a future quantum computer. Under
   People, a parent compares a code before letting a phone, tablet or TV in, and can take
   one out. The board is not locked. The phone and TV apps can't open a locked chat yet.
+- A Christmas train in the northern Christmas theme. It steams along the far shore of
+  the lake about once a minute, with its windows lit. Shooting stars cross the night sky.
 - Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
   has a "Use my location" button. Browsers no longer ask for the location when the
   display opens.
@@ -167,6 +169,7 @@
 
 ### Changed
 
+- The website's icons are Mzizi's own, from one list that the apps can share.
 - The people around the fire in the northern Christmas and New Year's themes, and the
   snowman, keep still. They used to hop and sway, which looked creepy.
 - The guides, support, privacy, themes and install pages share one layout, in the same

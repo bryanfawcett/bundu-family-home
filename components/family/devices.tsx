@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Lock } from "lucide-react";
+import { Key } from "@/components/ui/icons";
 import { SettingsCard } from "@/components/ui/settings-parts";
 import { BUTTON } from "@/components/ui/styles";
 import type { FamilyRoomView } from "@/lib/family/messages";
@@ -94,7 +94,7 @@ export function ThisDevice({ room }: { room: FamilyRoomView }) {
       aria-label="Locked chat"
       className="mx-auto max-w-3xl space-y-2.5 rounded-[20px] border border-control-border bg-card p-[17px] leading-normal"
     >
-      <Lock className="size-6 text-primary" aria-hidden="true" />
+      <Key className="size-6 text-primary" aria-hidden="true" />
       {words}
       {alert}
     </section>

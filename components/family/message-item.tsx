@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { format, isToday } from "date-fns";
-import { Lock, Trash2 } from "lucide-react";
+import { Key, Trash } from "@/components/ui/icons";
 import { useFamilyAction } from "@/lib/family/use-family-room";
 import type { FamilyMessage, FamilyRoomView } from "@/lib/family/messages";
 import { cn } from "@/lib/utils";
@@ -104,7 +104,7 @@ export function MessageItem({
         )}
         <p className="whitespace-pre-wrap leading-normal [overflow-wrap:anywhere]">
           {message.seal === "locked" && (
-            <Lock className="mr-1.5 inline size-4" aria-hidden="true" />
+            <Key className="mr-1.5 inline size-4" aria-hidden="true" />
           )}
           {message.text}
           {message.seal === "plain" && (
@@ -123,7 +123,7 @@ export function MessageItem({
             !chosen && "sr-only focus-visible:not-sr-only",
           )}
         >
-          <Trash2 className="size-5" aria-hidden="true" />
+          <Trash className="size-5" aria-hidden="true" />
           Remove
         </button>
       )}

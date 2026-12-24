@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { MessageCircle, Settings, Video } from "lucide-react";
+import { MessageCircle, Settings, Video } from "@/components/ui/icons";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useLight } from "@/lib/hooks/use-light";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";

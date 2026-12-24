@@ -14,8 +14,8 @@ import {
   Mic,
   MicOff,
   PhoneOff,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/ui/icons";
 import { AppNav } from "@/components/layout/app-nav";
 import { HomeLink } from "@/components/layout/home-link";
 import type { Joining } from "@/lib/calls/client";
@@ -70,7 +70,7 @@ function Toggle({
 }: {
   on: boolean;
   labels: [on: string, off: string];
-  icons: [LucideIcon, LucideIcon];
+  icons: [Icon, Icon];
   onChange: (on: boolean) => void;
 }) {
   const Icon = on ? On : Off;

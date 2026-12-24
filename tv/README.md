@@ -91,6 +91,8 @@ Android. Add `-mobile` for iPhone and iPad.
   It doesn't change Google TV, which always shows the website.
   The workflow `.eas/workflows/tour-apple-tv.yml` uses the newest one with the remote
   alone, and saves a picture of every screen.
+- `store-pictures` is `sample` with a family that reads well in the app stores. Build it for
+  iOS, then run the workflow `store-apple-tv.yml` for the App Store's Apple TV pictures.
 - To try a family call on Android, build `sample` and run the workflow
   `.eas/workflows/call-on-android.yml`. It joins a made-up call on an emulator, and
   keeps pictures and the phone's log.
