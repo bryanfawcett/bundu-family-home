@@ -28,7 +28,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
     // Some TVs cut off the outer 5% of the picture. An upright phone has room
     // for one column, which scrolls, with space below for the buttons.
     <div
-      className={`pointer-events-none absolute inset-0 z-10 flex gap-6 overflow-hidden max-md:portrait:pointer-events-auto max-md:portrait:flex-col max-md:portrait:overflow-y-auto max-md:portrait:pb-28 ${tvApp ? "px-16 py-9" : "p-8"}`}
+      className={`pointer-events-none absolute inset-0 z-10 flex gap-6 overflow-hidden max-md:portrait:pointer-events-auto max-md:portrait:flex-col max-md:portrait:overflow-y-auto max-md:portrait:pb-40 ${tvApp ? "px-16 py-9" : "p-8"}`}
     >
       {/* Left column: clock and date, then whatever the theme puts below. */}
       <div className="flex w-[28%] shrink-0 flex-col gap-4 overflow-hidden max-md:portrait:w-full">

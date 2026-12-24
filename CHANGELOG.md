@@ -130,7 +130,8 @@
   News, The Guardian, The Straits Times and CNA. When none answers, the display says
   so instead of showing nothing. News still starts off.
 - On a phone held upright, weather and news were off the side of the screen. They now
-  sit below the clock, and the page scrolls.
+  sit below the clock, and the page scrolls. The buttons at the
+  bottom fit too.
 - African Christmas stands still on devices set to reduce motion. It kept moving.
 - The clock no longer makes the whole display draw twice on devices outside UTC. The
   server used to write its own time first, which the page then had to throw away.
