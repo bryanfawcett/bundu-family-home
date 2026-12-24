@@ -5,6 +5,7 @@
   "packageManager": "pnpm@9.15.4",
   "main": "index.ts",
   "scripts": {
+    "eas-build-pre-install": "sh scripts/build-seal.sh",
     "prebuild": "expo prebuild --clean",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
@@ -35,6 +36,7 @@
     "react-native-webview": "14.0.1"
   },
   "devDependencies": {
+    "@babel/plugin-transform-explicit-resource-management": "^8.1.5",
     "@react-native-tvos/config-tv": "^0.1.7",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.4",

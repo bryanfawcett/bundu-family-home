@@ -1,3 +1,4 @@
+import type { FamilyRoomView } from "../../../lib/family/messages";
 import { timeText, type ClockFormat } from "./clock.ts";
 
 /** What the family home sends (lib/family/messages.ts), as far as a TV needs it. */
@@ -10,7 +11,7 @@ export interface FamilyMessage {
   author: { id: string; name: string };
 }
 
-export interface FamilyRoom {
+export interface FamilyRoom extends Pick<FamilyRoomView, "seal" | "sealedFor"> {
   /** Waiting: a parent has to open Family first. */
   me: { joined: boolean; isWaiting: boolean };
   chat: FamilyMessage[];

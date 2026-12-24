@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { Settings } from "@/components/ui/icons";
+import { Maximize, Settings } from "@/components/ui/icons";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useLight } from "@/lib/hooks/use-light";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
@@ -10,7 +10,7 @@ import { useFullscreen } from "@/lib/hooks/use-fullscreen";
 import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useScreenSaver } from "@/lib/hooks/use-screen-saver";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
-import { tellTvApp, tellTvAppReady } from "@/lib/signage/tv-app";
+import { isTvApp, tellTvApp, tellTvAppReady } from "@/lib/signage/tv-app";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { useFamilyColours } from "@/components/themes/family/family-theme";
@@ -20,10 +20,12 @@ import { TvNav } from "./tv-nav";
 import { WidgetOverlay } from "./widget-overlay";
 import { ScreenSaver } from "./screen-saver";
 import {
-  settingsSectionFrom,
-  type SettingsSection,
+  screenSectionFrom,
+  SETTINGS_PATH,
+  settingsPath,
+  type TvSection,
 } from "@/components/settings/sections";
-import { SettingsOverlay } from "./settings-overlay";
+import { TvSettings } from "./tv-settings";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
 import { detectSignageLocation } from "@/lib/signage/detect-location";
 
@@ -37,7 +39,7 @@ const PILL =
   "flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full bg-stone-50 px-6 text-base font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-display-ring";
 
 export function SignageDashboard() {
-  const { toggle: toggleFullscreen } = useFullscreen();
+  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   const setWeatherLocation = useSignageStore((s) => s.setWeatherLocation);
   const theme = useSignageStore((s) => s.theme);
   const { Backdrop } = themeParts(theme);
@@ -53,15 +55,16 @@ export function SignageDashboard() {
 
   const displayRef = useRef<HTMLDivElement>(null);
   /** Has the focus while nothing else does: Settings, or Home on a TV. */
-  const startRef = useRef<HTMLButtonElement>(null);
-  // The profile page links straight to settings.
+  const startRef = useRef<HTMLButtonElement & HTMLAnchorElement>(null);
+  // An older link to settings, or one from another page on a TV.
   const params = useSearchParams();
   const askedForSettings = params?.has("settings") ?? false;
   // Kept, because the address is cleared straight away.
-  const [firstSection, setFirstSection] = useState<SettingsSection>(() =>
-    settingsSectionFrom(params?.get("settings")),
-  );
-  const [showSettings, setShowSettings] = useState(askedForSettings);
+  const [askedFor] = useState(() => screenSectionFrom(params?.get("settings")));
+  const [firstSection, setFirstSection] = useState<TvSection>(askedFor);
+  const [settingsOpen, setShowSettings] = useState(askedForSettings);
+  // A browser has a page for them instead.
+  const showSettings = settingsOpen && tvApp;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [idle, setIdle] = useState(false);
   // For a key press, which comes before the next drawing.
@@ -93,8 +96,10 @@ export function SignageDashboard() {
 
   // Asked for once: the display reloads itself, and must not open them again.
   useEffect(() => {
-    if (askedForSettings) window.history.replaceState(null, "", DISPLAY_PATH);
-  }, [askedForSettings]);
+    if (!askedForSettings) return;
+    if (isTvApp()) window.history.replaceState(null, "", DISPLAY_PATH);
+    else window.location.replace(settingsPath(askedFor));
+  }, [askedForSettings, askedFor]);
 
   // Hide the cursor and the buttons after inactivity
   useEffect(() => {
@@ -169,7 +174,8 @@ export function SignageDashboard() {
       if (e.key === "f" || e.key === "F") {
         toggleFullscreen();
       } else if (e.key === "s" || e.key === "S") {
-        setShowSettings((prev) => !prev);
+        if (tvApp) setShowSettings((prev) => !prev);
+        else startRef.current?.click();
       } else if (e.key === "Escape") {
         setShowSettings(false);
         if (sidebarOpen) startRef.current?.focus();
@@ -181,7 +187,7 @@ export function SignageDashboard() {
           return;
         }
         startRef.current?.focus();
-        if (e.key === "Enter" && !tvApp) setShowSettings(true);
+        if (e.key === "Enter" && !tvApp) startRef.current?.click();
       }
     },
     [toggleFullscreen, showSettings, sidebarOpen, tvApp],
@@ -216,7 +222,7 @@ export function SignageDashboard() {
     if (tvApp) tellTvApp({ type: "keep-awake", on: holdAwake });
   }, [tvApp, holdAwake]);
 
-  const openSettings = (section: SettingsSection) => {
+  const openSettings = (section: TvSection) => {
     setFirstSection(section);
     setShowSettings(true);
   };
@@ -261,43 +267,45 @@ export function SignageDashboard() {
               onSidebar={setSidebarOpen}
             />
           ) : (
-            <button
-              ref={startRef}
-              type="button"
-              data-remote-row
-              onClick={() => setShowSettings(true)}
-              className={`absolute bottom-9 left-1/2 z-20 -translate-x-1/2 max-md:hidden [@media(max-height:30rem)]:bottom-3.5 [@media(max-height:30rem)]:left-3.5 [@media(max-height:30rem)]:translate-x-0 ${PILL}`}
-            >
-              <Settings className="h-5 w-5" aria-hidden="true" />
-              Settings
-            </button>
+            <div className="absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 gap-3 max-md:hidden [@media(max-height:30rem)]:bottom-3.5 [@media(max-height:30rem)]:left-3.5 [@media(max-height:30rem)]:translate-x-0">
+              <a
+                ref={startRef}
+                href={SETTINGS_PATH}
+                data-remote-row
+                className={PILL}
+              >
+                <Settings className="h-5 w-5" aria-hidden="true" />
+                Settings
+              </a>
+              <button
+                type="button"
+                data-remote-row
+                onClick={toggleFullscreen}
+                className={PILL}
+              >
+                <Maximize className="h-5 w-5" aria-hidden="true" />
+                {isFullscreen ? "Leave full screen" : "Fill the screen"}
+              </button>
+            </div>
           )}
         </div>
       </div>
 
       {/* A phone on its side has no room for it. */}
-      {!showSettings && (
-        <AppHeader
-          clear
-          dark
-          className={`absolute inset-x-0 transition-opacity [@media(max-height:30rem)]:hidden ${idle ? "md:opacity-0 md:focus-within:opacity-100" : ""}`}
-        />
-      )}
-      {/* Settings overlay */}
+      <AppHeader
+        clear
+        dark
+        className={`absolute inset-x-0 transition-opacity [@media(max-height:30rem)]:hidden ${idle ? "md:opacity-0 md:focus-within:opacity-100" : ""}`}
+      />
       {showSettings && (
-        <SettingsOverlay
+        <TvSettings
           first={firstSection}
           scale={Math.max(1, scale)}
           onClose={() => setShowSettings(false)}
         />
       )}
-      {/* Settings are under Profile on a phone. */}
-      <AppNav
-        // The picture goes on behind the bar.
-        className={showSettings ? undefined : "bg-none"}
-        dark={!showSettings}
-        current={showSettings ? "profile" : undefined}
-      />
+      {/* The picture goes on behind the bar. */}
+      <AppNav className="bg-none" dark />
     </div>
   );
 }

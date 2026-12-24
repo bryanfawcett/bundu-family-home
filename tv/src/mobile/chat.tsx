@@ -24,14 +24,16 @@ import {
   type FamilyRoomView,
   type MessageKind,
 } from "../../../lib/family/messages";
+import { isSealed } from "../seal";
 import type { ClockFormat } from "../apple/clock";
 import { Text } from "../apple/text";
 import { useNow } from "../apple/use-now";
+import { ThisDevice } from "./devices";
 import { useColours } from "./look";
 import { BODY, Button, IconButton, Input, Problem, Words } from "./parts";
 import type { Change, Family } from "./use-family";
 import { clockTime, sentAt } from "./words";
-import { ArrowDown, Send, Trash } from "../icons";
+import { ArrowDown, Key, Send, Trash } from "../icons";
 
 /**
  * The family's chat and board. A chat looks as people know it from other apps:
@@ -145,12 +147,16 @@ function Bubble({
             {name}
           </Words>
         )}
+        {message.seal === "locked" && (
+          <Key size={18} color={mine ? colours.onPrimary : colours.muted} />
+        )}
         {/* Holding a message picks words to copy, unless it can be removed. */}
         <Words
           selectable={!canRemove}
           style={mine && { color: colours.onPrimary }}
         >
           {message.text}
+          {message.seal === "plain" && " (not locked)"}
           {last && (
             <Text style={[styles.time, { color: background }]}>
               {` \u00a0${time.replace(/\s/g, "\u00a0")}`}
@@ -317,7 +323,7 @@ export function Conversation({
   const today = now.toDateString();
   const list = useRef<FlatList>(null);
   const [far, setFar] = useState(false);
-  const { showEarlier, change } = family;
+  const { showEarlier, change, act } = family;
   const { me, chat, notices } = room;
   // The newest first, because the chat's list is upside down.
   const rows = useMemo(
@@ -414,7 +420,11 @@ export function Conversation({
           ]}
         />
       )}
-      {me.canWrite ? (
+      {kind === "chat" && isSealed(room) && !room.seal?.isIn ? (
+        <View style={styles.composer}>
+          <ThisDevice room={room} act={act} />
+        </View>
+      ) : me.canWrite ? (
         <Composer
           kind={kind}
           change={change}

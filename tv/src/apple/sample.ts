@@ -123,6 +123,9 @@ export const sampleHeadlines: Headline[] = STORE
     ].map((title) => ({ title, source: "Sample News", region: "ZW" }))
   : testHeadlines;
 
+/** Real ids have plain letters only, which the locked chat relies on. */
+const idOf = (name: string) => (name === "Zoë" ? "zoe" : name);
+
 const said = (
   hour: number,
   name: string,
@@ -133,7 +136,7 @@ const said = (
   kind,
   text,
   dateCreated: `2026-12-24T${String(hour).padStart(2, "0")}:15:00Z`,
-  author: { id: name, name },
+  author: { id: idOf(name), name },
 });
 
 /** More than fits, with one message long enough to be cut. */
@@ -154,7 +157,7 @@ const testRoom: FamilyRoom = {
   ],
   notices: [said(6, "Gogo", "Lunch is at one o'clock on Friday", "notice")],
   circle: ["Zoë", "Gogo", "Kuda", "Nomsa", "Tariro"].map((name) => ({
-    id: name,
+    id: idOf(name),
     name,
   })),
 };

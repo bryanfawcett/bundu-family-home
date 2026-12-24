@@ -68,6 +68,36 @@ export function SettingsCard({
   );
 }
 
+/**
+ * Rows edge to edge in a card, under a small quiet title, as on Mzizi's profile
+ * and settings pages (SettingsSection of settings-layout, 4.57.0).
+ */
+export function SettingsSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  /** Under the card, for what the rows leave open. */
+  description?: ReactNode;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="min-w-0 space-y-2">
+      <h2 id={id} className="px-1 text-sm font-semibold text-muted-foreground">
+        {title}
+      </h2>
+      <div className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card *:rounded-none *:focus-visible:ring-inset *:focus-visible:ring-offset-0">
+        {children}
+      </div>
+      {description && (
+        <p className="px-1 text-muted-foreground">{description}</p>
+      )}
+    </section>
+  );
+}
+
 /** Rows line their text up with the card's title, not with their own edge. */
 export function SettingsRows({ children }: { children: ReactNode }) {
   return <div className="-mx-4 flex flex-col gap-2">{children}</div>;
@@ -146,6 +176,7 @@ export function SettingsLinkRow({
   label,
   value,
   tone,
+  section,
   ...target
 }: {
   icon: Icon;
@@ -153,12 +184,14 @@ export function SettingsLinkRow({
   /** What it leads to or stands on now, under the label. */
   value?: string;
   tone?: "danger";
+  /** The section it opens on this page, which gives the focus back to it. */
+  section?: string;
 } & (
-  | { href: string; onClick?: never }
-  | { onClick: () => void; href?: never }
+  { href: string; onClick?: never } | { onClick: () => void; href?: never }
 )) {
   const row = {
     "data-remote-row": true,
+    "data-section": section,
     className: cn(ROW, tone && "text-destructive"),
     children: (
       <>

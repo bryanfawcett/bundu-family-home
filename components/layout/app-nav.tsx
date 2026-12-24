@@ -19,7 +19,7 @@ import { MziziBottomNav } from "@/components/ui/mzizi-bottom-nav";
 import { MziziHeader } from "@/components/ui/mzizi-header";
 import { MziziSidebar } from "@/components/ui/mzizi-sidebar";
 import { SignOutRow } from "@/components/settings/account-parts";
-import { settingsPath } from "@/components/settings/sections";
+import { PROFILE_PATH, SETTINGS_PATH } from "@/components/settings/sections";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { MESSAGES_PATH } from "@/lib/family/messages";
@@ -27,6 +27,8 @@ import { usePhoneApp } from "@/lib/hooks/use-phone-app";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 
 const APP_NAME = "Bundu Family";
+/** The wild dog says "Bundu". */
+const SHORT_NAME = "Family";
 
 const HOME = { id: "home", label: "Home", href: DISPLAY_PATH, icon: House };
 const FAMILY = {
@@ -45,7 +47,7 @@ const THEMES = {
 const PROFILE = {
   id: "profile",
   label: "Profile",
-  href: "/profile",
+  href: PROFILE_PATH,
   icon: User,
 };
 
@@ -58,7 +60,7 @@ const SEARCH = {
 const SETTINGS = {
   id: "settings",
   label: "Settings",
-  href: settingsPath("theme"),
+  href: SETTINGS_PATH,
   icon: Settings,
 };
 
@@ -160,6 +162,7 @@ export function AppHeader({
     <>
       <MziziHeader
         appName={APP_NAME}
+        shortName={SHORT_NAME}
         logo={<Logo dark={look.dark} />}
         homeHref={DISPLAY_PATH}
         navItems={signedOut ? [] : [HOME, FAMILY, THEMES]}
@@ -182,7 +185,7 @@ export function AppHeader({
           header={
             <span className="flex min-w-0 items-center gap-3 font-serif text-xl font-bold leading-tight">
               <Logo dark={look.dark} />
-              {APP_NAME}
+              {SHORT_NAME}
             </span>
           }
           footer={<SignOutRow />}

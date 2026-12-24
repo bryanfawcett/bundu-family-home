@@ -55,11 +55,10 @@ it("keeps a card's title one step under the title above it", () => {
   render(
     <MziziSectionsPage
       title="Settings"
-      groups={[{ sections: [{ id: "theme", label: "Theme", icon: Star }] }]}
+      sections={[{ id: "theme", label: "Theme", icon: Star }]}
       active="theme"
-      open
-      back={{ label: "Profile", href: "/profile" }}
-      close={{ href: "/signage" }}
+      onSectionChange={() => {}}
+      onClose={() => {}}
     >
       {card}
     </MziziSectionsPage>,

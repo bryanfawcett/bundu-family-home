@@ -1,6 +1,12 @@
 import Storage from "expo-sqlite/kv-store";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { Place } from "../apple/preferences";
+import {
+  forgetSealed,
+  isSealed,
+  keepSealedRoom,
+  keptSealedRoom,
+} from "../seal";
 
 /**
  * A small database on the phone or tablet, as the browser's IndexedDB is for
@@ -34,10 +40,17 @@ export const readMessages = () =>
       JSON.parse(
         Storage.getItemSync(MESSAGES) ?? "null",
       ) as FamilyRoomView | null,
-  );
+  ) ?? safely(keptSealedRoom);
 
+/** A locked chat is not kept here, because this database is in backups. */
 export const saveMessages = (room: FamilyRoomView) =>
-  safely(() => Storage.setItemSync(MESSAGES, JSON.stringify(room)));
+  safely(() => {
+    if (!isSealed(room)) Storage.setItemSync(MESSAGES, JSON.stringify(room));
+    else {
+      Storage.removeItemSync(MESSAGES);
+      keepSealedRoom(room);
+    }
+  });
 
 export const readPlace = () =>
   safely(
@@ -58,12 +71,16 @@ export function forgetPerson() {
   safely(() => Storage.removeItemSync(MESSAGES));
   safely(() => Storage.removeItemSync(PLACE));
   safely(() => Storage.removeItemSync(CALLER));
+  void forgetSealed().catch(() => {});
 }
 
 /** Another family on this phone starts with nothing of the last one's. */
 export function rememberFamily(familyId: string) {
   safely(() => {
-    if (Storage.getItemSync(FAMILY) !== familyId) Storage.clearSync();
+    if (Storage.getItemSync(FAMILY) !== familyId) {
+      Storage.clearSync();
+      void forgetSealed().catch(() => {});
+    }
     Storage.setItemSync(FAMILY, familyId);
   });
 }
