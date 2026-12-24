@@ -1,15 +1,20 @@
 import { useState } from "react";
+import type { OwnAddresses } from "../../../lib/family/address-types";
 import { MAX_NAME_LENGTH } from "../../../lib/family/names";
+import { useRefreshed } from "../apple/use-refreshed";
 import {
   BookOpen,
   CloudSun,
   Download,
+  House,
   MessageCircle,
   Palette,
   ShieldCheck,
   User,
 } from "../icons";
-import type { Open, ProfilePart, ProfileTab } from "./navigation";
+import { Addresses, addressesValue } from "./addresses";
+import { fetchAddresses } from "./api";
+import type { Open, ProfilePart, ProfileTab, Part } from "./navigation";
 import { Columns, OwnPage, Section, type PersonProps } from "./own-page";
 import { Button, Card, Input, Problem, SettingsLinkRow, Words } from "./parts";
 import { useOpenSite } from "./site-page";
@@ -23,12 +28,21 @@ const TABS: { id: ProfileTab; label: string }[] = [
   { id: "family", label: "My family" },
 ];
 
+const PARTS: ProfilePart[] = ["you", "family", "name", "addresses"];
+const REFRESH_MS = 30 * 60_000;
+
+/** The first part, unless it is another one of the profile. */
+export const profilePart = (part?: Part) =>
+  PARTS.find((one) => one === part) ?? "you";
+
 function You({
   person,
+  addresses,
   place,
   onOpen,
 }: {
   person: PersonProps;
+  addresses: OwnAddresses | null;
   place: string;
   onOpen: Open;
 }) {
@@ -42,6 +56,15 @@ function You({
           value={whoIs(person).name}
           onPress={() => onOpen("profile", "name")}
         />
+        {/* A child has none. */}
+        {addresses?.canSave && (
+          <SettingsLinkRow
+            icon={House}
+            label="Home and work address"
+            value={addressesValue(addresses)}
+            onPress={() => onOpen("profile", "addresses")}
+          />
+        )}
         <SettingsLinkRow
           icon={CloudSun}
           label="Place for the weather"
@@ -139,6 +162,7 @@ export function ProfileScreen({
   person,
   place,
   change,
+  onError,
   onOpen,
   onNamed,
 }: {
@@ -147,21 +171,34 @@ export function ProfileScreen({
   /** Where the weather is for. */
   place: string;
   change: Change;
+  onError: (error: unknown) => void;
   onOpen: Open;
   /** They have another name now. */
   onNamed: () => void;
 }) {
+  const { data } = useRefreshed(fetchAddresses, REFRESH_MS, onError);
+  /** What they changed since that answer. */
+  const [changed, setChanged] = useState<Partial<OwnAddresses>>({});
+  const addresses = data && { ...data, ...changed };
+  // Nothing to show there without them.
+  const shown = part === "addresses" && !addresses?.canSave ? "you" : part;
   return (
     <OwnPage
       view="profile"
       person={person}
       tabs={TABS}
-      tab={part === "family" ? "family" : "you"}
-      section={part === "name" ? "Your name" : undefined}
+      tab={shown === "family" ? "family" : "you"}
+      section={
+        shown === "name"
+          ? "Your name"
+          : shown === "addresses"
+            ? "Home and work"
+            : undefined
+      }
       onTab={(next) => onOpen("profile", next)}
       onSwitch={() => onOpen("settings")}
     >
-      {part === "name" ? (
+      {shown === "name" ? (
         <NameForm
           current={whoIs(person).name}
           change={change}
@@ -170,8 +207,21 @@ export function ProfileScreen({
             onOpen("profile");
           }}
         />
-      ) : part === "you" ? (
-        <You person={person} place={place} onOpen={onOpen} />
+      ) : shown === "addresses" && addresses ? (
+        <Addresses
+          own={addresses}
+          change={change}
+          onAddress={(kind, address) =>
+            setChanged((now) => ({ ...now, [kind]: address }))
+          }
+        />
+      ) : shown === "you" ? (
+        <You
+          person={person}
+          addresses={addresses}
+          place={place}
+          onOpen={onOpen}
+        />
       ) : (
         <MyFamily person={person} onOpen={onOpen} />
       )}

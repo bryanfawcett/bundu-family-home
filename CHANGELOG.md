@@ -4,8 +4,8 @@
 
 ### Added
 
-- An adult can save a home and a work address on the website's Profile page. Only they can
-  see it.
+- An adult can save a home and a work address under Profile, on the website and in the
+  phone and tablet apps. Only they can see it.
 - A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a
   honeycomb card with your name, and tabs. Profile has You and My family. Settings has
   General, Privacy and Security, and works the same on a phone and a computer. Only
