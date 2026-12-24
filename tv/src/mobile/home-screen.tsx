@@ -21,7 +21,9 @@ import { WeatherIcon } from "../apple/weather-panel";
 import { colors } from "../colors";
 import { coverScreen } from "./words";
 
-const MESSAGES = 4;
+const MESSAGES = 3;
+/** A tablet has room for more. */
+const WIDE_MESSAGES = 8;
 const HEADLINES = 6;
 
 /** The theme's painting, which is as wide as a TV, from its middle. */
@@ -118,7 +120,7 @@ export function HomeScreen({
   const insets = useSafeAreaInsets();
   const { clockFormat } = preferences;
   const messages = room?.me.joined
-    ? latestMessages(room).slice(0, MESSAGES)
+    ? latestMessages(room).slice(0, wide ? WIDE_MESSAGES : MESSAGES)
     : [];
 
   const clock = preferences.clock && (
@@ -283,7 +285,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontFamily: fonts.semibold,
   },
-  countdown: { height: 260 * SHRUNK, alignItems: "center" },
+  // Its shade is wider than the words, and must not dim the clock.
+  countdown: { height: 260 * SHRUNK, alignItems: "center", zIndex: -1 },
   countdownSize: {
     width: 600,
     transformOrigin: "50% 0%",

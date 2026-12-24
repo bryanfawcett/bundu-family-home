@@ -5,7 +5,6 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Pressable,
-  StatusBar,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -39,7 +38,7 @@ import { useRefreshed } from "../apple/use-refreshed";
 import { CallScreen } from "./call-screen";
 import { FamilyScreen } from "./family-screen";
 import { HomeScreen } from "./home-screen";
-import { ColoursProvider, useColours } from "./look";
+import { ColoursProvider, DarkColours, useColours } from "./look";
 import { Button, PageTitle, Words } from "./parts";
 import { SettingsScreen } from "./settings-screen";
 import { SignInScreen } from "./sign-in-screen";
@@ -224,9 +223,11 @@ function SignedIn({
   const light = lightAt(useNow(), place);
   const look = themeLook(preferences.theme, themes, light);
 
+  const bar = <Navigation wide={wide} page={page} onOpen={setPage} />;
+  const navigation = page === "home" ? <DarkColours>{bar}</DarkColours> : bar;
+
   return (
     <LightContext value={light}>
-      <StatusBar barStyle={page === "home" ? "light-content" : "default"} />
       <KeyboardAvoidingView
         behavior="padding"
         style={[
@@ -235,7 +236,7 @@ function SignedIn({
           wide && styles.row,
         ]}
       >
-        {wide && <Navigation wide page={page} onOpen={setPage} />}
+        {wide && navigation}
         <View style={styles.fill}>
           {page === "home" && (
             <HomeScreen
@@ -286,9 +287,7 @@ function SignedIn({
             )}
           </View>
         </View>
-        {!wide && !typing && (
-          <Navigation wide={false} page={page} onOpen={setPage} />
-        )}
+        {!wide && !typing && navigation}
       </KeyboardAvoidingView>
     </LightContext>
   );

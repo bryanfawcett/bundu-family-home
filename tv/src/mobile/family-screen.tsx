@@ -5,6 +5,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from "react-native";
 import SendHorizontal from "lucide-react-native/icons/send-horizontal";
@@ -44,7 +45,7 @@ const EMPTY: Record<MessageKind, string> = {
 };
 const WRITE: Record<MessageKind, { label: string; send: string }> = {
   chat: { label: "Write a message", send: "Send" },
-  notice: { label: "Write a notice for everyone", send: "Put up" },
+  notice: { label: "Write a notice", send: "Put up" },
 };
 const ADVICE = [
   "Everyone in your family here can read it, on the TV too.",
@@ -143,6 +144,7 @@ function Composer({ kind, change }: { kind: MessageKind; change: Change }) {
   const [text, setText] = useState("");
   const { busy, problem, run } = useChange(change);
   const { label, send } = WRITE[kind];
+  const { fontScale } = useWindowDimensions();
 
   const submit = async () => {
     if (!text.trim() || busy) return;
@@ -166,7 +168,8 @@ function Composer({ kind, change }: { kind: MessageKind; change: Change }) {
           maxLength={MAX_TEXT_LENGTH}
           value={text}
           onChangeText={setText}
-          style={styles.box}
+          // iOS keeps the height of the message that was just sent.
+          style={[styles.box, text === "" && { height: 22 + 26 * fontScale }]}
         />
         <Button
           icon={SendHorizontal}
@@ -273,7 +276,6 @@ function JoinForm({ change }: { change: Change }) {
         maxLength={MAX_NAME_LENGTH}
         value={name}
         onChangeText={setName}
-        onSubmitEditing={join}
       />
       <Problem>{problem}</Problem>
       <View
@@ -473,8 +475,8 @@ const styles = StyleSheet.create({
   stale: { padding: 12 },
   notice: { padding: 32, textAlign: "center" },
   columns: { flex: 1, flexDirection: "row" },
-  chatColumn: { flex: 3 },
-  boardColumn: { flex: 2, borderLeftWidth: 1 },
+  chatColumn: { flex: 1 },
+  boardColumn: { flex: 1, borderLeftWidth: 1 },
   boardTitle: { paddingHorizontal: 16, paddingTop: 16 },
   heading: { fontSize: 24, lineHeight: 32, fontFamily: fonts.semibold },
   messages: { gap: 14, padding: 16 },
@@ -489,7 +491,12 @@ const styles = StyleSheet.create({
   mine: { alignSelf: "flex-end" },
   from: { flexDirection: "row", flexWrap: "wrap", columnGap: 12 },
   said: { fontSize: 18 },
-  remove: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start" },
+  remove: {
+    minHeight: 48,
+    marginBottom: -10,
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
   underlined: { textDecorationLine: "underline" },
   composer: {
     gap: 8,

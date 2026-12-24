@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { useColorScheme } from "react-native";
+import { StatusBar, useColorScheme } from "react-native";
 import { mzizi } from "../colors";
 
 /**
@@ -33,8 +33,20 @@ const light: Colours = {
 const ColoursContext = createContext(light);
 
 export function ColoursProvider({ children }: { children: ReactNode }) {
+  const isDark = useColorScheme() === "dark";
   return (
-    <ColoursContext value={useColorScheme() === "dark" ? dark : light}>
+    <ColoursContext value={isDark ? dark : light}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
+      {children}
+    </ColoursContext>
+  );
+}
+
+/** What is around the Home page, whose scenes are dark in either mode. */
+export function DarkColours({ children }: { children: ReactNode }) {
+  return (
+    <ColoursContext value={dark}>
+      <StatusBar barStyle="light-content" />
       {children}
     </ColoursContext>
   );
