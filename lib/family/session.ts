@@ -10,6 +10,7 @@ import {
 import { logger } from "@/lib/utils/logger";
 import {
   Campfire,
+  ConflictError,
   NoProfileError,
   RefusedError,
   takePlace,
@@ -20,6 +21,9 @@ import type { RoomState } from "@/worker/family-room";
 
 const NO_PROFILE =
   "This account has no Mukoko profile yet. Make one in a Mukoko app with the same sign-in, then try again.";
+
+const CANNOT_OPEN =
+  "Your family's chat can't open yet. The fault is in the app, not in your account.";
 
 export function reply(body: unknown, status = 200) {
   return NextResponse.json(body, {
@@ -145,7 +149,11 @@ class Family {
    * open the family first. Returns whether they are in.
    */
   async join(name: string): Promise<boolean> {
-    const place = await takePlace(this.accessToken, this.state.circleId);
+    const place = await takePlace(
+      this.accessToken,
+      this.state.circleId,
+      this.session.isGuardian,
+    );
     checked.set(this.userId, Date.now());
     if (place) {
       await this.room.setCircle(place.circleId);
@@ -209,6 +217,10 @@ export function withFamily(
     } catch (error) {
       if (error instanceof NoProfileError) {
         return reply({ error: NO_PROFILE }, 403);
+      }
+      if (error instanceof ConflictError) {
+        logger.error("A family's circle could not be opened", error);
+        return reply({ error: CANNOT_OPEN }, 503);
       }
       if (!(error instanceof RefusedError)) throw error;
       return reply({ error: refusal }, 403);
