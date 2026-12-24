@@ -12,14 +12,15 @@ export function withSignInLimit(
   handler: (request: NextRequest) => Promise<Response>,
 ) {
   return withApiHandler(async (request) => {
-    if (await isAllowed(request)) return handler(request);
+    if (await mayTrySignIn(request)) return handler(request);
     const refused = reply({ error: "Too many tries. Wait a minute." }, 429);
     refused.headers.set("Retry-After", "60");
     return refused;
   });
 }
 
-async function isAllowed(request: NextRequest): Promise<boolean> {
+/** Counts one more sign-in request, and says whether it may go on. */
+export async function mayTrySignIn(request: NextRequest): Promise<boolean> {
   const address = request.headers.get("cf-connecting-ip") ?? "";
   const key = `${request.nextUrl.pathname} ${address}`;
   try {

@@ -29,4 +29,8 @@ it("refuses a list that would flood the source", async () => {
   const many = Array(SIGNAGE_CONFIG.MAX_STOCK_SYMBOLS + 1).fill("A");
   expect((await ask(`?symbols=${many}`)).status).toBe(400);
   expect(getMultipleQuotes).not.toHaveBeenCalled();
+
+  // The family's own list isn't a stranger's: it may be longer.
+  process.env.SIGNAGE_STOCK_SYMBOLS = many.join(",");
+  expect((await ask()).status).toBe(200);
 });

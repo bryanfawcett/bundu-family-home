@@ -16,7 +16,7 @@ export const GET = withApiHandler(async (request) => {
   const symbols: readonly string[] =
     [asked, usual].find(({ length }) => length > 0) ??
     SIGNAGE_CONFIG.DEFAULT_STOCK_SYMBOLS;
-  if (symbols.length > SIGNAGE_CONFIG.MAX_STOCK_SYMBOLS) {
+  if (asked.length > SIGNAGE_CONFIG.MAX_STOCK_SYMBOLS) {
     return NextResponse.json(
       { error: `Ask for ${SIGNAGE_CONFIG.MAX_STOCK_SYMBOLS} shares at most` },
       { status: 400 },
