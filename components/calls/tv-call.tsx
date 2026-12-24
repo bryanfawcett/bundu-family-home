@@ -130,7 +130,7 @@ export function TvCall() {
           ref={buttonRef}
           type="button"
           onClick={handlePress}
-          className="min-h-12 shrink-0 rounded-full bg-stone-50 px-[1.4em] py-[0.4em] font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-purple-300 focus:ring-offset-4 focus:ring-offset-stone-950"
+          className="min-h-12 shrink-0 rounded-full bg-stone-50 px-[1.4em] py-[0.4em] font-semibold text-stone-950 outline-none focus:ring-4 focus:ring-display-ring focus:ring-offset-4 focus:ring-offset-stone-950"
         >
           {blocked ? "Press OK to start the pictures" : "Close the call"}
         </button>

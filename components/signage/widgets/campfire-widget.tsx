@@ -132,7 +132,7 @@ function TvCampfire({ room }: { room: FamilyRoomView }) {
 const names = new Intl.ListFormat("en", { type: "conjunction" });
 
 const LINK =
-  "pointer-events-auto flex min-h-[45px] shrink-0 items-center gap-2 rounded-full px-[17px] text-base font-semibold outline-none focus-visible:ring-4 focus-visible:ring-purple-300";
+  "pointer-events-auto flex min-h-[45px] shrink-0 items-center gap-2 rounded-full px-[17px] text-base font-semibold outline-none focus-visible:ring-4 focus-visible:ring-display-ring";
 
 /**
  * The campfire in a browser, where people can also answer. It is tighter than

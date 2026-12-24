@@ -176,6 +176,16 @@
 
 ### Changed
 
+- Bundu Family's main colour is baobab, the brown of the tree's bark, instead of purple:
+  buttons, tabs, your own messages, the header and the ring around what you chose. Dark
+  screens use its lighter tone, so it can be read, and seen across a room. The themes
+  keep their own scenes. The header shows Bundu Family's mark, the wild dog.
+- Every page has the same Bundu header, with the app's name, its sections, the family
+  call and the profile, and the seven mineral colours down its left edge. On a phone
+  the menu at the foot floats over the page. The chat keeps its own smaller header on
+  a phone, and a TV has neither.
+- An icon at the start of the header opens a sidebar with everything in the app, from
+  the chat to installing it on another device and signing out. Not on a TV.
 - The website's icons are Mzizi's own, from one list that the apps can share.
 - The people around the fire in the northern Christmas and New Year's themes, and the
   snowman, keep still. They used to hop and sway, which looked creepy.

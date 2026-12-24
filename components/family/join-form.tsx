@@ -69,7 +69,7 @@ export function JoinForm() {
           {problem}
         </div>
       </div>
-      <div className="rounded-xl bg-purple-100 p-5">
+      <div className="rounded-xl bg-muted p-5">
         <h3 className="text-xl">Before you write</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>Everyone in your family here can read it, on the TV too.</li>

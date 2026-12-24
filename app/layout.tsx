@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { MineralStrip } from "@/components/ui/mineral-strip";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <MineralStrip />
         <Providers>{children}</Providers>
       </body>
     </html>

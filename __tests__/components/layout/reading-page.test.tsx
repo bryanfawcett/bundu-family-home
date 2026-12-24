@@ -9,21 +9,25 @@ afterEach(() => delete tv.ReactNativeWebView);
 
 const privacy = () =>
   render(
-    <ReadingPage title="Privacy" back="home" forTv>
+    <ReadingPage title="Privacy" signedOut forTv>
       Words
     </ReadingPage>,
   );
 
-it("has a way home at the top in a browser, and no bar", () => {
+it("has the header in a browser, and nothing that needs a sign-in", () => {
   privacy();
-  expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Bundu Family" })).toHaveAttribute(
+    "href",
+    "/signage",
+  );
+  expect(screen.queryByRole("link", { name: "Family" })).toBeNull();
   expect(screen.queryByRole("button")).toBeNull();
 });
 
 it("can be left with OK on a TV", () => {
   tv.ReactNativeWebView = { postMessage: jest.fn() };
   privacy();
-  expect(screen.queryByRole("link", { name: "Home" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Bundu Family" })).toBeNull();
   expect(
     screen.getByRole("button", { name: "Press OK to go back" }),
   ).toHaveFocus();
