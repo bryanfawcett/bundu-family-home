@@ -28,3 +28,8 @@ egrets were drawn for this app.
 Everything in `new-year/` was made for this app and is under the repository's
 Apache 2.0 licence. A program painted all of it, people included, and blends only
 Mzizi's colours. It uses no outside artwork.
+
+## The sample theme
+
+`public/help/sample-theme.zip`, which the theme guide offers, uses pictures from
+African Christmas and a firefly drawn for it. The same licences apply.

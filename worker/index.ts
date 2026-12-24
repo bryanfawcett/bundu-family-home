@@ -6,6 +6,7 @@ import { CALL_SOCKET_PATH } from "@/lib/calls/protocol";
 import { logger } from "@/lib/utils/logger";
 
 export { CallRoom } from "./call-room";
+export { ThemeBox } from "./theme-box";
 
 function readCookie(request: Request, name: string): string | undefined {
   return request.headers

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Providers } from "@/app/providers";
 import { SignageDashboard } from "@/components/signage/signage-dashboard";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
@@ -21,7 +22,7 @@ const press = (key: string) =>
 const focused = () => document.activeElement;
 
 function openSettings() {
-  render(<SignageDashboard />);
+  render(<SignageDashboard />, { wrapper: Providers });
   fireEvent.click(screen.getByRole("button", { name: /settings/i }));
 }
 
@@ -33,7 +34,7 @@ beforeEach(() => {
 
 describe("using the display with a remote", () => {
   it("holds the focus on the settings button, so OK opens settings", () => {
-    render(<SignageDashboard />);
+    render(<SignageDashboard />, { wrapper: Providers });
     const button = screen.getByRole("button", { name: "Settings" });
     expect(button).toHaveFocus();
     fireEvent.click(button);
@@ -82,13 +83,14 @@ describe("using the display with a remote", () => {
     openSettings();
     press("ArrowDown");
     press("ArrowDown");
+    press("ArrowDown");
     expect(focused()).toHaveTextContent("24h");
     press("ArrowLeft");
     expect(focused()).toHaveTextContent("12h");
   });
 
   it("gives the focus back to a remote that lost it", () => {
-    render(<SignageDashboard />);
+    render(<SignageDashboard />, { wrapper: Providers });
     act(() => (focused() as HTMLElement).blur());
     press("ArrowDown");
     expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
@@ -153,6 +155,6 @@ describe("inside the TV app", () => {
 });
 
 it("keeps a browser display on, as before", () => {
-  render(<SignageDashboard />);
+  render(<SignageDashboard />, { wrapper: Providers });
   expect(wakeLock).toHaveBeenLastCalledWith(true);
 });

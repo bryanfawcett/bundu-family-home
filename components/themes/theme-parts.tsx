@@ -1,18 +1,21 @@
 "use client";
 
 import type { ComponentType } from "react";
-import type { ThemeId } from "@/lib/themes";
+import { isFamilyThemeId } from "@/lib/family-themes/theme";
+import type { BuiltInThemeId, ThemeId } from "@/lib/themes";
 import { ChristmasCountdown } from "./african-christmas/countdown";
 import {
   ChristmasQuests,
   ChristmasTree,
 } from "./african-christmas/christmas-tree";
 import { SavannaScene } from "./african-christmas/savanna-scene";
+import { FamilyBackdrop, FamilyCountdown } from "./family/family-theme";
 import {
   NewYearCountdown,
   NewYearCountdownOnPhone,
 } from "./new-year/countdown";
 import { FallsScene } from "./new-year/falls-scene";
+import { PlainBackdrop } from "./plain-backdrop";
 
 interface ThemeParts {
   /** Fills the screen behind the widgets. */
@@ -28,13 +31,7 @@ interface ThemeParts {
   Picture?: ComponentType;
 }
 
-function PlainBackdrop() {
-  return (
-    <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900" />
-  );
-}
-
-export const THEME_PARTS: Record<ThemeId, ThemeParts> = {
+const BUILT_IN: Record<BuiltInThemeId, ThemeParts> = {
   mzizi: { Backdrop: PlainBackdrop },
   "african-christmas": {
     Backdrop: SavannaScene,
@@ -48,3 +45,12 @@ export const THEME_PARTS: Record<ThemeId, ThemeParts> = {
     Picture: NewYearCountdown,
   },
 };
+
+/** Every uploaded theme has these, and they look up which one is chosen. */
+const UPLOADED: ThemeParts = {
+  Backdrop: FamilyBackdrop,
+  DateNote: FamilyCountdown,
+};
+
+export const themeParts = (theme: ThemeId): ThemeParts =>
+  isFamilyThemeId(theme) ? UPLOADED : BUILT_IN[theme];
