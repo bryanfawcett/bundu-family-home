@@ -46,6 +46,7 @@ class Family {
         chat: [],
         hasEarlierChat: false,
         notices: [],
+        circle: [],
         members: [],
       };
     }
@@ -68,6 +69,7 @@ class Family {
       chat: chat.slice(0, chatLimit).reverse().map(sign),
       hasEarlierChat: chat.length > chatLimit,
       notices: notices.map(sign),
+      circle: members.map(({ id, name }) => ({ id, name })),
       members: isKeeper
         ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
         : [],

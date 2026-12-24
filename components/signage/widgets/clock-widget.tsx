@@ -1,21 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { format } from "date-fns";
+import { THEME_PARTS } from "@/components/themes/theme-parts";
 import { useSignageStore } from "@/lib/stores/signage-store";
+
+const currentSecond = () => Math.floor(Date.now() / 1000);
+
+function everySecond(onChange: () => void) {
+  const timer = setInterval(onChange, 1000);
+  return () => clearInterval(timer);
+}
 
 export function ClockWidget() {
   const clockFormat = useSignageStore((s) => s.clockFormat);
-  const [now, setNow] = useState(new Date());
+  const { DateNote } = THEME_PARTS[useSignageStore((s) => s.theme)];
+  // The server doesn't know this device's time zone, so it leaves a gap.
+  const second = useSyncExternalStore(everySecond, currentSecond, () => null);
+  const now = second === null ? null : new Date(second * 1000);
 
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const timeStr = format(now, clockFormat === "12h" ? "h:mm" : "HH:mm");
-  const ampm = clockFormat === "12h" ? format(now, "a") : "";
-  const dateStr = format(now, "EEEE, MMMM d");
+  const show = (pattern: string) => (now ? format(now, pattern) : "\u00A0");
+  const timeStr = show(clockFormat === "12h" ? "h:mm" : "HH:mm");
+  const ampm = clockFormat === "12h" ? show("a") : "";
+  const dateStr = show("EEEE, MMMM d");
 
   return (
     // Sized to its column (container query units), not the viewport: a fixed
@@ -37,6 +44,11 @@ export function ClockWidget() {
       <div className="mt-4 text-[min(3rem,11cqi)] font-medium leading-tight text-white/70">
         {dateStr}
       </div>
+      {DateNote && (
+        <div className="mt-1 text-[min(2rem,8cqi)] font-semibold leading-tight text-display-accent">
+          <DateNote />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { MessageCircle, Settings } from "lucide-react";
+import { MessageCircle, Settings, Video } from "lucide-react";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useFullscreen } from "@/lib/hooks/use-fullscreen";
@@ -9,7 +9,9 @@ import { moveFocus } from "@/lib/hooks/use-remote-navigation";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
 import { tellTvApp } from "@/lib/signage/tv-app";
 import { MESSAGES_PATH } from "@/lib/family/messages";
+import { CALL_PATH, TV_CALL_PATH } from "@/lib/calls/protocol";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+import { THEME_PARTS } from "@/components/themes/theme-parts";
 import { WidgetOverlay } from "./widget-overlay";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
@@ -25,6 +27,8 @@ const PILL =
 export function SignageDashboard() {
   const { toggle: toggleFullscreen } = useFullscreen();
   const setWeatherLocation = useSignageStore((s) => s.setWeatherLocation);
+  const theme = useSignageStore((s) => s.theme);
+  const { Backdrop } = THEME_PARTS[theme];
   const tvApp = useTvApp();
   // A TV app must let the TV's own screen saver start unless someone chose
   // otherwise. A browser display stays on, as it always has.
@@ -170,13 +174,14 @@ export function SignageDashboard() {
   // Main signage display
   return (
     <div
+      data-theme={theme}
       className={`relative h-full w-full ${idle ? "cursor-none" : ""}`}
       style={{
         // @ts-expect-error CSS custom property
         "--signage-scale": scale,
       }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900" />
+      <Backdrop />
 
       {/* Scale the widget overlay for high-res displays */}
       <div
@@ -205,6 +210,10 @@ export function SignageDashboard() {
           <a href={MESSAGES_PATH} className={PILL}>
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             Family messages
+          </a>
+          <a href={tvApp ? TV_CALL_PATH : CALL_PATH} className={PILL}>
+            <Video className="h-5 w-5" aria-hidden="true" />
+            Family call
           </a>
         </div>
       </div>

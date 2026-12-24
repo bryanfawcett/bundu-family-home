@@ -2,6 +2,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700;800&family=Noto+Serif:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 @import "tailwindcss";
+@import "../components/themes/african-christmas/theme.css";
 
 @theme {
   /* ── Nyuchi Five African Minerals (accent palette) ── */
@@ -96,6 +97,11 @@
   --color-surface-dark-border: rgba(255, 255, 255, 0.1);
   --color-surface-dark-error-bg: rgba(239, 68, 68, 0.2);
   --color-surface-dark-error-icon: #f87171;
+
+  /* ── Display panels, which a theme may change ── */
+  --color-display-panel: rgba(0, 0, 0, 0.5);
+  --color-display-muted: var(--color-stone-300);
+  --color-display-accent: var(--color-purple-300);
 
   /* ── Page background variants ── */
   --color-page-light: var(--color-stone-50);

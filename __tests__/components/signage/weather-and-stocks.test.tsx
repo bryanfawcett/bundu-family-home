@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WeatherWidget } from "@/components/signage/widgets/weather-widget";
-import { StockTickerWidget } from "@/components/signage/widgets/stock-ticker-widget";
+import { StocksBoard } from "@/components/stocks/stocks-board";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
 function weather(country: string) {
@@ -75,7 +75,7 @@ it("shows US dollars outside Singapore", async () => {
   show(
     <>
       <WeatherWidget />
-      <StockTickerWidget />
+      <StocksBoard />
     </>,
   );
   await screen.findByText("Partly cloudy");
@@ -84,6 +84,16 @@ it("shows US dollars outside Singapore", async () => {
 
 it("converts to Singapore dollars in Singapore", async () => {
   mockFetch("SG");
-  show(<StockTickerWidget />);
+  show(<StocksBoard />);
   expect(await screen.findByText("S$125.00")).toBeInTheDocument();
+});
+
+it("lists shares and rates, and leads back to the display", async () => {
+  mockFetch("ZW");
+  show(<StocksBoard />);
+  expect(await screen.findByText("AAPL")).toBeInTheDocument();
+  expect(await screen.findByText("0.8000")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Back to the family home" }),
+  ).toBeInTheDocument();
 });

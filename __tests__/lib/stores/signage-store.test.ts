@@ -26,7 +26,7 @@ describe("Signage Store", () => {
     it("should only have widgets the display still renders", () => {
       expect(
         Object.keys(useSignageStore.getState().widgetVisibility).sort(),
-      ).toEqual(["clock", "messages", "news", "rates", "stocks", "weather"]);
+      ).toEqual(["clock", "messages", "news", "weather"]);
     });
 
     it("should toggle a widget off and on", () => {
@@ -47,13 +47,13 @@ describe("Signage Store", () => {
 
     it("should only toggle the specified widget", () => {
       act(() => {
-        useSignageStore.getState().toggleWidget("stocks");
+        useSignageStore.getState().toggleWidget("news");
       });
 
       const vis = useSignageStore.getState().widgetVisibility;
-      expect(vis.stocks).toBe(false);
-      expect(vis.weather).toBe(true);
       expect(vis.news).toBe(true);
+      expect(vis.weather).toBe(true);
+      expect(vis.clock).toBe(true);
     });
   });
 
@@ -103,74 +103,85 @@ describe("Signage Store", () => {
     });
   });
 
-  describe("migrateSignageSettings (v5 to v6)", () => {
+  describe("migrateSignageSettings", () => {
     it("keeps live settings and drops retired ones", () => {
-      const migrated = migrateSignageSettings({
-        onboardingCompleted: true,
-        userName: "Test",
-        photoIntervalMs: 30000,
-        temperatureUnit: "imperial",
-        clockFormat: "24h",
-        selectedCalendarId: "cal-123",
-        stockSymbols: ["AAPL"],
-        weatherLocation: { lat: 1, lon: 2, name: "Harare" },
-        widgetVisibility: {
-          weather: false,
-          stocks: true,
-          calendar: true,
-          tasks: true,
-          photoMeta: false,
-          clock: true,
-          portfolio: true,
-          rates: false,
-          news: true,
+      const migrated = migrateSignageSettings(
+        {
+          onboardingCompleted: true,
+          userName: "Test",
+          photoIntervalMs: 30000,
+          temperatureUnit: "imperial",
+          clockFormat: "24h",
+          selectedCalendarId: "cal-123",
+          stockSymbols: ["AAPL"],
+          weatherLocation: { lat: 1, lon: 2, name: "Harare" },
+          widgetVisibility: {
+            weather: false,
+            stocks: true,
+            calendar: true,
+            tasks: true,
+            photoMeta: false,
+            clock: true,
+            portfolio: true,
+            rates: false,
+            news: true,
+          },
         },
-      });
+        5,
+      );
 
       expect(migrated).toEqual({
+        theme: "mzizi",
         clockFormat: "24h",
         weatherLocation: { lat: 1, lon: 2, name: "Harare" },
         keepScreenOn: null,
         widgetVisibility: {
           weather: false,
-          stocks: true,
           clock: true,
-          rates: false,
-          news: true,
+          news: false,
           messages: true,
         },
       });
     });
 
     it("falls back to defaults for missing or invalid state", () => {
-      expect(migrateSignageSettings(undefined)).toEqual({
+      expect(migrateSignageSettings(undefined, 0)).toEqual({
+        theme: "mzizi",
         clockFormat: "12h",
         weatherLocation: null,
         keepScreenOn: null,
         widgetVisibility: {
           weather: true,
-          stocks: true,
           clock: true,
-          rates: true,
-          news: true,
+          news: false,
           messages: true,
         },
       });
     });
   });
 
-  it("keeps saved choices and switches on a widget added since", async () => {
-    localStorage.setItem(
-      "bundu-signage-settings",
-      JSON.stringify({
-        version: 7,
-        state: { clockFormat: "24h", widgetVisibility: { news: false } },
-      }),
-    );
-    await useSignageStore.persist.rehydrate();
-    const { clockFormat, widgetVisibility } = useSignageStore.getState();
-    expect(clockFormat).toBe("24h");
-    expect(widgetVisibility).toMatchObject({ news: false, messages: true });
+  describe("news", () => {
+    const saved = {
+      theme: "african-christmas",
+      keepScreenOn: true,
+      widgetVisibility: { clock: false, news: true },
+    };
+
+    it("starts off, so that an adult chooses to show it", () => {
+      expect(useSignageStore.getState().widgetVisibility.news).toBe(false);
+    });
+
+    it("goes off once on a screen that already had it, and nothing else changes", () => {
+      expect(migrateSignageSettings(saved, 7)).toMatchObject({
+        theme: "african-christmas",
+        keepScreenOn: true,
+        widgetVisibility: { clock: false, news: false, weather: true },
+      });
+    });
+
+    it("stays on when someone turned it on after that", () => {
+      expect(migrateSignageSettings(saved, 8).widgetVisibility.news).toBe(true);
+    });
   });
 
   describe("location persistence", () => {
@@ -208,9 +219,12 @@ describe("Signage Store", () => {
 
     it("migration drops the old saved London fallback", () => {
       expect(
-        migrateSignageSettings({
-          weatherLocation: { lat: 51.5074, lon: -0.1278, name: "London" },
-        }).weatherLocation,
+        migrateSignageSettings(
+          {
+            weatherLocation: { lat: 51.5074, lon: -0.1278, name: "London" },
+          },
+          6,
+        ).weatherLocation,
       ).toBeNull();
     });
   });

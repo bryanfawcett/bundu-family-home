@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { PrivacyBack } from "@/components/layout/privacy-back";
+import { BackToDisplay } from "@/components/layout/back-to-display";
 import { siteConfig } from "@/lib/data/site";
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-950">
-      <PrivacyBack />
+      <BackToDisplay />
       <main
         id="main-content"
         className="mx-auto max-w-[42em] space-y-10 px-6 pb-[max(3rem,22vmin)] pt-12 text-[clamp(1.125rem,3vmin,2.5rem)] leading-relaxed"
@@ -45,10 +45,10 @@ export default function PrivacyPolicyPage() {
           <p>Last updated: 24 December 2026</p>
           <p>
             Bundu Family Home is a private home screen for one family&apos;s
-            TVs. It shows the time, weather, news, exchange rates and share
-            prices. {siteConfig.legalName} runs it, in the Google TV app and at
-            home.bundu.family. There are no ads and no tracking, and we never
-            sell what we know about you.
+            TVs, phones and tablets. It shows the time, weather, news, exchange
+            rates and share prices. {siteConfig.legalName} runs it, in the
+            Google TV app and at home.bundu.family. There are no ads and no
+            tracking, and we never sell what we know about you.
           </p>
         </header>
 
@@ -66,9 +66,9 @@ export default function PrivacyPolicyPage() {
               don&apos;t have to sign in again. They are not used to follow you.
             </li>
             <li>
-              <strong>Your settings.</strong> The clock format, what the display
-              shows, the weather location and your family&apos;s number stay on
-              the TV.
+              <strong>Your settings.</strong> The theme, the clock format, what
+              the display shows, finished Christmas quests, the weather location
+              and your family&apos;s number stay on the device.
             </li>
             <li>
               <strong>Your family&apos;s messages.</strong> The name you choose,
@@ -85,6 +85,19 @@ export default function PrivacyPolicyPage() {
               area it belongs to.
             </li>
           </ul>
+        </Section>
+
+        <Section title="Video calls">
+          <p>
+            Your camera and microphone stay off until you turn them on for a
+            call. Everyone in your family who joins can see and hear you, and a
+            TV can show the call too. The call always tells you when one does.
+          </p>
+          <p>
+            Cloudflare carries the pictures and sound between you. Calls are
+            never recorded, and we keep nothing about them afterwards. The name
+            you type stays on your device, ready for the next call.
+          </p>
         </Section>
 
         <Section title="Location">
@@ -166,8 +179,15 @@ export default function PrivacyPolicyPage() {
 
         <Section title="Children">
           <p>
-            Accounts are for adults. Children may watch a display that an adult
-            has set up, and the app asks nothing about who is watching.
+            The app is for families, and that includes children. An adult in the
+            family decides which children get an account and asks us to add
+            them. Nobody can join on their own.
+          </p>
+          <p>
+            For a child we keep the same few things as for an adult, listed
+            above, including the messages they write, and nothing more. A parent
+            or guardian can ask to see, correct or delete a child&apos;s account
+            at any time by writing to {email}.
           </p>
           <p>
             A child can write only to their own family, never to strangers. A

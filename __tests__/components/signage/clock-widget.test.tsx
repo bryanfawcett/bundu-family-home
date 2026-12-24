@@ -2,8 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { ClockWidget } from "@/components/signage/widgets/clock-widget";
 
 jest.mock("@/lib/stores/signage-store", () => ({
-  useSignageStore: (selector: (s: { clockFormat: string }) => unknown) =>
-    selector({ clockFormat: "12h" }),
+  useSignageStore: (
+    selector: (s: { theme: string; clockFormat: string }) => unknown,
+  ) => selector({ theme: "mzizi", clockFormat: "12h" }),
 }));
 
 describe("ClockWidget", () => {

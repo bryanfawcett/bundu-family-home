@@ -27,7 +27,9 @@ export interface FamilyRoomView {
   hasEarlierChat: boolean;
   /** Newest first. */
   notices: FamilyMessage[];
-  /** Everyone who has joined. Only a parent is told. */
+  /** Everyone who has joined. */
+  circle: { id: string; name: string }[];
+  /** The same people, and who may write. Only a parent is told. */
   members: FamilyMember[];
 }
 

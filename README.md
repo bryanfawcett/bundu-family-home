@@ -1,7 +1,7 @@
 # Mukoko Home
 
 > A smart home interface and digital wall for families — clock, weather,
-> news, exchange rates and a stock ticker on any TV.
+> and news on any TV.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
@@ -27,8 +27,8 @@ needed the old sign-in, so `/dashboard`, `/settings` and `/setup` show a
 "being rebuilt" page; AI returns via Shamwari in the rebuild.
 
 **The digital wall** (`/signage`) is the product. It shows the clock, weather
-(from weather.mukoko.com), multi-region news headlines, exchange rates and
-a stock ticker. Settings live in the display's browser storage. It is built to
+(from weather.mukoko.com), and multi-region news headlines. Share prices and
+exchange rates have their own page, `/stocks`, opened from settings. Settings live in the display's browser storage. It is built to
 be left running, unattended, on a wall.
 
 **Family messages** (`/family`) is a live chat and a message board. People write
@@ -37,6 +37,10 @@ the messages. A family is a private circle in Mukoko, and the chat is its campfi
 reached through the servers API (`lib/family/campfire.ts`).
 `worker/family-room.ts` tells each family's screens when something changed. A parent can remove any message or turn writing
 off for someone.
+**Family calls** (`/calls`) are live video calls. Each person joins with the camera
+of a phone, tablet or computer, and the TV (`/calls/tv`) shows everyone in a grid,
+without sound so that it causes no echo. Cloudflare Realtime carries the pictures;
+each family has its own room (`worker/call-room.ts`), and nothing is recorded.
 
 **Signing in** comes first. A new device shows a code and a QR code; you approve
 it on your phone and the device opens. Accounts live in WorkOS, and each family
@@ -81,6 +85,7 @@ holds only `couchdb.ts` and `supabase.ts`. Some documentation and
 app/
   api/              signage (stocks, rates, news, location), family, prices, cron
   signage/          The digital wall
+  calls/            Video calls, and the TV's view of them
   family/           Chat and message board
   dashboard/ settings/ setup/  "Being rebuilt" pages
   help/ support/ privacy/
@@ -90,7 +95,7 @@ components/
 lib/
   db/               couchdb.ts, supabase.ts
   api/ config/ data/ hooks/ services/ stores/ types/ utils/
-worker/             The Worker's entry, live connections and family rooms
+worker/             The Worker's entry, family rooms and call rooms
 cloudflare.config.ts  The Worker: name, address, settings it needs
 ```
 

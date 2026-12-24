@@ -4,6 +4,11 @@
  */
 declare const WebSocketPair: new () => { 0: WebSocket; 1: WebSocket };
 
+declare const WebSocketRequestResponsePair: new (
+  request: string,
+  response: string,
+) => object;
+
 interface ResponseInit {
   /** The browser's end of a WebSocket, sent with a 101 response. */
   webSocket?: WebSocket;
@@ -19,10 +24,22 @@ declare module "cloudflare:workers" {
     ): { toArray(): Row[] };
   }
 
+  /** The room's end of a connection. What is attached outlives a sleep. */
+  export interface RoomSocket extends WebSocket {
+    serializeAttachment(value: unknown): void;
+    deserializeAttachment(): unknown;
+  }
+
   export interface DurableObjectState {
-    storage: { sql: SqlStorage };
+    storage: {
+      sql: SqlStorage;
+      getAlarm(): Promise<number | null>;
+      setAlarm(time: number): Promise<void>;
+    };
     acceptWebSocket(socket: WebSocket): void;
-    getWebSockets(): WebSocket[];
+    getWebSockets(): RoomSocket[];
+    setWebSocketAutoResponse(pair: object): void;
+    getWebSocketAutoResponseTimestamp(socket: WebSocket): Date | null;
   }
 
   export abstract class DurableObject {
@@ -39,5 +56,10 @@ declare module "cloudflare:workers" {
   export const env: {
     FAMILY_ROOM: { getByName(name: string): Stub<FamilyRoom> };
     SERVERS_API: { fetch(request: Request): Promise<Response> };
+    CALL_ROOM: {
+      getByName(name: string): {
+        fetch(request: Request): Promise<Response>;
+      };
+    };
   };
 }

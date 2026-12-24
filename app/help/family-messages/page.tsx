@@ -66,10 +66,11 @@ export default function FamilyMessagesGuide() {
 
       <Section title="On the TV">
         <p>
-          The display shows the newest notice and the last messages. To read
-          more, press right on the remote to reach Family messages, then OK. Up
-          and down scroll. OK or Back returns to the display. To hide messages
-          on the display, open settings and turn off Family Messages.
+          The display shows your family around a campfire, with the latest
+          messages and notices. To read more, press right on the remote to reach
+          Family messages, then OK. Up and down scroll. OK or Back returns to
+          the display. To hide the campfire on the display, open settings and
+          turn off Family Campfire.
         </p>
       </Section>
 

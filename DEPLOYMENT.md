@@ -19,14 +19,18 @@ and share prices for a few minutes.
 
 ## Settings
 
-All three are secrets on the Worker (Settings, Variables and Secrets). A deploy
-fails until they are set. The app stays closed without the first two.
+All are secrets on the Worker (Settings, Variables and Secrets). A deploy fails
+until they are set, and the app stays closed without the first two.
 
-| Name                      | What it is                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `WORKOS_CLIENT_ID`        | The app's client ID in WorkOS                                                                                   |
-| `FAMILY_ORGANIZATION_IDS` | The families let in, separated by commas, each as `org_...:<circle id>`: its WorkOS organization and its circle |
-| `SERVERS_API_KEY`         | This app's own key for the servers API                                                                          |
+| Name                       | What it is                                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                                                                   |
+| `FAMILY_ORGANIZATION_IDS`  | The families let in, separated by commas, each as `org_...:<circle id>`: its WorkOS organization and its circle |
+| `SERVERS_API_KEY`          | This app's own key for the servers API                                                                          |
+| `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls                                                            |
+| `REALTIME_APP_SECRET`      | That app's secret                                                                                               |
+| `REALTIME_TURN_KEY_ID`     | Cloudflare TURN key, for networks that block direct video                                                       |
+| `REALTIME_TURN_KEY_SECRET` | That key's secret                                                                                               |
 
 A family listed without a circle can use the display but has no chat or board.
 
@@ -50,6 +54,18 @@ parents.
 Each family also has a Durable Object (`FamilyRoom`), named after its WorkOS
 organization. It tells the family's screens when something changed, and keeps the
 name each person chose and whose writing is turned off. It keeps no messages.
+
+## Family calls
+
+Create a Realtime SFU app and a TURN key in the Cloudflare dashboard, under
+Realtime, and set the four `REALTIME_` secrets before the first deploy that has
+calls. Use a separate app for testing. Cloudflare charges for the video it sends
+out once a month's free allowance is used, so an app's usage page shows the cost
+of calls.
+
+Each family has its own `CallRoom`, named after its WorkOS organization, which
+knows who is on the call and forgets them when they leave. A call stops after
+four hours, in case someone leaves a device on.
 
 ## Scheduled price updates
 

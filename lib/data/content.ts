@@ -54,14 +54,14 @@ export const landingFeatures: Feature[] = [
     icon: "Tv",
     name: "Digital Signage Dashboard",
     description:
-      "Turn any TV into a family dashboard with the clock, weather, news headlines, exchange rates and a stock ticker.",
+      "Turn any TV into a family dashboard with the clock, the weather and news headlines.",
   },
   {
     "@type": "WebPageElement",
     icon: "Zap",
     name: "Always Up to Date",
     description:
-      "Live stock quotes, exchange rates and news refresh on their own, so the display can run unattended.",
+      "The weather and news refresh on their own, so the display can run unattended.",
   },
   {
     "@type": "WebPageElement",
@@ -81,7 +81,7 @@ export const landingFeatures: Feature[] = [
 
 export const landingBenefits: string[] = [
   "Works on any TV or spare display with a browser",
-  "Clock, weather, news, exchange rates and stock ticker",
+  "Clock, weather and news, with stocks on a page of their own",
   "Choose which widgets to show",
   "Runs unattended and refreshes itself",
 ];
@@ -99,7 +99,7 @@ export const landingUseCases: Feature[] = [
     icon: "BarChart3",
     name: "For Investors",
     description:
-      "Keep an eye on stock quotes and exchange rates from across the room.",
+      "Open the stocks page from settings for share prices and exchange rates.",
   },
 ];
 
@@ -123,6 +123,12 @@ export const helpSections: HelpSection[] = [
     name: "Family Messages",
     description: "Write to your family from a phone or tablet.",
     links: [{ href: "/help/family-messages", label: "Read the Guide" }],
+  },
+  {
+    "@type": "WebPageElement",
+    name: "Family Calls",
+    description: "See your family on the TV while you talk.",
+    links: [{ href: "/help/family-calls", label: "Read the Guide" }],
   },
   {
     "@type": "WebPageElement",
@@ -175,7 +181,7 @@ export const gettingStartedFeatures: Feature[] = [
     icon: "Tv",
     name: "Digital Signage",
     description:
-      "Turn any TV into a family dashboard with the clock, weather, news, exchange rates and a stock ticker.",
+      "Turn any TV into a family dashboard with the clock, the weather and news.",
   },
   {
     "@type": "WebPageElement",

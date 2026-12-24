@@ -15,10 +15,23 @@
   board is what people post to the circle, through the servers API. This needs
   `SERVERS_API_KEY`, and each family's circle in `FAMILY_ORGANIZATION_IDS` as
   `org_...:<circle id>`.
-- The display shows the newest notice and the last chat messages. Settings can
-  hide them.
+- The display has a campfire: the family in a circle around the fire, with the
+  latest chat and notices, live. Settings can hide it.
 - Phones and tablets keep a copy of the last messages, which signing out removes.
+- Family video calls. A phone, tablet or computer joins at `/calls` with its camera
+  and microphone, and the TV shows everyone in a grid at `/calls/tv`, reached with
+  the remote. Sound stays on the phones, so the TV causes no echo. Calls are never
+  recorded, and a phone always shows when a TV is showing the call. Set the four
+  `REALTIME_` secrets before deploying, or the deploy fails.
 - A button to sign in on the same phone or tablet, instead of scanning its screen.
+- Settings has a theme picker. Mzizi stays the normal look, and nothing changes
+  until someone picks another. The first other theme is African Christmas: a
+  countdown, and a family baobab that gains a beaded ornament for each of the
+  day's three family quests. Quests are saved on each device.
+- African Christmas is a painted, moving scene of a stormy dusk on the Zambezi.
+  Elephants and giraffes walk past a village and balancing rocks, egrets fly home,
+  a hippo surfaces, and the river, grass, clouds and lights move. It stands still
+  on devices set to reduce motion.
 - A Google TV app, in `tv/`. It opens the family home with nothing to type, and Back
   and the arrow keys work the way they do in other TV apps. If the page keeps
   crashing it says so and retries, instead of leaving a black screen. An Expo
@@ -39,10 +52,16 @@
 
 ### Changed
 
+- Share prices and exchange rates have left the family's display. They have their
+  own page, `/stocks`, which opens from settings and works with a TV remote.
+- News headlines start switched off, and go off once on screens that already show
+  them, because children use this app. Turn them back on in settings.
 - The app runs on a Cloudflare Worker at `home.bundu.family` instead of Vercel. The
   display takes its rough location from Cloudflare.
 
 - Signing in opens the display. It used to open the landing page after signing out.
+- The privacy policy says that children can have accounts, added by an adult, and
+  what a parent can ask for. It used to say that accounts are for adults.
 - The privacy policy covers this app: sign-in, cookies, location and the services
   that receive something. It used to say that the app sets no sign-in cookies.
 - A widget or a display that breaks tries again on its own after half a minute.
@@ -54,6 +73,8 @@
 
 ### Fixed
 
+- The clock no longer makes the whole display draw twice on devices outside UTC. The
+  server used to write its own time first, which the page then had to throw away.
 - Setting a weather location that can't be found says so, instead of doing nothing.
 - Share prices load again. The source had started to refuse the app's requests.
 

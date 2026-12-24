@@ -5,12 +5,11 @@ import { ErrorBoundary } from "@/components/error-boundary";
 
 jest.mock("@/lib/stores/signage-store", () => {
   const mockState = {
+    theme: "mzizi",
     clockFormat: "12h",
     widgetVisibility: {
       weather: true,
-      stocks: true,
       clock: true,
-      rates: true,
       news: true,
     },
     // Location already set, so the dashboard does not auto-detect it
@@ -73,6 +72,24 @@ describe("SignageDashboard", () => {
     expect(calledUrls.some((url) => url.includes("/api/signage/device/"))).toBe(
       false,
     );
+  });
+
+  it.each([
+    ["a browser, which has a camera", false, "/calls"],
+    ["the TV app, which only shows the call", true, "/calls/tv"],
+  ])("opens the family call for %s", (_, tvApp, href) => {
+    const tv = window as { ReactNativeWebView?: { postMessage: jest.Mock } };
+    if (tvApp) tv.ReactNativeWebView = { postMessage: jest.fn() };
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SignageDashboard />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Family call" })).toHaveAttribute(
+      "href",
+      href,
+    );
+    delete tv.ReactNativeWebView;
   });
 
   it("should be wrapped in ErrorBoundary for error protection", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { QRCodeSVG } from "qrcode.react";
-import { PrivacyBack } from "@/components/layout/privacy-back";
+import { BackToDisplay } from "@/components/layout/back-to-display";
 import {
   MESSAGES_PATH,
   type FamilyMessage,
@@ -54,7 +54,7 @@ export function TvMessages({
 }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <PrivacyBack />
+      <BackToDisplay />
       <main
         id="main-content"
         className="px-[5vw] pb-[22vmin] pt-[5vmin] text-[clamp(1.125rem,3vmin,2.5rem)] leading-normal"

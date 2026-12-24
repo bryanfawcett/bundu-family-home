@@ -3,14 +3,24 @@
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { ClockWidget } from "./widgets/clock-widget";
 import { WeatherWidget } from "./widgets/weather-widget";
-import { StockTickerWidget } from "./widgets/stock-ticker-widget";
 import { NewsWidget } from "./widgets/news-widget";
-import { MessagesWidget } from "./widgets/messages-widget";
-import { ExchangeRatesWidget } from "./widgets/exchange-rates-widget";
+import { CampfireWidget } from "./widgets/campfire-widget";
+import { THEME_PARTS } from "@/components/themes/theme-parts";
 import { ComponentErrorBoundary } from "@/components/ui/component-error-boundary";
 
 export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
   const visibility = useSignageStore((s) => s.widgetVisibility);
+  const { UnderClock, Picture } = THEME_PARTS[useSignageStore((s) => s.theme)];
+  const picture = Picture && (
+    <div className="min-h-0 flex-1 max-md:portrait:hidden">
+      <ComponentErrorBoundary name="Theme">
+        <Picture />
+      </ComponentErrorBoundary>
+    </div>
+  );
+
+  // The fire is in the middle, unless something else is.
+  const fireInMiddle = !picture && !visibility.news;
 
   return (
     // Some TVs cut off the outer 5% of the picture.
@@ -19,8 +29,7 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
     >
       {/* Three-column layout */}
       <div className="flex min-h-0 flex-1 gap-6">
-        {/* Left column: Clock/Date. The space below is the slot the
-            rebuild's calendar returns to (mukoko-home#24). */}
+        {/* Left column: clock and date, then whatever the theme puts below. */}
         <div className="flex w-full sm:w-96 md:w-[28%] shrink-0 flex-col gap-4 overflow-hidden">
           <div className="shrink-0">
             {visibility.clock && (
@@ -29,17 +38,27 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
               </ComponentErrorBoundary>
             )}
           </div>
-          {visibility.messages && (
-            <div className="shrink-0">
-              <ComponentErrorBoundary name="Messages">
-                <MessagesWidget />
+          {UnderClock && (
+            // Room at the sides, or the focus ring gets cut off.
+            <div className="-mx-1 min-h-0 flex-1 p-1">
+              <ComponentErrorBoundary name="Theme">
+                <UnderClock />
               </ComponentErrorBoundary>
             </div>
           )}
         </div>
 
-        {/* Center column: News, several headlines rotating ZW / US / SG */}
+        {/* Center column: the campfire, news or the theme's picture */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          {!visibility.news && picture}
+          {visibility.messages && fireInMiddle && (
+            // Room below for the buttons that a key press brings up.
+            <div className="min-h-0 flex-1 pb-16 max-md:hidden">
+              <ComponentErrorBoundary name="Campfire">
+                <CampfireWidget />
+              </ComponentErrorBoundary>
+            </div>
+          )}
           {visibility.news && (
             <div className="min-h-0 flex-1 overflow-hidden">
               <ComponentErrorBoundary name="News">
@@ -58,32 +77,19 @@ export function WidgetOverlay({ tvApp = false }: { tvApp?: boolean }) {
               </ComponentErrorBoundary>
             </div>
           )}
+          {visibility.news && picture}
         </div>
       </div>
 
-      {/* Bottom bar: stocks and exchange rates */}
-      <div className="mt-4 flex shrink-0 items-stretch gap-6">
-        {/* Stocks and rates */}
-        <div className="min-w-0 flex-1">
-          {(visibility.stocks || visibility.rates) && (
-            <div className="flex h-full flex-wrap items-center gap-5 rounded-xl bg-black/50 px-6 py-4 backdrop-blur-md">
-              {visibility.stocks && (
-                <ComponentErrorBoundary name="Stocks">
-                  <StockTickerWidget />
-                </ComponentErrorBoundary>
-              )}
-              {visibility.stocks && visibility.rates && (
-                <div className="h-6 w-px bg-white/20" />
-              )}
-              {visibility.rates && (
-                <ComponentErrorBoundary name="Rates">
-                  <ExchangeRatesWidget />
-                </ComponentErrorBoundary>
-              )}
-            </div>
-          )}
+      {visibility.messages && (
+        <div
+          className={`shrink-0 pb-16 pt-6 ${fireInMiddle ? "md:hidden" : ""}`}
+        >
+          <ComponentErrorBoundary name="Campfire">
+            <CampfireWidget wide />
+          </ComponentErrorBoundary>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -18,12 +18,18 @@ export default defineConfig({
     exports: {
       // One per family: tells its screens when something changed.
       FamilyRoom: exports.durableObject({ storage: "sqlite" }),
+      // One per family: who is on its video call right now.
+      CallRoom: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
       ASSETS: bindings.assets(),
       FAMILY_ROOM: bindings.durableObject({
         worker: "bundu-family-home",
         exportName: "FamilyRoom",
+      }),
+      CALL_ROOM: bindings.durableObject({
+        worker: "bundu-family-home",
+        exportName: "CallRoom",
       }),
       // Mukoko's servers API, which keeps the messages, over a private route.
       SERVERS_API: bindings.worker({ worker: "nyuchi-servers-api-edge" }),
@@ -35,6 +41,11 @@ export default defineConfig({
       FAMILY_ORGANIZATION_IDS: bindings.secret(),
       // This app's own key for the servers API.
       SERVERS_API_KEY: bindings.secret(),
+      // Cloudflare Realtime, which carries video calls.
+      REALTIME_APP_ID: bindings.secret(),
+      REALTIME_APP_SECRET: bindings.secret(),
+      REALTIME_TURN_KEY_ID: bindings.secret(),
+      REALTIME_TURN_KEY_SECRET: bindings.secret(),
     },
   }),
 });

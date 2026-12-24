@@ -37,6 +37,7 @@ beforeEach(() => {
     chat: [chatMessage("1", "see https://example.com", "Mum")],
     hasEarlierChat: false,
     notices: [],
+    circle: [],
     members: [],
   };
   global.WebSocket = Socket as unknown as typeof WebSocket;
