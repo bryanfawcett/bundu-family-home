@@ -22,15 +22,14 @@ describe("the header of every page", () => {
   it("leads home, to search, to the call and to the profile, and marks the open page", () => {
     render(<AppHeader />);
     const header = within(screen.getByRole("banner"));
-    expect(header.getByRole("link", { name: "Bundu Family" })).toHaveAttribute(
-      "href",
-      "/signage",
-    );
+    const home = header.getByRole("link", { name: "Bundu Family" });
+    expect(home).toHaveAttribute("href", "/signage");
+    expect(home).toHaveTextContent(/^Family$/);
     const icons = header
       .getAllByRole("link")
       .filter((link) => link.hasAttribute("aria-label"))
       .map((link) => link.getAttribute("aria-label"));
-    expect(icons).toEqual(["Search", "Family call", "Profile"]);
+    expect(icons).toEqual(["Bundu Family", "Search", "Family call", "Profile"]);
     expect(header.getByRole("link", { name: "Themes" })).toHaveAttribute(
       "aria-current",
       "page",

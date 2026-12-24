@@ -24,6 +24,8 @@ interface HeaderIcons {
 
 interface MziziHeaderProps {
   appName: string;
+  /** What to write beside the mark, where the mark says the rest. */
+  shortName?: string;
   logo: ReactNode;
   homeHref: string;
   navItems?: HeaderLink[];
@@ -43,6 +45,7 @@ const FOCUS =
 
 export function MziziHeader({
   appName,
+  shortName = appName,
   logo,
   homeHref,
   navItems = [],
@@ -94,6 +97,7 @@ export function MziziHeader({
         )}
         <a
           href={homeHref}
+          aria-label={appName}
           className={cn(
             "-ml-1 flex min-h-[45px] min-w-0 items-center gap-3 rounded-full pl-1 pr-3",
             FOCUS,
@@ -101,8 +105,8 @@ export function MziziHeader({
         >
           {logo}
           {/* A narrow phone has room for the mark, not for both. */}
-          <span className="line-clamp-2 max-[24rem]:sr-only font-serif text-xl font-bold leading-tight">
-            {appName}
+          <span className="line-clamp-2 max-[24rem]:hidden font-serif text-xl font-bold leading-tight">
+            {shortName}
           </span>
         </a>
         <div className="flex min-w-0 flex-1 justify-center">
