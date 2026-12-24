@@ -35,7 +35,7 @@ function Writing({ room }: { room: FamilyRoomView }) {
       <h2 className="text-2xl">Who can write</h2>
       <p>
         Someone you turn off can still read. You can remove anyone&apos;s
-        message with the Remove button under it.
+        message: press it, then press Remove.
       </p>
       {others.length === 0 && (
         <p>

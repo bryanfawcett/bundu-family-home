@@ -88,9 +88,11 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Technical records.</strong> Cloudflare, which hosts the
-              app, records requests to it for a few days so that we can fix
-              faults. A record can include your internet address and the rough
-              area it belongs to.
+              app, records each request to it, and the steps the app took to
+              answer, for a week so that we can fix faults. A record can include
+              your internet address, the rough area it belongs to and the kind
+              of device. We keep names, email addresses, messages and sign-in
+              codes out of it.
             </li>
             <li>
               <strong>Faults.</strong> When something in the app breaks, a

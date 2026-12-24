@@ -68,16 +68,26 @@ export default function FamilyMessagesGuide() {
           </li>
           <li>
             <strong>Board</strong> is for things everyone should see, such as
-            who is visiting on Saturday. The newest one stays on the TV.
+            who is visiting on Saturday. The newest one stays above the chat and
+            on the TV.
+          </li>
+          <li>
+            A phone shows one at a time. A tablet or computer shows both, side
+            by side.
+          </li>
+          <li>
+            The camera button starts the family call. When someone is on it, a
+            bar above the chat says who, and <strong>Join</strong> takes you
+            there.
           </li>
         </ul>
       </Section>
 
       <Section title="Who is in">
         <p>
-          <strong>People</strong> shows who has joined, which account you are
-          signed in with, and whether you are a parent. Before you are in, the
-          Family page shows the same, and what happens next.
+          Press your family&apos;s name at the top to see who has joined, which
+          account you are signed in with, and whether you are a parent. Before
+          you are in, the Family page shows the same, and what happens next.
         </p>
       </Section>
 
@@ -98,10 +108,13 @@ export default function FamilyMessagesGuide() {
             Give each child their own account. A device signed in as you writes
             as you.
           </li>
-          <li>Press Remove under any message to take it down for everyone.</li>
           <li>
-            Under People, you can turn writing off for someone. They can still
-            read.
+            To take a message down for everyone, press it, then press Remove.
+            Everyone can do this with their own messages.
+          </li>
+          <li>
+            Press your family&apos;s name at the top to turn writing off for
+            someone. They can still read.
           </li>
           <li>
             A parent goes first. When you type your name, the family&apos;s

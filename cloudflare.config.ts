@@ -14,7 +14,15 @@ export default defineConfig({
       notFoundHandling: "none",
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
     },
-    observability: { enabled: true },
+    observability: {
+      // A sign-in comes back with its code in the address, so keep only the path.
+      redactQueryString: true,
+      logs: { enabled: true },
+      // Every request, and what it called: the family's rooms, the servers API,
+      // Cloudflare Realtime. Few enough that none need leaving out.
+      traces: { enabled: true, headSamplingRate: 1 },
+      issues: { enabled: true },
+    },
     exports: {
       // One per family: tells its screens when something changed.
       FamilyRoom: exports.durableObject({ storage: "sqlite" }),

@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { FamilyMessages } from "@/components/family/family-messages";
+import { ON_CALL_PATH } from "@/lib/calls/protocol";
 import type { FamilyRoomView } from "@/lib/family/messages";
 import type { FamilyStatus } from "@/lib/family/status-type";
 
@@ -25,6 +26,7 @@ class Socket {
 
 let room: FamilyRoomView;
 let status: FamilyStatus;
+let onCall: string[];
 let sent: { method: string; url: string; body: unknown }[];
 let writeStatus: number;
 
@@ -39,6 +41,7 @@ const chatMessage = (id: string, text: string, author: string) => ({
 beforeEach(() => {
   delete (window as TvWindow).ReactNativeWebView;
   sent = [];
+  onCall = [];
   writeStatus = 201;
   status = {
     name: "Tariro Moyo",
@@ -67,6 +70,13 @@ beforeEach(() => {
     const method = init.method ?? "GET";
     if (method === "GET" && url === "/api/family/me") {
       return { ok: true, status: 200, json: async () => ({ data: status }) };
+    }
+    if (method === "GET" && url === ON_CALL_PATH) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { names: onCall } }),
+      };
     }
     if (method === "GET") {
       return { ok: true, status: 200, json: async () => ({ data: room }) };
@@ -122,8 +132,56 @@ it("never makes a link, and offers a child only their own Remove", async () => {
   await screen.findByText("mine");
   expect(within(screen.getByRole("list")).queryByRole("link")).toBeNull();
   expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "People" }));
+  fireEvent.click(screen.getByRole("button", { name: /people/ }));
   expect(screen.queryByRole("switch")).toBeNull();
+});
+
+it("shows Remove once someone presses their own message", async () => {
+  room.chat.push(chatMessage("2", "mine", "Tari"));
+  open();
+  const button = await screen.findByRole("button", { name: /^Remove/ });
+  expect(button).toHaveClass("sr-only");
+  fireEvent.click(screen.getByText("mine"));
+  expect(button).not.toHaveClass("sr-only");
+});
+
+it("invites everyone to a call that has started", async () => {
+  onCall = ["Rudo", "Mum"];
+  open();
+  expect(await screen.findByText("Rudo and Mum are on a call")).toBeVisible();
+  expect(screen.getByRole("link", { name: /Join/ })).toHaveAttribute(
+    "href",
+    "/calls",
+  );
+});
+
+it("keeps the newest notice above the chat, and opens the board", async () => {
+  room.notices = [
+    { ...chatMessage("n", "Braai on Saturday", "Mum"), kind: "notice" },
+  ];
+  open();
+  fireEvent.click(
+    await screen.findByRole("button", { name: /Newest on the board/ }),
+  );
+  expect(screen.getByRole("button", { name: "Board" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+it("offers the way back down to someone reading older messages", async () => {
+  open();
+  const list = (await screen.findByText(/example.com/)).closest("ul")!
+    .parentElement!.parentElement!;
+  list.scrollTo = jest.fn();
+  Object.defineProperty(list, "scrollTop", { value: -500 });
+  fireEvent.scroll(list);
+  expect(screen.getByRole("button", { name: "Latest" })).toBeVisible();
+  room = { ...room, chat: [...room.chat, chatMessage("2", "News", "Mum")] };
+  Socket.last.onmessage?.();
+  fireEvent.click(await screen.findByRole("button", { name: "New message" }));
+  expect(list.scrollTo).toHaveBeenCalledWith({ top: 0 });
+  expect(screen.queryByRole("button", { name: "New message" })).toBeNull();
 });
 
 it("explains how to stay safe before someone joins", async () => {
@@ -147,7 +205,7 @@ it("tells someone who is waiting what happens next", async () => {
   // Who they are, what they are here, their family, and who else is waiting.
   expect(await screen.findByText("tari@example.com")).toBeVisible();
   for (const text of ["Family member", "The Moyos", "Waiting: Rudo"]) {
-    expect(screen.getByText(text)).toBeVisible();
+    expect(screen.getAllByText(text).at(-1)).toBeVisible();
   }
   expect(screen.getByRole("link", { name: /How family/ })).toHaveAttribute(
     "href",
@@ -205,7 +263,7 @@ it("lets a parent turn writing off for a child", async () => {
   };
   room.members = [{ id: "Tari", name: "Tari", canWrite: true }];
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "People" }));
+  fireEvent.click(await screen.findByRole("button", { name: /people/ }));
   fireEvent.click(screen.getByRole("switch", { name: /Tari/ }));
   await waitFor(() =>
     expect(sent[0]?.body).toEqual({ id: "Tari", canWrite: false }),
