@@ -46,6 +46,13 @@ const PROFILE = {
   icon: User,
 };
 
+const SETTINGS = {
+  id: "settings",
+  label: "Settings",
+  href: `${DISPLAY_PATH}?settings=theme`,
+  icon: Settings,
+};
+
 /** The phone app has the same sections in the same order. */
 const SECTIONS = [HOME, FAMILY, CALL, THEMES, PROFILE];
 
@@ -58,11 +65,7 @@ const SIDEBAR = [
     label: "This screen",
     items: [
       THEMES,
-      {
-        label: "Settings",
-        href: `${DISPLAY_PATH}?settings=theme`,
-        icon: Settings,
-      },
+      SETTINGS,
       { label: "Stock prices", href: "/stocks", icon: TrendingUp },
     ],
   },
@@ -95,7 +98,7 @@ const LOGO = (
 /** `current` is for a page whose address belongs to another section. */
 function useSection(current?: string) {
   const pathname = usePathname() ?? "";
-  return SECTIONS.find(({ id, href }) =>
+  return [...SECTIONS, SETTINGS].find(({ id, href }) =>
     current
       ? id === current
       : pathname === href || pathname.startsWith(`${href}/`),

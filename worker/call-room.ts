@@ -241,7 +241,9 @@ export class CallRoom extends DurableObject {
         ? String(message.name).trim().slice(0, MAX_NAME_LENGTH)
         : "";
     // Taken before anything is awaited, so two devices can't share the last.
-    this.update(ws, { role, name });
+    // Apps from before voice calls don't say, and always come with a camera.
+    const cameraOn = message.role !== "person" || message.cameraOn !== false;
+    this.update(ws, { role, name, cameraOn });
     const iceServers = await this.realtime.iceServers(MAX_CALL_MS / 1000);
     this.send(ws, { type: "joined", id: member.id, iceServers });
     this.announce();
@@ -302,6 +304,8 @@ export class CallRoom extends DurableObject {
       kinds
         .filter(
           (kind) =>
+            // There is nothing to send of a camera that was never on.
+            (kind === "audio" || other.cameraOn) &&
             !watching.some(
               (track) => track.personId === other.id && track.kind === kind,
             ),

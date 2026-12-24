@@ -28,19 +28,29 @@ export default function FamilyCallsGuide() {
             then come back to the page.
           </li>
           <li>
-            Press <strong>Turn on my camera</strong> and allow the camera and
-            microphone. Only you can see the picture at this point.
+            Type the name your family calls you. The device remembers it for
+            next time.
           </li>
           <li>
-            Type the name your family calls you, then press{" "}
+            Press <strong>Voice call</strong> to talk without a picture. You are
+            on the call as soon as you allow the microphone.
+          </li>
+          <li>
+            Or press <strong>Video call</strong> and allow the camera and
+            microphone. Only you can see the picture until you press{" "}
             <strong>Join the call</strong>.
           </li>
           <li>Stand the phone or tablet up in front of you.</li>
         </ol>
         <p>
+          Both are the same call, so you can talk to someone on video while your
+          own camera is off. <strong>Start video</strong> and{" "}
+          <strong>Stop video</strong> turn it on and off at any time. While it
+          is off, the others and the TV see the first letter of your name.
+        </p>
+        <p>
           If you said no to the camera or microphone in the app, open the
-          device&apos;s settings, find Bundu Family Home, and turn them on
-          there.
+          device&apos;s settings, find Bundu Family, and turn them on there.
         </p>
       </Section>
 
@@ -78,8 +88,8 @@ export default function FamilyCallsGuide() {
             there are no links to pass on.
           </li>
           <li>
-            Mute stops the sound and Hide me stops the picture. Leave turns the
-            camera and microphone off.
+            Mute stops the sound and Stop video stops the picture. Leave turns
+            the camera and microphone off.
           </li>
           <li>
             A call uses mobile data, so use Wi-Fi if you can. It stops on its

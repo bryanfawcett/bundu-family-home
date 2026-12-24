@@ -12,7 +12,7 @@ export const MAX_PEOPLE = 12;
 export const MAX_SCREENS = 12;
 export const MAX_NAME_LENGTH = 30;
 
-/** `person` has a camera and a microphone. `screen` is a TV that only shows. */
+/** `person` has a microphone, and a camera when they want. `screen` is a TV that only shows. */
 export type CallRole = "person" | "screen";
 
 export interface CallPerson {
@@ -20,7 +20,7 @@ export interface CallPerson {
   name: string;
   micOn: boolean;
   cameraOn: boolean;
-  /** Their camera and microphone have reached the call. */
+  /** They have reached the call, so their sound and any picture can be asked for. */
   live: boolean;
 }
 
@@ -45,7 +45,7 @@ export interface PulledTrack {
 
 export type ClientMessage =
   | { type: "join"; role: "screen" }
-  | { type: "join"; role: "person"; name: string }
+  | { type: "join"; role: "person"; name: string; cameraOn: boolean }
   | { type: "publish"; sdp: string; audioMid: string; videoMid: string }
   | { type: "published" }
   | { type: "state"; micOn: boolean; cameraOn: boolean }

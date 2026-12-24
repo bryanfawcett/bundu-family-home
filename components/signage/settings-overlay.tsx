@@ -101,7 +101,7 @@ export function SettingsOverlay({
       className="mzizi-page pointer-events-auto absolute inset-0 z-50 overflow-y-auto bg-background"
     >
       <MziziSectionsPage
-        header={!tvApp && <AppHeader current="profile" />}
+        header={!tvApp && <AppHeader current="settings" />}
         title="Settings"
         titleId="settings-title"
         lead={!tvApp && <SignedInAs />}
