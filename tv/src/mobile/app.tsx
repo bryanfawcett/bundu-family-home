@@ -53,6 +53,7 @@ import { SitePages } from "./site-page";
 import { ThemesScreen } from "./themes-screen";
 import { useFamily } from "./use-family";
 import { usePreferences } from "./use-preferences";
+import { useWhereIAm } from "./use-where-i-am";
 import { isWide } from "./words";
 
 /** The family home on phones and tablets. TVs have ../app instead. */
@@ -150,7 +151,8 @@ function SignedIn({
     [onSignedOut],
   );
   const latest = useRefreshed(fetchPlace, HALF_HOUR, onError);
-  const place = preferences.place ?? latest.data ?? here;
+  const whereIAm = useWhereIAm();
+  const place = preferences.place ?? whereIAm.place ?? latest.data ?? here;
   const { lat, lon, name } = place;
   const loadWeather = useCallback(
     () => fetchWeather({ lat, lon, name }),
@@ -228,6 +230,7 @@ function SignedIn({
               room={family.room}
               problem={family.problem}
               place={place}
+              whereIAm={whereIAm}
               weather={weather}
               headlines={news.data ?? []}
               onCall={calling}
@@ -285,6 +288,7 @@ function SignedIn({
                 status={status}
                 room={family.room}
                 place={place}
+                whereIAm={whereIAm}
                 section={section}
                 onSection={setSection}
                 onChange={change}

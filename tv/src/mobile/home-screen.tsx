@@ -20,6 +20,7 @@ import { useNow } from "../apple/use-now";
 import { WeatherIcon } from "../apple/weather-panel";
 import { colors } from "../colors";
 import { CallBar } from "./family-screen";
+import type { WhereIAm } from "./use-where-i-am";
 import { headerHeight } from "./navigation";
 import { FootContext } from "./parts";
 import { coverScreen } from "./words";
@@ -99,6 +100,11 @@ function invitation(room: FamilyRoomView | null, problem: string | null) {
   return "No messages yet. Tap to say hello!";
 }
 
+/** While it can still be asked for, or the last try found nothing. */
+const offersWhereIAm = ({ following, place, search }: WhereIAm) =>
+  following === "can-ask" ||
+  (following === "on" && !place && search !== "idle");
+
 /** The family home on a phone or tablet: the time, the campfire and the weather. */
 export function HomeScreen({
   wide,
@@ -107,6 +113,7 @@ export function HomeScreen({
   room,
   problem,
   place,
+  whereIAm,
   weather,
   headlines,
   onCall,
@@ -120,6 +127,7 @@ export function HomeScreen({
   /** Why the family can't be reached. */
   problem: string | null;
   place: Place;
+  whereIAm: WhereIAm;
   weather: { data: Weather | null; failed: boolean };
   headlines: Headline[];
   /** Who is on the family's call now. */
@@ -224,6 +232,30 @@ export function HomeScreen({
           </Text>
         </>
       )}
+      {!preferences.place && offersWhereIAm(whereIAm) && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: whereIAm.search === "looking" }}
+          disabled={whereIAm.search === "looking"}
+          onPress={() => void whereIAm.follow()}
+          style={({ pressed }) => [
+            styles.whereIAm,
+            { borderColor: look.muted },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.text}>
+            {whereIAm.search === "looking"
+              ? "Finding where you are"
+              : "Show the weather where I am"}
+          </Text>
+          <Text style={[styles.small, { color: look.muted }]}>
+            {whereIAm.search === "lost"
+              ? "This device couldn't tell where it is. Try again, or choose a place in your profile."
+              : "Uses your rough position, only while the app is open."}
+          </Text>
+        </Pressable>
+      )}
     </Panel>
   );
   const news = preferences.news && (
@@ -315,6 +347,7 @@ const styles = StyleSheet.create({
   campfire: { gap: 12 },
   panel: { gap: 12, padding: 20, borderRadius: 14 },
   pressed: { opacity: 0.8 },
+  whereIAm: { borderWidth: 1, borderRadius: 12, padding: 14 },
   panelTitle: { fontSize: 18, lineHeight: 26, fontFamily: fonts.semibold },
   text: { color: colors.text, fontSize: 17, lineHeight: 25 },
   small: { fontSize: 15, lineHeight: 22 },

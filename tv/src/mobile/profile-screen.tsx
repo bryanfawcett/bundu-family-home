@@ -19,6 +19,7 @@ import {
 import { useOpenSite } from "./site-page";
 import { useColours } from "./look";
 import { YouCard, type StatusProps } from "./status-cards";
+import type { WhereIAm } from "./use-where-i-am";
 import {
   BookOpen,
   CloudSun,
@@ -82,12 +83,24 @@ function DisplaySettings({ preferences, onChange }: ChangeProps) {
 function WeatherSettings({
   preferences,
   place,
+  whereIAm,
   onChange,
-}: ChangeProps & { place: Place }) {
+}: ChangeProps & { place: Place; whereIAm: WhereIAm }) {
   const { towns, words, setWords, found, status, ...finder } = usePlaceChoice(
     place,
     onChange,
   );
+
+  const follow = async () => {
+    if (whereIAm.following === "refused") return void Linking.openSettings();
+    finder.say("Looking...");
+    const now = await whereIAm.follow();
+    if (!now) {
+      return finder.say("Couldn't find where you are. You can choose a place.");
+    }
+    onChange({ place: null });
+    finder.say(`Now showing ${now.name}.`);
+  };
 
   return (
     <>
@@ -122,10 +135,17 @@ function WeatherSettings({
             {town.name}
           </Button>
         ))}
-        {preferences.place && (
-          <Button kind="outline" onPress={finder.follow}>
-            Find my place for me
-          </Button>
+        {(preferences.place || !whereIAm.place) && (
+          <>
+            <Button kind="outline" onPress={() => void follow()}>
+              {whereIAm.following === "refused"
+                ? "Allow location in settings"
+                : "Use where I am"}
+            </Button>
+            <Words muted>
+              Only your rough position, and only while the app is open.
+            </Words>
+          </>
         )}
       </Card>
       {towns.length > 0 && (
@@ -234,6 +254,7 @@ export function ProfileScreen({
   status,
   room,
   place,
+  whereIAm,
   section,
   onSection,
   onChange,
@@ -242,6 +263,7 @@ export function ProfileScreen({
   StatusProps & {
     wide: boolean;
     place: Place;
+    whereIAm: WhereIAm;
     section: ProfileSection;
     onSection: (section: ProfileSection) => void;
     onSignOut: () => Promise<void>;
@@ -263,6 +285,7 @@ export function ProfileScreen({
       <WeatherSettings
         preferences={preferences}
         place={place}
+        whereIAm={whereIAm}
         onChange={onChange}
       />
     ),

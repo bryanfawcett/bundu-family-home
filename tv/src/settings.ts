@@ -25,6 +25,9 @@ function about(place: Place): string {
   if (clockDisagrees(new Date(), place)) {
     return `This shows ${place.name}, but the clock here is set for somewhere else. Choose your place below.`;
   }
+  if (place.source === "gps") {
+    return `This shows ${place.name}, where you are now.`;
+  }
   return place.source === "ip"
     ? `This shows ${place.name}, a guess from your internet connection. If that isn't right, choose your place below.`
     : `This shows ${place.name}.`;
@@ -77,6 +80,7 @@ export function usePlaceChoice(
     setWords,
     found,
     status,
+    say: setStatus,
     choose,
     find: () => void find(),
     follow,

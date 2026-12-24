@@ -138,12 +138,14 @@ export default function PrivacyPolicyPage() {
         <p>
           The app works out the area you are in, usually your city, from your
           internet address and time zone. It uses this for the weather, and for
-          sunrise and sunset in the themes, and nothing else. The apps never ask
-          for your location. A web browser asks to share it only after you press
-          &quot;Use my location&quot; in settings, and you can say no. If you
-          say yes, the app rounds it to about a kilometre before it keeps it or
-          sends it anywhere. You can choose a different place in settings at any
-          time.
+          sunrise and sunset in the themes, and nothing else. TVs never ask for
+          your location. A phone or tablet asks only after you tap to see the
+          weather where you are, and a web browser only after you press
+          &quot;Use my location&quot; in settings. You can say no. The phone and
+          tablet app asks for your rough position only, and uses it only while
+          the app is open. The position is rounded to about a kilometre before
+          it is kept or sent anywhere, and only the last one is kept. You can
+          choose a different place in settings at any time.
         </p>
         <p>
           The place stays on that TV, phone or tablet. We don&apos;t save it
@@ -179,9 +181,9 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Mukoko Weather</strong>, which we also run, receives the
-            location to send back a forecast. If you press &quot;Use my
-            location&quot;, it also finds the name of the place, with help from
-            OpenStreetMap. Neither learns whose location it is.
+            location to send back a forecast. If you share where you are, it
+            also finds the name of the place, with help from OpenStreetMap.
+            Neither learns whose location it is.
           </li>
           <li>
             <strong>OpenStreetMap</strong> receives the name of a place you type
