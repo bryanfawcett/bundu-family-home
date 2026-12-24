@@ -16,6 +16,12 @@ const MONTHS = [
   "Dec",
 ];
 
+export function clockTime(dateCreated: string, format: ClockFormat): string {
+  const sent = new Date(dateCreated);
+  const half = format === "12h" ? ` ${halfText(sent)}` : "";
+  return timeText(sent, format) + half;
+}
+
 /** The time today, and the day as well for anything older. */
 export function sentAt(
   dateCreated: string,
@@ -23,10 +29,16 @@ export function sentAt(
   now: Date,
 ): string {
   const sent = new Date(dateCreated);
-  const half = format === "12h" ? ` ${halfText(sent)}` : "";
-  const time = timeText(sent, format) + half;
+  const time = clockTime(dateCreated, format);
   if (sent.toDateString() === now.toDateString()) return time;
   return `${DAYS[sent.getDay()]} ${sent.getDate()} ${MONTHS[sent.getMonth()]}, ${time}`;
+}
+
+/** "Tino is on a call", for the people who aren't. */
+export function onCallText([first, ...others]: string[]): string {
+  if (others.length === 0) return `${first} is on a call`;
+  const rest = others.length === 1 ? others[0] : `${others.length} others`;
+  return `${first} and ${rest} are on a call`;
 }
 
 /** Room for two columns: a tablet, but not a phone on its side. */
@@ -40,4 +52,21 @@ export function coverScreen(width: number, height: number) {
     top: (height - 1080) / 2,
     transform: [{ scale: Math.max(width / 1920, height / 1080) }],
   };
+}
+
+/** What the app has screens of its own for. */
+const APP_PAGES = /^\/(signage|family|calls)?(\/|$)/;
+
+/** Where a link in a page of the website leads, when the app shows that page. */
+export function siteStep(
+  address: string,
+  home: string,
+): "stay" | "app" | "sign-in" | "elsewhere" {
+  if (address === "about:blank") return "stay";
+  if (address !== home && !address.startsWith(`${home}/`)) return "elsewhere";
+  const path = address.slice(home.length).split(/[?#]/)[0];
+  if (path === "/sign-in") return "sign-in";
+  // A page inside the app can't save a file.
+  if (path.endsWith(".zip")) return "elsewhere";
+  return APP_PAGES.test(path || "/") ? "app" : "stay";
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import {
   CHAT_PAGE,
@@ -8,6 +8,7 @@ import {
 } from "../../../lib/family/messages";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
+import { PausedContext } from "../apple/use-refreshed";
 import { HOME_ORIGIN } from "../home";
 import { changeRoom, fetchRoom } from "./api";
 import { readMessages, saveMessages } from "./storage";
@@ -60,7 +61,9 @@ export function useFamily(onSignedOut: () => void): Family {
     }
   }, [onSignedOut]);
 
+  const paused = useContext(PausedContext);
   useEffect(() => {
+    if (paused) return;
     let stopped = false;
     let socket: WebSocket | undefined;
     let timer: ReturnType<typeof setTimeout>;
@@ -109,7 +112,7 @@ export function useFamily(onSignedOut: () => void): Family {
       waking.remove();
       socket?.close();
     };
-  }, [look]);
+  }, [look, paused]);
 
   const change = useCallback<Change>(
     async (...args) => {
