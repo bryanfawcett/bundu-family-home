@@ -6,6 +6,7 @@
 const isMobileOnly = process.env.MOBILE_APP === "1";
 const TV = "@react-native-tvos/config-tv";
 const FONTS = "expo-font";
+const SPLASH = "expo-splash-screen";
 
 /** One plugin of app.json, for phones as well as TVs. */
 function forEveryScreen(plugin) {
@@ -17,6 +18,12 @@ function forEveryScreen(plugin) {
   }
   // The Android screens that aren't the website need the fonts too.
   if (name === FONTS) return [name, { fonts: options.ios.fonts }];
+  // The opening picture has a TV's shape, so iPhone and iPad show the icon.
+  if (name === SPLASH && isMobileOnly) {
+    const { backgroundColor } = options;
+    const image = "./assets/icon.png";
+    return [name, { backgroundColor, image, imageWidth: 160 }];
+  }
   return plugin;
 }
 

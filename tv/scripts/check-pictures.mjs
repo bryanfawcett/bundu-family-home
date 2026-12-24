@@ -84,14 +84,9 @@ const unpack = (app, name) =>
   execFileSync("unzip", ["-p", app, name], { maxBuffer: 2 ** 28 });
 
 function googleTv(app) {
-  return [
-    ["banner", "tv_banner", "banner.png"],
-    ["icon", "tv_icon", "icon.png"],
-  ].map(([what, name, file]) => [
-    what,
-    readPng(unpack(app, `base/res/drawable/${name}.png`)),
-    asset(file),
-  ]);
+  // The icon is one for phones too, which Expo stores as WebP in many sizes.
+  const banner = readPng(unpack(app, "base/res/drawable/tv_banner.png"));
+  return [["banner", banner, asset("banner.png")]];
 }
 
 /** The finished icon in each size, from Apple's catalogue of pictures. */
