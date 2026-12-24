@@ -126,4 +126,4 @@ publishes the GitHub release. A major is only ever made by hand: run
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions will be licensed under the [Apache License 2.0](LICENSE).

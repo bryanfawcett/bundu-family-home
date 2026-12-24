@@ -8,7 +8,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
 
 **Live:** [home.mukoko.com](https://home.mukoko.com) | **Deploy target:** Vercel
 | **Dev port:** 3073
@@ -134,6 +134,6 @@ vulnerability.
 
 ## Licence
 
-Licensed under the [MIT Licence](LICENSE). © 2026 Bryan Fawcett.
+Licensed under the [Apache License 2.0](LICENSE). © 2026 Bryan Fawcett.
 
 Built by [Nyuchi Africa](https://nyuchi.com).

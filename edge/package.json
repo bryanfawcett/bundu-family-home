@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "home.mukoko.com on Cloudflare: Astro shells and a Rust (workers-rs) Worker, mirroring super-app-web.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
     "dev": "npm run build && wrangler dev --env dev",
     "build": "npm run build:site && npm run build:worker",
