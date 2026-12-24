@@ -59,8 +59,6 @@ start "$APK"
 
 press "Sign in"
 press "Family"
-press "Your name"
-adb shell input text Tariro
 press "I understand, let me in"
 
 # Nobody else is in yet, so Zoë can't read this one.

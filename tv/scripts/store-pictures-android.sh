@@ -39,8 +39,6 @@ adb shell pm grant "$APP" android.permission.RECORD_AUDIO
 
 press "Sign in"
 press "Family"
-press "Your name"
-adb shell input text Tariro
 # On a phone, the button is below the floating bar.
 adb shell input swipe $((${SIZE%x*} / 2)) $((${SIZE#*x} * 6 / 10)) $((${SIZE%x*} / 2)) $((${SIZE#*x} / 4)) 600
 sleep 2
