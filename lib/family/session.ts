@@ -12,11 +12,11 @@ import {
   Campfire,
   NoProfileError,
   RefusedError,
-  startCircle,
+  takePlace,
   type UnsignedMessage,
 } from "./campfire";
 import type { FamilyRoomView, MessageKind } from "./messages";
-import type { ParentStep, RoomState } from "@/worker/family-room";
+import type { RoomState } from "@/worker/family-room";
 
 const NO_PROFILE =
   "This account has no Mukoko profile yet. Make one in a Mukoko app with the same sign-in, then try again.";
@@ -28,14 +28,37 @@ export function reply(body: unknown, status = 200) {
   });
 }
 
+/**
+ * When each person's place was last checked against WorkOS. Someone who becomes
+ * a parent, or leaves, is noticed within this long.
+ */
+const checked = new Map<string, number>();
+const CHECK_EVERY_MS = 5 * 60_000;
+
 const room = (organizationId: string) =>
   env.FAMILY_ROOM.getByName(organizationId);
+
+/** What someone without a place in the family sees: nothing of it. */
+const outsider = (isWaiting: boolean): FamilyRoomView => ({
+  me: {
+    id: "",
+    joined: false,
+    isWaiting,
+    isGuardian: false,
+    canWrite: false,
+  },
+  chat: [],
+  hasEarlierChat: false,
+  notices: [],
+  circle: [],
+  members: [],
+});
 
 /** The signed-in person's own family, and nobody else's. */
 class Family {
   private readonly userId: string;
   private readonly room;
-  /** Null until a parent has started the family's circle. */
+  /** Null until someone here has a place in the family's circle. */
   private readonly campfire: Campfire | null;
 
   constructor(
@@ -46,11 +69,9 @@ class Family {
     this.userId = session.userId;
     this.room = room(session.organizationId);
     this.campfire =
-      state.circleId === null ? null : this.campfireOf(state.circleId);
-  }
-
-  private campfireOf(circleId: string) {
-    return new Campfire(circleId, this.userId, this.accessToken);
+      state.circleId === null
+        ? null
+        : new Campfire(state.circleId, session.userId, accessToken);
   }
 
   /** The family's campfire, for someone who should already be around it. */
@@ -64,37 +85,33 @@ class Family {
   }
 
   async view(chatLimit: number): Promise<FamilyRoomView> {
-    const waiting = this.state.waiting.find(({ id }) => id === this.userId);
-    const place = await this.campfire?.membership();
-    if (
-      waiting &&
-      (place?.joined || place?.isInvited) &&
-      // A parent has let them in since they gave their name.
-      (await this.join(waiting.name))
-    ) {
-      await this.announce();
+    const waiting = this.state.waiting.find(
+      ({ userId }) => userId === this.userId,
+    );
+    const name = this.me?.name ?? waiting?.name;
+    const last = checked.get(this.userId) ?? 0;
+    if (name && (waiting || Date.now() - last > CHECK_EVERY_MS)) {
+      try {
+        const placed = await this.join(name);
+        if (waiting && placed) await this.announce();
+      } catch (error) {
+        if (!(error instanceof RefusedError)) throw error;
+        // They have left the family, so its messages aren't theirs to see.
+        return outsider(false);
+      }
       const state = await this.room.look();
-      return new Family(this.session, state, this.accessToken).view(chatLimit);
+      return new Family(this.session, state, this.accessToken).see(chatLimit);
     }
-    await this.lookAfterParents(place?.role ?? null);
+    return this.see(chatLimit);
+  }
+
+  private async see(chatLimit: number): Promise<FamilyRoomView> {
+    const waiting = this.state.waiting.some(
+      ({ userId }) => userId === this.userId,
+    );
+    const place = await this.campfire?.membership();
     const { me } = this;
-    if (!place?.joined || !me) {
-      return {
-        me: {
-          id: "",
-          joined: false,
-          isWaiting: waiting !== undefined,
-          isGuardian: false,
-          canWrite: false,
-        },
-        chat: [],
-        hasEarlierChat: false,
-        notices: [],
-        circle: [],
-        members: [],
-        waiting: [],
-      };
-    }
+    if (!place?.joined || !me) return outsider(waiting);
     const [chat, notices] = await Promise.all([
       this.lit.chat(chatLimit + 1),
       this.lit.notices(),
@@ -120,103 +137,23 @@ class Family {
       members: place.isKeeper
         ? members.map(({ id, name, canWrite }) => ({ id, name, canWrite }))
         : [],
-      waiting: place.isKeeper ? this.state.waiting : [],
     };
   }
 
   /**
-   * Joins the family under this name, or waits for a parent to allow it. The
-   * first parent to do this starts the family's circle. Returns whether they
-   * are in.
+   * Takes their place in the family under this name, or waits for a parent to
+   * open the family first. Returns whether they are in.
    */
   async join(name: string): Promise<boolean> {
-    let { campfire } = this;
-    if (!campfire && this.session.isGuardian) {
-      const started = await startCircle(this.accessToken);
-      campfire = this.campfireOf(await this.room.setCircle(started));
-    }
-    try {
-      if (!campfire) throw new RefusedError("No circle yet");
-      await this.room.setName(await campfire.join(), this.userId, name);
-      return true;
-    } catch (error) {
-      if (!(error instanceof RefusedError) || error instanceof NoProfileError) {
-        throw error;
-      }
+    const place = await takePlace(this.accessToken, this.state.circleId);
+    checked.set(this.userId, Date.now());
+    if (place) {
+      await this.room.setCircle(place.circleId);
+      await this.room.setName(place.personId, this.userId, name);
+    } else if (!this.me) {
       await this.room.wait(this.userId, name);
-      return false;
     }
-  }
-
-  /**
-   * Everyone with the Guardian role in WorkOS looks after the circle, but only
-   * someone who already does can give them that place. So a parent who has no
-   * place yet is noted here, and the owner's or an admin's next look, on any of
-   * their screens, lets them in and then gives it.
-   */
-  private async lookAfterParents(role: string | null) {
-    const { parents } = this.state;
-    const mine = parents.find(({ userId }) => userId === this.userId);
-    if (role === null || role === "member" || role === "guest") {
-      if (this.session.isGuardian && !mine) {
-        await this.room.setParent(this.userId, "seen");
-        await this.announce();
-      }
-      return;
-    }
-    // Nobody can give themselves a place, and they already have one.
-    if (mine && mine.step !== "keeper") {
-      await this.room.setParent(this.userId, "keeper");
-    }
-    if (role !== "owner" && role !== "admin") return;
-    const theirs = role === "owner" ? "admin" : "moderator";
-    for (const { userId, step } of parents) {
-      if (userId === this.userId || step === "keeper") continue;
-      try {
-        await this.givePlace(userId, step, theirs);
-      } catch (error) {
-        // The messages matter more. The next look tries again.
-        logger.error("Could not give a parent their place", error);
-      }
-    }
-  }
-
-  private async givePlace(
-    userId: string,
-    step: ParentStep,
-    role: "admin" | "moderator",
-  ) {
-    const member = this.state.members.find((one) => one.userId === userId);
-    if (member) {
-      await this.unlessRefused(() => this.lit.setRole(member.id, role));
-      await this.room.setParent(userId, "keeper");
-      await this.announce();
-    } else if (
-      step === "seen" &&
-      this.state.waiting.some(({ id }) => id === userId)
-    ) {
-      await this.unlessRefused(() => this.lit.invite(userId));
-      await this.room.setParent(userId, "invited");
-      await this.announce();
-    }
-  }
-
-  /** The API's no is final: asking again on every look would not change it. */
-  private async unlessRefused(act: () => Promise<void>) {
-    try {
-      await act();
-    } catch (error) {
-      if (!(error instanceof RefusedError)) throw error;
-      logger.error("The servers API refused a parent their place", error);
-    }
-  }
-
-  /** A parent lets in someone who is waiting. The API checks it's a parent. */
-  async letIn(userId: string) {
-    if (!this.state.waiting.some(({ id }) => id === userId)) {
-      throw new RefusedError("Nobody like that is waiting");
-    }
-    await this.lit.invite(userId);
+    return place !== null;
   }
 
   async post(kind: MessageKind, text: string) {

@@ -116,12 +116,6 @@ export function FamilyMessages() {
                   className="flex-1 rounded-full text-lg"
                 >
                   {label}
-                  {id === "people" && room.waiting.length > 0 && (
-                    <span>
-                      {room.waiting.length}
-                      <span className="sr-only"> waiting</span>
-                    </span>
-                  )}
                 </Button>
               ),
             )}
@@ -146,10 +140,10 @@ export function FamilyMessages() {
             role="status"
             className="mx-auto max-w-lg space-y-3 p-8 text-center text-lg"
           >
-            <h2 className="text-2xl">Ask a parent to let you in</h2>
+            <h2 className="text-2xl">A parent goes first</h2>
             <p>
-              On their phone, they open Family, then People, and choose Let in.
-              This page then opens by itself.
+              Ask a parent to open Family on their own phone and give their
+              name. Leave this page open, and it lets you in by itself.
             </p>
           </div>
         ) : !room.me.joined ? (

@@ -20,7 +20,6 @@ function show(room: Partial<FamilyRoomView>) {
     notices: [],
     circle: [tari, rudo],
     members: [],
-    waiting: [],
     ...room,
   };
   global.fetch = jest.fn(async () => ({

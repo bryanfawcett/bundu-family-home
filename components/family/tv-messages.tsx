@@ -77,7 +77,7 @@ export function TvMessages({
         {room && !room.me.joined && (
           <p role="status">
             {room.me.isWaiting
-              ? "Ask a parent to let you in on their phone. Then the messages show here."
+              ? "Ask a parent to open Family on their phone first. Then the messages show here."
               : "Your phone will ask you to join your family first. Then the messages show here."}
           </p>
         )}
