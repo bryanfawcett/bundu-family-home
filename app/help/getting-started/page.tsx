@@ -193,7 +193,9 @@ export default function GettingStartedGuide() {
           <li>
             <strong>Your place</strong>, under Weather, is found for you. On a
             TV it is a guess from the internet connection, so it can be another
-            town. Pick yours from the list with the remote, or type it.
+            town. Pick yours from the list with the remote, or type your suburb.
+            In a web browser you can also press Use my location. What you choose
+            stays until you change it.
           </li>
           <li>
             <strong>Screen saver</strong> plays a moving scene with the time
@@ -235,10 +237,9 @@ export default function GettingStartedGuide() {
       <Section title="Keep your sign-in safe">
         <p>
           On a phone, press <strong>Profile</strong>. On a tablet or computer,
-          open settings, then <strong>Account</strong>, then{" "}
-          <strong>Your profile</strong>. You can turn two-step sign-in on or off
-          there, and remove passkeys you don&apos;t use. We email you a code
-          before anything changes.
+          open settings. Under <strong>Your sign-in</strong> you can turn
+          two-step sign-in on or off, and remove passkeys you don&apos;t use. We
+          email you a code before anything changes.
         </p>
         <p>
           Getting a new phone? Turn two-step sign-in off before you give up the
@@ -272,8 +273,8 @@ export default function GettingStartedGuide() {
               It asks for a code from an app, and you don&apos;t have the app
             </strong>
             : if you are still signed in on another phone, tablet or computer,
-            open Your profile there and turn two-step sign-in off. If not, ask
-            the person who set up your family to reset it. Your next sign-in
+            open Two-step sign-in there and turn two-step sign-in off. If not,
+            ask the person who set up your family to reset it. Your next sign-in
             then needs only the emailed code.
           </li>
           <li>

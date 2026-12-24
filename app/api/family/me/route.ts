@@ -1,9 +1,7 @@
 import { env } from "cloudflare:workers";
-import { withApiHandler } from "@/lib/api/with-api-handler";
+import { reply } from "@/lib/api/reply";
 import { readAccount } from "@/lib/auth/account-security";
-import { ACCESS_COOKIE } from "@/lib/auth/cookies";
-import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
-import { reply } from "@/lib/family/session";
+import { withSignIn } from "@/lib/auth/with-sign-in";
 import type { FamilyStatus } from "@/lib/family/status-type";
 import { logger } from "@/lib/utils/logger";
 
@@ -11,14 +9,7 @@ import { logger } from "@/lib/utils/logger";
  * GET /api/family/me: who is signed in, and who is in their family. It never
  * reaches the messages, so it also answers someone who isn't in yet.
  */
-export const GET = withApiHandler(async (request) => {
-  const config = getAuthConfig();
-  const accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
-  const session =
-    config && accessToken ? await verifyAccessToken(config, accessToken) : null;
-  if (!accessToken || !session) {
-    return reply({ error: "Sign in to continue" }, 401);
-  }
+export const GET = withSignIn(async (_request, { session, accessToken }) => {
   const [account, room] = await Promise.all([
     readAccount(accessToken).catch((error) => {
       logger.error("Could not read who is signed in", error);

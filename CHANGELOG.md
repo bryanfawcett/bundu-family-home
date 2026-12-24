@@ -4,6 +4,17 @@
 
 ### Added
 
+- Weather for your suburb. Settings finds suburbs as well as towns, and a web browser
+  has a "Use my location" button. Browsers no longer ask for the location when the
+  display opens.
+- A better first guess of a device's place. When its time zone can't belong to the
+  country of its internet address, the time zone's main town is used.
+- The weather panel says when its place is only a guess, and where to change it.
+- Weather comes from Mukoko Weather over a private link between the two Workers. If it
+  is slow or down, the last weather stays for up to three hours. An estimate from the
+  usual season is no longer shown as today's weather.
+- Towns to pick with a remote across Singapore, not only two.
+
 - Nobody can create an account from the family's sign-in page. "Create one" there now
   leads to a page that says the family is private and to ask a parent.
 - A family call starts as a voice call or a video call, in the app and on the website.
@@ -153,9 +164,14 @@
 
 ### Changed
 
+- Settings and the profile page share one new layout: a list of sections beside the one
+  that shows on tablets, computers and TVs, and a list that leads to each section on a
+  phone. Links go straight to a section, Back works, and every switch says what it
+  does. The remote works as before.
 - The app is now called Bundu Family, instead of Bundu Family Home. The apps show it
-  under their icon, on their first screen and in the TV apps' pictures. Its address and package names stay the
-  same, so they update in place. bundu.family and www.bundu.family lead to
+  under their icon, on their first screen and in the TV apps' pictures. Its address and
+  package names stay the same, so they update in place. bundu.family and
+  www.bundu.family lead to
   home.bundu.family.
 - The install page has the TestFlight steps for iPhone, iPad and Apple TV ready. They
   show once there is a link.
@@ -243,6 +259,9 @@
 
 ### Security
 
+- Trying to sign in over and over from one internet address is stopped for a minute, and
+  nothing sent to the app may be endless.
+- Every page that needs a sign-in now asks for it in one shared place.
 - Pages may only load what the app uses: its own scripts, pictures and fonts, the
   weather, place names and error reports. No other site can show the app inside its own
   page, and the rest of Mzizi's security headers are on every answer.

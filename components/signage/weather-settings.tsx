@@ -1,13 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BUTTON, INPUT, SettingsCard } from "@/components/ui/settings-parts";
 import { clockDisagrees } from "@/lib/signage/daylight";
-import { detectSignageLocation } from "@/lib/signage/detect-location";
+import {
+  canLocate,
+  detectSignageLocation,
+  locateHere,
+  NotAllowedError,
+  withTimeZone,
+} from "@/lib/signage/detect-location";
 import { approximate, type SignageLocation } from "@/lib/signage/location";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { cn } from "@/lib/utils";
+
+const subscribe = () => () => {};
 
 interface Town {
   name: string;
@@ -19,30 +27,16 @@ interface Town {
 const PER_ROW = 3;
 
 async function townsHere(): Promise<Town[]> {
-  const res = await fetch("/api/signage/towns");
+  const res = await fetch(withTimeZone("/api/signage/towns"));
   if (!res.ok) throw new Error(`Towns: ${res.status}`);
   return res.json();
 }
 
-/** Looks a typed place up on OpenStreetMap. */
+/** Looks a typed place up, suburbs too. */
 async function findPlaces(words: string): Promise<Town[]> {
-  const res = await fetch(
-    `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(words)}&format=json&limit=5&layer=address`,
-  );
-  const found: { lat: string; lon: string; display_name: string }[] =
-    await res.json();
-  const places = found.map(({ lat, lon, display_name }) => {
-    const parts = display_name.split(", ");
-    return {
-      // "Springfield, Illinois, United States" tells two towns apart.
-      name: [...new Set([parts[0], ...parts.slice(-2)])].join(", "),
-      lat: Number(lat),
-      lon: Number(lon),
-    };
-  });
-  return places.filter(
-    (one, i) => places.findIndex((other) => other.name === one.name) === i,
-  );
+  const res = await fetch(`/api/signage/places?q=${encodeURIComponent(words)}`);
+  if (!res.ok) throw new Error(`Places: ${res.status}`);
+  return res.json();
 }
 
 function about(location: SignageLocation | null): string {
@@ -54,7 +48,7 @@ function about(location: SignageLocation | null): string {
     return `This shows ${location.name}, but the clock here is set for somewhere else. Choose your place below.`;
   }
   return location.source === "ip"
-    ? `This shows ${location.name}, a guess from your internet connection. If you live somewhere else, choose your place below.`
+    ? `This shows ${location.name}, a guess from your internet connection. If that isn't right, choose your place below.`
     : `This shows ${location.name}.`;
 }
 
@@ -67,6 +61,7 @@ export function WeatherSettings() {
     queryFn: townsHere,
     staleTime: Infinity,
   });
+  const inBrowser = useSyncExternalStore(subscribe, canLocate, () => false);
   const [words, setWords] = useState("");
   const [found, setFound] = useState<Town[]>([]);
   const [status, setStatus] = useState("");
@@ -99,6 +94,22 @@ export function WeatherSettings() {
     }
   };
 
+  const locate = async () => {
+    setFound([]);
+    setStatus("Looking...");
+    try {
+      const here = await locateHere();
+      setLocation(here);
+      setStatus(`Now showing ${here.name}.`);
+    } catch (error) {
+      setStatus(
+        error instanceof NotAllowedError
+          ? "This browser isn't sharing its location. Type your place instead."
+          : "This device doesn't know where it is. Type your place instead.",
+      );
+    }
+  };
+
   const findForMe = async () => {
     setStatus("Looking...");
     let answer = "Couldn't find it. Choose your place below.";
@@ -118,7 +129,23 @@ export function WeatherSettings() {
           The weather is for this place, and the themes follow its sunrise and
           sunset. Each TV, phone and tablet has its own.
         </p>
-        {location?.source === "manual" && (
+        {inBrowser && (
+          <div className="space-y-2">
+            <button
+              type="button"
+              data-remote-row
+              onClick={() => void locate()}
+              className={BUTTON.outline}
+            >
+              Use my location
+            </button>
+            <p className="text-sm text-muted-foreground">
+              Your browser will ask first. It gives the weather for your part of
+              town, and only this device keeps it, to about a kilometre.
+            </p>
+          </div>
+        )}
+        {!inBrowser && location?.source === "manual" && (
           <button
             type="button"
             data-remote-row
@@ -136,7 +163,7 @@ export function WeatherSettings() {
           }}
         >
           <label htmlFor="weather-location" className="block font-medium">
-            Type a town or city
+            Type a suburb, town or city
           </label>
           <div data-remote-row className="flex gap-3">
             <input
@@ -144,7 +171,7 @@ export function WeatherSettings() {
               type="text"
               value={words}
               onChange={(e) => setWords(e.target.value)}
-              placeholder="Town or city"
+              placeholder="Suburb, town or city"
               className={cn(INPUT, "flex-1")}
             />
             <button type="submit" className={BUTTON.primary}>

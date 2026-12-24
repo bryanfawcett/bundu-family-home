@@ -129,12 +129,13 @@ export default function PrivacyPolicyPage() {
         <Section title="Location">
           <p>
             The app works out the area you are in, usually your city, from your
-            internet address. It uses this for the weather, and for sunrise and
-            sunset in the themes, and nothing else. The apps never ask for your
-            location. If you open the display in a web browser, the browser may
-            ask to share it, and you can say no. If you say yes, the app rounds
-            it to about a kilometre before it keeps it or sends it anywhere. You
-            can choose a different place in settings at any time.
+            internet address and time zone. It uses this for the weather, and
+            for sunrise and sunset in the themes, and nothing else. The apps
+            never ask for your location. A web browser asks to share it only
+            after you press &quot;Use my location&quot; in settings, and you can
+            say no. If you say yes, the app rounds it to about a kilometre
+            before it keeps it or sends it anywhere. You can choose a different
+            place in settings at any time.
           </p>
           <p>
             The place stays on that TV, phone or tablet. We don&apos;t save it
@@ -170,19 +171,22 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Mukoko Weather</strong>, which we also run, receives the
-              location to send back a forecast.
+              location to send back a forecast. If you press &quot;Use my
+              location&quot;, it also finds the name of the place, with help
+              from OpenStreetMap. Neither learns whose location it is.
             </li>
             <li>
               <strong>OpenStreetMap</strong> receives the name of a place you
-              type in settings, to find it on the map. If you share your
-              location from a web browser, it receives the rounded one, to find
-              the name of the place.
+              type in settings, and roughly which region you are in, to find it
+              on the map.
             </li>
           </ul>
           <p>
-            These services also see your internet address, as any website does.
-            News, exchange rates and share prices are fetched by our server,
-            which sends nothing about you.
+            On the website, our server asks Mukoko Weather and OpenStreetMap for
+            you, so they don&apos;t see your internet address. The apps ask them
+            directly. The other services see it, as any website does. News,
+            exchange rates and share prices are fetched by our server, which
+            sends nothing about you.
           </p>
         </Section>
 

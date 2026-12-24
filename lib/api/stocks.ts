@@ -12,6 +12,8 @@
  * 3. Benefits: VWAP data, better accuracy, technical indicators
  */
 
+import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+
 const POLYGON_API_KEY = process.env.NEXT_PUBLIC_POLYGON_API_KEY || "";
 const USE_POLYGON = false; // Disabled - using Yahoo Finance for all data
 
@@ -77,7 +79,10 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
     // Get previous close for comparison
     const prevResponse = await fetch(
       `https://api.polygon.io/v2/aggs/ticker/${encodeURIComponent(symbol)}/prev?adjusted=true&apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 60 } },
+      {
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 60 },
+      },
     );
 
     if (!prevResponse.ok) throw new Error("Failed to fetch previous close");
@@ -87,7 +92,10 @@ async function fetchPolygonQuote(symbol: string): Promise<StockQuote | null> {
     // Get current snapshot
     const response = await fetch(
       `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers/${encodeURIComponent(symbol)}?apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 60 } },
+      {
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 60 },
+      },
     );
 
     if (!response.ok) throw new Error("Failed to fetch stock data");
@@ -126,7 +134,11 @@ async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
   try {
     const response = await fetch(
       `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1m&indicators=quote&includeTimestamps=true`,
-      { headers: YAHOO_HEADERS, next: { revalidate: 60 } }, // Cache for 1 minute
+      {
+        headers: YAHOO_HEADERS,
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 60 },
+      }, // Cache for 1 minute
     );
 
     if (!response.ok) throw new Error("Failed to fetch stock data");
@@ -172,7 +184,7 @@ export async function getStockQuote(
 }
 
 export async function getMultipleQuotes(
-  symbols: string[],
+  symbols: readonly string[],
 ): Promise<Record<string, StockQuote>> {
   const quotes = await Promise.allSettled(
     symbols.map((symbol) => getStockQuote(symbol)),
@@ -228,7 +240,10 @@ async function fetchPolygonHistorical(
 
     const response = await fetch(
       `https://api.polygon.io/v2/aggs/ticker/${encodeURIComponent(symbol)}/range/1/day/${fromStr}/${toStr}?adjusted=true&sort=asc&apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 3600 } },
+      {
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 3600 },
+      },
     );
 
     if (!response.ok) throw new Error("Failed to fetch historical data");
@@ -263,7 +278,11 @@ async function fetchYahooHistorical(
   try {
     const response = await fetch(
       `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${period}&interval=1d&indicators=quote`,
-      { headers: YAHOO_HEADERS, next: { revalidate: 3600 } }, // Cache for 1 hour
+      {
+        headers: YAHOO_HEADERS,
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 3600 },
+      }, // Cache for 1 hour
     );
 
     if (!response.ok) throw new Error("Failed to fetch historical data");
@@ -316,7 +335,10 @@ async function fetchPolygonProfile(
   try {
     const response = await fetch(
       `https://api.polygon.io/v3/reference/tickers/${encodeURIComponent(symbol)}?apiKey=${POLYGON_API_KEY}`,
-      { next: { revalidate: 86400 } },
+      {
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 86400 },
+      },
     );
 
     if (!response.ok) throw new Error("Failed to fetch stock profile");
@@ -346,7 +368,10 @@ async function fetchYahooProfile(symbol: string): Promise<StockProfile | null> {
   try {
     const response = await fetch(
       `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&quotesCount=1&newsCount=0`,
-      { next: { revalidate: 86400 } }, // Cache for 24 hours
+      {
+        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+        next: { revalidate: 86400 },
+      }, // Cache for 24 hours
     );
 
     if (!response.ok) throw new Error("Failed to fetch stock profile");

@@ -1,10 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Providers } from "@/app/providers";
+import { NotAllowedError } from "@/lib/signage/detect-location";
 import { WeatherSettings } from "@/components/signage/weather-settings";
 import { useSignageStore } from "@/lib/stores/signage-store";
 
 const mockDetect = jest.fn();
+const mockLocate = jest.fn();
+let mockBrowser = false;
 jest.mock("@/lib/signage/detect-location", () => ({
+  ...jest.requireActual("@/lib/signage/detect-location"),
+  canLocate: () => mockBrowser,
+  locateHere: () => mockLocate(),
   detectSignageLocation: (found: unknown) => mockDetect(found),
 }));
 
@@ -14,11 +20,12 @@ const TOWNS = [
 ];
 const place = () => useSignageStore.getState().weatherLocation;
 
-let found: { lat: string; lon: string; display_name: string }[] = [];
+let found: { lat: number; lon: number; name: string }[] = [];
 beforeEach(() => {
+  mockBrowser = false;
   global.fetch = jest.fn(async (url: string) => ({
     ok: true,
-    json: async () => (url === "/api/signage/towns" ? TOWNS : found),
+    json: async () => (url.startsWith("/api/signage/towns") ? TOWNS : found),
   })) as unknown as typeof fetch;
   act(() =>
     useSignageStore.getState().setWeatherLocation({
@@ -46,18 +53,18 @@ it("says when the place is a guess, and lets a remote pick a town", async () => 
 it("asks which one when a typed name has several", async () => {
   found = [
     {
-      lat: "39.7990175",
-      lon: "-89.6439575",
-      display_name: "Springfield, Sangamon County, Illinois, United States",
+      lat: 39.7990175,
+      lon: -89.6439575,
+      name: "Springfield, Illinois, United States",
     },
     {
-      lat: "42.1018764",
-      lon: "-72.5886727",
-      display_name: "Springfield, Hampden County, Massachusetts, United States",
+      lat: 42.1018764,
+      lon: -72.5886727,
+      name: "Springfield, Massachusetts, United States",
     },
   ];
   render(<WeatherSettings />, { wrapper: Providers });
-  fireEvent.change(screen.getByLabelText("Type a town or city"), {
+  fireEvent.change(screen.getByLabelText("Type a suburb, town or city"), {
     target: { value: "Springfield" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Find" }));
@@ -91,4 +98,32 @@ it("goes back to finding the place, and keeps it if that fails", async () => {
   );
   await act(async () => fireEvent.click(again));
   expect(place()).toMatchObject({ name: "Harare, ZW", source: "ip" });
+});
+
+it("asks a browser for its location only when someone taps", async () => {
+  mockBrowser = true;
+  render(<WeatherSettings />, { wrapper: Providers });
+  fireEvent.click(await screen.findByRole("button", { name: "Mutare" }));
+  expect(mockLocate).not.toHaveBeenCalled();
+  const button = screen.getByRole("button", { name: "Use my location" });
+
+  mockLocate.mockRejectedValueOnce(new NotAllowedError("denied"));
+  await act(async () => fireEvent.click(button));
+  expect(place()?.name).toBe("Mutare");
+  expect(screen.getByRole("status")).toHaveTextContent("isn't sharing");
+
+  mockLocate.mockResolvedValueOnce({
+    name: "Woodlands",
+    lat: 1.44,
+    lon: 103.79,
+    source: "gps",
+  });
+  await act(async () => fireEvent.click(button));
+  expect(place()?.name).toBe("Woodlands");
+});
+
+it("never offers a TV its location", async () => {
+  render(<WeatherSettings />, { wrapper: Providers });
+  await screen.findByRole("button", { name: "Mutare" });
+  expect(screen.queryByRole("button", { name: "Use my location" })).toBeNull();
 });

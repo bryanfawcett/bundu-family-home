@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WeatherWidget } from "@/components/signage/widgets/weather-widget";
 import { StocksBoard } from "@/components/stocks/stocks-board";
@@ -6,7 +7,7 @@ import { useSignageStore } from "@/lib/stores/signage-store";
 
 function weather(country: string) {
   return {
-    location: { name: "Test", country },
+    location: { country },
     current: { temp: 20.4, feelsLike: 21, code: 2, condition: "Partly cloudy" },
     daily: Array.from({ length: 7 }, (_, i) => ({
       date: `2026-12-${24 + i}`,
@@ -21,8 +22,8 @@ function weather(country: string) {
 
 function mockFetch(country: string, weatherOk = true) {
   global.fetch = jest.fn(async (input: unknown) => {
-    const { hostname, pathname } = new URL(String(input), "http://localhost");
-    if (hostname === "weather.mukoko.com")
+    const { pathname } = new URL(String(input), "http://localhost");
+    if (pathname === "/api/signage/weather")
       return { ok: weatherOk, json: async () => weather(country) };
     if (pathname.endsWith("/stocks"))
       return {
@@ -45,6 +46,7 @@ function show(widget: React.ReactNode) {
     defaultOptions: { queries: { retry: false } },
   });
   render(<QueryClientProvider client={client}>{widget}</QueryClientProvider>);
+  return client;
 }
 
 beforeEach(() => {
@@ -68,6 +70,36 @@ it("says so when the weather cannot be loaded", async () => {
   expect(
     await screen.findByText("Weather is not available"),
   ).toBeInTheDocument();
+});
+
+it("keeps the last weather through a failure, but not for hours", async () => {
+  mockFetch("ZW");
+  const client = show(<WeatherWidget />);
+  await screen.findByText("Partly cloudy");
+  mockFetch("ZW", false);
+  await act(() => client.refetchQueries());
+  expect(screen.getByText("Partly cloudy")).toBeInTheDocument();
+
+  const later = Date.now() + 4 * 60 * 60 * 1000;
+  const clock = jest.spyOn(Date, "now").mockReturnValue(later);
+  await act(() => client.refetchQueries());
+  expect(
+    await screen.findByText("Weather is not available"),
+  ).toBeInTheDocument();
+  clock.mockRestore();
+});
+
+it("says when the place is only a guess", async () => {
+  mockFetch("ZW");
+  show(<WeatherWidget />);
+  await screen.findByText("Partly cloudy");
+  expect(screen.queryByText(/Choose your place/)).toBeNull();
+  act(() =>
+    useSignageStore.setState({
+      weatherLocation: { lat: -17.8, lon: 31, name: "Harare", source: "ip" },
+    }),
+  );
+  expect(await screen.findByText(/Choose your place/)).toBeInTheDocument();
 });
 
 it("shows US dollars outside Singapore", async () => {

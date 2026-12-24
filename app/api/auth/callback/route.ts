@@ -9,6 +9,7 @@ import {
   type PendingLogin,
 } from "@/lib/auth/cookies";
 import { safeReturnPath, signInPath } from "@/lib/auth/paths";
+import { mayTrySignIn } from "@/lib/auth/with-sign-in-limit";
 import {
   establishFamily,
   getAuthConfig,
@@ -44,6 +45,7 @@ async function finish(
     return fail(denied ? "denied" : "unavailable");
   }
 
+  if (!(await mayTrySignIn(request))) return fail("unavailable");
   const tokens = await redeemSignInCode(config, code, login.codeVerifier);
   if (!tokens) return fail("expired");
 

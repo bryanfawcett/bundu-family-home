@@ -20,6 +20,7 @@ import { themeParts } from "@/components/themes/theme-parts";
 import { AppNav } from "@/components/layout/app-nav";
 import { WidgetOverlay } from "./widget-overlay";
 import { ScreenSaver } from "./screen-saver";
+import { settingsSectionFrom } from "@/components/settings/sections";
 import { SettingsOverlay } from "./settings-overlay";
 import { shouldRedetect, shouldReplaceLocation } from "@/lib/signage/location";
 import { detectSignageLocation } from "@/lib/signage/detect-location";
@@ -51,7 +52,12 @@ export function SignageDashboard() {
   const displayRef = useRef<HTMLDivElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   // The profile page links straight to settings.
-  const askedForSettings = useSearchParams()?.has("settings") ?? false;
+  const params = useSearchParams();
+  const askedForSettings = params?.has("settings") ?? false;
+  // Kept, because the address is cleared straight away.
+  const [firstSection] = useState(() =>
+    settingsSectionFrom(params?.get("settings")),
+  );
   const [showSettings, setShowSettings] = useState(askedForSettings);
   const [idle, setIdle] = useState(false);
   const [scale, setScale] = useState(1);
@@ -100,8 +106,8 @@ export function SignageDashboard() {
     };
   }, []);
 
-  // Detect the location (browser geolocation, then IP) unless a manual choice
-  // is saved. Fallback locations are never persisted, so they retry here.
+  // Find the location, without asking for it, unless a manual choice is saved.
+  // Fallback locations are never persisted, so they retry here.
   useEffect(() => {
     if (!shouldRedetect(useSignageStore.getState().weatherLocation)) return;
 
@@ -121,22 +127,10 @@ export function SignageDashboard() {
     };
   }, [setWeatherLocation]);
 
-  // Auto-refresh the page every 30 minutes to keep data fresh and clear Cloudflare cache
+  // Auto-refresh the page every 30 minutes to keep data fresh
   useEffect(() => {
     const refreshInterval = setInterval(
-      async () => {
-        try {
-          // Call cache-bust endpoint to clear Cloudflare cache
-          await fetch("/api/signage/cache-bust", {
-            method: "POST",
-            headers: {
-              "Cache-Control": "no-cache, no-store, must-revalidate",
-            },
-          });
-        } catch (error) {
-          console.error("Cache bust failed:", error);
-        }
-
+      () => {
         // Add cache-busting query parameter to force fresh page load
         const currentUrl = new URL(window.location.href);
         currentUrl.searchParams.set("_refresh", Date.now().toString());
@@ -262,11 +256,16 @@ export function SignageDashboard() {
       {/* Settings overlay */}
       {showSettings && (
         <SettingsOverlay
+          first={firstSection}
           scale={Math.max(1, scale)}
           onClose={() => setShowSettings(false)}
         />
       )}
-      <AppNav dark={!showSettings} />
+      {/* Settings are under Profile on a phone. */}
+      <AppNav
+        dark={!showSettings}
+        current={showSettings ? "profile" : undefined}
+      />
     </div>
   );
 }

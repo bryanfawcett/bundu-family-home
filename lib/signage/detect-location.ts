@@ -4,58 +4,83 @@ import {
   FALLBACK_LOCATION,
   type SignageLocation,
 } from "./location";
+import { isTvApp } from "./tv-app";
 
-async function geolocationAllowed(): Promise<boolean> {
-  if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-    return false;
-  }
-  try {
-    const status = await navigator.permissions?.query({
-      name: "geolocation" as PermissionName,
-    });
-    // "granted" or "prompt": worth asking. "denied": go straight to IP.
-    return status?.state !== "denied";
-  } catch {
-    return true;
-  }
+/** Adds the device's own time zone, which can put a guess right. */
+export function withTimeZone(path: string): string {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  return timeZone ? `${path}?tz=${encodeURIComponent(timeZone)}` : path;
 }
 
-function currentPosition(): Promise<GeolocationPosition> {
-  return new Promise((resolve, reject) =>
-    navigator.geolocation.getCurrentPosition(resolve, reject, {
-      enableHighAccuracy: false,
-      timeout: SIGNAGE_CONFIG.GPS_TIMEOUT_MS,
-      maximumAge: SIGNAGE_CONFIG.GPS_MAX_AGE_MS,
-    }),
-  );
+/** Browsers can say where they are. The apps never ask. */
+export const canLocate = () =>
+  typeof navigator !== "undefined" && "geolocation" in navigator && !isTvApp();
+
+/** Whether someone here has already said yes, so that asking shows nothing. */
+async function alreadyAllowed(): Promise<boolean> {
+  if (!canLocate()) return false;
+  try {
+    const status = await navigator.permissions.query({ name: "geolocation" });
+    return status.state === "granted";
+  } catch {
+    return false;
+  }
 }
 
 async function placeName(lat: number, lon: number): Promise<string> {
   try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&zoom=10`,
-      {
-        signal: AbortSignal.timeout(SIGNAGE_CONFIG.REVERSE_GEOCODE_TIMEOUT_MS),
-      },
-    );
+    const res = await fetch(`/api/signage/places?lat=${lat}&lon=${lon}`);
     if (res.ok) {
-      const data = (await res.json()) as {
-        address?: Record<string, string | undefined>;
-      };
-      const a = data.address ?? {};
-      const name =
-        a.city ?? a.town ?? a.village ?? a.suburb ?? a.county ?? a.state;
+      const { name } = (await res.json()) as { name: string | null };
       if (name) return name;
     }
   } catch {
-    // Name is cosmetic: the weather embed resolves by coordinates.
+    // The weather and the sun go by the position, not the name.
   }
-  return "Current location";
+  return "Your area";
 }
 
-async function ipLocation(): Promise<SignageLocation> {
+/** The browser said no, or someone did. */
+export class NotAllowedError extends Error {}
+
+/**
+ * Where the browser says it is. This can make it ask, so call it when someone
+ * has tapped for it.
+ */
+export async function locateHere(): Promise<SignageLocation> {
+  const { coords } = await new Promise<GeolocationPosition>((resolve, reject) =>
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      (error) =>
+        reject(
+          error.code === 1 // PERMISSION_DENIED
+            ? new NotAllowedError(error.message)
+            : new Error(error.message),
+        ),
+      {
+        enableHighAccuracy: false,
+        timeout: SIGNAGE_CONFIG.GPS_TIMEOUT_MS,
+        maximumAge: SIGNAGE_CONFIG.GPS_MAX_AGE_MS,
+      },
+    ),
+  );
+  if (coords.accuracy > SIGNAGE_CONFIG.GPS_MAX_ERROR_M) {
+    throw new Error("Too rough to be better than a guess");
+  }
+  // Rounded before anything is kept, or sent to find the name.
+  const { lat, lon } = approximate({
+    lat: coords.latitude,
+    lon: coords.longitude,
+    name: "",
+  });
+  return { lat, lon, name: await placeName(lat, lon), source: "gps" };
+}
+
+async function guessLocation(): Promise<SignageLocation> {
   try {
-    const res = await fetch("/api/signage/location", { cache: "no-store" });
+    const res = await fetch(withTimeZone("/api/signage/location"), {
+      cache: "no-store",
+    });
     if (res.ok) {
       const loc = (await res.json()) as SignageLocation;
       if (Number.isFinite(loc?.lat) && Number.isFinite(loc?.lon) && loc.name) {
@@ -69,38 +94,28 @@ async function ipLocation(): Promise<SignageLocation> {
 }
 
 /**
- * Detects the display's location. The IP location (from the server's geo
- * headers) arrives first and fills the screen; browser geolocation, when it
- * is allowed and answers, replaces it with a closer one, still approximate. A permission
- * prompt nobody answers on a TV never blocks the IP result.
+ * Finds the display's place without asking anyone anything. A guess fills the
+ * screen first; a browser that may already share its location then replaces it.
  */
 export async function detectSignageLocation(
   onLocation: (location: SignageLocation) => void,
 ): Promise<void> {
-  let gpsDelivered = false;
+  let located = false;
 
-  const gps = (async () => {
-    if (!(await geolocationAllowed())) return;
+  const browser = (async () => {
+    if (!(await alreadyAllowed())) return;
     try {
-      const pos = await currentPosition();
-      // Rounded before anything is kept, or sent to find the name.
-      const here = approximate({
-        lat: pos.coords.latitude,
-        lon: pos.coords.longitude,
-        name: "",
-        source: "gps",
-      });
-      const name = await placeName(here.lat, here.lon);
-      gpsDelivered = true;
-      onLocation({ ...here, name });
+      const here = await locateHere();
+      located = true;
+      onLocation(here);
     } catch {
-      // Denied, unavailable or timed out: the IP location stands.
+      // The guess stands.
     }
   })();
 
-  const ip = ipLocation().then((loc) => {
-    if (!gpsDelivered) onLocation(loc);
+  const guess = guessLocation().then((loc) => {
+    if (!located) onLocation(loc);
   });
 
-  await Promise.all([gps, ip]);
+  await Promise.all([browser, guess]);
 }

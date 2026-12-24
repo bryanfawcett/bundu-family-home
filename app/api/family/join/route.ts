@@ -1,5 +1,7 @@
+import { readBody } from "@/lib/api/read-body";
+import { reply } from "@/lib/api/reply";
 import { MAX_NAME_LENGTH, readText } from "@/lib/family/messages";
-import { readBody, reply, withFamily } from "@/lib/family/session";
+import { withFamily } from "@/lib/family/session";
 
 /** POST /api/family/join {name}: takes their place in the family. */
 export const POST = withFamily(async (request, family) => {

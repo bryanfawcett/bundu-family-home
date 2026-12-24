@@ -1,16 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { locationFromGeo, type RequestGeo } from "@/lib/signage/location";
+import { guessPlace } from "@/lib/signage/guess-place";
+import type { RequestGeo } from "@/lib/signage/location";
 
 /**
- * GET /api/signage/location
+ * GET /api/signage/location[?tz=Africa/Harare]
  *
- * The display's approximate location as Cloudflare sees it, so no third-party
- * IP lookup. vinext puts it on `request.geo`; Next.js itself has no such field.
- * Returns `{ lat, lon, name, source }`, where `source` is `"ip"` or
- * `"fallback"`; the client never persists a fallback.
+ * Roughly where the device is, from what Cloudflare knows of its internet
+ * address (vinext puts that on `request.geo`; Next.js has no such field) and
+ * from its own time zone. No other service is asked. Returns
+ * `{ lat, lon, name, source }`, where `source` is `"ip"` for a guess and
+ * `"fallback"` for none; the client never persists a fallback.
  */
 export function GET(request: NextRequest & { geo?: RequestGeo }) {
-  return NextResponse.json(locationFromGeo(request.geo), {
+  const timeZone = request.nextUrl.searchParams.get("tz");
+  return NextResponse.json(guessPlace(request.geo, timeZone).place, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
