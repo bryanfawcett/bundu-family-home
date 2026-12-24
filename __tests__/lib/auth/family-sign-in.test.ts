@@ -442,6 +442,46 @@ describe("signing a phone, tablet or computer in", () => {
     expect(response.cookies.get("family_login")?.value).toBe("");
   });
 
+  describe("with an app to offer", () => {
+    beforeEach(() => {
+      process.env.PLAY_TEST_URL = "https://play.example/test";
+    });
+    afterEach(() => {
+      delete process.env.PLAY_TEST_URL;
+    });
+
+    const signInWith = async (
+      headers: Record<string, string>,
+      cookies: Record<string, string> = {},
+    ) => {
+      const { cookie, state } = await start("/family");
+      const back = request(`/api/auth/callback?code=code-1&state=${state}`, {
+        family_login: encodeURIComponent(cookie.value),
+        ...cookies,
+      });
+      for (const [name, value] of Object.entries(headers)) {
+        back.headers.set(name, value);
+      }
+      return (await callback(back)) as NextResponse;
+    };
+
+    it("offers it once, on the way to the page they wanted", async () => {
+      const first = await signInWith({ "user-agent": "Android" });
+      expect(landing(first)).toBe(
+        "/sign-in?signed_in=1&from=%2Finstall%3Ffrom%3D%252Ffamily",
+      );
+      const { name, value } = first.cookies.get("app_offered")!;
+      const second = await signInWith({}, { [name]: value });
+      expect(landing(second)).toBe("/sign-in?signed_in=1&from=%2Ffamily");
+    });
+
+    it("doesn't offer an iPhone something only Android can install", async () => {
+      const response = await signInWith({ "user-agent": "iPhone" });
+      expect(landing(response)).toBe("/sign-in?signed_in=1&from=%2Ffamily");
+      expect(response.cookies.get("app_offered")).toBeUndefined();
+    });
+  });
+
   it("never sends anyone to another site", async () => {
     const { cookie } = await start("https://evil.example/");
     expect(JSON.parse(cookie.value).returnTo).toBe("/signage");
