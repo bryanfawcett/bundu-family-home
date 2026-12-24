@@ -22,8 +22,8 @@ export default function FamilyMessagesGuide() {
     >
       <Section title="Put it on a phone or tablet">
         <p>
-          In the phone and tablet app, press <strong>Family</strong> and type
-          the name your family calls you. The{" "}
+          In the phone and tablet app, press <strong>Family</strong>. It knows
+          your name from the other Mukoko apps, or asks for it. The{" "}
           <Link href="/help/getting-started" className={LINK}>
             start guide
           </Link>{" "}
@@ -43,7 +43,7 @@ export default function FamilyMessagesGuide() {
             Press <strong>Sign in</strong>, and sign in with the family account
             that belongs to the person using it. You come straight back.
           </li>
-          <li>Type the name your family calls you.</li>
+          <li>If it asks for your name, type it.</li>
         </ol>
       </Section>
 
