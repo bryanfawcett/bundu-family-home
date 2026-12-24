@@ -19,9 +19,12 @@ export const installLinks = (): InstallLinks => ({
   apple: process.env.TESTFLIGHT_URL || null,
 });
 
-/** Whether there is an app to offer to this browser. */
-export function hasAppFor(userAgent: string, links: InstallLinks): boolean {
-  return /iPhone|iPad|iPod/.test(userAgent)
-    ? links.apple !== null
-    : links.android !== null || links.apple !== null;
+/**
+ * What a browser is told about after signing in. It is told once, and again when
+ * there is more to install: an iPhone household gets a new reason to look when
+ * the link for Apple devices arrives. Null when there is nothing yet.
+ */
+export function offerNow({ android, apple }: InstallLinks): string | null {
+  if (android && apple) return "2";
+  return android || apple ? "1" : null;
 }
