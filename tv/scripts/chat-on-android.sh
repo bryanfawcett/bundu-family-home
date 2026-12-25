@@ -22,6 +22,10 @@ adb shell input swipe 500 1500 500 600 600
 sleep 2
 press "I understand, let me in"
 sleep 3
+# The offer to tell about new messages takes room from the chat.
+picture chat-0-offer
+press "Not now"
+sleep 1
 picture chat-1
 press "Save one for me" 900
 sleep 2

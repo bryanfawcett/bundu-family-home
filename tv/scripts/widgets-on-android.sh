@@ -11,9 +11,10 @@ APP=family.bundu.home
 
 # shellcheck source=on-android.sh
 . "$(dirname "$0")/on-android.sh"
-trap 'picture widgets-last || true' EXIT
+trap 'picture widgets-last || true; adb pull /sdcard/screen.xml "$OUT/widgets-screen.xml" || true' EXIT
 
 start "$APK"
+# Someone may be signed in already.
 press "Sign in" || true
 sleep 8
 
@@ -29,13 +30,19 @@ for name in "Family board" "Weather" "Countdown"; do
     $((width / 2)) $((height * 45 / 100)) 1200
   press "Widgets"
   sleep 3
-  adb shell input tap $((width / 2)) $((height * 12 / 100))
-  adb shell input text "Bundu"
+  # The list of apps, then this app's widgets, then the button on the chosen one.
+  press "Bundu Family"
   sleep 3
   picture "widgets-list"
-  press "$name" 1500 || continue
-  sleep 3
+  press "$name" || {
+    adb shell input swipe $((width / 2)) $((height * 75 / 100)) \
+      $((width / 2)) $((height * 45 / 100)) 600
+    press "$name"
+  }
+  sleep 2
   picture "widget-$(echo "$name" | tr ' ' '-')"
+  press "Add"
+  sleep 3
 done
 adb shell input keyevent KEYCODE_HOME
 sleep 3
