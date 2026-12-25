@@ -20,7 +20,7 @@ it("has the header in a browser, and nothing that needs a sign-in", () => {
   privacy();
   expect(screen.getByRole("link", { name: "Bundu Family" })).toHaveAttribute(
     "href",
-    "/signage",
+    "/",
   );
   expect(screen.queryByRole("link", { name: "Family" })).toBeNull();
   expect(screen.queryByRole("button")).toBeNull();

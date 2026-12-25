@@ -237,6 +237,40 @@ describe("getting past the front door", () => {
     },
   );
 
+  it("welcomes a visitor at the home address, and nobody who is signed in", async () => {
+    expect(isLetIn(await proxy(request("/")))).toBe(true);
+    const response = await visit(await token(FAMILY_A), "/");
+    expect(response.headers.get("location")).toBe(
+      "https://home.example/signage",
+    );
+  });
+
+  it("keeps a sign-in that is renewed at the home address", async () => {
+    memberships = { "refresh-a": [FAMILY_A] };
+    const response = await proxy(request("/", { family_refresh: "refresh-a" }));
+    expect(response.headers.get("location")).toBe(
+      "https://home.example/signage",
+    );
+    expect(response.cookies.get("family_access")?.httpOnly).toBe(true);
+  });
+
+  it("takes a TV at the home address straight to signing in", async () => {
+    const tv = request("/");
+    tv.headers.set("user-agent", "Mozilla/5.0 (Web0S; Linux/SmartTV)");
+    const response = await proxy(tv);
+    expect(response.headers.get("location")).toBe(
+      "https://home.example/sign-in",
+    );
+  });
+
+  it("opens the paintings behind signing in, and no family's themes", async () => {
+    const opens = async (path: string) => isLetIn(await proxy(request(path)));
+    expect(await opens("/themes/new-year/dusk/sky.webp")).toBe(true);
+    expect(await opens("/themes/african-christmas/day/sky.webp")).toBe(true);
+    expect(await opens("/themes")).toBe(false);
+    expect(await opens("/api/themes/pictures/1/sky.webp")).toBe(false);
+  });
+
   it("leaves the sign-in and store pages open", async () => {
     for (const path of ["/sign-in", "/privacy", "/api/auth/device"]) {
       expect(isLetIn(await proxy(request(path)))).toBe(true);

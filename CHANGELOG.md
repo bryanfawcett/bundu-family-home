@@ -4,6 +4,9 @@
 
 ### Added
 
+- A landing page at home.bundu.family for anyone who isn't signed in: who the app helps,
+  what it does and how to get in, under a family around a campfire at Victoria Falls. The
+  sign-in screens, and the TV's code, now stand in the savanna. Both follow the sun.
 - The App Store pictures of the iPhone, iPad and Apple TV apps are in `tv/store/`, and an
   Expo workflow, `store-listing.yml`, puts them on the App Store pages as a draft. The
   pictures for Google Play are in `tv/store/google-play/`.

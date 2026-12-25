@@ -4,7 +4,13 @@ import {
   REFRESH_COOKIE,
   setSessionCookies,
 } from "@/lib/auth/cookies";
-import { isPublicPath } from "@/lib/auth/paths";
+import {
+  DISPLAY_PATH,
+  isPublicPath,
+  LANDING_PATH,
+  signInPath,
+} from "@/lib/auth/paths";
+import { guessScreenKind } from "@/lib/auth/screen-kind";
 import {
   getAuthConfig,
   renewSession,
@@ -14,8 +20,9 @@ import {
 import { logger } from "@/lib/utils/logger";
 
 /**
- * Nothing in the app opens before the device is signed in to a family. When
- * sign-in isn't configured the app stays closed.
+ * Nothing of a family opens before the device is signed in to it. When sign-in
+ * isn't configured the app stays closed. The home address welcomes someone who
+ * isn't signed in, and is the display for everyone who is.
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -53,9 +60,25 @@ export async function proxy(request: NextRequest) {
         { status: 401, headers: { "Cache-Control": "no-store" } },
       );
     }
-    const signIn = new URL("/sign-in", request.url);
-    if (pathname !== "/") signIn.searchParams.set("from", pathname + search);
-    return NextResponse.redirect(signIn);
+    if (pathname !== LANDING_PATH) {
+      const from = pathname + search;
+      return NextResponse.redirect(new URL(signInPath({ from }), request.url));
+    }
+    // A TV goes straight to signing in: a remote is no way to read a page.
+    const screen = guessScreenKind(request.headers.get("user-agent"));
+    if (screen !== "browser") {
+      return NextResponse.redirect(new URL(signInPath({}), request.url));
+    }
+    // The same address is the display once they have signed in.
+    const landing = NextResponse.next();
+    landing.headers.set("Cache-Control", "private, no-store");
+    return landing;
+  }
+
+  if (pathname === LANDING_PATH) {
+    const display = NextResponse.redirect(new URL(DISPLAY_PATH, request.url));
+    if (renewed) setSessionCookies(display, renewed);
+    return display;
   }
 
   if (!renewed) return NextResponse.next();
