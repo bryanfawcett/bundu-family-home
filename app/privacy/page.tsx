@@ -97,6 +97,12 @@ export default function PrivacyPolicyPage() {
             get no notifications.
           </li>
           <li>
+            <strong>Widgets.</strong> If you put one on your home screen, your
+            device keeps the newest board notice, who is on a call, the weather
+            and the day you count down to, so that it can show them. They stay
+            on the device, and signing out clears them.
+          </li>
+          <li>
             <strong>Reports.</strong> When you report a message, Cloudflare
             keeps who reported which message and who wrote it, but not what it
             says. The parents in your family see it, unless they wrote the
@@ -142,7 +148,10 @@ export default function PrivacyPolicyPage() {
           time you need them, and you can take that back in the device&apos;s
           settings. The TV apps never use a camera or microphone. Everyone in
           your family who joins can see and hear you, and a TV can show the call
-          too. The call always tells you when one does.
+          too. The call always tells you when one does. In the iPhone and iPad
+          app a call goes on while you use another app or lock the screen: your
+          camera stops, your microphone stays on, and the lock screen shows who
+          is on the call until you leave.
         </p>
         <p>
           Cloudflare carries the pictures and sound between you. Calls are never

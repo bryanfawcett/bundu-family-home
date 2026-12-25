@@ -21,7 +21,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, Text } from "../apple/text";
 import { useColours } from "./look";
-import { ChevronLeft, ChevronRight, type Icon } from "../icons";
+import { ChevronLeft, ChevronRight, Minus, Plus, type Icon } from "../icons";
 
 /** Mzizi's cards, rows and buttons, for a finger instead of a remote. */
 
@@ -159,6 +159,48 @@ export function IconButton({
     >
       <Shape size={ICON} color={primary ? colours.onPrimary : colours.text} />
     </Pressable>
+  );
+}
+
+/** A value that moves one step at a time, back or on. */
+export function Stepper({
+  label,
+  text,
+  less,
+  more,
+  onStep,
+}: {
+  label: string;
+  text: string;
+  /** What each button does, for someone who can't see it. */
+  less: string;
+  more: string;
+  onStep: (by: -1 | 1) => void;
+}) {
+  return (
+    <View style={styles.stepper}>
+      <Words style={styles.stepperLabel}>{label}</Words>
+      <IconButton
+        icon={Minus}
+        label={`${label}: ${less}`}
+        raised
+        onPress={() => onStep(-1)}
+      />
+      <Words
+        bold
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={`${label} ${text}`}
+        style={styles.stepperText}
+      >
+        {text}
+      </Words>
+      <IconButton
+        icon={Plus}
+        label={`${label}: ${more}`}
+        raised
+        onPress={() => onStep(1)}
+      />
+    </View>
   );
 }
 
@@ -462,6 +504,9 @@ export function ChoicePills<T extends string>({
 }
 
 const styles = StyleSheet.create({
+  stepper: { flexDirection: "row", alignItems: "center", gap: 9 },
+  stepperLabel: { flex: 1 },
+  stepperText: { minWidth: 76, textAlign: "center" },
   words: { fontSize: BODY, lineHeight: 26 },
   small: { fontSize: 14, lineHeight: 21 },
   faint: { opacity: 0.6 },

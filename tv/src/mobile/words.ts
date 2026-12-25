@@ -1,7 +1,7 @@
 import { halfText, timeText, type ClockFormat } from "../apple/clock.ts";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = [
+export const MONTHS = [
   "Jan",
   "Feb",
   "Mar",

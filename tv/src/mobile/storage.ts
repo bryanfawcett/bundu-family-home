@@ -2,6 +2,7 @@ import Storage from "expo-sqlite/kv-store";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { NotificationChoices } from "../../../lib/family/notifications";
 import type { Place } from "../apple/preferences";
+import type { FamilyDay } from "./widgets/facts";
 import {
   forgetSealed,
   isSealed,
@@ -20,6 +21,7 @@ const MESSAGES = "messages";
 const PLACE = "place";
 const CALLER = "caller";
 const NOTIFICATIONS = "notifications";
+const FAMILY_DAY = "family-day";
 const DECLINED = "notifications-declined";
 
 export interface SavedNotifications extends NotificationChoices {
@@ -90,6 +92,16 @@ export const saveNotifications = (saved: SavedNotifications | null) =>
       : Storage.removeItemSync(NOTIFICATIONS),
   );
 
+/** The day that the countdown widget counts to. */
+export const readFamilyDay = () =>
+  safely(
+    () =>
+      JSON.parse(Storage.getItemSync(FAMILY_DAY) ?? "null") as FamilyDay | null,
+  );
+
+export const saveFamilyDay = (day: FamilyDay) =>
+  safely(() => Storage.setItemSync(FAMILY_DAY, JSON.stringify(day)));
+
 /** Whether someone here said "Not now" to notifications. */
 export const hasDeclinedNotifications = () =>
   !!safely(() => Storage.getItemSync(DECLINED));
@@ -113,6 +125,7 @@ export function forgetPerson() {
   safely(() => Storage.removeItemSync(CALLER));
   safely(() => Storage.removeItemSync(NOTIFICATIONS));
   safely(() => Storage.removeItemSync(DECLINED));
+  safely(() => Storage.removeItemSync(FAMILY_DAY));
   void forgetSealed().catch(() => {});
 }
 

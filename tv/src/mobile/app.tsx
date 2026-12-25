@@ -60,6 +60,7 @@ import {
   useNotifications,
   useNotificationTaps,
 } from "./use-notifications";
+import { clearWidgets, useWidgets } from "./widgets/use-widgets";
 import { useWhereIAm } from "./use-where-i-am";
 import { isWide } from "./words";
 
@@ -156,7 +157,8 @@ function SignedIn({
       else if (
         part === "display" ||
         part === "weather" ||
-        part === "notifications"
+        part === "notifications" ||
+        part === "widgets"
       )
         open("settings");
       else open("profile");
@@ -207,6 +209,13 @@ function SignedIn({
       ON_CALL_MS,
       onError,
     ).data ?? [];
+  const widgets = useWidgets({
+    room: family.room,
+    onCall: calling,
+    weather: weather.data,
+    place: name,
+    open,
+  });
   const themes = useFamilyThemes(page === "themes", onError);
   const light = lightAt(useNow(), place);
   const look = themeLook(preferences.theme, themes, light);
@@ -327,6 +336,7 @@ function SignedIn({
                 place={place}
                 whereIAm={whereIAm}
                 notifications={notifications}
+                widgets={widgets}
                 onOpen={open}
                 onChange={change}
                 onSignOut={signOut}
@@ -375,6 +385,7 @@ function Session() {
   const handleSignedOut = useCallback(() => {
     void stopNotifications();
     forgetPerson();
+    clearWidgets();
     setSession({ status: "signed-out" });
   }, []);
   const check = useCallback(async () => {

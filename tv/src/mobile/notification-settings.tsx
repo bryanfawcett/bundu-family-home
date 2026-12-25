@@ -5,9 +5,9 @@ import {
   type QuietTime,
 } from "../../../lib/family/notifications";
 import type { ClockFormat } from "../apple/clock";
-import { Bell, Minus, Plus } from "../icons";
+import { Bell } from "../icons";
 import { useColours } from "./look";
-import { Button, Card, IconButton, Problem, ToggleRow, Words } from "./parts";
+import { Button, Card, Problem, Stepper, ToggleRow, Words } from "./parts";
 import { REFUSED, type NotificationSettings } from "./use-notifications";
 import { hourText } from "./words";
 
@@ -37,46 +37,6 @@ const KINDS: { id: NotificationKind; label: string; description: string }[] = [
 /** What it does, before anyone says yes to it. */
 const ABOUT =
   "This device tells you who wrote, answered you or started a call. It never shows the message or photo itself.";
-
-/** One end of the quiet time, moved an hour at a time. */
-function Hour({
-  label,
-  hour,
-  clockFormat,
-  onChange,
-}: {
-  label: string;
-  hour: number;
-  clockFormat: ClockFormat;
-  onChange: (hour: number) => void;
-}) {
-  const text = hourText(hour, clockFormat);
-  return (
-    <View style={styles.hour}>
-      <Words style={styles.fill}>{label}</Words>
-      <IconButton
-        icon={Minus}
-        label={`${label}: an hour earlier`}
-        raised
-        onPress={() => onChange((hour + 23) % 24)}
-      />
-      <Words
-        bold
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={`${label} ${text}`}
-        style={styles.time}
-      >
-        {text}
-      </Words>
-      <IconButton
-        icon={Plus}
-        label={`${label}: an hour later`}
-        raised
-        onPress={() => onChange((hour + 1) % 24)}
-      />
-    </View>
-  );
-}
 
 export function NotificationsPage({
   notifications,
@@ -146,17 +106,19 @@ export function NotificationsPage({
         />
         {quiet && (
           <>
-            <Hour
+            <Stepper
               label="From"
-              hour={quiet.from}
-              clockFormat={clockFormat}
-              onChange={(from) => setQuiet({ from })}
+              text={hourText(quiet.from, clockFormat)}
+              less="an hour earlier"
+              more="an hour later"
+              onStep={(by) => setQuiet({ from: (quiet.from + by + 24) % 24 })}
             />
-            <Hour
+            <Stepper
               label="Until"
-              hour={quiet.to}
-              clockFormat={clockFormat}
-              onChange={(to) => setQuiet({ to })}
+              text={hourText(quiet.to, clockFormat)}
+              less="an hour earlier"
+              more="an hour later"
+              onStep={(by) => setQuiet({ to: (quiet.to + by + 24) % 24 })}
             />
           </>
         )}
@@ -199,9 +161,6 @@ export function NotificationsOffer({
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  hour: { flexDirection: "row", alignItems: "center", gap: 9 },
-  time: { minWidth: 76, textAlign: "center" },
   offer: { gap: 9, padding: 17, borderRadius: 24, borderWidth: 1 },
   answers: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
 });

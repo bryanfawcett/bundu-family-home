@@ -3,10 +3,7 @@
 //
 // Android has one build for TVs, phones and tablets. Apple needs two, so the
 // profiles in eas.json that end in "-mobile" set MOBILE_APP for iPhone and iPad.
-const {
-  withAndroidManifest,
-  withEntitlementsPlist,
-} = require("expo/config-plugins");
+const { withAndroidManifest, withPlugins } = require("expo/config-plugins");
 
 const isMobileOnly = process.env.MOBILE_APP === "1";
 // Google's file for sending to Android phones. This repository is public, so
@@ -46,6 +43,68 @@ const LOCATION =
 // gives the app only what someone picks, so an iPhone never shows the question.
 const PHOTOS = "The app gets only the photo you choose to send to your family.";
 
+/** Where an iPhone keeps what the app and its widgets share. */
+const APP_GROUP = "group.family.bundu.home";
+
+const board = {
+  name: "FamilyWidget",
+  displayName: "Family board",
+  description: "The newest notice, and who is on a call.",
+};
+const weather = {
+  name: "WeatherWidget",
+  displayName: "Weather",
+  description: "The weather at your place.",
+};
+const countdown = {
+  name: "CountdownWidget",
+  displayName: "Countdown",
+  description: "How many sleeps to a day you choose in the app.",
+};
+/** What people can put on a home or lock screen: src/mobile/widgets. */
+const WIDGETS = [
+  {
+    ...board,
+    ios: {
+      supportedFamilies: [
+        "systemSmall",
+        "systemMedium",
+        "accessoryRectangular",
+      ],
+    },
+    android: {
+      minWidth: 180,
+      minHeight: 110,
+      targetCellWidth: 3,
+      targetCellHeight: 2,
+      resizeMode: "both",
+    },
+  },
+  ...[weather, countdown].map((widget) => ({
+    ...widget,
+    ios: { supportedFamilies: ["systemSmall", "accessoryCircular"] },
+    android: {
+      minWidth: 110,
+      minHeight: 110,
+      targetCellWidth: 2,
+      targetCellHeight: 2,
+      resizeMode: "both",
+    },
+  })),
+];
+
+/** The Apple TV app has no widgets, so there only Android gets them. */
+const withWidgets = (config) => {
+  const options = { enableAndroid: true, widgets: WIDGETS };
+  if (isMobileOnly) {
+    options.bundleIdentifier = "family.bundu.home.widgets";
+    options.groupIdentifier = APP_GROUP;
+    return withPlugins(config, [["expo-widgets", options]]);
+  }
+  const { ios, ...rest } = config;
+  return { ...withPlugins(rest, [["expo-widgets", options]]), ios };
+};
+
 /**
  * TVs have no camera, microphone or location. Google Play would hide
  * the app from them, because asking for a permission implies needing the part.
@@ -84,10 +143,13 @@ module.exports = ({ config }) => ({
   extra: { ...config.extra, canNotifyAndroid: !!googleServicesFile },
   ios: {
     ...config.ios,
+    entitlements: { "com.apple.security.application-groups": [APP_GROUP] },
     ...(isMobileOnly && {
       supportsTablet: true,
       userInterfaceStyle: "automatic",
       infoPlist: {
+        // A call goes on while another app is open.
+        UIBackgroundModes: ["audio"],
         NSCameraUsageDescription: CAMERA,
         NSMicrophoneUsageDescription: MICROPHONE,
         NSPhotoLibraryUsageDescription: PHOTOS,
@@ -134,9 +196,11 @@ module.exports = ({ config }) => ({
       },
     ],
     withOptionalHardware,
+    ...(isMobileOnly ? ["expo-background-task"] : []),
+    withWidgets,
     // The Apple TV app says that it can get notifications too, and never asks for
-    // any. Both Apple builds share one app id, and Expo turns off there what the
-    // build at hand doesn't name.
+    // any. Both Apple builds share one app id, and Expo can turn off there what
+    // the build at hand doesn't name. The same goes for APP_GROUP.
     [
       "expo-notifications",
       {

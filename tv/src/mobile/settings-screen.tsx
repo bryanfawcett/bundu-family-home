@@ -11,6 +11,7 @@ import {
   CloudSun,
   Download,
   Key,
+  LayoutGrid,
   LogOut,
   Mail,
   MessageCircle,
@@ -21,6 +22,9 @@ import {
   UserX,
 } from "../icons";
 import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
+import { WidgetsPage } from "./widgets/widget-settings";
+import type { FamilyDay } from "./widgets/facts";
+import type { WidgetSettings } from "./widgets/use-widgets";
 import { NotificationsPage } from "./notification-settings";
 import type { NotificationSettings } from "./use-notifications";
 import type { Open, Part, SettingsPart, SettingsTab } from "./navigation";
@@ -45,6 +49,7 @@ export const settingsPart = (part?: Part): SettingsPart =>
   part === "security" ||
   part === "display" ||
   part === "notifications" ||
+  part === "widgets" ||
   part === "weather"
     ? part
     : "general";
@@ -244,12 +249,14 @@ function General({
   preferences,
   place,
   notifications,
+  day,
   onOpen,
   onSignOut,
 }: {
   preferences: ChangeProps["preferences"];
   place: Place;
   notifications: NotificationSettings;
+  day: FamilyDay;
   onOpen: Open;
   onSignOut: () => Promise<void>;
 }) {
@@ -281,6 +288,12 @@ function General({
           label="Weather"
           value={place.name}
           onPress={() => onOpen("settings", "weather")}
+        />
+        <SettingsLinkRow
+          icon={LayoutGrid}
+          label="Home screen widgets"
+          value={`Counting down to ${day.name}`}
+          onPress={() => onOpen("settings", "widgets")}
         />
         {notifications.isPossible && (
           <SettingsLinkRow
@@ -382,6 +395,7 @@ export function SettingsScreen({
   place,
   whereIAm,
   notifications,
+  widgets,
   onOpen,
   onChange,
   onSignOut,
@@ -391,6 +405,7 @@ export function SettingsScreen({
   place: Place;
   whereIAm: WhereIAm;
   notifications: NotificationSettings;
+  widgets: WidgetSettings;
   onOpen: Open;
   onSignOut: () => Promise<void>;
 }) {
@@ -401,7 +416,9 @@ export function SettingsScreen({
         ? "Weather"
         : part === "notifications"
           ? "Notifications"
-          : undefined;
+          : part === "widgets"
+            ? "Home screen widgets"
+            : undefined;
   return (
     <OwnPage
       view="settings"
@@ -421,6 +438,8 @@ export function SettingsScreen({
           whereIAm={whereIAm}
           onChange={onChange}
         />
+      ) : part === "widgets" ? (
+        <WidgetsPage widgets={widgets} />
       ) : part === "notifications" ? (
         <NotificationsPage
           notifications={notifications}
@@ -435,6 +454,7 @@ export function SettingsScreen({
           preferences={preferences}
           place={place}
           notifications={notifications}
+          day={widgets.day}
           onOpen={onOpen}
           onSignOut={onSignOut}
         />

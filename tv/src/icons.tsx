@@ -59,6 +59,7 @@ export const LogOut = icon("log-out");
 export const Mail = icon("mail");
 export const MessageCircle = icon("message-circle");
 export const Mic = icon("mic");
+export const LayoutGrid = icon("grid");
 export const Minus = icon("minus");
 export const MicOff = icon("mic-off");
 export const Monitor = icon("monitor");

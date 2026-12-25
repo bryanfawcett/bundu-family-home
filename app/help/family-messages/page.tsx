@@ -162,6 +162,16 @@ export default function FamilyMessagesGuide() {
         </ul>
       </Section>
 
+      <Section title="Widgets">
+        <p>
+          The phone and tablet app has three for your home screen: the family
+          board, the weather, and how many sleeps to a day you choose. Open{" "}
+          <strong>Settings</strong>, then <strong>Home screen widgets</strong>,
+          to choose the day and read how to add them. Anyone who sees your home
+          screen can read the newest notice.
+        </p>
+      </Section>
+
       <Section title="Who is in">
         <p>
           Press your family&apos;s name at the top to see who has joined, which
