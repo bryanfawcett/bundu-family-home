@@ -1,7 +1,11 @@
-import { redirect } from "next/navigation";
-import { DISPLAY_PATH } from "@/lib/auth/paths";
+import type { Metadata } from "next";
+import { LandingPage } from "@/components/landing/landing-page";
 
-/** The display is the home page. */
-export default function HomePage() {
-  redirect(DISPLAY_PATH);
-}
+export const metadata: Metadata = {
+  title: "Bundu Family | One home for the whole family",
+  description:
+    "A private place for one family to write, call and be together, on phones, tablets and the TV.",
+};
+
+/** Only for someone who isn't signed in. proxy.ts sends the others on. */
+export default LandingPage;

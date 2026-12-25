@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { SignInFrame } from "@/components/auth/sign-in-frame";
 import { ProblemScreen } from "@/components/ui/problem-screen";
 import { rememberFamily } from "@/lib/auth/device-family";
 import { tellTvAppReady } from "@/lib/signage/tv-app";
@@ -37,7 +38,6 @@ const PROBLEMS: Record<Problem, { title: string; detail: string }> = {
 
 // Sized from the screen: a TV may report 1920 or only 960 pixels across, and
 // both have to be readable from the sofa without scrolling.
-const HEADING = "text-[clamp(2rem,7vmin,6rem)] leading-tight";
 const BODY = "text-[clamp(1.125rem,3.4vmin,3rem)] leading-normal";
 
 /** How often a failed check may repeat before the screen gives up. */
@@ -157,15 +157,14 @@ export function SignInScreen({
   }
 
   return (
-    <main
-      id="main-content"
-      className="flex min-h-screen items-center justify-center bg-page-auth px-[5vw] py-[5vmin] text-stone-50"
-    >
-      <div className="grid items-center gap-[6vmin] landscape:grid-cols-[auto_1fr]">
-        <div className="landscape:max-w-[90vmin]">
-          <h1 className={HEADING}>Sign in to Bundu Family</h1>
+    <SignInFrame wide>
+      <div className="grid items-center gap-[5vmin] landscape:grid-cols-[1fr_auto]">
+        <div>
+          <h1 className="font-serif! text-[clamp(1.75rem,6.4vmin,6rem)] font-semibold leading-tight">
+            Sign in to Bundu Family
+          </h1>
           <ol
-            className={`mt-[4vmin] list-decimal space-y-[2.5vmin] pl-[1.5em] ${BODY}`}
+            className={`mt-[3vmin] list-decimal space-y-[2vmin] pl-[1.5em] ${BODY}`}
           >
             <li>
               Scan the code with your phone
@@ -184,17 +183,17 @@ export function SignInScreen({
               Submit this code when your phone asks for it:
               <output
                 aria-live="polite"
-                className="block min-h-[1.25em] whitespace-nowrap font-mono text-[clamp(2.25rem,9vmin,8rem)] font-semibold leading-tight tracking-wider"
+                className="block min-h-[1.25em] whitespace-nowrap font-mono text-[clamp(2.25rem,9vmin,8rem)] font-semibold leading-tight tracking-wider text-primary"
               >
                 {code ? code.userCode : "Getting a code"}
               </output>
             </li>
           </ol>
-          <p className={`mt-[2.5vmin] ${BODY}`}>
+          <p className={`mt-[2vmin] ${BODY}`}>
             This screen then opens on its own.
           </p>
         </div>
-        <div className="order-first aspect-square w-[52vmin] justify-self-center rounded-2xl bg-white p-[3vmin]">
+        <div className="order-first aspect-square w-[46vmin] justify-self-center rounded-[2vmin] border border-border bg-white p-[3vmin] landscape:order-last">
           {code && (
             <QRCodeSVG
               value={code.verificationUriComplete}
@@ -204,6 +203,6 @@ export function SignInScreen({
           )}
         </div>
       </div>
-    </main>
+    </SignInFrame>
   );
 }

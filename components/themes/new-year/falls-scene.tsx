@@ -90,15 +90,15 @@ function Fireworks() {
   });
 }
 
-export function FallsScene() {
+export function FallsScene({ fireworks = true }: { fireworks?: boolean }) {
   return (
     <Daylit>
-      <Falls />
+      <Falls fireworks={fireworks} />
     </Daylit>
   );
 }
 
-function Falls() {
+function Falls({ fireworks }: { fireworks: boolean }) {
   const picture = usePicture();
   const light = useLight();
   return (
@@ -129,7 +129,7 @@ function Falls() {
             thick={0.75}
           />
         ))}
-        <Fireworks />
+        {fireworks && <Fireworks />}
         <Layer name="ledge" box={[0, 656, 1920, 424]} />
         {light !== "day" && (
           <Layer name="glow" box={[610, 600, 700, 420]} motion="firelight" />

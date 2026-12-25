@@ -17,6 +17,21 @@
   margin-left: calc(var(--stage) / -2);
 }
 
+/* In a frame of its own instead of the whole screen */
+@supports (width: 1cqw) {
+  .scenery {
+    container-type: size;
+  }
+  .scenery .scene {
+    --stage: max(100cqw, 177.78cqh);
+  }
+}
+/* The clock stands there on the display, and nothing does here */
+.scenery .scrim,
+.scenery .sky-scrim {
+  display: none;
+}
+
 .scene span {
   position: absolute;
   display: block;
