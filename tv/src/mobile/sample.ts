@@ -5,6 +5,7 @@ import {
   type MessageKind,
   type Reaction,
 } from "../../../lib/family/messages";
+import type { OwnAddresses } from "../../../lib/family/address-types";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import { sampleRoom } from "../apple/sample";
 import { LOCKED_SAMPLE, withZoe } from "../seal/sample";
@@ -61,6 +62,12 @@ export const status = (): FamilyStatus => ({
   isParent: true,
   here: view.circle.map(({ name }) => name),
   waiting: ["Rudo"],
+});
+
+export const addresses = (): OwnAddresses => ({
+  home: null,
+  work: null,
+  canSave: true,
 });
 
 const without = (list: FamilyMessage[], id: string | null) =>

@@ -45,7 +45,7 @@ import {
   type Part,
 } from "./navigation";
 import { Button, FootContext, PageTitle, Words } from "./parts";
-import { ProfileScreen } from "./profile-screen";
+import { profilePart, ProfileScreen } from "./profile-screen";
 import { SearchScreen } from "./search-screen";
 import { settingsPart, SettingsScreen, SignOutRow } from "./settings-screen";
 import { SignInScreen } from "./sign-in-screen";
@@ -139,7 +139,7 @@ function SignedIn({
     if (page === "home") return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       if (people) setPeople(false);
-      else if (part === "name") open("profile");
+      else if (part === "name" || part === "addresses") open("profile");
       else if (page !== "settings") open("home");
       else if (part === "display" || part === "weather") open("settings");
       else open("profile");
@@ -290,10 +290,11 @@ function SignedIn({
             )}
             {page === "profile" && (
               <ProfileScreen
-                part={part === "family" || part === "name" ? part : "you"}
+                part={profilePart(part)}
                 person={{ status, room: family.room }}
                 place={place.name}
                 change={family.change}
+                onError={onError}
                 onOpen={open}
                 onNamed={() => setLoadStatus(() => () => fetchStatus())}
               />
