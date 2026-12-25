@@ -16,12 +16,14 @@ import {
 } from "./campfire";
 import { cleanJpeg } from "./jpeg";
 import {
+  CHAT_PAGE,
   MAX_CHAT,
   PHOTO_TEXT,
   type FamilyRoomView,
   type LiveNews,
   type MessageKind,
 } from "./messages";
+import type { FamilyEvent, PushDevice } from "./notifications";
 import { isSealedFamily } from "./sealed/server";
 import { realName } from "./names";
 import type { RoomState } from "@/worker/family-room";
@@ -297,6 +299,43 @@ export class Family {
 
   async post(kind: MessageKind, text: string, replyTo?: string) {
     await this.writer.say(kind, text, replyTo);
+    await this.notify(
+      kind === "notice" ? { type: "notice" } : await this.message(replyTo),
+    );
+  }
+
+  /** What to tell phones of a chat message: whom it answers, not what it says. */
+  private async message(replyTo?: string, isPhoto = false) {
+    const event: FamilyEvent = { type: "message", isPhoto };
+    if (!replyTo) return event;
+    try {
+      const recent = await this.lit.chat(CHAT_PAGE);
+      const answered = recent.find(({ id }) => id === replyTo);
+      return { ...event, repliesTo: answered?.authorId };
+    } catch (error) {
+      // It is sent. The person it answers hears of it as of any message.
+      logger.error("Could not see whom a message answers", error);
+      return event;
+    }
+  }
+
+  private async notify(event: FamilyEvent) {
+    try {
+      await this.room.notify(event, this.userId);
+    } catch (error) {
+      logger.error("Could not tell a family's phones of a message", error);
+    }
+  }
+
+  /** This phone or tablet is told of what happens in the family from now on. */
+  async saveDevice(device: PushDevice) {
+    const { person } = await this.place();
+    await this.room.savePhone(person, device);
+  }
+
+  /** The token is a secret that only the phone itself has. */
+  async removeDevice(token: string) {
+    await this.room.removePhone(token);
   }
 
   /**
@@ -334,6 +373,7 @@ export class Family {
       if (messageId) await writer.takeDown("chat", messageId);
       throw error;
     }
+    await this.notify(await this.message(replyTo, true));
     return true;
   }
 
