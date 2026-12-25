@@ -1,27 +1,56 @@
 name: Release the TV app
 
-# Starts when GitHub tags a TV app release (.github/workflows/release-tv.yml).
-# Builds that version, then sends it to the testers: Google Play's internal
-# testing track and TestFlight. An app with the wrong icon isn't sent. Expo
-# counts the build numbers, so none is reused.
+# GitHub tags every tested release, but paid store builds are opt-in. Dispatch
+# this workflow from the exact, clean commit of the chosen tv-v release tag.
+# Keep all three builds and the picture checks/submissions together.
 on:
-  push:
-    tags: ["tv-v*"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing TV release tag (tv-vX.Y.Z); checkout must match it"
+        type: string
+        required: true
+
+# Apple TV and mobile share an App Store profile; never overlap releases.
+concurrency:
+  group: family-home-paid-store-release
+  cancel_in_progress: false
+  queue: single
 
 jobs:
   test_notes:
-    name: Write the notes for TestFlight's testers
+    name: Verify the release tag and write the notes for testers
     runs_on: linux-medium
     # On the job, because Expo doesn't fill in expressions in a step's env.
     env:
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.release_tag }}
     outputs:
       apple_tv: ${{ steps.write.outputs.apple_tv }}
       iphone: ${{ steps.write.outputs.iphone }}
+      version: ${{ steps.write.outputs.version }}
     steps:
       - uses: eas/checkout
       - id: write
         run: |
+          set -euo pipefail
+          # Fail closed before any build: a normal tag push or a manual run on
+          # the wrong commit must not spend credits or assign the wrong version.
+          if ! [[ "$TAG" =~ ^tv-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Choose an existing tv-vX.Y.Z tag." >&2
+            exit 1
+          fi
+          repo=https://github.com/bryanfawcett/bundu-family-home.git
+          refs=$(git ls-remote --tags "$repo" "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          expected=$(awk -v ref="refs/tags/$TAG^{}" '$2 == ref { print $1 }' <<<"$refs")
+          if [ -z "$expected" ]; then
+            expected=$(awk -v ref="refs/tags/$TAG" '$2 == ref { print $1 }' <<<"$refs")
+          fi
+          if [ -z "$expected" ] || [ "$(git rev-parse HEAD)" != "$expected" ]; then
+            echo "Checkout does not match $TAG. Select its exact commit." >&2
+            exit 1
+          fi
+          git diff --quiet HEAD -- . || { echo "Checkout has tracked changes." >&2; exit 1; }
+          set-output version "${TAG#tv-v}"
           # Without GitHub's answer the testers still learn what to try.
           release=$(curl -sSf --retry 5 --retry-delay 10 --retry-all-errors "https://api.github.com/repos/bryanfawcett/bundu-family-home/releases/tags/$TAG" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).body' || true)
           apple_tv=$(node scripts/test-notes.mjs apple-tv <<<"$release")
@@ -31,8 +60,9 @@ jobs:
   build_android:
     name: Build for Google TV, and Android phones and tablets
     type: build
+    needs: [test_notes]
     env:
-      TV_APP_VERSION: ${{ replaceAll(github.ref_name, 'tv-v', '') }}
+      TV_APP_VERSION: ${{ needs.test_notes.outputs.version }}
     params:
       platform: android
       profile: production
@@ -59,8 +89,9 @@ jobs:
   build_ios:
     name: Build for Apple TV
     type: build
+    needs: [test_notes]
     env:
-      TV_APP_VERSION: ${{ replaceAll(github.ref_name, 'tv-v', '') }}
+      TV_APP_VERSION: ${{ needs.test_notes.outputs.version }}
     params:
       platform: ios
       profile: production
@@ -91,10 +122,10 @@ jobs:
   # platform changes, so the two Apple builds must never run together.
   build_iphone:
     name: Build for iPhone and iPad
-    needs: [build_ios]
+    needs: [build_ios, test_notes]
     type: build
     env:
-      TV_APP_VERSION: ${{ replaceAll(github.ref_name, 'tv-v', '') }}
+      TV_APP_VERSION: ${{ needs.test_notes.outputs.version }}
     params:
       platform: ios
       profile: production-mobile
