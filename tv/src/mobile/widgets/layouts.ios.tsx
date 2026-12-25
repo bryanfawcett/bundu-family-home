@@ -251,7 +251,7 @@ function CountdownWidget(
       <VStack
         spacing={0}
         modifiers={[
-          padding({ top: 12, horizontal: 14 }),
+          padding({ top: 8, horizontal: 12 }),
           foregroundStyle("#ffffff"),
         ]}
       >
@@ -259,7 +259,7 @@ function CountdownWidget(
           <Spacer />
           <Text
             modifiers={[
-              font({ size: 52, weight: "bold", design: "serif" }),
+              font({ size: 44, weight: "bold", design: "serif" }),
               minimumScaleFactor(0.5),
               lineLimit(1),
             ]}
@@ -270,7 +270,7 @@ function CountdownWidget(
         </HStack>
         <Text
           modifiers={[
-            font({ size: 16, weight: "semibold" }),
+            font({ size: 15, weight: "semibold" }),
             multilineTextAlignment("center"),
             lineLimit(2),
             minimumScaleFactor(0.8),

@@ -145,8 +145,8 @@ def countdown(light):
     }.items():
         scene.add(name, box)
     scene.add("grass", (0, 871, 1920, 125))
-    shade = [(0, 0.6), (0.45, 0.5), (0.62, 0.1), (0.75, 0), (1, 0)]
-    scene.save("countdown_small", (670, 360, 580), (510, 510), shade)
+    shade = [(0, 0.6), (0.55, 0.5), (0.7, 0.1), (0.8, 0), (1, 0)]
+    scene.save("countdown_small", (670, 325, 580), (510, 510), shade)
     scene.save("countdown", (670, 230, 580), (560, 700), shade)
 
 

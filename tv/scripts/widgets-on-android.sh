@@ -56,16 +56,17 @@ for name in "Family board" "Weather" "Countdown"; do
   sleep 3
 done
 both() {
-  adb shell input keyevent KEYCODE_HOME
-  sleep 2
-  adb shell input keyevent KEYCODE_HOME
-  sleep 3
+  # From the app to the page that was last open, and then to the first one.
+  for _ in 1 2 3; do
+    adb shell input keyevent KEYCODE_HOME
+    sleep 2
+  done
   picture "$1"
   adb shell input swipe $((width * 9 / 10)) $((height * 56 / 100)) \
     $((width / 10)) $((height * 56 / 100)) 300
   sleep 2
   picture "$1-2"
-  adb shell input swipe $((width / 10)) $((height * 56 / 100)) \
+  adb shell input swipe $((width / 4)) $((height * 56 / 100)) \
     $((width * 9 / 10)) $((height * 56 / 100)) 300
 }
 adb shell input tap $((width / 5)) $((height * 56 / 100))
@@ -75,5 +76,7 @@ at 20:00
 adb shell am force-stop "$APP"
 # They change when the app next opens or updates them.
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
+press "Sign in" || true
+press "Home"
 sleep 15
 both widgets-at-night
