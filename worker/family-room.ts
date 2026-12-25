@@ -74,11 +74,8 @@ export interface StoredPhoto extends Photo {
  * of a change, which circle is theirs, what the family calls each person, whose
  * writing a parent has turned off, who may send photos, which messages were
  * reported, who blocked whom, where their photos are, which phones to tell of
-<<<<<<< HEAD
- * something new, and which shares it follows. Every family has its own, named by its WorkOS organization.
-=======
- * something new, and who asked us to delete their account. Every family has its own, named by its WorkOS organization.
->>>>>>> 47fb190 (wip)
+ * something new, which shares it follows, and who asked us to delete their
+ * account. Every family has its own, named by its WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
 export class FamilyRoom extends DurableObject {
