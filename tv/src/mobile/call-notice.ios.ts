@@ -20,16 +20,23 @@ async function findMark() {
   return copy.uri;
 }
 
-export async function showCall(call: CallNow) {
-  const facts = { ...call, mark: await findMark() };
-  const until = new Date(call.startedAt + LONGEST_MS);
-  const [shown] = callActivity.getInstances();
-  if (shown) return shown.update(facts, until);
-  callActivity.start(facts, "family.bundu.home://open/call", until);
-}
+// In order, or a call that someone just left could still appear.
+let last: Promise<void> = Promise.resolve();
+const next = (work: () => Promise<void>) =>
+  (last = last.catch(() => {}).then(work));
 
-export async function hideCall() {
-  await Promise.all(
-    callActivity.getInstances().map((shown) => shown.end("immediate")),
-  );
-}
+export const showCall = (call: CallNow) =>
+  next(async () => {
+    const facts = { ...call, mark: await findMark() };
+    const until = new Date(call.startedAt + LONGEST_MS);
+    const [shown] = callActivity.getInstances();
+    if (shown) await shown.update(facts, until);
+    else callActivity.start(facts, "family.bundu.home://open/call", until);
+  });
+
+export const hideCall = () =>
+  next(async () => {
+    await Promise.all(
+      callActivity.getInstances().map((shown) => shown.end("immediate")),
+    );
+  });

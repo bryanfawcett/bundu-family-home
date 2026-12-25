@@ -30,7 +30,9 @@ import { useFamilyThemes } from "../apple/use-family-themes";
 import { useNow } from "../apple/use-now";
 import { useRefreshed } from "../apple/use-refreshed";
 import { colors } from "../colors";
+import { report } from "../monitoring";
 import { endSession, fetchOnCall, fetchStatus } from "./api";
+import { hideCall } from "./call-notice";
 import { CallScreen } from "./call-screen";
 import { FamilyScreen } from "./family-screen";
 import { HomeScreen } from "./home-screen";
@@ -59,6 +61,7 @@ import {
   stopNotifications,
   useNotifications,
   useNotificationTaps,
+  useOnScreen,
 } from "./use-notifications";
 import { clearWidgets, useWidgets } from "./widgets/use-widgets";
 import { useWhereIAm } from "./use-where-i-am";
@@ -145,7 +148,15 @@ function SignedIn({
   }, []);
   const openCall = () => open("call");
   const notifications = useNotifications(onSignedOut);
-  useNotificationTaps(page, open);
+  // Going to another page would leave the call.
+  const openFromOutside = useCallback<Open>(
+    (...to) => {
+      if (!onCall) open(...to);
+    },
+    [onCall, open],
+  );
+  useNotificationTaps(openFromOutside);
+  useOnScreen(page === "call" ? ["call"] : []);
 
   // Back goes to Home first, and leaves only from there.
   useEffect(() => {
@@ -201,20 +212,21 @@ function SignedIn({
     STATUS_MS,
     onError,
   );
-  const calling =
-    useRefreshed(
-      family.room?.me.joined && (page === "home" || page === "family")
-        ? fetchOnCall
-        : null,
-      ON_CALL_MS,
-      onError,
-    ).data ?? [];
+  const nowCalling = useRefreshed(
+    family.room?.me.joined && (page === "home" || page === "family")
+      ? fetchOnCall
+      : null,
+    ON_CALL_MS,
+    onError,
+  ).data;
+  const calling = nowCalling ?? [];
   const widgets = useWidgets({
     room: family.room,
-    onCall: calling,
-    weather: weather.data,
-    place: name,
-    open,
+    onCall: nowCalling,
+    weather: preferences.weather ? weather.data : "off",
+    place,
+    isOwnPosition: !preferences.place && whereIAm.place !== null,
+    open: openFromOutside,
   });
   const themes = useFamilyThemes(page === "themes", onError);
   const light = lightAt(useNow(), place);
@@ -223,7 +235,12 @@ function SignedIn({
   const signOut = async () => {
     // First, while the family home still knows whose phone this is.
     await stopNotifications();
-    await endSession();
+    try {
+      await endSession();
+    } catch (error) {
+      notifications.resume();
+      throw error;
+    }
     onSignedOut();
   };
 
@@ -381,6 +398,9 @@ function Session() {
   const [session, setSession] = useState<Session>({ status: "checking" });
 
   const checks = useRef(0);
+
+  // A call ends with the app, but what the phone says of it can stay behind.
+  useEffect(() => void hideCall().catch(report), []);
 
   const handleSignedOut = useCallback(() => {
     void stopNotifications();

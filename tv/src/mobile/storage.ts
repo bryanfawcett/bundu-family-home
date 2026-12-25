@@ -22,6 +22,7 @@ const PLACE = "place";
 const CALLER = "caller";
 const NOTIFICATIONS = "notifications";
 const FAMILY_DAY = "family-day";
+const WIDGET_WEATHER = "widget-weather";
 const DECLINED = "notifications-declined";
 
 export interface SavedNotifications extends NotificationChoices {
@@ -102,6 +103,24 @@ export const readFamilyDay = () =>
 export const saveFamilyDay = (day: FamilyDay) =>
   safely(() => Storage.setItemSync(FAMILY_DAY, JSON.stringify(day)));
 
+export interface WidgetWeather {
+  /** Null for this phone's own position, which only the open app may use. */
+  place: Place | null;
+  shownAt: number;
+}
+
+/** What the weather widget shows, for when the app is closed. */
+export const readWidgetWeather = () =>
+  safely(
+    () =>
+      JSON.parse(
+        Storage.getItemSync(WIDGET_WEATHER) ?? "null",
+      ) as WidgetWeather | null,
+  );
+
+export const saveWidgetWeather = (shown: WidgetWeather) =>
+  safely(() => Storage.setItemSync(WIDGET_WEATHER, JSON.stringify(shown)));
+
 /** Whether someone here said "Not now" to notifications. */
 export const hasDeclinedNotifications = () =>
   !!safely(() => Storage.getItemSync(DECLINED));
@@ -126,6 +145,7 @@ export function forgetPerson() {
   safely(() => Storage.removeItemSync(NOTIFICATIONS));
   safely(() => Storage.removeItemSync(DECLINED));
   safely(() => Storage.removeItemSync(FAMILY_DAY));
+  safely(() => Storage.removeItemSync(WIDGET_WEATHER));
   void forgetSealed().catch(() => {});
 }
 

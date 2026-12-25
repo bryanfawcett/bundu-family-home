@@ -27,7 +27,7 @@ import { NotificationsOffer } from "./notification-settings";
 import { Reported } from "./reported";
 import { StatusCards, type StatusProps } from "./status-cards";
 import { useChange, type Change, type Family } from "./use-family";
-import type { NotificationSettings } from "./use-notifications";
+import { useOnScreen, type NotificationSettings } from "./use-notifications";
 import { onCallText } from "./words";
 import { Check, ChevronRight, Flag, Users, Video } from "../icons";
 
@@ -404,6 +404,13 @@ export function FamilyScreen({
     notice: { text: notice, setText: setNotice, setReplyTo },
   };
   const { room, problem, change, act } = family;
+  const kinds: MessageKind[] =
+    !shown || people || !room?.me.joined
+      ? []
+      : columns
+        ? ["chat", "notice"]
+        : [tab];
+  useOnScreen(kinds.map((kind) => (kind === "chat" ? "chat" : "board")));
 
   if (!room?.me.joined) {
     return <BeforeTheMessages family={family} status={status} />;

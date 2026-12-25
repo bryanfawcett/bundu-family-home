@@ -4,6 +4,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -14,8 +16,9 @@ import expo.modules.kotlin.modules.ModuleDefinition
 private const val CHANNEL = "on-a-call"
 private const val ID = 4711
 
-/** Calls stop after four hours, and so does this if the app is gone by then. */
-private const val LONGEST_MS = 4 * 60 * 60 * 1000L
+/** It goes away this long after Android stops the app, and with it the call. */
+private const val KEEP_MS = 3 * 60 * 1000L
+private const val AGAIN_MS = 60 * 1000L
 
 /**
  * Says that a call goes on while another app is open. Nothing shows for
@@ -24,6 +27,8 @@ private const val LONGEST_MS = 4 * 60 * 60 * 1000L
 class CallNoticeModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+
+  private val handler = Handler(Looper.getMainLooper())
 
   override fun definition() = ModuleDefinition {
     Name("CallNotice")
@@ -53,26 +58,38 @@ class CallNoticeModule : Module() {
         .setWhen(startedAt.toLong())
         .setShowWhen(true)
         .setUsesChronometer(true)
-        .setTimeoutAfter(LONGEST_MS)
+        .setTimeoutAfter(KEEP_MS)
         .setOnlyAlertOnce(true)
         .setOngoing(true)
         .setRequestPromotedOngoing(true)
         .build()
-      try {
-        manager.notify(ID, notice)
-      } catch (_: SecurityException) {
-        // Someone turned notifications off this moment.
-      }
+      handler.removeCallbacksAndMessages(null)
+      handler.post(object : Runnable {
+        override fun run() {
+          try {
+            manager.notify(ID, notice)
+            handler.postDelayed(this, AGAIN_MS)
+          } catch (_: SecurityException) {
+            // Someone turned notifications off this moment.
+          }
+        }
+      })
     }
 
     Function("hide") {
-      NotificationManagerCompat.from(context).cancel(ID)
+      hide(context)
     }
 
     // The call ends with the app.
     OnDestroy {
-      appContext.reactContext?.let { NotificationManagerCompat.from(it).cancel(ID) }
+      appContext.reactContext?.let(::hide)
     }
+  }
+
+  private fun hide(context: Context) {
+    // On the same thread as the notices, so that none comes after it.
+    handler.removeCallbacksAndMessages(null)
+    handler.post { NotificationManagerCompat.from(context).cancel(ID) }
   }
 
   /** The white wild dog that all of the app's notifications have. */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AppState, Platform } from "react-native";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
@@ -10,6 +10,7 @@ import {
 } from "../../../lib/family/notifications";
 import { SignedOutError } from "../apple/api";
 import { SAMPLE } from "../apple/sample";
+import { PausedContext } from "../apple/use-refreshed";
 import { forgetPhone, savePhone } from "./api";
 import type { Open } from "./navigation";
 import {
@@ -44,14 +45,14 @@ export const REFUSED =
   "Notifications are off for this app in the device's own settings.";
 
 /** What is on the screen, which needs no notification of itself. */
-let showing: string | undefined;
+const onScreen = new Set<string>();
 
 Notifications.setNotificationHandler({
   handleNotification: async ({ request }) => {
-    const opens = request.content.data?.opens;
-    const isHere = opens === "call" ? showing === "call" : showing === "family";
+    const isHere = onScreen.has(String(request.content.data?.opens));
     return {
-      shouldShowBanner: !isHere,
+      // Nothing covers a call. It waits in the list.
+      shouldShowBanner: !isHere && !onScreen.has("call"),
       shouldShowList: !isHere,
       shouldPlaySound: false,
       shouldSetBadge: false,
@@ -113,7 +114,6 @@ export function useNotifications(onSignedOut: () => void) {
   const [saved, setSaved] = useState(readNotifications);
   const [isRefused, setRefused] = useState(false);
   const [declined, setDeclined] = useState(hasDeclinedNotifications);
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const latest = useRef(saved);
 
@@ -123,43 +123,55 @@ export function useNotifications(onSignedOut: () => void) {
     setSaved(next);
   }, []);
 
-  /** Runs one change at a time, and keeps what to say when it fails. */
-  const run = async (work: () => Promise<void>) => {
-    if (busy) return;
-    setBusy(true);
+  // One thing at a time, in the order of the taps.
+  const line = useRef<Promise<void>>(Promise.resolve());
+  const queue = useCallback((work: () => Promise<void>) => {
+    line.current = line.current.catch(() => {}).then(work);
+    return line.current;
+  }, []);
+  /** What the family home knows. */
+  const sent = useRef(saved);
+  const send = useCallback(async (next: SavedNotifications) => {
+    await save(next);
+    sent.current = next;
+  }, []);
+
+  /** Runs what someone asked for, and keeps what to say when it fails. */
+  const run = (work: () => Promise<void>) => {
     setProblem("");
-    try {
-      await work();
-    } catch (error) {
+    return queue(work).catch((error) => {
       if (error instanceof SignedOutError) onSignedOut();
       else setProblem(FAILED);
-    } finally {
-      setBusy(false);
-    }
+    });
   };
 
   // The phone's address and time zone can change, and the family home forgets
-  // a phone that never comes back.
-  useEffect(() => {
-    const renew = async () => {
+  // a phone that never comes back. So only someone opening the app counts.
+  const renew = useCallback(() => {
+    if (AppState.currentState !== "active") return;
+    void queue(async () => {
       const { granted } = await Notifications.getPermissionsAsync();
       setRefused(!granted);
       if (!latest.current || !granted) return;
-      const next = { ...latest.current, token: await findToken() };
-      await save(next);
-      // Someone may have turned it off in the meantime.
-      if (latest.current) keep({ ...latest.current, token: next.token });
-    };
-    const again = () => void renew().catch(() => {});
-    again();
-    const waking = AppState.addEventListener("change", (state) => {
-      if (state === "active") again();
-    });
+      const token = await findToken();
+      if (!latest.current) return;
+      const next = { ...latest.current, token };
+      await send(next);
+      // Someone may have changed it in the meantime, which is sent next.
+      if (latest.current) keep({ ...latest.current, token });
+    }).catch(() => {});
+  }, [keep, queue, send]);
+  const paused = useContext(PausedContext);
+  useEffect(() => {
+    if (paused) return;
+    renew();
+    const waking = AppState.addEventListener("change", renew);
     return () => waking.remove();
-  }, [keep]);
+  }, [paused, renew]);
 
   const turnOn = () =>
     run(async () => {
+      if (latest.current) return;
       // Android asks nothing until there is a channel.
       await prepareChannels();
       const { granted } = await Notifications.requestPermissionsAsync({
@@ -168,24 +180,40 @@ export function useNotifications(onSignedOut: () => void) {
       setRefused(!granted);
       if (!granted) return setProblem(REFUSED);
       const next = { ...DEFAULT_CHOICES, token: await findToken() };
-      await save(next);
+      await send(next);
       keep(next);
       if (SAMPLE) await tellSample();
     });
 
   const turnOff = () =>
     run(async () => {
-      if (saved && !SAMPLE) await forgetPhone(saved.token);
+      if (latest.current && !SAMPLE) await forgetPhone(latest.current.token);
       keep(null);
     });
 
-  const change = (choices: Partial<NotificationChoices>) =>
-    run(async () => {
-      if (!saved) return;
-      const next = { ...saved, ...choices };
-      await save(next);
-      keep(next);
+  /** Shows at once, and goes back if the family home can't be told. */
+  const change = (choices: Partial<NotificationChoices>) => {
+    if (!latest.current) return;
+    keep({ ...latest.current, ...choices });
+    return run(async () => {
+      const next = latest.current;
+      // A later tap has already been sent with this one.
+      if (!next || next === sent.current) return;
+      try {
+        await send(next);
+      } catch (error) {
+        if (latest.current === next) keep(sent.current);
+        throw error;
+      }
     });
+  };
+
+  /** Signing out didn't work, so this phone still belongs to them. */
+  const resume = () => {
+    if (!latest.current) return;
+    saveNotifications(latest.current);
+    renew();
+  };
 
   return {
     isPossible: CAN_NOTIFY,
@@ -198,6 +226,7 @@ export function useNotifications(onSignedOut: () => void) {
     turnOn,
     turnOff,
     change,
+    resume,
     decline: () => {
       declineNotifications();
       setDeclined(true);
@@ -213,8 +242,8 @@ const PAGES: Record<NotificationTarget, Parameters<Open>> = {
   call: ["call"],
 };
 
-/** Opens what a tapped notification is about, and clears those that are seen. */
-export function useNotificationTaps(page: string, open: Open) {
+/** Opens what a tapped notification is about. */
+export function useNotificationTaps(open: Open) {
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
     const opens = response?.notification.request.content.data?.opens;
@@ -223,17 +252,34 @@ export function useNotificationTaps(page: string, open: Open) {
     Notifications.clearLastNotificationResponse();
     open(...PAGES[opens as NotificationTarget]);
   }, [response, open]);
+}
 
+/** Takes away the notifications of what someone now sees in the app. */
+async function clearSeen(seen: string[]) {
+  const shown = await Notifications.getPresentedNotificationsAsync();
+  for (const { request } of shown) {
+    if (!seen.includes(String(request.content.data?.opens))) continue;
+    await Notifications.dismissNotificationAsync(request.identifier);
+  }
+}
+
+/** Says what is on the screen now, unless the website is open over it. */
+export function useOnScreen(targets: NotificationTarget[]) {
+  const paused = useContext(PausedContext);
+  const seen = paused ? "" : targets.join(" ");
   useEffect(() => {
-    showing = page;
-    if (page !== "family") return;
+    if (!seen) return;
+    const names = seen.split(" ");
+    names.forEach((name) => onScreen.add(name));
     const clear = () => {
-      void Notifications.dismissAllNotificationsAsync().catch(() => {});
+      if (AppState.currentState === "active")
+        void clearSeen(names).catch(() => {});
     };
     clear();
-    const waking = AppState.addEventListener("change", (state) => {
-      if (state === "active") clear();
-    });
-    return () => waking.remove();
-  }, [page]);
+    const waking = AppState.addEventListener("change", clear);
+    return () => {
+      names.forEach((name) => onScreen.delete(name));
+      waking.remove();
+    };
+  }, [seen]);
 }
