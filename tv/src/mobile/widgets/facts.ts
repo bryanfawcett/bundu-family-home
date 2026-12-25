@@ -1,4 +1,9 @@
 import type { FamilyRoomView } from "../../../../lib/family/messages";
+import {
+  lightAt,
+  type Light,
+  type Place,
+} from "../../../../lib/signage/daylight.ts";
 
 /**
  * What the widgets and the call activity show. They draw outside the app, so
@@ -10,6 +15,13 @@ export interface FamilyDay {
   name: string;
   month: number;
   day: number;
+}
+
+/** The scene behind the words. */
+export interface SceneFacts {
+  light: Light;
+  /** What comes before the name of each picture. */
+  pictures: string;
 }
 
 export interface FamilyFacts {
@@ -36,6 +48,9 @@ export const CALL_FRESH_MS = 15 * 60_000;
 const DAY_MS = 86_400_000;
 /** iPhones get a week at once, in case nobody opens the app. */
 const DAYS_AHEAD = 7;
+/** Fewer days of dawns and dusks: a phone draws each picture beforehand. */
+const LIGHTS_AHEAD_MS = 3 * DAY_MS;
+const LIGHT_STEP_MS = 10 * 60_000;
 
 export const daysIn = (month: number) => new Date(2028, month, 0).getDate();
 
@@ -68,6 +83,36 @@ export const countdownDays = (day: FamilyDay, now: Date) =>
       : now;
     return { date, props: countdownFacts(day, date) };
   });
+
+interface Entry<Facts> {
+  date: Date;
+  props: Facts;
+}
+
+/** The same entries, and one more at each dawn, day, dusk and night. */
+export function withLights<Facts>(
+  entries: Entry<Facts>[],
+  place: Place | null,
+): Entry<Facts & { light: Light }>[] {
+  const from = entries[0].date.getTime();
+  const until = from + LIGHTS_AHEAD_MS;
+  const times = new Set(entries.map(({ date }) => date.getTime()));
+  // After that nobody has opened the app for days, and day suits any hour.
+  const lightOf = (at: number) =>
+    at < until ? lightAt(new Date(at), place) : "day";
+  for (let at = from + LIGHT_STEP_MS; at <= until; at += LIGHT_STEP_MS) {
+    if (lightOf(at) !== lightOf(at - LIGHT_STEP_MS)) times.add(at);
+  }
+  return [...times]
+    .sort((a, b) => a - b)
+    .map((at) => {
+      const now = entries.filter(({ date }) => date.getTime() <= at).at(-1)!;
+      return {
+        date: new Date(at),
+        props: { ...now.props, light: lightOf(at) },
+      };
+    });
+}
 
 export function familyFacts(
   room: FamilyRoomView | null,

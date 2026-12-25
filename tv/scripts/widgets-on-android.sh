@@ -11,6 +11,14 @@ APP=family.bundu.home
 . "$(dirname "$0")/on-android.sh"
 trap 'picture widgets-last || true; adb pull /sdcard/screen.xml "$OUT/widgets-screen.xml" || true' EXIT
 
+# The scenes follow the sun, so this phone is in Harare, at a set hour of today.
+adb root > /dev/null
+adb wait-for-device
+adb shell settings put global auto_time 0
+adb shell cmd alarm set-timezone Africa/Harare
+at() { adb shell cmd alarm set-time "$(date -u -d "today $1" +%s)000"; }
+
+at 10:00 # noon there
 start "$APK"
 # Someone may be signed in already.
 press "Sign in" || true
@@ -63,7 +71,9 @@ both() {
 adb shell input tap $((width / 5)) $((height * 56 / 100))
 both widgets-by-day
 adb shell cmd uimode night yes
-# They change colour when the app next opens or updates them.
+at 20:00
+adb shell am force-stop "$APP"
+# They change when the app next opens or updates them.
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 15
 both widgets-at-night

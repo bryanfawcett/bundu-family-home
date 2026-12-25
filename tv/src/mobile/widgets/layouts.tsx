@@ -1,129 +1,180 @@
-import { Column, Spacer, Text } from "@expo/ui/jetpack-compose";
 import {
-  background,
+  Box,
+  Column,
+  Image,
+  Row,
+  Spacer,
+  Text,
+} from "@expo/ui/jetpack-compose";
+import {
   cornerRadius,
   fillMaxSize,
   height,
   openURL,
   paddingAll,
+  size,
+  width,
 } from "@expo/ui/jetpack-compose/modifiers";
-import { createWidget, type WidgetEnvironment } from "expo-widgets";
-import type { CountdownFacts, FamilyFacts, WeatherFacts } from "./facts";
+import { createWidget } from "expo-widgets";
+import type {
+  CountdownFacts,
+  FamilyFacts,
+  SceneFacts,
+  WeatherFacts,
+} from "./facts";
 
 /**
  * How Android draws them. Each function runs by itself outside the app, so it
  * can use only its own names, the parts imported here, and its props. The names
- * of the widgets are in app.config.js.
+ * of the widgets are in app.config.js, which also puts the pictures in the app.
  */
 
-function FamilyWidget(props: FamilyFacts, environment: WidgetEnvironment) {
+// The words are white in every light, on the shade painted into the pictures.
+function FamilyWidget(props: FamilyFacts & SceneFacts) {
   "widget";
-  const dark = environment.colorScheme === "dark";
-  const strong = dark ? "#e5e5e3" : "#373635";
-  const soft = dark ? "#ccccca" : "#504f4e";
   return (
-    <Column
+    <Box
       modifiers={[
         openURL(
           `family.bundu.home://open/${props.calling ? "call" : "family"}`,
         ),
         fillMaxSize(),
-        background(dark ? "#131211" : "#f3f3f1"),
         cornerRadius(24),
-        paddingAll(16),
       ]}
     >
-      <Text
-        color={dark ? "#d9cfcc" : "#4e342e"}
-        maxLines={2}
-        style={{ fontSize: 14, fontWeight: "bold" }}
-      >
-        {props.calling || "Family board"}
-      </Text>
-      <Spacer modifiers={[height(6)]} />
-      <Text color={strong} maxLines={4} style={{ fontSize: 16 }}>
-        {props.notice || "Nothing on the board yet."}
-      </Text>
-      <Spacer modifiers={[height(6)]} />
-      <Text color={soft} maxLines={1} style={{ fontSize: 14 }}>
-        {props.from || " "}
-      </Text>
-    </Column>
+      <Image
+        source={{ uri: `widget_board_${props.light}` }}
+        contentScale="crop"
+        contentDescription={null}
+        modifiers={[fillMaxSize()]}
+      />
+      <Column modifiers={[fillMaxSize(), paddingAll(16)]}>
+        <Row verticalAlignment="center">
+          <Image
+            source={{ uri: "widget_mark" }}
+            contentDescription={null}
+            modifiers={[size(22, 22)]}
+          />
+          <Spacer modifiers={[width(6)]} />
+          <Text
+            color="#ffffff"
+            maxLines={1}
+            style={{ fontSize: 15, fontWeight: "bold" }}
+          >
+            {props.calling || props.from || "Family board"}
+          </Text>
+        </Row>
+        <Spacer modifiers={[height(6)]} />
+        <Text
+          color="#ffffff"
+          maxLines={4}
+          style={{ fontSize: 18, fontWeight: "bold" }}
+        >
+          {props.notice
+            ? props.calling
+              ? `${props.from}: ${props.notice}`
+              : props.notice
+            : "Nothing on the board yet."}
+        </Text>
+      </Column>
+    </Box>
   );
 }
 
-function WeatherWidget(props: WeatherFacts, environment: WidgetEnvironment) {
+function WeatherWidget(props: WeatherFacts & SceneFacts) {
   "widget";
-  const dark = environment.colorScheme === "dark";
-  const strong = dark ? "#e5e5e3" : "#373635";
   return (
-    <Column
+    <Box
       modifiers={[
         openURL("family.bundu.home://open/home"),
         fillMaxSize(),
-        background(dark ? "#131211" : "#f3f3f1"),
         cornerRadius(24),
-        paddingAll(16),
       ]}
     >
-      <Text
-        color={dark ? "#d9cfcc" : "#4e342e"}
-        maxLines={1}
-        style={{ fontSize: 14, fontWeight: "bold" }}
-      >
-        {props.place || "Weather"}
-      </Text>
-      <Text color={strong} maxLines={1} style={{ fontSize: 40 }}>
-        {props.temp || "–"}
-      </Text>
-      <Text color={strong} maxLines={2} style={{ fontSize: 15 }}>
-        {props.condition || "Open the app"}
-      </Text>
-      <Text
-        color={dark ? "#ccccca" : "#504f4e"}
-        maxLines={1}
-        style={{ fontSize: 14 }}
-      >
-        {props.range || " "}
-      </Text>
-    </Column>
+      <Image
+        source={{ uri: `widget_weather_${props.light}` }}
+        contentScale="crop"
+        contentDescription={null}
+        modifiers={[fillMaxSize()]}
+      />
+      <Column modifiers={[fillMaxSize(), paddingAll(16)]}>
+        <Row verticalAlignment="center">
+          <Image
+            source={{ uri: "widget_mark" }}
+            contentDescription={null}
+            modifiers={[size(22, 22)]}
+          />
+          <Spacer modifiers={[width(6)]} />
+          <Text
+            color="#ffffff"
+            maxLines={1}
+            style={{ fontSize: 15, fontWeight: "bold" }}
+          >
+            {props.place || "Weather"}
+          </Text>
+        </Row>
+        <Text color="#ffffff" maxLines={1} style={{ fontSize: 46 }}>
+          {props.temp || "–"}
+        </Text>
+        <Text
+          color="#ffffff"
+          maxLines={2}
+          style={{ fontSize: 16, fontWeight: "bold" }}
+        >
+          {props.condition || "Open the app"}
+        </Text>
+        <Text
+          color="#ffffff"
+          maxLines={1}
+          style={{ fontSize: 14, fontWeight: "bold" }}
+        >
+          {props.range || " "}
+        </Text>
+      </Column>
+    </Box>
   );
 }
 
-function CountdownWidget(props: CountdownFacts) {
+function CountdownWidget(props: CountdownFacts & SceneFacts) {
   "widget";
   return (
-    <Column
-      horizontalAlignment="center"
-      verticalArrangement="center"
+    <Box
       modifiers={[
         openURL("family.bundu.home://open/home"),
         fillMaxSize(),
-        // The family's own brown, by day and by night.
-        background("#4e342e"),
         cornerRadius(24),
-        paddingAll(12),
       ]}
     >
-      <Text
-        color="#ffffff"
-        maxLines={1}
-        style={{
-          fontSize: props.sleeps === "Today" ? 32 : 48,
-          fontWeight: "bold",
-          fontFamily: "serif",
-        }}
+      <Image
+        source={{ uri: `widget_countdown_${props.light}` }}
+        contentScale="crop"
+        contentDescription={null}
+        modifiers={[fillMaxSize()]}
+      />
+      <Column
+        horizontalAlignment="center"
+        modifiers={[fillMaxSize(), paddingAll(14)]}
       >
-        {props.sleeps}
-      </Text>
-      <Text
-        color="#d9cfcc"
-        maxLines={2}
-        style={{ fontSize: 15, textAlign: "center" }}
-      >
-        {props.label}
-      </Text>
-    </Column>
+        <Text
+          color="#ffffff"
+          maxLines={1}
+          style={{
+            fontSize: props.sleeps === "Today" ? 36 : 54,
+            fontWeight: "bold",
+            fontFamily: "serif",
+          }}
+        >
+          {props.sleeps}
+        </Text>
+        <Text
+          color="#ffffff"
+          maxLines={2}
+          style={{ fontSize: 16, fontWeight: "bold", textAlign: "center" }}
+        >
+          {props.label}
+        </Text>
+      </Column>
+    </Box>
   );
 }
 

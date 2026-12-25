@@ -3,7 +3,19 @@
 //
 // Android has one build for TVs, phones and tablets. Apple needs two, so the
 // profiles in eas.json that end in "-mobile" set MOBILE_APP for iPhone and iPad.
-const { withAndroidManifest, withPlugins } = require("expo/config-plugins");
+const {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} = require("node:fs");
+const { join } = require("node:path");
+const {
+  withAndroidManifest,
+  withDangerousMod,
+  withPlugins,
+} = require("expo/config-plugins");
 
 const isMobileOnly = process.env.MOBILE_APP === "1";
 // Google's file for sending to Android phones. This repository is public, so
@@ -66,6 +78,7 @@ const WIDGETS = [
   {
     ...board,
     ios: {
+      contentMarginsDisabled: true,
       supportedFamilies: [
         "systemSmall",
         "systemMedium",
@@ -82,7 +95,10 @@ const WIDGETS = [
   },
   ...[weather, countdown].map((widget) => ({
     ...widget,
-    ios: { supportedFamilies: ["systemSmall", "accessoryCircular"] },
+    ios: {
+      contentMarginsDisabled: true,
+      supportedFamilies: ["systemSmall", "accessoryCircular"],
+    },
     android: {
       minWidth: 110,
       minHeight: 110,
@@ -92,6 +108,45 @@ const WIDGETS = [
     },
   })),
 ];
+
+/**
+ * The scenes that Android's widgets draw by name, and what the phone's own list
+ * of widgets shows before anyone adds one. scripts/paint-widgets.py paints both.
+ */
+const withWidgetPictures = (config) =>
+  withDangerousMod(config, [
+    "android",
+    (result) => {
+      const { projectRoot, platformProjectRoot } = result.modRequest;
+      const res = join(platformProjectRoot, "app/src/main/res");
+      const from = join(projectRoot, "assets/widgets");
+      const to = join(res, "drawable-nodpi");
+      mkdirSync(to, { recursive: true });
+      for (const name of readdirSync(from)) {
+        // The other sizes are for iPhone.
+        if (/_(wide|small)_/.test(name)) continue;
+        copyFileSync(join(from, name), join(to, `widget_${name}`));
+      }
+      const mark = join(projectRoot, "assets/android/notification.png");
+      copyFileSync(mark, join(to, "widget_mark.png"));
+      for (const [info, preview] of [
+        ["family_widget", "board"],
+        ["weather_widget", "weather"],
+        ["countdown_widget", "countdown"],
+      ]) {
+        const file = join(res, `xml/${info}_info.xml`);
+        const xml = readFileSync(file, "utf8");
+        writeFileSync(
+          file,
+          xml.replace(
+            "<appwidget-provider",
+            `<appwidget-provider android:previewImage="@drawable/widget_${preview}_preview"`,
+          ),
+        );
+      }
+      return result;
+    },
+  ]);
 
 /** The Apple TV app has no widgets, so there only Android gets them. */
 const withWidgets = (config) => {
@@ -197,6 +252,8 @@ module.exports = ({ config }) => ({
     ],
     withOptionalHardware,
     ...(isMobileOnly ? ["expo-background-task"] : []),
+    // Mods run last to first, and this one changes files that withWidgets writes.
+    withWidgetPictures,
     withWidgets,
     // The Apple TV app says that it can get notifications too, and never asks for
     // any. Both Apple builds share one app id, and Expo can turn off there what

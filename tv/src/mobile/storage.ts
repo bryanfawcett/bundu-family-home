@@ -2,7 +2,7 @@ import Storage from "expo-sqlite/kv-store";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import type { NotificationChoices } from "../../../lib/family/notifications";
 import type { Place } from "../apple/preferences";
-import type { FamilyDay } from "./widgets/facts";
+import type { FamilyDay, WeatherFacts } from "./widgets/facts";
 import {
   forgetSealed,
   isSealed,
@@ -107,6 +107,7 @@ export interface WidgetWeather {
   /** Null for this phone's own position, which only the open app may use. */
   place: Place | null;
   shownAt: number;
+  facts: WeatherFacts;
 }
 
 /** What the weather widget shows, for when the app is closed. */

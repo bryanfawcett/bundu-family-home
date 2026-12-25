@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Platform, useColorScheme } from "react-native";
+import { Linking, Platform } from "react-native";
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
+import type { Widget } from "expo-widgets";
 import type { FamilyRoomView } from "../../../../lib/family/messages";
+import { lightAt } from "../../../../lib/signage/daylight";
 import { fetchWeather, SignedOutError, type Weather } from "../../apple/api";
 import { timeText } from "../../apple/clock";
 import { readPreferences, type Place } from "../../apple/preferences";
@@ -23,9 +25,13 @@ import {
   familyFacts,
   NEW_YEAR,
   pageOfLink,
+  withLights,
   type FamilyDay,
+  type SceneFacts,
+  type WeatherFacts,
 } from "./facts";
 import { widgets } from "./layouts";
+import { PICTURES, shareScenes } from "./pictures";
 
 /** Keeps the widgets on the home and lock screen up to date. */
 
@@ -38,6 +44,22 @@ const WEATHER_FRESH_MS = 6 * 3_600_000;
 /** Who was on a call, and when the app last looked. */
 let lastCall: { names: string[]; at: number } = { names: [], at: 0 };
 
+/** Where the light in the pictures comes from. Null goes by the clock. */
+let here: Place | null = readWidgetWeather()?.place ?? null;
+
+/** iPhones get what comes later too. Android shows one until the app runs. */
+function show<Facts extends object>(
+  widget: Widget<Facts & SceneFacts>,
+  entries: { date: Date; props: Facts }[],
+) {
+  const timeline = withLights(entries, here).map(({ date, props }) => ({
+    date,
+    props: { ...props, pictures: PICTURES },
+  }));
+  if (Platform.OS === "android") widget.updateSnapshot(timeline[0].props);
+  else widget.updateTimeline(timeline);
+}
+
 function showFamily(room: FamilyRoomView | null, onCall?: string[]) {
   const now = Date.now();
   if (onCall) lastCall = { names: onCall, at: now };
@@ -48,11 +70,10 @@ function showFamily(room: FamilyRoomView | null, onCall?: string[]) {
     // Android keeps showing it until the app runs again, so it gets the time.
     const { clockFormat } = readPreferences(readSaved());
     const time = timeText(new Date(at), clockFormat);
-    return widgets.family.updateSnapshot(
-      familyFacts(room, calling && `${time}: ${calling}`),
-    );
+    const props = familyFacts(room, calling && `${time}: ${calling}`);
+    return show(widgets.family, [{ date: new Date(now), props }]);
   }
-  widgets.family.updateTimeline([
+  show(widgets.family, [
     { date: new Date(now), props: familyFacts(room, calling) },
     // The app may not run again to say that the call is over.
     ...(calling
@@ -66,42 +87,48 @@ function showFamily(room: FamilyRoomView | null, onCall?: string[]) {
   ]);
 }
 
-function showWeather(weather: Weather | null, place: string) {
+const showWeather = (props: WeatherFacts) =>
+  show(widgets.weather, [{ date: new Date(), props }]);
+
+function weatherFacts(weather: Weather | null, place: string): WeatherFacts {
   const [today] = weather?.daily ?? [];
-  widgets.weather.updateSnapshot({
+  return {
     temp: weather ? `${Math.round(weather.current.temp)}°` : "",
     condition: weather?.current.condition ?? "",
     range: today
       ? `${Math.round(today.high)}° / ${Math.round(today.low)}°`
       : "",
     place: weather ? place : "",
-  });
+  };
 }
+const NO_WEATHER = weatherFacts(null, "");
 
-function showCountdown() {
-  const days = countdownDays(readFamilyDay() ?? NEW_YEAR, new Date());
-  if (Platform.OS === "android") {
-    return widgets.countdown.updateSnapshot(days[0].props);
-  }
-  widgets.countdown.updateTimeline(days);
-}
+const showCountdown = () =>
+  show(
+    widgets.countdown,
+    countdownDays(readFamilyDay() ?? NEW_YEAR, new Date()),
+  );
 
 /** Signing out: nothing of the family stays on the home screen. */
 export function clearWidgets() {
   showFamily(null, []);
-  showWeather(null, "");
+  showWeather(NO_WEATHER);
   showCountdown();
 }
 
 async function refreshWeather() {
   if (!readPreferences(readSaved()).weather) return;
   const shown = readWidgetWeather();
-  if (shown?.place) {
-    const { place } = shown;
-    showWeather(await fetchWeather(place), place.name);
-    saveWidgetWeather({ place, shownAt: Date.now() });
-  } else if (shown && Date.now() - shown.shownAt > WEATHER_FRESH_MS) {
-    showWeather(null, "");
+  if (!shown) return;
+  const { place } = shown;
+  if (place) {
+    const facts = weatherFacts(await fetchWeather(place), place.name);
+    showWeather(facts);
+    saveWidgetWeather({ place, facts, shownAt: Date.now() });
+  } else {
+    // Again, for the light.
+    const isFresh = Date.now() - shown.shownAt < WEATHER_FRESH_MS;
+    showWeather(isFresh ? shown.facts : NO_WEATHER);
   }
 }
 
@@ -146,32 +173,43 @@ export function useWidgets({
   isOwnPosition: boolean;
   open: Open;
 }) {
+  const { lat, lon, name } = place;
+  const now = useNow();
+  const today = now.toDateString();
+  const light = lightAt(now, place);
+  // First, because the others draw with it.
+  useEffect(() => {
+    here = place;
+  }, [place]);
+
   const calling = onCall?.join("\n");
   useEffect(() => {
     if (room) showFamily(room, calling?.split("\n").filter(Boolean));
-  }, [room, calling]);
+  }, [room, calling, light]);
 
-  const { lat, lon, name } = place;
   useEffect(() => {
-    if (weather === "off") return showWeather(null, "");
+    if (weather === "off") return showWeather(NO_WEATHER);
     if (!weather) return;
-    showWeather(weather, name);
+    const facts = weatherFacts(weather, name);
+    showWeather(facts);
     saveWidgetWeather({
       place: isOwnPosition ? null : { lat, lon, name },
+      facts,
       shownAt: Date.now(),
     });
-  }, [weather, lat, lon, name, isOwnPosition]);
+  }, [weather, lat, lon, name, isOwnPosition, light]);
 
   const [day, setDay] = useState(() => readFamilyDay() ?? NEW_YEAR);
-  const today = useNow().toDateString();
-  useEffect(showCountdown, [day, today]);
+  useEffect(() => void showCountdown(), [day, today, light]);
 
-  // Android draws them again only when asked, also for day and night colours.
-  const colours = useColorScheme();
   useEffect(() => {
-    if (Platform.OS !== "android") return;
-    for (const widget of Object.values(widgets)) widget.reload();
-  }, [colours]);
+    void shareScenes()
+      .then((isNew) => {
+        if (!isNew) return;
+        for (const widget of Object.values(widgets)) widget.reload();
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     void BackgroundTask.registerTaskAsync(TASK, {

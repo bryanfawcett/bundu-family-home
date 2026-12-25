@@ -8,6 +8,7 @@ import {
   NEW_YEAR,
   pageOfLink,
   sleepsUntil,
+  withLights,
 } from "./facts.ts";
 
 const eve = new Date(2026, 11, 31, 23, 30);
@@ -32,6 +33,28 @@ test("changes at each midnight", () => {
   assert.deepEqual(midnight.date, new Date(2027, 0, 1));
   assert.equal(midnight.props.sleeps, "Today");
   assert.equal(next.props.sleeps, "364");
+});
+
+test("follows the light of the place", () => {
+  const noon = new Date("2026-12-25T10:00:00Z");
+  const late = new Date("2026-12-31T22:00:00Z");
+  const entries = withLights(
+    [
+      { date: noon, props: { sleeps: "7" } },
+      { date: late, props: { sleeps: "Today" } },
+    ],
+    { lat: -18, lon: 31 },
+  );
+  assert.deepEqual(
+    entries.slice(0, 5).map(({ props }) => props.light),
+    ["day", "dusk", "night", "dawn", "day"],
+  );
+  assert.ok(entries.every(({ date }, i) => !i || date > entries[i - 1].date));
+  assert.deepEqual(entries.at(-1), {
+    date: late,
+    props: { sleeps: "Today", light: "day" },
+  });
+  assert.equal(entries.at(-2)?.props.sleeps, "7");
 });
 
 test("shows the newest notice", () => {

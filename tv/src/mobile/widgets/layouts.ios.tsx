@@ -20,6 +20,7 @@ import {
   privacySensitive,
   renderingMode,
   resizable,
+  widgetAccentedRenderingMode,
   widgetURL,
   activityBackgroundTint,
 } from "@expo/ui/swift-ui/modifiers";
@@ -29,7 +30,12 @@ import {
   type LiveActivityEnvironment,
   type WidgetEnvironment,
 } from "expo-widgets";
-import type { CountdownFacts, FamilyFacts, WeatherFacts } from "./facts";
+import type {
+  CountdownFacts,
+  FamilyFacts,
+  SceneFacts,
+  WeatherFacts,
+} from "./facts";
 
 /**
  * How an iPhone and iPad draw them. Each function runs by itself outside the
@@ -37,12 +43,11 @@ import type { CountdownFacts, FamilyFacts, WeatherFacts } from "./facts";
  * props. The names of the widgets are in app.config.js.
  */
 
-function FamilyWidget(props: FamilyFacts, environment: WidgetEnvironment) {
+function FamilyWidget(
+  props: FamilyFacts & SceneFacts,
+  environment: WidgetEnvironment,
+) {
   "widget";
-  const dark = environment.colorScheme === "dark";
-  const strong = dark ? "#e5e5e3" : "#373635";
-  const soft = dark ? "#ccccca" : "#504f4e";
-  const main = dark ? "#d9cfcc" : "#4e342e";
   const link = `family.bundu.home://open/${props.calling ? "call" : "family"}`;
 
   // The lock screen is for anyone to see, so it says who and never what.
@@ -62,54 +67,67 @@ function FamilyWidget(props: FamilyFacts, environment: WidgetEnvironment) {
       </VStack>
     );
   }
+  const isSmall = environment.widgetFamily === "systemSmall";
+  // The words are white in every light, on the shade painted into the picture.
+  const night = { dawn: "#0d1442", day: "#002966" }[props.light as string];
   return (
-    <VStack
-      alignment="leading"
-      spacing={6}
+    <ZStack
       modifiers={[
-        containerBackground(dark ? "#131211" : "#f3f3f1", "widget"),
+        containerBackground(night ?? "#1a0033", "widget"),
         widgetURL(link),
       ]}
     >
-      <Text
-        modifiers={[
-          font({ size: 13, weight: "semibold" }),
-          foregroundStyle(main),
-          lineLimit(2),
-        ]}
+      <Image
+        uiImage={`${props.pictures}board_${isSmall ? "small" : "wide"}_${props.light}.webp`}
+        modifiers={[resizable(), widgetAccentedRenderingMode("fullColor")]}
+      />
+      <VStack
+        alignment="leading"
+        spacing={6}
+        modifiers={[padding({ all: 16 }), foregroundStyle("#ffffff")]}
       >
-        {props.calling || "Family board"}
-      </Text>
-      <Text
-        modifiers={[
-          font({ size: 16 }),
-          foregroundStyle(strong),
-          lineLimit(environment.widgetFamily === "systemSmall" ? 4 : 3),
-          minimumScaleFactor(0.85),
-          // Hidden while the phone is locked, for whoever has asked for that.
-          privacySensitive(),
-        ]}
-      >
-        {props.notice || "Nothing on the board yet."}
-      </Text>
-      <Spacer />
-      <HStack>
+        <HStack spacing={6}>
+          <Image
+            uiImage={`${props.pictures}mark.png`}
+            modifiers={[resizable(), frame({ width: 20, height: 20 })]}
+          />
+          <Text
+            modifiers={[
+              font({ size: 14, weight: "semibold" }),
+              lineLimit(1),
+              minimumScaleFactor(0.8),
+            ]}
+          >
+            {props.calling || props.from || "Family board"}
+          </Text>
+          <Spacer />
+        </HStack>
         <Text
-          modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(1)]}
+          modifiers={[
+            font({ size: isSmall ? 16 : 19, weight: "semibold" }),
+            lineLimit(isSmall ? 4 : 3),
+            minimumScaleFactor(0.75),
+            // Hidden while the phone is locked, for whoever has asked for that.
+            privacySensitive(),
+          ]}
         >
-          {props.from}
+          {props.notice
+            ? props.calling
+              ? `${props.from}: ${props.notice}`
+              : props.notice
+            : "Nothing on the board yet."}
         </Text>
         <Spacer />
-      </HStack>
-    </VStack>
+      </VStack>
+    </ZStack>
   );
 }
 
-function WeatherWidget(props: WeatherFacts, environment: WidgetEnvironment) {
+function WeatherWidget(
+  props: WeatherFacts & SceneFacts,
+  environment: WidgetEnvironment,
+) {
   "widget";
-  const dark = environment.colorScheme === "dark";
-  const strong = dark ? "#e5e5e3" : "#373635";
-  const soft = dark ? "#ccccca" : "#504f4e";
   const link = "family.bundu.home://open/home";
 
   if (environment.widgetFamily === "accessoryCircular") {
@@ -124,45 +142,72 @@ function WeatherWidget(props: WeatherFacts, environment: WidgetEnvironment) {
       </ZStack>
     );
   }
+  // The words are white in every light, on the shade painted into the picture.
+  const night = { dawn: "#0d1442", day: "#002966" }[props.light as string];
   return (
-    <VStack
-      alignment="leading"
-      spacing={2}
+    <ZStack
       modifiers={[
-        containerBackground(dark ? "#131211" : "#f3f3f1", "widget"),
+        containerBackground(night ?? "#1a0033", "widget"),
         widgetURL(link),
       ]}
     >
-      <Text
-        modifiers={[
-          font({ size: 13, weight: "semibold" }),
-          foregroundStyle(dark ? "#d9cfcc" : "#4e342e"),
-          lineLimit(1),
-        ]}
+      <Image
+        uiImage={`${props.pictures}weather_small_${props.light}.webp`}
+        modifiers={[resizable(), widgetAccentedRenderingMode("fullColor")]}
+      />
+      <VStack
+        alignment="leading"
+        spacing={0}
+        modifiers={[padding({ all: 16 }), foregroundStyle("#ffffff")]}
       >
-        {props.place || "Weather"}
-      </Text>
-      <Text modifiers={[font({ size: 44 }), foregroundStyle(strong)]}>
-        {props.temp || "–"}
-      </Text>
-      <Spacer />
-      <Text
-        modifiers={[font({ size: 15 }), foregroundStyle(strong), lineLimit(2)]}
-      >
-        {props.condition || "Open the app"}
-      </Text>
-      <HStack>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(soft)]}>
-          {props.range}
+        <HStack spacing={6}>
+          <Image
+            uiImage={`${props.pictures}mark.png`}
+            modifiers={[resizable(), frame({ width: 20, height: 20 })]}
+          />
+          <Text
+            modifiers={[
+              font({ size: 14, weight: "semibold" }),
+              lineLimit(1),
+              minimumScaleFactor(0.8),
+            ]}
+          >
+            {props.place || "Weather"}
+          </Text>
+          <Spacer />
+        </HStack>
+        <HStack>
+          <Text modifiers={[font({ size: 48, weight: "medium" })]}>
+            {props.temp || "–"}
+          </Text>
+          <Spacer />
+          <Text
+            modifiers={[
+              font({ size: 14, weight: "semibold" }),
+              multilineTextAlignment("trailing"),
+              lineLimit(2),
+            ]}
+          >
+            {props.range.replace(" / ", "\n")}
+          </Text>
+        </HStack>
+        <Text
+          modifiers={[
+            font({ size: 16, weight: "semibold" }),
+            lineLimit(1),
+            minimumScaleFactor(0.7),
+          ]}
+        >
+          {props.condition || "Open the app"}
         </Text>
         <Spacer />
-      </HStack>
-    </VStack>
+      </VStack>
+    </ZStack>
   );
 }
 
 function CountdownWidget(
-  props: CountdownFacts,
+  props: CountdownFacts & SceneFacts,
   environment: WidgetEnvironment,
 ) {
   "widget";
@@ -190,35 +235,52 @@ function CountdownWidget(
       </ZStack>
     );
   }
+  // The words are white in every light, on the shade painted into the picture.
+  const night = { dawn: "#0d1442", day: "#002966" }[props.light as string];
   return (
-    <VStack
+    <ZStack
       modifiers={[
-        // The family's own brown, by day and by night.
-        containerBackground("#4e342e", "widget"),
+        containerBackground(night ?? "#1a0033", "widget"),
         widgetURL(link),
       ]}
     >
-      <Text
+      <Image
+        uiImage={`${props.pictures}countdown_small_${props.light}.webp`}
+        modifiers={[resizable(), widgetAccentedRenderingMode("fullColor")]}
+      />
+      <VStack
+        spacing={0}
         modifiers={[
-          font({ size: 52, weight: "bold", design: "serif" }),
+          padding({ top: 12, horizontal: 14 }),
           foregroundStyle("#ffffff"),
-          minimumScaleFactor(0.5),
-          lineLimit(1),
         ]}
       >
-        {props.sleeps}
-      </Text>
-      <Text
-        modifiers={[
-          font({ size: 15 }),
-          foregroundStyle("#d9cfcc"),
-          multilineTextAlignment("center"),
-          lineLimit(2),
-        ]}
-      >
-        {props.label}
-      </Text>
-    </VStack>
+        <HStack>
+          <Spacer />
+          <Text
+            modifiers={[
+              font({ size: 52, weight: "bold", design: "serif" }),
+              minimumScaleFactor(0.5),
+              lineLimit(1),
+            ]}
+          >
+            {props.sleeps}
+          </Text>
+          <Spacer />
+        </HStack>
+        <Text
+          modifiers={[
+            font({ size: 16, weight: "semibold" }),
+            multilineTextAlignment("center"),
+            lineLimit(2),
+            minimumScaleFactor(0.8),
+          ]}
+        >
+          {props.label}
+        </Text>
+        <Spacer />
+      </VStack>
+    </ZStack>
   );
 }
 
