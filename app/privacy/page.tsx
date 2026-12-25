@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
       forTv
       intro={
         <>
-          <p>Last updated: 24 December 2026</p>
+          <p>Last updated: 25 December 2026</p>
           <p>
             The Bundu Family app is a private home screen for one family&apos;s
             TVs, phones and tablets. It shows the time, weather, news, exchange
@@ -85,6 +85,16 @@ export default function PrivacyPolicyPage() {
             can see it, not even your family. With it we keep roughly where it
             is, to about a kilometre, for the weather. You can change or remove
             it at any time, and it is deleted with your account.
+          </li>
+          <li>
+            <strong>Notifications.</strong> Only if you turn them on in the
+            phone or tablet app. Cloudflare then keeps an address for that
+            device that Apple or Google gives it, what you want to hear about,
+            your quiet time and your time zone, so that we can tell you when
+            your family writes or calls. It is deleted when you turn
+            notifications off or sign out, when we learn that the app was
+            removed, or when the app hasn&apos;t been opened for 60 days. TVs
+            get no notifications.
           </li>
           <li>
             <strong>Reports.</strong> When you report a message, Cloudflare
@@ -190,6 +200,13 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>MongoDB</strong> hosts the Mukoko database where your
             family&apos;s messages are kept.
+          </li>
+          <li>
+            <strong>Expo</strong>, and then <strong>Apple</strong> or{" "}
+            <strong>Google</strong>, carry a notification to your phone or
+            tablet, if you turned them on. They see the device&apos;s address
+            and the words on it, such as &quot;Rudo wrote in the chat&quot;. The
+            message or photo itself is never in it.
           </li>
           <li>
             <strong>Sentry</strong> receives a report when something breaks, as

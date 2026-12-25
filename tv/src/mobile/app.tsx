@@ -14,6 +14,7 @@ import {
 } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
+import type { MessageKind } from "../../../lib/family/messages";
 import { lightAt } from "../../../lib/signage/daylight";
 import {
   fetchNews,
@@ -54,6 +55,11 @@ import { SitePages } from "./site-page";
 import { ThemesScreen } from "./themes-screen";
 import { useFamily } from "./use-family";
 import { usePreferences } from "./use-preferences";
+import {
+  stopNotifications,
+  useNotifications,
+  useNotificationTaps,
+} from "./use-notifications";
 import { useWhereIAm } from "./use-where-i-am";
 import { isWide } from "./words";
 
@@ -114,6 +120,7 @@ function SignedIn({
   const typing = useTyping();
   const [page, setPage] = useState<PageId>("home");
   const [part, setPart] = useState<Part>();
+  const [asked, setAsked] = useState<{ kind: MessageKind }>();
   const [people, setPeople] = useState(false);
   const [menu, setMenu] = useState(false);
   const [onCall, setOnCall] = useState(false);
@@ -131,8 +138,13 @@ function SignedIn({
     setPart(at);
     // Someone who comes back to the family starts at the messages.
     setPeople(at === "people");
+    if (at === "chat" || at === "board") {
+      setAsked({ kind: at === "chat" ? "chat" : "notice" });
+    }
   }, []);
   const openCall = () => open("call");
+  const notifications = useNotifications(onSignedOut);
+  useNotificationTaps(page, open);
 
   // Back goes to Home first, and leaves only from there.
   useEffect(() => {
@@ -141,7 +153,12 @@ function SignedIn({
       if (people) setPeople(false);
       else if (part === "name") open("profile");
       else if (page !== "settings") open("home");
-      else if (part === "display" || part === "weather") open("settings");
+      else if (
+        part === "display" ||
+        part === "weather" ||
+        part === "notifications"
+      )
+        open("settings");
       else open("profile");
       return true;
     });
@@ -195,6 +212,8 @@ function SignedIn({
   const look = themeLook(preferences.theme, themes, light);
 
   const signOut = async () => {
+    // First, while the family home still knows whose phone this is.
+    await stopNotifications();
     await endSession();
     onSignedOut();
   };
@@ -269,6 +288,8 @@ function SignedIn({
                 // A phone on its side has the width for both, but not the height.
                 columns={width >= COLUMNS_WIDTH}
                 clockFormat={preferences.clockFormat}
+                asked={asked}
+                notifications={notifications}
                 onPeople={setPeople}
                 onOpenCall={openCall}
               />
@@ -305,6 +326,7 @@ function SignedIn({
                 preferences={preferences}
                 place={place}
                 whereIAm={whereIAm}
+                notifications={notifications}
                 onOpen={open}
                 onChange={change}
                 onSignOut={signOut}
@@ -351,6 +373,7 @@ function Session() {
   const checks = useRef(0);
 
   const handleSignedOut = useCallback(() => {
+    void stopNotifications();
     forgetPerson();
     setSession({ status: "signed-out" });
   }, []);

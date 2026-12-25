@@ -1,5 +1,6 @@
 import Storage from "expo-sqlite/kv-store";
 import type { FamilyRoomView } from "../../../lib/family/messages";
+import type { NotificationChoices } from "../../../lib/family/notifications";
 import type { Place } from "../apple/preferences";
 import {
   forgetSealed,
@@ -18,6 +19,13 @@ const PREFERENCES = "preferences";
 const MESSAGES = "messages";
 const PLACE = "place";
 const CALLER = "caller";
+const NOTIFICATIONS = "notifications";
+const DECLINED = "notifications-declined";
+
+export interface SavedNotifications extends NotificationChoices {
+  /** Where the family home sends them, to stop them when signing out. */
+  token: string;
+}
 
 /** Something wrong with the database must never keep the app from opening. */
 function safely<T>(work: () => T): T | null {
@@ -66,6 +74,29 @@ export const readCaller = () => safely(() => Storage.getItemSync(CALLER));
 export const saveCaller = (name: string) =>
   safely(() => Storage.setItemSync(CALLER, name));
 
+/** What this phone or tablet tells of. Null until someone turns it on. */
+export const readNotifications = () =>
+  safely(
+    () =>
+      JSON.parse(
+        Storage.getItemSync(NOTIFICATIONS) ?? "null",
+      ) as SavedNotifications | null,
+  );
+
+export const saveNotifications = (saved: SavedNotifications | null) =>
+  safely(() =>
+    saved
+      ? Storage.setItemSync(NOTIFICATIONS, JSON.stringify(saved))
+      : Storage.removeItemSync(NOTIFICATIONS),
+  );
+
+/** Whether someone here said "Not now" to notifications. */
+export const hasDeclinedNotifications = () =>
+  !!safely(() => Storage.getItemSync(DECLINED));
+
+export const declineNotifications = () =>
+  safely(() => Storage.setItemSync(DECLINED, "yes"));
+
 const photoReminder = (personId: string) => `photo-reminder-${personId}`;
 
 /** Whether this person has read, on this phone, what to think of first. */
@@ -80,6 +111,8 @@ export function forgetPerson() {
   safely(() => Storage.removeItemSync(MESSAGES));
   safely(() => Storage.removeItemSync(PLACE));
   safely(() => Storage.removeItemSync(CALLER));
+  safely(() => Storage.removeItemSync(NOTIFICATIONS));
+  safely(() => Storage.removeItemSync(DECLINED));
   void forgetSealed().catch(() => {});
 }
 

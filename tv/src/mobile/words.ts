@@ -22,6 +22,10 @@ export function clockTime(dateCreated: string, format: ClockFormat): string {
   return timeText(sent, format) + half;
 }
 
+/** "8:00 PM" for 20, or "20:00". */
+export const hourText = (hour: number, format: ClockFormat) =>
+  clockTime(new Date(2026, 0, 1, hour).toISOString(), format);
+
 /** The time today, and the day as well for anything older. */
 export function sentAt(
   dateCreated: string,

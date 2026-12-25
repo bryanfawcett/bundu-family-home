@@ -137,6 +137,31 @@ export default function FamilyMessagesGuide() {
         </ul>
       </Section>
 
+      <Section title="Notifications">
+        <p>
+          The phone and tablet app can tell you when your family writes or
+          calls, also when it is closed. It asks once above the chat. You can
+          also open <strong>Settings</strong>, then{" "}
+          <strong>Notifications</strong>.
+        </p>
+        <ul className={LIST}>
+          <li>
+            Choose what you hear about: chat messages, answers to you, board
+            notices and family calls.
+          </li>
+          <li>
+            Nights are quiet from 8 in the evening until 7 in the morning.
+            Messages then come without a sound, and calls don&apos;t come. Move
+            the hours, or turn quiet time off.
+          </li>
+          <li>
+            A notification says who wrote, never what. Your name can show on
+            your family&apos;s locked phones.
+          </li>
+          <li>Each phone and tablet has its own choices. TVs show none.</li>
+        </ul>
+      </Section>
+
       <Section title="Who is in">
         <p>
           Press your family&apos;s name at the top to see who has joined, which

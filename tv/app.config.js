@@ -3,9 +3,15 @@
 //
 // Android has one build for TVs, phones and tablets. Apple needs two, so the
 // profiles in eas.json that end in "-mobile" set MOBILE_APP for iPhone and iPad.
-const { withAndroidManifest } = require("expo/config-plugins");
+const {
+  withAndroidManifest,
+  withEntitlementsPlist,
+} = require("expo/config-plugins");
 
 const isMobileOnly = process.env.MOBILE_APP === "1";
+// Google's file for sending to Android phones. This repository is public, so
+// Expo holds it, as the file variable GOOGLE_SERVICES_JSON.
+const googleServicesFile = process.env.GOOGLE_SERVICES_JSON;
 const TV = "@react-native-tvos/config-tv";
 const FONTS = "expo-font";
 const SPLASH = "expo-splash-screen";
@@ -74,6 +80,8 @@ module.exports = ({ config }) => ({
   orientation: "default",
   // Where signing in comes back to: lib/auth/app-sign-in.ts.
   scheme: "family.bundu.home",
+  // Android can't be told of anything until Google's file is there.
+  extra: { ...config.extra, canNotifyAndroid: !!googleServicesFile },
   ios: {
     ...config.ios,
     ...(isMobileOnly && {
@@ -89,6 +97,7 @@ module.exports = ({ config }) => ({
   },
   android: {
     ...config.android,
+    ...(googleServicesFile && { googleServicesFile }),
     permissions: [
       "android.permission.CAMERA",
       "android.permission.RECORD_AUDIO",
@@ -125,5 +134,17 @@ module.exports = ({ config }) => ({
       },
     ],
     withOptionalHardware,
+    // The Apple TV app says that it can get notifications too, and never asks for
+    // any. Both Apple builds share one app id, and Expo turns off there what the
+    // build at hand doesn't name.
+    [
+      "expo-notifications",
+      {
+        icon: "./assets/android/notification.png",
+        color: "#4e342e",
+        defaultChannel: "messages",
+        mode: "production",
+      },
+    ],
   ],
 });

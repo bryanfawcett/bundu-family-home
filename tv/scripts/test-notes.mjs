@@ -9,9 +9,9 @@ const TRY = {
   "apple-tv": `Please try: press any button to bring up the bar, move left to open the sidebar, and open Settings. Pick a theme, choose a town and see the picture change between day and night. Leave the TV alone for a few minutes to see the screensaver.
 
 Please tell us if anything is hard to reach with the remote, hard to read from the sofa, or slow.`,
-  iphone: `Please try: send a message and a photo in the family chat, hold a message to answer or react to it, start a call, pick a theme, and change your name under Profile.
+  iphone: `Please try: send a message and a photo in the family chat, hold a message to answer or react to it, start a call, turn on notifications in Settings and ask someone to write while the app is closed, pick a theme, and change your name under Profile.
 
-Please tell us if a message is late, a call has no sound or picture, or anything is hard to find.`,
+Please tell us if a message or a notification is late, a call has no sound or picture, or anything is hard to find.`,
 };
 
 const device = process.argv[2];

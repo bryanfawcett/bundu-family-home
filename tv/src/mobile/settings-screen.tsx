@@ -6,6 +6,7 @@ import { THEMES } from "../../../lib/themes";
 import type { Place } from "../apple/preferences";
 import {
   Ban,
+  Bell,
   BookOpen,
   CloudSun,
   Download,
@@ -20,6 +21,8 @@ import {
   UserX,
 } from "../icons";
 import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
+import { NotificationsPage } from "./notification-settings";
+import type { NotificationSettings } from "./use-notifications";
 import type { Open, Part, SettingsPart, SettingsTab } from "./navigation";
 import { Columns, OwnPage, Section, type PersonProps } from "./own-page";
 import {
@@ -41,6 +44,7 @@ export const settingsPart = (part?: Part): SettingsPart =>
   part === "privacy" ||
   part === "security" ||
   part === "display" ||
+  part === "notifications" ||
   part === "weather"
     ? part
     : "general";
@@ -239,11 +243,13 @@ function Contact() {
 function General({
   preferences,
   place,
+  notifications,
   onOpen,
   onSignOut,
 }: {
   preferences: ChangeProps["preferences"];
   place: Place;
+  notifications: NotificationSettings;
   onOpen: Open;
   onSignOut: () => Promise<void>;
 }) {
@@ -276,6 +282,16 @@ function General({
           value={place.name}
           onPress={() => onOpen("settings", "weather")}
         />
+        {notifications.isPossible && (
+          <SettingsLinkRow
+            icon={Bell}
+            label="Notifications"
+            value={
+              notifications.choices && !notifications.isRefused ? "On" : "Off"
+            }
+            onPress={() => onOpen("settings", "notifications")}
+          />
+        )}
       </Section>
       <Section title="More">
         <SettingsLinkRow
@@ -365,6 +381,7 @@ export function SettingsScreen({
   preferences,
   place,
   whereIAm,
+  notifications,
   onOpen,
   onChange,
   onSignOut,
@@ -373,19 +390,25 @@ export function SettingsScreen({
   person: PersonProps;
   place: Place;
   whereIAm: WhereIAm;
+  notifications: NotificationSettings;
   onOpen: Open;
   onSignOut: () => Promise<void>;
 }) {
-  const section = part === "display" || part === "weather";
+  const section =
+    part === "display"
+      ? "Display"
+      : part === "weather"
+        ? "Weather"
+        : part === "notifications"
+          ? "Notifications"
+          : undefined;
   return (
     <OwnPage
       view="settings"
       person={person}
       tabs={TABS}
-      tab={section ? "general" : part}
-      section={
-        section ? (part === "display" ? "Display" : "Weather") : undefined
-      }
+      tab={part === "privacy" || part === "security" ? part : "general"}
+      section={section}
       onTab={(tab) => onOpen("settings", tab)}
       onSwitch={() => onOpen("profile")}
     >
@@ -398,6 +421,11 @@ export function SettingsScreen({
           whereIAm={whereIAm}
           onChange={onChange}
         />
+      ) : part === "notifications" ? (
+        <NotificationsPage
+          notifications={notifications}
+          clockFormat={preferences.clockFormat}
+        />
       ) : part === "privacy" ? (
         <Privacy onOpen={onOpen} />
       ) : part === "security" ? (
@@ -406,6 +434,7 @@ export function SettingsScreen({
         <General
           preferences={preferences}
           place={place}
+          notifications={notifications}
           onOpen={onOpen}
           onSignOut={onSignOut}
         />
