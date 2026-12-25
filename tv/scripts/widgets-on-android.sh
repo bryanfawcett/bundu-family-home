@@ -57,11 +57,13 @@ both() {
     $((width / 10)) $((height * 56 / 100)) 300
   sleep 2
   picture "$1-2"
+  adb shell input swipe $((width / 10)) $((height * 56 / 100)) \
+    $((width * 9 / 10)) $((height * 56 / 100)) 300
 }
 adb shell input tap $((width / 5)) $((height * 56 / 100))
 both widgets-by-day
 adb shell cmd uimode night yes
-# They change colour the next time the app updates them.
+# They change colour when the app next opens or updates them.
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 15
 both widgets-at-night

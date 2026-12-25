@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Platform } from "react-native";
+import { Linking, Platform, useColorScheme } from "react-native";
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
 import type { FamilyRoomView } from "../../../../lib/family/messages";
@@ -165,6 +165,13 @@ export function useWidgets({
   const [day, setDay] = useState(() => readFamilyDay() ?? NEW_YEAR);
   const today = useNow().toDateString();
   useEffect(showCountdown, [day, today]);
+
+  // Android draws them again only when asked, also for day and night colours.
+  const colours = useColorScheme();
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    for (const widget of Object.values(widgets)) widget.reload();
+  }, [colours]);
 
   useEffect(() => {
     void BackgroundTask.registerTaskAsync(TASK, {
