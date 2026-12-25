@@ -1,8 +1,17 @@
 import { CallRoom } from "@/worker/call-room";
 
+const mockRing = jest.fn();
 jest.mock(
   "cloudflare:workers",
   () => ({
+    env: {
+      FAMILY_ROOM: {
+        getByName: (family: string) => ({
+          notify: async (event: object, userId: string) =>
+            mockRing(family, event, userId),
+        }),
+      },
+    },
     DurableObject: class {
       constructor(readonly ctx: unknown) {}
     },
@@ -21,6 +30,8 @@ class FakeSocket {
   constructor(id: string, connectedAt = Date.now()) {
     this.serializeAttachment({
       id,
+      userId: `user-${id}`,
+      familyId: "org_a",
       name: "",
       connectedAt,
       micOn: true,
@@ -114,6 +125,18 @@ const pulls = () =>
     .map(({ body }) => body.tracks!.map(({ trackName }) => trackName));
 
 describe("a family's call", () => {
+  it("tells the family's phones when the first person comes, not a TV", async () => {
+    mockRing.mockClear();
+    const { call, enter } = openRoom();
+    await enter("tv", "screen");
+    expect(mockRing).not.toHaveBeenCalled();
+    await call("tino");
+    await call("rudo");
+    expect(mockRing.mock.calls).toEqual([
+      ["org_a", { type: "call" }, "user-tino"],
+    ]);
+  });
+
   it("tells phones that a TV is showing them, and never sends sessions", async () => {
     const { call, enter } = openRoom();
     const phone = await call("tino");

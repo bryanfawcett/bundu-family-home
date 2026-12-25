@@ -12,9 +12,14 @@ import {
   type MessageKind,
   type Photo,
 } from "@/lib/family/messages";
+import type { FamilyEvent, PushDevice } from "@/lib/family/notifications";
+import { logger } from "@/lib/utils/logger";
+import { PushDevices, RECEIPTS_AFTER_MS } from "./push";
 
 /** Says whose connection it is. Set by the Worker, never by the browser. */
 export const USER_HEADER = "X-Family-User";
+/** Says which family's room it is. Set by the Worker too. */
+export const FAMILY_HEADER = "X-Family-Organization";
 
 /** What the room remembers of a connection. */
 interface Screen {
@@ -65,11 +70,13 @@ export interface StoredPhoto extends Photo {
  * What one family's screens share that isn't a message: who is waiting to hear
  * of a change, which circle is theirs, what the family calls each person, whose
  * writing a parent has turned off, who may send photos, which messages were
- * reported, who blocked whom, and where their photos are. Every family has its own, named by its
- * WorkOS organization.
+ * reported, who blocked whom, where their photos are, and which phones to tell
+ * of something new. Every family has its own, named by its WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
 export class FamilyRoom extends DurableObject {
+  private readonly phones: PushDevices;
+
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env);
     ctx.storage.sql.exec(`
@@ -121,6 +128,7 @@ export class FamilyRoom extends DurableObject {
         removed INTEGER NOT NULL DEFAULT 0
       );
     `);
+    this.phones = new PushDevices(ctx.storage.sql);
   }
 
   /** Connects a screen that wants to know when something changes. */
@@ -261,6 +269,41 @@ export class FamilyRoom extends DurableObject {
       await env.PHOTOS.delete(bucket_key);
       sql.exec("DELETE FROM photo WHERE id = ?", id);
     }
+    if (await this.phones.readReceipts()) await this.readReceiptsLater();
+  }
+
+  private async readReceiptsLater() {
+    // One that is already set may have a photo to delete, and reads them too.
+    if ((await this.ctx.storage.getAlarm()) !== null) return;
+    await this.ctx.storage.setAlarm(Date.now() + RECEIPTS_AFTER_MS);
+  }
+
+  savePhone(personId: string, device: PushDevice) {
+    this.phones.save(personId, device);
+  }
+
+  removePhone(token: string) {
+    this.phones.remove(token);
+  }
+
+  /**
+   * Tells the family's phones, also those where the app is closed. Whoever did
+   * it doesn't wait for that, and a fault never undoes what they did.
+   */
+  notify(event: FamilyEvent, userId: string) {
+    const id = this.personOf(userId);
+    if (!id) return;
+    const { members, names } = this.look();
+    const { name } = [...members, ...names].find((one) => one.id === id) ?? {
+      name: "Someone",
+    };
+    const told = this.phones
+      .tell(event, { id, name })
+      .then((sent) => (sent ? this.readReceiptsLater() : undefined))
+      .catch((error: unknown) => {
+        logger.error("Could not tell a family's phones", error);
+      });
+    this.ctx.waitUntil(told);
   }
 
   report(kind: MessageKind, messageId: string, authorId: string, by: string) {
@@ -381,6 +424,7 @@ export class FamilyRoom extends DurableObject {
   setSharedNames(people: { id: string; name: string | null }[]) {
     this.ctx.storage.sql.exec("DELETE FROM shared_name");
     for (const { id, name } of people) this.setSharedName(id, name);
+    this.phones.keepOnly(people.map(({ id }) => id));
   }
 
   setName(id: string, userId: string, name: string) {

@@ -29,7 +29,10 @@ export const readDeviceId = (value: unknown): string | null =>
 const readPersonId = (value: unknown): string | null =>
   typeof value === "string" && PERSON_ID.test(value) ? value : null;
 
-export const readBytes64 = (value: unknown, maxLength: number): string | null =>
+export const readBytes64 = (
+  value: unknown,
+  maxLength: number,
+): string | null =>
   typeof value === "string" && value.length <= maxLength && BYTES.test(value)
     ? value
     : null;

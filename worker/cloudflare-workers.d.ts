@@ -44,6 +44,8 @@ declare module "cloudflare:workers" {
       getAlarm(): Promise<number | null>;
       setAlarm(time: number): Promise<void>;
     };
+    /** Work that goes on after the answer. */
+    waitUntil(work: Promise<unknown>): void;
     acceptWebSocket(socket: WebSocket): void;
     getWebSockets(): RoomSocket[];
     setWebSocketAutoResponse(pair: object): void;

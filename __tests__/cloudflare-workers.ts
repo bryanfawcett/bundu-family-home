@@ -24,6 +24,8 @@ export class DurableObject {
 const rooms = new Map<string, unknown>();
 const sealRooms = new Map<string, unknown>();
 export const sockets = new Map<string, { send: jest.Mock }[]>();
+/** What a room still does after it has answered. */
+export const later: Promise<unknown>[] = [];
 /** What is in the photo bucket. */
 export const photos = new Map<string, Uint8Array>();
 export const resetRooms = () => {
@@ -68,7 +70,12 @@ export const env = {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const { FamilyRoom } = require("@/worker/family-room");
         const ctx = {
-          storage: { sql: new Sql(), setAlarm: jest.fn() },
+          storage: {
+            sql: new Sql(),
+            setAlarm: jest.fn(),
+            getAlarm: async () => null,
+          },
+          waitUntil: (work: Promise<unknown>) => void later.push(work),
           getWebSockets: () => sockets.get(name) ?? [],
         };
         rooms.set(name, new FamilyRoom(ctx, {}));
