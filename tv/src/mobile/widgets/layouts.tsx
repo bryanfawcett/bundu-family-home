@@ -77,7 +77,7 @@ function WeatherWidget(props: WeatherFacts, environment: WidgetEnvironment) {
         {props.temp || "–"}
       </Text>
       <Text color={strong} maxLines={2} style={{ fontSize: 15 }}>
-        {props.condition || "Open the app to see it."}
+        {props.condition || "Open the app"}
       </Text>
       <Text
         color={dark ? "#ccccca" : "#504f4e"}

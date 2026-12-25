@@ -149,7 +149,7 @@ function WeatherWidget(props: WeatherFacts, environment: WidgetEnvironment) {
       <Text
         modifiers={[font({ size: 15 }), foregroundStyle(strong), lineLimit(2)]}
       >
-        {props.condition || "Open the app to see it."}
+        {props.condition || "Open the app"}
       </Text>
       <HStack>
         <Text modifiers={[font({ size: 13 }), foregroundStyle(soft)]}>
@@ -279,7 +279,7 @@ function CallActivity(props: CallFacts, environment: LiveActivityEnvironment) {
         ? "The call has ended"
         : props.micOn
           ? "Tap to go back to the call"
-          : "You are muted. Tap to go back"}
+          : "You are muted"}
     </Text>
   );
   return {
