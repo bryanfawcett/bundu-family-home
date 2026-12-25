@@ -2,15 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import type { SignageWeather } from "@/lib/weather-api";
 import type { NewsHeadline } from "@/lib/types/signage";
-import type { StockQuote } from "@/lib/api/stocks";
+import type { StockQuote } from "@/lib/signage/shares";
 import type { ExchangeRate } from "@/app/api/signage/rates/route";
 
-export function useSignageStocks(symbols?: string[]) {
-  const symbolsParam = symbols?.length ? `?symbols=${symbols.join(",")}` : "";
-  return useQuery<{ stocks: StockQuote[] }>({
-    queryKey: ["signage", "stocks", symbols],
+/** What the family follows, also when another screen just changed that. */
+export function useSignageStocks() {
+  return useQuery<{ symbols: string[]; stocks: StockQuote[] }>({
+    queryKey: ["signage", "stocks"],
     queryFn: async () => {
-      const res = await fetch(`/api/signage/stocks${symbolsParam}`);
+      const res = await fetch("/api/signage/stocks");
       if (!res.ok) throw new Error("Failed to fetch stocks");
       return res.json();
     },

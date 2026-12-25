@@ -70,8 +70,8 @@ export interface StoredPhoto extends Photo {
  * What one family's screens share that isn't a message: who is waiting to hear
  * of a change, which circle is theirs, what the family calls each person, whose
  * writing a parent has turned off, who may send photos, which messages were
- * reported, who blocked whom, where their photos are, and which phones to tell
- * of something new. Every family has its own, named by its WorkOS organization.
+ * reported, who blocked whom, where their photos are, which phones to tell of
+ * something new, and which shares it follows. Every family has its own, named by its WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
 export class FamilyRoom extends DurableObject {
@@ -126,6 +126,10 @@ export class FamilyRoom extends DurableObject {
         width INTEGER NOT NULL,
         height INTEGER NOT NULL,
         removed INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE TABLE IF NOT EXISTS shares (
+        only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
+        symbols TEXT NOT NULL
       );
     `);
     this.phones = new PushDevices(ctx.storage.sql);
@@ -462,6 +466,26 @@ export class FamilyRoom extends DurableObject {
       id,
     );
     return true;
+  }
+
+  /** The shares a parent chose, which can be none. Null until one does. */
+  shares(): string[] | null {
+    const [row] = this.ctx.storage.sql
+      .exec<{ symbols: string }>("SELECT symbols FROM shares")
+      .toArray();
+    return row ? JSON.parse(row.symbols) : null;
+  }
+
+  setShares(symbols: string[] | null) {
+    if (symbols === null) {
+      this.ctx.storage.sql.exec("DELETE FROM shares");
+      return;
+    }
+    this.ctx.storage.sql.exec(
+      `INSERT INTO shares (only_row, symbols) VALUES (1, ?)
+       ON CONFLICT (only_row) DO UPDATE SET symbols = excluded.symbols`,
+      JSON.stringify(symbols),
+    );
   }
 
   /**

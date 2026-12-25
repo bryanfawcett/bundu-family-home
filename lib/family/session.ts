@@ -25,6 +25,7 @@ import {
 } from "./messages";
 import type { FamilyEvent, PushDevice } from "./notifications";
 import { isSealedFamily } from "./sealed/server";
+import { usualShares, type FamilyShares } from "@/lib/signage/shares";
 import { realName } from "./names";
 import type { RoomState } from "@/worker/family-room";
 
@@ -475,9 +476,34 @@ export class Family {
     }
   }
 
+  /** The shares the family follows, on every screen it has. */
+  async shares(): Promise<FamilyShares> {
+    const [chosen, canChange] = await Promise.all([
+      this.room.shares(),
+      this.isParent(),
+    ]);
+    return {
+      symbols: chosen ?? usualShares(),
+      isUsual: chosen === null,
+      canChange,
+    };
+  }
+
+  /** A parent chooses them. Null goes back to the usual ones. */
+  async setShares(symbols: string[] | null) {
+    await this.checkIsParent();
+    await this.room.setShares(symbols);
+  }
+
+  /** Until the family has a circle, WorkOS is all there is to go by. */
+  private async isParent() {
+    if (!this.campfire) return this.session.isGuardian;
+    return (await this.campfire.membership()).isKeeper;
+  }
+
   private async checkIsParent() {
-    const { isKeeper } = await this.lit.membership();
-    if (!isKeeper) throw new RefusedError("Only a parent can do this");
+    if (!(await this.isParent()))
+      throw new RefusedError("Only a parent can do this");
   }
 
   private async tell(news: LiveNews) {

@@ -14,8 +14,9 @@ export const SIGNAGE_CONFIG = {
   CURSOR_HIDE_MS: 3000,
   /** Long enough to read the bar and find the remote. */
   TV_NAV_HIDE_MS: 10_000,
+  /** What a family follows until a parent chooses. */
   DEFAULT_STOCK_SYMBOLS: ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA"],
-  /** Each one is a request to the share price source. */
+  /** The most a family can follow: each is a request to the price source. */
   MAX_STOCK_SYMBOLS: 30,
   /** How long a price or exchange rate source may take to answer. */
   SOURCE_TIMEOUT_MS: 5_000,
