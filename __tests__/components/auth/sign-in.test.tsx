@@ -66,7 +66,10 @@ it("tells someone who wants to create an account to ask a parent", () => {
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Ask a parent in the family to add your email address",
   );
-  expect(screen.getAllByRole("link")).toHaveLength(1);
+  expect(screen.getByRole("link", { name: "Sign in" })).toHaveFocus();
+  expect(
+    screen.queryByRole("link", { name: /create|sign up|join/i }),
+  ).toBeNull();
 });
 
 it("wipes the last family's settings when another family signs in", () => {

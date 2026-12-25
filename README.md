@@ -38,7 +38,10 @@ of a phone, tablet or computer, and the TV (`/calls/tv`) shows everyone in a gri
 without sound so that it causes no echo. Cloudflare Realtime carries the pictures;
 each family has its own room (`worker/call-room.ts`), and nothing is recorded.
 
-**Signing in** comes first. A phone, tablet or computer goes to WorkOS's sign-in
+**The landing page** (`/`) is what someone sees before signing in, except on a TV,
+which goes straight to its code. Whoever is signed in gets the display there.
+
+**Signing in** comes next. A phone, tablet or computer goes to WorkOS's sign-in
 page and comes back to `/api/auth/callback`, which is listed as a redirect address
 on this app's own application in WorkOS. A TV shows a code and a QR code instead;
 you approve it on your phone and the TV opens. Accounts live in WorkOS, and each family

@@ -2,15 +2,23 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SignInScreen } from "@/components/auth/sign-in-screen";
-import { ProblemScreen } from "@/components/ui/problem-screen";
+import { SignInFrame } from "@/components/auth/sign-in-frame";
+import { BUTTON, LINK, RING } from "@/components/ui/styles";
 import { rememberFamily } from "@/lib/auth/device-family";
 import type { ScreenKind } from "@/lib/auth/screen-kind";
 import { PROBLEMS, type SignInProblem } from "@/lib/auth/sign-in-problems";
 import { useRemoteNavigation } from "@/lib/hooks/use-remote-navigation";
 import { isTvApp } from "@/lib/signage/tv-app";
+import { cn } from "@/lib/utils";
 
-const BUTTON =
-  "inline-flex min-h-[max(3.5rem,8vmin)] w-full items-center justify-center rounded-full px-8 text-[clamp(1.25rem,3.4vmin,3rem)] font-semibold outline-none focus-visible:ring-4 focus-visible:ring-display-ring focus-visible:ring-offset-4 focus-visible:ring-offset-page-auth";
+const WELCOME = {
+  title: "Welcome home",
+  detail: "Sign in with the email address your family added for you.",
+  action: "Sign in",
+};
+
+const WIDE =
+  "min-h-[3.25em] w-full text-[1.1em] focus-visible:ring-[max(4px,0.7vmin)]";
 
 const subscribe = () => () => {};
 
@@ -38,89 +46,82 @@ export function SignIn({
   }
 
   const login = `/api/auth/login?from=${encodeURIComponent(returnTo)}`;
-  if (problem) {
-    const { title, detail, action } = PROBLEMS[problem];
-    return (
-      <ProblemScreen
-        title={title}
-        detail={detail}
-        actions={[{ label: action, href: login }]}
-      />
-    );
-  }
   return (
-    <SignInButton
+    <SignInCard
       login={login}
+      problem={problem}
       onUseCode={screen === "tv-browser" ? () => setUseCode(true) : undefined}
     />
   );
 }
 
-function SignInButton({
+function SignInCard({
   login,
+  problem,
   onUseCode,
 }: {
   login: string;
+  problem?: SignInProblem;
   onUseCode?: () => void;
 }) {
   const screenRef = useRef<HTMLElement>(null);
+  const loginRef = useRef<HTMLAnchorElement>(null);
   const codeRef = useRef<HTMLButtonElement>(null);
   useRemoteNavigation(screenRef);
   // A remote needs somewhere to start, and the code is the easier way there.
-  useEffect(() => codeRef.current?.focus(), []);
+  useEffect(() => {
+    if (problem) loginRef.current?.focus();
+    else codeRef.current?.focus();
+  }, [problem]);
 
+  const { title, detail, action } = problem ? PROBLEMS[problem] : WELCOME;
   return (
-    <main
-      id="main-content"
-      ref={screenRef}
-      className="flex min-h-screen items-center justify-center bg-page-auth px-6 py-10 text-stone-50"
-    >
-      <div className="w-full max-w-[max(28rem,75vmin)] text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small static icon, already sized */}
-        <img
-          src="/icon-512.png"
-          alt=""
-          width={512}
-          height={512}
-          className="mx-auto size-[max(7rem,18vmin)] rounded-[22%]"
-        />
-        <h1 className="mt-8 text-balance text-[clamp(2.25rem,7vmin,6rem)] leading-tight">
-          Sign in to Bundu Family
+    <SignInFrame ref={screenRef}>
+      <div role={problem && "alert"}>
+        <h1 className="font-serif! text-balance text-[clamp(2rem,6vmin,5rem)] font-semibold leading-tight">
+          {title}
         </h1>
-        <p className="mt-4 text-balance text-[clamp(1.25rem,3.4vmin,3rem)] leading-normal">
-          Use the email address your family added for you.
-        </p>
-        <div className="mt-10 grid gap-4">
-          <a
-            data-remote-row
-            href={login}
-            className={`${BUTTON} bg-stone-50 text-stone-950`}
-          >
-            Sign in
-          </a>
-          {onUseCode && (
-            <button
-              ref={codeRef}
-              data-remote-row
-              type="button"
-              onClick={onUseCode}
-              className={`${BUTTON} border-2 border-stone-50 text-stone-50`}
-            >
-              Use my phone instead
-            </button>
-          )}
-        </div>
-        <p className="mt-8 text-[clamp(1.125rem,3vmin,2.5rem)]">
-          <a
-            href="/help/getting-started"
-            data-remote-row
-            className="inline-flex min-h-12 items-center underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-display-ring"
-          >
-            Need help signing in?
-          </a>
+        <p className="mt-[0.75em] text-pretty text-[1.1em] leading-relaxed">
+          {detail}
         </p>
       </div>
-    </main>
+      <div className="mt-[1.75em] grid gap-3">
+        <a
+          ref={loginRef}
+          data-remote-row
+          href={login}
+          // On a TV the filled button is the one the remote starts on.
+          className={cn(onUseCode ? BUTTON.outline : BUTTON.primary, WIDE)}
+        >
+          {action}
+        </a>
+        {onUseCode && (
+          <button
+            ref={codeRef}
+            data-remote-row
+            type="button"
+            onClick={onUseCode}
+            className={cn(BUTTON.primary, WIDE)}
+          >
+            Use my phone instead
+          </button>
+        )}
+      </div>
+      {!problem && (
+        <p className="mt-[1.5em] text-pretty leading-relaxed text-muted-foreground">
+          Not added yet? Ask a parent in the family to add your email address.
+        </p>
+      )}
+      <p className="mt-[0.5em]">
+        <a
+          href="/help/getting-started"
+          data-remote-row
+          className={cn(LINK, RING, "inline-flex min-h-12 items-center")}
+        >
+          Need help signing in?
+        </a>
+      </p>
+    </SignInFrame>
   );
 }
 
