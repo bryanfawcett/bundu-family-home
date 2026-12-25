@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { siteConfig } from "../../../lib/data/site";
 import { DELETION, deletionDays } from "../../../lib/family/deletion";
-import { WIDGETS } from "../../../lib/signage/widgets";
+import { APP_WIDGETS } from "../../../lib/signage/widgets";
 import { THEMES } from "../../../lib/themes";
 import type { Place } from "../apple/preferences";
 import {
@@ -76,7 +76,7 @@ function DisplaySettings({ preferences, onChange }: ChangeProps) {
       </Card>
       <Card title="Widgets" description="What the Home page shows.">
         <View>
-          {WIDGETS.map(({ id, label, description }) => (
+          {APP_WIDGETS.map(({ id, label, description }) => (
             <ToggleRow
               key={id}
               label={label}

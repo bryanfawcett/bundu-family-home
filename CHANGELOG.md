@@ -342,6 +342,9 @@
 
 ### Removed
 
+- News headlines in the phone, tablet and Apple TV apps. The App Store asks for the rights to
+  everything an app shows, and headlines belong to other publishers. The website still has
+  them, switched off until someone turns them on.
 - The share price history that nothing used: its two databases, `/api/prices`,
   `/api/cron/prices` and `CRON_SECRET`, with the guides for the old portfolio app. The
   stocks page is unchanged. Also three unused building blocks for screens.

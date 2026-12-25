@@ -17,3 +17,10 @@ export const WIDGETS = [
     description: "The newest messages and notices.",
   },
 ] as const;
+
+/**
+ * What the phone, tablet and Apple TV apps offer. They leave the news out: the
+ * App Store asks for the rights to everything an app shows, and the headlines
+ * belong to other publishers.
+ */
+export const APP_WIDGETS = WIDGETS.filter((widget) => widget.id !== "news");

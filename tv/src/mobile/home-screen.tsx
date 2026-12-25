@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FamilyRoomView } from "../../../lib/family/messages";
-import type { Headline, Weather } from "../apple/api";
+import type { Weather } from "../apple/api";
 import { dateText, halfText, timeText } from "../apple/clock";
 import { latestMessages, messageNote } from "../apple/family";
 import { LightContext, NIGHT } from "../apple/light";
@@ -28,7 +28,6 @@ import { coverScreen } from "./words";
 const MESSAGES = 3;
 /** A tablet has room for more. */
 const WIDE_MESSAGES = 8;
-const HEADLINES = 6;
 
 /** The theme's painting, which is as wide as a TV, from its middle. */
 function Scenery({ look }: { look: ThemeLook }) {
@@ -115,7 +114,6 @@ export function HomeScreen({
   place,
   whereIAm,
   weather,
-  headlines,
   onCall,
   onOpenFamily,
   onOpenCall,
@@ -129,7 +127,6 @@ export function HomeScreen({
   place: Place;
   whereIAm: WhereIAm;
   weather: { data: Weather | null; failed: boolean };
-  headlines: Headline[];
   /** Who is on the family's call now. */
   onCall: string[];
   onOpenFamily: () => void;
@@ -258,17 +255,6 @@ export function HomeScreen({
       )}
     </Panel>
   );
-  const news = preferences.news && (
-    <Panel look={look} title="News">
-      {headlines.length === 0 && <Text style={styles.text}>No headlines</Text>}
-      {headlines.slice(0, HEADLINES).map(({ title, source }) => (
-        <View key={title}>
-          <Text style={styles.text}>{title}</Text>
-          <Text style={[styles.small, { color: look.muted }]}>{source}</Text>
-        </View>
-      ))}
-    </Panel>
-  );
 
   return (
     <View style={styles.fill}>
@@ -292,10 +278,7 @@ export function HomeScreen({
               {countdown}
               {weatherPanel}
             </View>
-            <View style={styles.wideColumn}>
-              {campfire}
-              {news}
-            </View>
+            <View style={styles.wideColumn}>{campfire}</View>
           </>
         ) : (
           <>
@@ -303,7 +286,6 @@ export function HomeScreen({
             {countdown}
             {campfire}
             {weatherPanel}
-            {news}
           </>
         )}
       </ScrollView>

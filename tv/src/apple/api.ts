@@ -95,17 +95,6 @@ export async function fetchPlace(): Promise<Place> {
   return lastPlace ?? place;
 }
 
-export interface Headline {
-  title: string;
-  source: string;
-  region: "ZW" | "US" | "SG";
-}
-
-export async function fetchNews(): Promise<Headline[]> {
-  if (sample.SAMPLE) return sample.sampleHeadlines;
-  return (await home("/api/signage/news")).headlines;
-}
-
 let lockedRoom: FamilyRoomView = {
   ...sample.sampleRoom,
   sealedFor: SAMPLE_PERSON,

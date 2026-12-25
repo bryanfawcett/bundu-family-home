@@ -15,12 +15,7 @@ import {
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
 import { lightAt } from "../../../lib/signage/daylight";
-import {
-  fetchNews,
-  fetchPlace,
-  fetchWeather,
-  SignedOutError,
-} from "../apple/api";
+import { fetchPlace, fetchWeather, SignedOutError } from "../apple/api";
 import { LightContext } from "../apple/light";
 import { MotionContext } from "../apple/motion";
 import type { Place } from "../apple/preferences";
@@ -167,11 +162,6 @@ function SignedIn({
     preferences.weather ? loadWeather : null,
     HALF_HOUR,
   );
-  const news = useRefreshed(
-    preferences.news ? fetchNews : null,
-    HALF_HOUR / 3,
-    onError,
-  );
   const family = useFamily(onSignedOut);
   // Settings belong to the profile, which is where the bar shows them.
   const isOwn = page === "profile" || page === "settings";
@@ -241,7 +231,6 @@ function SignedIn({
               place={place}
               whereIAm={whereIAm}
               weather={weather}
-              headlines={news.data ?? []}
               onCall={calling}
               onOpenFamily={() => open("family")}
               onOpenCall={openCall}
