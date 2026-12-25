@@ -199,7 +199,9 @@ export default function GettingStartedGuide() {
         </ul>
         <p>
           Settings also has a page with share prices and exchange rates, and the
-          button to sign out.
+          button to sign out. A parent can press <strong>Choose shares</strong>{" "}
+          there, on a phone, tablet or computer. The whole family then sees the
+          same ones, on the TV too.
         </p>
       </Section>
 

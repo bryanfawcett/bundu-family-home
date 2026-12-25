@@ -105,6 +105,11 @@ export default function PrivacyPolicyPage() {
             the theme.
           </li>
           <li>
+            <strong>The shares your family follows.</strong> Cloudflare keeps
+            the list a parent chose, but not which parent. Only your family can
+            see it.
+          </li>
+          <li>
             <strong>Technical records.</strong> Cloudflare, which hosts the app,
             records each request to it, and the steps the app took to answer,
             for a week so that we can fix faults. A record can include your
@@ -213,7 +218,8 @@ export default function PrivacyPolicyPage() {
           don&apos;t see your internet address. Older versions of the apps ask
           them directly, until they are updated. The other services see it, as
           any website does. News, exchange rates and share prices are fetched by
-          our server, which sends nothing about you.
+          our server, which sends nothing about you. When a parent looks for a
+          share to follow, what they type goes to Yahoo Finance the same way.
         </p>
       </Section>
 

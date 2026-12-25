@@ -4,6 +4,10 @@
 
 ### Added
 
+- Each family chooses the shares on its stocks page. A parent finds them by company name
+  under Choose shares, and every screen of the family shows them within a minute. Until
+  then a family sees the usual five. Shares now show the company's name, and the currency
+  they are traded in.
 - A landing page at home.bundu.family for anyone who isn't signed in: who the app helps,
   what it does and how to get in, under a family around a campfire at Victoria Falls. The
   sign-in screens, and the TV's code, now stand in the savanna. Both follow the sun.
