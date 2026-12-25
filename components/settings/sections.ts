@@ -1,11 +1,13 @@
 import { CloudSun, Info, Monitor, Palette, User } from "@/components/ui/icons";
 import type { TvSettingsSection } from "@/components/ui/mzizi-tv-settings";
+import { DELETION } from "@/lib/family/deletion";
 
 export const PROFILE_PATH = "/profile";
 export const SETTINGS_PATH = "/settings";
 
 export type ScreenSection = "theme" | "display" | "weather";
 export type SignInSection = "two-step" | "passkeys";
+export type PrivacySection = "delete-account";
 export type TvSection = ScreenSection | "account" | "more";
 
 export const SETTINGS_TABS = [
@@ -17,7 +19,7 @@ type SettingsTab = (typeof SETTINGS_TABS)[number]["id"];
 
 /** What a row of the settings page opens, in place of its tab. */
 export const SETTINGS_SECTIONS: Record<
-  ScreenSection | SignInSection,
+  ScreenSection | SignInSection | PrivacySection,
   { tab: SettingsTab; title: string; description?: string }
 > = {
   theme: {
@@ -27,6 +29,7 @@ export const SETTINGS_SECTIONS: Record<
   },
   display: { tab: "general", title: "Display" },
   weather: { tab: "general", title: "Weather" },
+  "delete-account": { tab: "privacy", title: DELETION.title },
   "two-step": {
     tab: "security",
     title: "Two-step sign-in",

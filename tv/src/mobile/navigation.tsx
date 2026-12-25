@@ -40,7 +40,8 @@ export type PageId =
 export type ProfileTab = "you" | "family";
 export type ProfilePart = ProfileTab | "name" | "addresses";
 export type SettingsTab = "general" | "privacy" | "security";
-export type SettingsPart = SettingsTab | "display" | "weather";
+export type SettingsPart =
+  SettingsTab | "display" | "weather" | "delete-account";
 /** Opens a page, on a part of it when it has some. Without one it is the first. */
 export type Part = "people" | ProfilePart | SettingsPart;
 export type Open = (page: PageId, part?: Part) => void;

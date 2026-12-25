@@ -55,6 +55,8 @@ export async function room() {
   return view;
 }
 
+let askedToDelete: string | null = null;
+
 export const status = (): FamilyStatus => ({
   name: ME,
   email: "tariro@example.com",
@@ -62,6 +64,7 @@ export const status = (): FamilyStatus => ({
   isParent: true,
   here: view.circle.map(({ name }) => name),
   waiting: ["Rudo"],
+  askedToDelete,
 });
 
 export const addresses = (): OwnAddresses => ({
@@ -106,6 +109,12 @@ export function change(method: string, path: string, body: object = {}) {
   switch (`${method} ${what}`) {
     case "POST join":
       view = { ...view, me: { ...view.me, joined: true } };
+      break;
+    case "POST deletion":
+      askedToDelete = new Date().toISOString();
+      break;
+    case "DELETE deletion":
+      askedToDelete = null;
       break;
     case "PUT members":
       view = {
