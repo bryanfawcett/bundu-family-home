@@ -30,6 +30,8 @@ interface MziziHeaderProps {
   homeHref: string;
   navItems?: HeaderLink[];
   icons?: HeaderIcons;
+  /** Where nobody is signed in yet, in place of the icons. */
+  signInHref?: string;
   /** The link or button of the page that is open. */
   activeHref?: string;
   /** Opens the sidebar, where someone is signed in. */
@@ -50,6 +52,7 @@ export function MziziHeader({
   homeHref,
   navItems = [],
   icons,
+  signInHref,
   activeHref,
   sidebar,
   clear,
@@ -131,6 +134,18 @@ export function MziziHeader({
             </nav>
           )}
         </div>
+        {signInHref && (
+          <a
+            href={signInHref}
+            className={cn(
+              "flex min-h-[45px] shrink-0 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground",
+              FOCUS,
+              "focus-visible:ring-primary-foreground",
+            )}
+          >
+            Sign in
+          </a>
+        )}
         {capsule.length > 0 && (
           <div className="flex shrink-0 gap-[3px] rounded-full bg-primary p-[3px] text-primary-foreground">
             {capsule.map(({ label, href, icon: Icon }) => (

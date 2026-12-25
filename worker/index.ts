@@ -1,11 +1,15 @@
 import app from "vinext/server/fetch-handler";
 import { env as bindings } from "cloudflare:workers";
 import { ACCESS_COOKIE } from "@/lib/auth/cookies";
-import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
+import {
+  getAuthConfig,
+  verifyAccessToken,
+  type FamilySession,
+} from "@/lib/auth/workos";
 import { CALL_SOCKET_PATH } from "@/lib/calls/protocol";
 import { LIVE_PATH } from "@/lib/family/messages";
 import { logger } from "@/lib/utils/logger";
-import { USER_HEADER } from "./family-room";
+import { FAMILY_HEADER, USER_HEADER } from "./family-room";
 
 export { CallRoom } from "./call-room";
 export { FamilyRoom } from "./family-room";
@@ -27,9 +31,13 @@ function readCookie(request: Request, name: string): string | undefined {
 }
 
 /** The same request, saying whose it is whatever the browser claimed. */
-function asUser(request: Request, userId: string): Request {
+function asUser(
+  request: Request,
+  { userId, organizationId }: FamilySession,
+): Request {
   const headers = new Headers(request.headers);
   headers.set(USER_HEADER, userId);
+  headers.set(FAMILY_HEADER, organizationId);
   return new Request(request, { headers });
 }
 
@@ -59,7 +67,7 @@ async function openLive(
     if (!session) return new Response(null, { status: 401 });
     return await bindings[room]
       .getByName(session.organizationId)
-      .fetch(asUser(request, session.userId));
+      .fetch(asUser(request, session));
   } catch (error) {
     logger.error("Could not open a live connection", error);
     return new Response(null, { status: 503 });

@@ -1,0 +1,31 @@
+name: Update the App Store pages
+
+# Puts the pictures and the short text from store/ on the App Store pages of
+# both apps, as a draft. It never sends anything to review. Run it by hand after
+# changing store/.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  pages:
+    name: Fill in the App Store pages
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+      - name: Install
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          npx --yes pnpm@9.15.4 install --frozen-lockfile
+          npm install --prefix /tmp/eas --no-save eas-cli@28.5.0
+      - name: iPhone and iPad
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          ./scripts/store-listing.sh iphone-and-ipad
+      # Expo's command only knows the iPhone's page, so it is pointed at the TV's.
+      - name: Apple TV
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          task=/tmp/eas/node_modules/eas-cli/build/metadata/apple/tasks/app-version.js
+          grep -q 'Platform\.IOS' "$task"
+          sed -i 's/Platform\.IOS/Platform.TV_OS/' "$task"
+          ./scripts/store-listing.sh apple-tv

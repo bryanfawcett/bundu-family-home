@@ -1,7 +1,7 @@
 import type { SavedTheme } from "../../../lib/family-themes/theme";
 import { sunAt } from "../../../lib/signage/daylight";
 import type { FamilyRoom } from "./family";
-import type { Headline, SignInCode, Weather } from "./api";
+import type { Headline, OwnPlaces, SignInCode, Weather } from "./api";
 import type { Place } from "./preferences";
 
 /**
@@ -40,6 +40,11 @@ export const samplePlace: Place = {
   lon: 31.05,
   name: "Harare",
   source: "ip",
+};
+
+export const sampleOwnPlaces: OwnPlaces = {
+  home: { name: "Home", lat: -17.79, lon: 31.05 },
+  work: { name: "Work", lat: -17.83, lon: 31.05 },
 };
 
 /** Where on the equator the sun is nearest this height at the moment. */

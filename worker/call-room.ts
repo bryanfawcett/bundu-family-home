@@ -1,5 +1,6 @@
 import {
   DurableObject,
+  env as bindings,
   type DurableObjectState,
   type RoomSocket,
 } from "cloudflare:workers";
@@ -13,6 +14,7 @@ import {
   type RoomMessage,
 } from "@/lib/calls/protocol";
 import { logger } from "@/lib/utils/logger";
+import { FAMILY_HEADER, USER_HEADER } from "./family-room";
 import { Realtime, type RealtimeEnv } from "./realtime";
 
 /** Longest a call may run, so a forgotten iPad can't stay on for days. */
@@ -29,6 +31,9 @@ export const RIDS: Record<PictureSize, string> = { large: "a", small: "b" };
 /** Kept with each connection, so it survives while the room sleeps. */
 interface Member {
   id: string;
+  /** Whose device it is, and in which family. No other device is told. */
+  userId: string;
+  familyId: string;
   connectedAt: number;
   role?: CallRole;
   name: string;
@@ -60,11 +65,13 @@ export class CallRoom extends DurableObject {
     );
   }
 
-  async fetch(): Promise<Response> {
+  async fetch(request: Request): Promise<Response> {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     this.save(server as RoomSocket, {
       id: crypto.randomUUID(),
+      userId: request.headers.get(USER_HEADER) ?? "",
+      familyId: request.headers.get(FAMILY_HEADER) ?? "",
       connectedAt: Date.now(),
       name: "",
       micOn: true,
@@ -247,6 +254,21 @@ export class CallRoom extends DurableObject {
     const iceServers = await this.realtime.iceServers(MAX_CALL_MS / 1000);
     this.send(ws, { type: "joined", id: member.id, iceServers });
     this.announce();
+    if (role === "person" && already === 0) await this.ring(member);
+  }
+
+  /** The first on the call: the family's phones say so. */
+  private async ring({ familyId, userId }: Member) {
+    if (!familyId) return;
+    try {
+      await bindings.FAMILY_ROOM.getByName(familyId).notify(
+        { type: "call" },
+        userId,
+      );
+    } catch (error) {
+      // The call goes on, and the app shows it to whoever opens it.
+      logger.error("Could not say that a call started", error);
+    }
   }
 
   private async publish(

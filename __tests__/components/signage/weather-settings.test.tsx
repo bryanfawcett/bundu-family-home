@@ -21,11 +21,18 @@ const TOWNS = [
 const place = () => useSignageStore.getState().weatherLocation;
 
 let found: { lat: number; lon: number; name: string }[] = [];
+let own: Record<"home" | "work", (typeof TOWNS)[0] | null>;
 beforeEach(() => {
+  own = { home: null, work: null };
   mockBrowser = false;
   global.fetch = jest.fn(async (url: string) => ({
     ok: true,
-    json: async () => (url.startsWith("/api/signage/towns") ? TOWNS : found),
+    json: async () =>
+      url.startsWith("/api/signage/towns")
+        ? TOWNS
+        : url.startsWith("/api/signage/own-places")
+          ? own
+          : found,
   })) as unknown as typeof fetch;
   act(() =>
     useSignageStore.getState().setWeatherLocation({
@@ -126,4 +133,26 @@ it("never offers a TV its location", async () => {
   render(<WeatherSettings />, { wrapper: Providers });
   await screen.findByRole("button", { name: "Mutare" });
   expect(screen.queryByRole("button", { name: "Use my location" })).toBeNull();
+});
+
+it("offers the home and work in the profile", async () => {
+  // Wherever the test runs, its clock is the one at home.
+  const lon = -new Date().getTimezoneOffset() / 4;
+  own = {
+    home: { name: "Home", lat: -17.79, lon },
+    work: { name: "Work", lat: -17.83, lon },
+  };
+  render(<WeatherSettings />, { wrapper: Providers });
+  fireEvent.click(await screen.findByRole("button", { name: "Work" }));
+  expect(place()).toEqual({ ...own.work, source: "manual" });
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  // Not a copy: the TV follows the profile.
+  expect(place()).toEqual({ ...own.home, source: "home" });
+  expect(screen.getByText(/the weather at your home/)).toBeVisible();
+});
+
+it("shows neither when the profile has none", async () => {
+  render(<WeatherSettings />, { wrapper: Providers });
+  await screen.findByRole("button", { name: "Mutare" });
+  expect(screen.queryByRole("button", { name: "Home" })).toBeNull();
 });

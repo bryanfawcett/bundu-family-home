@@ -12,6 +12,10 @@ const PUBLIC_PATHS = [
   // Browsers fetch what an installed app needs without the sign-in cookies.
   "/manifest.webmanifest",
   "/icons",
+  // The paintings behind the landing page and signing in. The page /themes and
+  // the themes a family uploads stay closed.
+  "/themes/african-christmas",
+  "/themes/new-year",
 ];
 
 export function isPublicPath(pathname: string): boolean {
@@ -19,6 +23,14 @@ export function isPublicPath(pathname: string): boolean {
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
 }
+
+/**
+ * What someone sees before they sign in. Whoever is signed in goes on to the
+ * display instead: see proxy.ts.
+ */
+export const LANDING_PATH = "/";
+
+export const SIGN_IN_PATH = "/sign-in";
 
 /** The display: what a TV shows, and where everyone lands after signing in. */
 export const DISPLAY_PATH = "/signage";
@@ -50,5 +62,5 @@ export function signInPath(options: {
   if (options.signedIn) query.set("signed_in", "1");
   if (options.from) query.set("from", options.from);
   const search = query.toString();
-  return search ? `/sign-in?${search}` : "/sign-in";
+  return search ? `${SIGN_IN_PATH}?${search}` : SIGN_IN_PATH;
 }

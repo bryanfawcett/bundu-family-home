@@ -25,6 +25,11 @@ const read = new Map<string, Map<string, string>>();
 export const sessions = new Map<string, { org: string; isGuardian: boolean }>();
 /** What every Mukoko app calls someone. Nobody has said, to begin with. */
 export const sharedNames = new Map<string, string>();
+/** Where each person's home and work are. "broken" when it can't be read. */
+export const positions = new Map<
+  string,
+  Record<"home" | "work", { lat: number; lon: number } | null> | "broken"
+>();
 /** What each person saved, exactly as this app sent it. */
 export const savedAddresses = new Map<string, Record<string, object | null>>();
 export const accounts = new Map<string, string>();
@@ -46,6 +51,7 @@ export function resetServersApi() {
     families,
     accounts,
     sharedNames,
+    positions,
     savedAddresses,
   ];
   for (const all of kept) all.clear();
@@ -93,6 +99,10 @@ export async function serversApi(request: Request): Promise<Response> {
     return answer(200, {
       data: { id: person, name: sharedNames.get(person) ?? null },
     });
+  }
+  if (pathname === "/v1/identity/person/me/address-positions") {
+    const data = positions.get(person) ?? { home: null, work: null };
+    return data === "broken" ? answer(503) : answer(200, { data });
   }
   if (pathname.startsWith("/v1/identity/person/me/addresses")) {
     const saved = savedAddresses.get(person) ?? {};

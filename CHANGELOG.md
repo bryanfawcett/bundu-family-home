@@ -4,6 +4,17 @@
 
 ### Added
 
+- A landing page at home.bundu.family for anyone who isn't signed in: who the app helps,
+  what it does and how to get in, under a family around a campfire at Victoria Falls. The
+  sign-in screens, and the TV's code, now stand in the savanna. Both follow the sun.
+- The App Store pictures of the iPhone, iPad and Apple TV apps are in `tv/store/`, and an
+  Expo workflow, `store-listing.yml`, puts them on the App Store pages as a draft. The
+  pictures for Google Play are in `tv/store/google-play/`.
+- The weather and the light in the themes follow the home address in your profile: on a
+  TV you signed in, and on a phone, tablet or computer that isn't using its own position.
+  Settings offers Home and Work too. A place picked by hand still wins, and a TV whose
+  clock is set for another part of the world isn't taken to be at home. Only a position
+  to about a kilometre is used, never the address (`/api/signage/own-places`).
 - An adult can save a home and a work address under Profile, on the website and in the
   phone and tablet apps. Only they can see it.
 - A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a

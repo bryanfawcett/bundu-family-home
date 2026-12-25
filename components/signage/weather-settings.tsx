@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BUTTON, INPUT, SettingsCard } from "@/components/ui/settings-parts";
-import { clockDisagrees } from "@/lib/signage/daylight";
+import { clockDisagrees, couldBeHere } from "@/lib/signage/daylight";
 import {
   canLocate,
   detectSignageLocation,
@@ -32,6 +32,18 @@ async function townsHere(): Promise<Town[]> {
   return res.json();
 }
 
+interface OwnPlaces {
+  home: Town | null;
+  work: Town | null;
+}
+
+/** The home and work in the profile of whoever is signed in here. */
+async function placesOfMine(): Promise<OwnPlaces> {
+  const res = await fetch("/api/signage/own-places");
+  if (!res.ok) throw new Error(`Own places: ${res.status}`);
+  return res.json();
+}
+
 /** Looks a typed place up, suburbs too. */
 async function findPlaces(words: string): Promise<Town[]> {
   const res = await fetch(`/api/signage/places?q=${encodeURIComponent(words)}`);
@@ -43,6 +55,9 @@ function about(location: SignageLocation | null): string {
   if (!location) return "Your place is not known yet. Choose it below.";
   if (location.source === "fallback") {
     return `Your place could not be found, so this shows ${location.name}. Choose yours below.`;
+  }
+  if (location.source === "home") {
+    return "This shows the weather at your home, from your profile.";
   }
   if (clockDisagrees(new Date(), location)) {
     return `This shows ${location.name}, but the clock here is set for somewhere else. Choose your place below.`;
@@ -61,6 +76,10 @@ export function WeatherSettings() {
     queryFn: townsHere,
     staleTime: Infinity,
   });
+  const { data: mine } = useQuery({
+    queryKey: ["own-places"],
+    queryFn: placesOfMine,
+  });
   const inBrowser = useSyncExternalStore(subscribe, canLocate, () => false);
   const [words, setWords] = useState("");
   const [found, setFound] = useState<Town[]>([]);
@@ -74,6 +93,14 @@ export function WeatherSettings() {
     setFound([]);
     setWords("");
     setStatus(`Now showing ${name}.`);
+  };
+
+  /** A TV follows the home in the profile, so a new address reaches it. */
+  const chooseHome = (home: Town) => {
+    if (inBrowser || !couldBeHere(home)) return choose(home);
+    setLocation({ ...home, source: "home" });
+    setFound([]);
+    setStatus("Now showing your home.");
   };
 
   const search = async () => {
@@ -129,6 +156,30 @@ export function WeatherSettings() {
           The weather is for this place, and the themes follow its sunrise and
           sunset. Each TV, phone and tablet has its own.
         </p>
+        {(mine?.home || mine?.work) && (
+          <div data-remote-row className="flex gap-3">
+            {mine.home && (
+              <button
+                type="button"
+                aria-pressed={location?.name === mine.home.name}
+                onClick={() => chooseHome(mine.home!)}
+                className={BUTTON.outline}
+              >
+                Home
+              </button>
+            )}
+            {mine.work && (
+              <button
+                type="button"
+                aria-pressed={location?.name === mine.work.name}
+                onClick={() => choose(mine.work!)}
+                className={BUTTON.outline}
+              >
+                Work
+              </button>
+            )}
+          </div>
+        )}
         {inBrowser && (
           <div className="space-y-2">
             <button

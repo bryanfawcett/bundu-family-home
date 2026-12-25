@@ -17,6 +17,8 @@ on:
       - "!tv/**/*.test.ts"
       # They only take the pictures for the store pages.
       - "!tv/scripts/store-*.sh"
+      # The pictures and texts on the App Store pages.
+      - "!tv/store/**"
       # How Expo builds and checks the apps, not what is in them.
       - "!tv/.eas/workflows/**"
   workflow_dispatch:

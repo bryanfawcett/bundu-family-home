@@ -71,6 +71,8 @@ const EGRETS = [
   [0, 58, 0.44],
 ];
 
+const BAOBAB: [number, number, number, number] = [820, 390, 760, 570];
+
 const FIREFLIES = Array.from({ length: 14 }, (_, i) => ({
   left: `${(i * 37 + 11) % 100}%`,
   top: `${74 + ((i * 53) % 22)}%`,
@@ -78,15 +80,15 @@ const FIREFLIES = Array.from({ length: 14 }, (_, i) => ({
   animationDuration: `${6 + ((i * 7) % 6)}s`,
 }));
 
-export function SavannaScene() {
+export function SavannaScene({ baobab }: { baobab?: boolean }) {
   return (
     <Daylit>
-      <Savanna />
+      <Savanna baobab={baobab} />
     </Daylit>
   );
 }
 
-function Savanna() {
+function Savanna({ baobab }: { baobab?: boolean }) {
   const picture = usePicture();
   const light = useLight();
   const dark = light === "night" || light === "dusk";
@@ -181,6 +183,13 @@ function Savanna() {
           />
           <Sprite name="elephant" x={0} scale={0.9} beat={2.4} offset={0.6} />
         </Walkers>
+        {/* The tree as it stands all year, without the beads and lights */}
+        {baobab && (
+          <>
+            <Layer name="baobab" box={BAOBAB} />
+            <Layer name="leaves" box={BAOBAB} motion="tree-leaves" />
+          </>
+        )}
         <Layer name="guineafowl" box={[1236, 838, 52, 34]} motion="peck" />
         <Layer
           name="guineafowl"

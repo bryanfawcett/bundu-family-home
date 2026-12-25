@@ -20,7 +20,7 @@ import { MziziHeader } from "@/components/ui/mzizi-header";
 import { MziziSidebar } from "@/components/ui/mzizi-sidebar";
 import { SignOutRow } from "@/components/settings/account-parts";
 import { PROFILE_PATH, SETTINGS_PATH } from "@/components/settings/sections";
-import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { DISPLAY_PATH, LANDING_PATH } from "@/lib/auth/paths";
 import { CALL_PATH } from "@/lib/calls/protocol";
 import { cn } from "@/lib/utils";
 import { MESSAGES_PATH } from "@/lib/family/messages";
@@ -159,11 +159,13 @@ export function AppNav({
  */
 export function AppHeader({
   signedOut,
+  signInHref,
   current,
   ...look
 }: {
   /** For the pages that anyone can open: only the name, as the way home. */
   signedOut?: boolean;
+  signInHref?: string;
   current?: string;
   clear?: boolean;
   dark?: boolean;
@@ -179,7 +181,8 @@ export function AppHeader({
         appName={APP_NAME}
         shortName={SHORT_NAME}
         logo={<Logo dark={look.dark} />}
-        homeHref={DISPLAY_PATH}
+        homeHref={signedOut ? LANDING_PATH : DISPLAY_PATH}
+        signInHref={signInHref}
         navItems={signedOut ? [] : [HOME, FAMILY, THEMES]}
         icons={
           signedOut

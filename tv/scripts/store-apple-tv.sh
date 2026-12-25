@@ -40,10 +40,11 @@ theme() {
   press up right select right "$@" select
   press back select
 }
-# "Find my place for me" is above the towns after the first pick.
+# "Home" and "Work" are above the towns, and
+# after the first pick "Find my place for me" is too.
 above=()
 town() {
-  press up right select down down right down ${above[@]+"${above[@]}"} "$@" select
+  press up right select down down right down down ${above[@]+"${above[@]}"} "$@" select
   press back select
   above=(down)
 }
