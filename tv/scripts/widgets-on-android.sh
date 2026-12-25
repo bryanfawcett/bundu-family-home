@@ -5,8 +5,6 @@ set -euo pipefail
 
 APK=$1
 OUT=$2
-# Used by the script below.
-# shellcheck disable=SC2034
 APP=family.bundu.home
 
 # shellcheck source=on-android.sh
@@ -51,6 +49,8 @@ for name in "Family board" "Weather" "Countdown"; do
 done
 both() {
   adb shell input keyevent KEYCODE_HOME
+  sleep 2
+  adb shell input keyevent KEYCODE_HOME
   sleep 3
   picture "$1"
   adb shell input swipe $((width * 9 / 10)) $((height * 56 / 100)) \
@@ -61,5 +61,7 @@ both() {
 adb shell input tap $((width / 5)) $((height * 56 / 100))
 both widgets-by-day
 adb shell cmd uimode night yes
-sleep 5
+# They change colour the next time the app updates them.
+adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
+sleep 15
 both widgets-at-night
