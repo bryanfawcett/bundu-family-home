@@ -15,7 +15,8 @@ Widgets:
 
 - Clock
 - Weather (Mukoko Weather, over a private Worker link)
-- Stock ticker (symbols from `SIGNAGE_STOCK_SYMBOLS`, or the defaults)
+- Share prices, on `/stocks`: the ones a parent chose there for the family, or else
+  `SIGNAGE_STOCK_SYMBOLS` or the defaults
 - Exchange rates
 - News headlines
 

@@ -188,7 +188,8 @@ function WeatherWidget(
               lineLimit(2),
             ]}
           >
-            {props.range.replace(" / ", "\n")}
+            {/* Nothing is known before the app first opens. */}
+            {props.range?.replace(" / ", "\n")}
           </Text>
         </HStack>
         <Text

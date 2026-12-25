@@ -9,6 +9,7 @@ import type {
 } from "../../../lib/family/messages";
 import type { PushDevice } from "../../../lib/family/notifications";
 import { coverRudeWords } from "../../../lib/family/word-filter";
+import type { OwnAddresses } from "../../../lib/family/address-types";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import type { AppSignInStatus } from "../../../lib/auth/app-sign-in";
 import { SignedOutError } from "../apple/api";
@@ -120,6 +121,15 @@ export async function fetchStatus(): Promise<FamilyStatus> {
   const { ok, status, answer } = await ask("GET", "/api/family/me");
   if (status === 401) throw new SignedOutError();
   if (!ok || !answer) throw new Error(`Status: ${status}`);
+  return answer.data;
+}
+
+/** The person's own home and work address. Never kept on the phone. */
+export async function fetchAddresses(): Promise<OwnAddresses> {
+  if (SAMPLE) return sample.addresses();
+  const { ok, status, answer } = await ask("GET", "/api/family/addresses");
+  if (status === 401) throw new SignedOutError();
+  if (!ok || !answer) throw new Error(`Addresses: ${status}`);
   return answer.data;
 }
 

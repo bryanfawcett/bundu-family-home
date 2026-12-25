@@ -4,6 +4,14 @@
 
 ### Added
 
+- Each family chooses the shares on its stocks page. A parent finds them by company name
+  under Choose shares, and every screen of the family shows them within a minute. Until
+  then a family sees the usual five. Shares now show the company's name, and the currency
+  they are traded in.
+- Delete my account, under Settings, Privacy, on the website and in the phone and tablet
+  apps. It says what we delete, what stays and that it takes up to 30 days, and you can
+  change your mind until then. Parents see who asked. We are told by email, and a person
+  does the deleting, because the account also opens other Mukoko apps.
 - A landing page at home.bundu.family for anyone who isn't signed in: who the app helps,
   what it does and how to get in, under a family around a campfire at Victoria Falls. The
   sign-in screens, and the TV's code, now stand in the savanna. Both follow the sun.
@@ -15,15 +23,14 @@
   Settings offers Home and Work too. A place picked by hand still wins, and a TV whose
   clock is set for another part of the world isn't taken to be at home. Only a position
   to about a kilometre is used, never the address (`/api/signage/own-places`).
-- An adult can save a home and a work address on the website's Profile page. Only they can
-  see it.
+- An adult can save a home and a work address under Profile, on the website and in the
+  phone and tablet apps. Only they can see it.
 - A new Profile, and a page of its own for Settings, in the look of all Bundu apps: a
   honeycomb card with your name, and tabs. Profile has You and My family. Settings has
   General, Privacy and Security, and works the same on a phone and a computer. Only
   parents see an email address or the links to other Bundu apps.
 - The new Profile and Settings in the phone and tablet apps too, with the same card, tabs
-  and order as the website. You can change your name there. Asking us to delete an
-  account is now under Settings, Privacy.
+  and order as the website. You can change your name there.
 - The phone, tablet and Apple TV apps look and work like the website: the same header with
   search, call and profile, the same sidebar, mineral strip, floating bar, page design,
   colours and icons. Search is in the phone and tablet app too.
@@ -237,6 +244,8 @@
 
 ### Changed
 
+- The App Store pages are for 1.22.0, and the Apple TV privacy text there says where to
+  delete an account.
 - Every icon in the phone, tablet and TV apps is Mzizi's own. `lucide-react-native` is gone.
 - The website's phone bar and profile card are Mzizi's own again (4.61.0), and so is every
   icon. `lucide-react` is gone.
@@ -335,6 +344,9 @@
 
 ### Removed
 
+- News headlines in the phone, tablet and Apple TV apps. The App Store asks for the rights to
+  everything an app shows, and headlines belong to other publishers. The website still has
+  them, switched off until someone turns them on.
 - The share price history that nothing used: its two databases, `/api/prices`,
   `/api/cron/prices` and `CRON_SECRET`, with the guides for the old portfolio app. The
   stocks page is unchanged. Also three unused building blocks for screens.

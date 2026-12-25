@@ -5,6 +5,7 @@ import {
   type MessageKind,
   type Reaction,
 } from "../../../lib/family/messages";
+import type { OwnAddresses } from "../../../lib/family/address-types";
 import type { FamilyStatus } from "../../../lib/family/status-type";
 import { sampleRoom } from "../apple/sample";
 import { LOCKED_SAMPLE, withZoe } from "../seal/sample";
@@ -54,6 +55,8 @@ export async function room() {
   return view;
 }
 
+let askedToDelete: string | null = null;
+
 export const status = (): FamilyStatus => ({
   name: ME,
   email: "tariro@example.com",
@@ -61,6 +64,13 @@ export const status = (): FamilyStatus => ({
   isParent: true,
   here: view.circle.map(({ name }) => name),
   waiting: ["Rudo"],
+  askedToDelete,
+});
+
+export const addresses = (): OwnAddresses => ({
+  home: null,
+  work: null,
+  canSave: true,
 });
 
 const without = (list: FamilyMessage[], id: string | null) =>
@@ -99,6 +109,12 @@ export function change(method: string, path: string, body: object = {}) {
   switch (`${method} ${what}`) {
     case "POST join":
       view = { ...view, me: { ...view.me, joined: true } };
+      break;
+    case "POST deletion":
+      askedToDelete = new Date().toISOString();
+      break;
+    case "DELETE deletion":
+      askedToDelete = null;
       break;
     case "PUT members":
       view = {

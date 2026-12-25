@@ -1,7 +1,7 @@
 import type { SavedTheme } from "../../../lib/family-themes/theme";
 import { sunAt } from "../../../lib/signage/daylight";
 import type { FamilyRoom } from "./family";
-import type { Headline, OwnPlaces, SignInCode, Weather } from "./api";
+import type { OwnPlaces, SignInCode, Weather } from "./api";
 import type { Place } from "./preferences";
 
 /**
@@ -78,55 +78,6 @@ export const sampleTowns = STORE
       name,
     }))
   : testTowns;
-
-const testHeadlines: Headline[] = [
-  {
-    title: "Sample headline about the first summer rain",
-    source: "Sample",
-    region: "ZW",
-  },
-  {
-    region: "ZW",
-    title: "Sample headline about a new library that opens in the new year",
-    source: "Sample",
-  },
-  {
-    region: "ZW",
-    title: "Sample headline about cricket",
-    source: "Sample",
-  },
-  {
-    region: "ZW",
-    title:
-      "Sample headline about mangoes, which are early and very sweet this summer",
-    source: "Sample",
-  },
-  {
-    region: "ZW",
-    title: "Sample headline that is one too many",
-    source: "Sample",
-  },
-  {
-    title: "Sample headline about a school science fair",
-    source: "Sample",
-    region: "SG",
-  },
-  {
-    title:
-      "Sample headline that is long enough to need more than one line on the screen",
-    source: "Sample",
-    region: "US",
-  },
-];
-
-export const sampleHeadlines: Headline[] = STORE
-  ? [
-      "First summer rain reaches the valley",
-      "New library opens its doors in January",
-      "School science fair draws a record crowd",
-      "Mangoes are early and very sweet this year",
-    ].map((title) => ({ title, source: "Sample News", region: "ZW" }))
-  : testHeadlines;
 
 /** Real ids have plain letters only, which the locked chat relies on. */
 const idOf = (name: string) => (name === "Zoë" ? "zoe" : name);

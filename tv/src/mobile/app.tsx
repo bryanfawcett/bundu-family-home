@@ -16,12 +16,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
 import type { MessageKind } from "../../../lib/family/messages";
 import { lightAt } from "../../../lib/signage/daylight";
-import {
-  fetchNews,
-  fetchPlace,
-  fetchWeather,
-  SignedOutError,
-} from "../apple/api";
+import { fetchPlace, fetchWeather, SignedOutError } from "../apple/api";
 import { LightContext } from "../apple/light";
 import { MotionContext } from "../apple/motion";
 import type { Place } from "../apple/preferences";
@@ -48,7 +43,7 @@ import {
   type Part,
 } from "./navigation";
 import { Button, FootContext, PageTitle, Words } from "./parts";
-import { ProfileScreen } from "./profile-screen";
+import { profilePart, ProfileScreen } from "./profile-screen";
 import { SearchScreen } from "./search-screen";
 import { settingsPart, SettingsScreen, SignOutRow } from "./settings-screen";
 import { SignInScreen } from "./sign-in-screen";
@@ -163,8 +158,9 @@ function SignedIn({
     if (page === "home") return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       if (people) setPeople(false);
-      else if (part === "name") open("profile");
+      else if (part === "name" || part === "addresses") open("profile");
       else if (page !== "settings") open("home");
+      else if (part === "delete-account") open("settings", "privacy");
       else if (
         part === "display" ||
         part === "weather" ||
@@ -196,11 +192,6 @@ function SignedIn({
     preferences.weather ? loadWeather : null,
     HALF_HOUR,
   );
-  const news = useRefreshed(
-    preferences.news ? fetchNews : null,
-    HALF_HOUR / 3,
-    onError,
-  );
   const family = useFamily(onSignedOut);
   // Settings belong to the profile, which is where the bar shows them.
   const isOwn = page === "profile" || page === "settings";
@@ -212,6 +203,7 @@ function SignedIn({
     STATUS_MS,
     onError,
   );
+  const reloadStatus = () => setLoadStatus(() => () => fetchStatus());
   const nowCalling = useRefreshed(
     family.room?.me.joined && (page === "home" || page === "family")
       ? fetchOnCall
@@ -284,7 +276,6 @@ function SignedIn({
               place={place}
               whereIAm={whereIAm}
               weather={weather}
-              headlines={news.data ?? []}
               onCall={calling}
               onOpenFamily={() => open("family")}
               onOpenCall={openCall}
@@ -337,12 +328,13 @@ function SignedIn({
             )}
             {page === "profile" && (
               <ProfileScreen
-                part={part === "family" || part === "name" ? part : "you"}
+                part={profilePart(part)}
                 person={{ status, room: family.room }}
                 place={place.name}
                 change={family.change}
+                onError={onError}
                 onOpen={open}
-                onNamed={() => setLoadStatus(() => () => fetchStatus())}
+                onNamed={reloadStatus}
               />
             )}
             {page === "settings" && (
@@ -354,6 +346,7 @@ function SignedIn({
                 whereIAm={whereIAm}
                 notifications={notifications}
                 widgets={widgets}
+                family={{ change: family.change, onRetry: reloadStatus }}
                 onOpen={open}
                 onChange={change}
                 onSignOut={signOut}

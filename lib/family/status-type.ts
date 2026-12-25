@@ -11,4 +11,6 @@ export interface FamilyStatus {
   /** What the family calls everyone who is in, and who is waiting to be. */
   here: string[];
   waiting: string[];
+  /** When they asked us to delete their account. Null when they didn't. */
+  askedToDelete: string | null;
 }

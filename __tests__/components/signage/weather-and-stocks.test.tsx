@@ -25,11 +25,29 @@ function mockFetch(country: string, weatherOk = true) {
     const { pathname } = new URL(String(input), "http://localhost");
     if (pathname === "/api/signage/weather")
       return { ok: weatherOk, json: async () => weather(country) };
+    if (pathname === "/api/family/stocks")
+      return { ok: true, json: async () => ({ data: { canChange: false } }) };
     if (pathname.endsWith("/stocks"))
       return {
         ok: true,
         json: async () => ({
-          stocks: [{ symbol: "AAPL", price: 100, change: 1, changePercent: 1 }],
+          symbols: ["AAPL", "NPN.JO"],
+          stocks: [
+            {
+              symbol: "AAPL",
+              name: "Apple Inc.",
+              price: 100,
+              currency: "USD",
+              changePercent: 1,
+            },
+            {
+              symbol: "NPN.JO",
+              name: "Naspers Limited",
+              price: 735.51,
+              currency: "ZAR",
+              changePercent: null,
+            },
+          ],
         }),
       };
     return {
@@ -118,6 +136,7 @@ it("converts to Singapore dollars in Singapore", async () => {
   mockFetch("SG");
   show(<StocksBoard />);
   expect(await screen.findByText("S$125.00")).toBeInTheDocument();
+  expect(screen.getByText(/ZAR.735\.51/)).toBeInTheDocument();
 });
 
 it("lists shares and rates, and leads back to the display", async () => {

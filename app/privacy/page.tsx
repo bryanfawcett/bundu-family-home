@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/lib/data/site";
 import { ReadingPage, Section } from "@/components/layout/reading-page";
 import { LINK, LIST } from "@/components/ui/styles";
+import { DELETION } from "@/lib/family/deletion";
 
 export const metadata: Metadata = {
   title: "Privacy policy | Bundu Family",
@@ -119,6 +120,11 @@ export default function PrivacyPolicyPage() {
             theme are kept by Cloudflare, which hosts the app, and only your
             family can see them. They stay until someone in your family removes
             the theme.
+          </li>
+          <li>
+            <strong>The shares your family follows.</strong> Cloudflare keeps
+            the list a parent chose, but not which parent. Only your family can
+            see it.
           </li>
           <li>
             <strong>Technical records.</strong> Cloudflare, which hosts the app,
@@ -239,7 +245,8 @@ export default function PrivacyPolicyPage() {
           don&apos;t see your internet address. Older versions of the apps ask
           them directly, until they are updated. The other services see it, as
           any website does. News, exchange rates and share prices are fetched by
-          our server, which sends nothing about you.
+          our server, which sends nothing about you. When a parent looks for a
+          share to follow, what they type goes to Yahoo Finance the same way.
         </p>
       </Section>
 
@@ -276,10 +283,34 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             We keep your account for as long as you belong to a family here. To
-            see it, correct it or delete it, write to {email}. We delete it
-            within 30 days.
+            see or correct it, write to {email}.
           </li>
         </ul>
+      </Section>
+
+      <Section title="Deleting your account">
+        <p>
+          Open Settings, Privacy, Delete my account, on the website or in the
+          phone and tablet app. If you can&apos;t sign in, write to {email}.{" "}
+          {DELETION.how}
+        </p>
+        <p>We delete:</p>
+        <ul className={LIST}>
+          {DELETION.goes.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>{DELETION.whole}</p>
+        <p>What stays:</p>
+        <ul className={LIST}>
+          {DELETION.stays.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>
+          When you ask, Cloudflare keeps your account number and the date, and
+          emails them to us with your name.
+        </p>
       </Section>
 
       <Section title="Children">

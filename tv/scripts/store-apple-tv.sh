@@ -79,10 +79,3 @@ theme down
 picture 3-new-year 12
 theme right right
 picture 7-northern-christmas 12
-
-open_at 9
-town right
-theme
-press up right right select right down down down select
-press back select
-picture 6-mzizi-news 12

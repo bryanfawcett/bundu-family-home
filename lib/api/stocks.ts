@@ -3,63 +3,52 @@
  */
 
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
+import type { FoundShare, StockQuote } from "@/lib/signage/shares";
 
-// Ticker symbols are interpolated into upstream URL paths and query strings, so
-// accept only the characters real symbols use (letters, digits, . - ^ =) and
-// percent-encode them. Anything else is rejected before a request is built.
-const SYMBOL_PATTERN = /^[A-Za-z0-9.^=-]{1,20}$/;
-
-function isValidSymbol(symbol: string): boolean {
-  return SYMBOL_PATTERN.test(symbol);
-}
-
-export interface StockQuote {
-  symbol: string;
-  price: number;
-  change: number;
-  changePercent: number;
-  volume: number;
-  timestamp: string;
-  high?: number;
-  low?: number;
-  open?: number;
-}
-
+const YAHOO = "https://query1.finance.yahoo.com";
 // Yahoo answers 429 to a request without a User-Agent it accepts.
 const YAHOO_HEADERS = { "User-Agent": "Mozilla/5.0" };
 
-async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
+/** Some exchanges give their prices in cents or pence. */
+const HUNDREDTHS: Record<string, string> = {
+  GBp: "GBP",
+  ZAc: "ZAR",
+  ILA: "ILS",
+  USX: "USD",
+};
+
+async function askYahoo(path: string, revalidate: number) {
+  const response = await fetch(`${YAHOO}/${path}`, {
+    headers: YAHOO_HEADERS,
+    signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
+    next: { revalidate },
+  });
+  if (!response.ok) throw new Error(`Yahoo returned ${response.status}`);
+  return response.json();
+}
+
+async function getQuote(symbol: string): Promise<StockQuote | null> {
   try {
-    const response = await fetch(
-      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1m&indicators=quote&includeTimestamps=true`,
-      {
-        headers: YAHOO_HEADERS,
-        signal: AbortSignal.timeout(SIGNAGE_CONFIG.SOURCE_TIMEOUT_MS),
-        next: { revalidate: 60 },
-      }, // Cache for 1 minute
+    const { chart } = await askYahoo(
+      `v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`,
+      60,
     );
-
-    if (!response.ok) throw new Error("Failed to fetch stock data");
-
-    const data = await response.json();
-    const result = data.chart.result[0];
-    const meta = result.meta;
-    const quote = result.indicators.quote[0];
-
-    const latestIndex = quote.close.length - 1;
-    const currentPrice = quote.close[latestIndex];
-    const previousClose = meta.chartPreviousClose;
-
+    // Its candles are missing before an exchange opens, but this never is.
+    const {
+      currency,
+      regularMarketPrice: price,
+      chartPreviousClose: before,
+      longName,
+      shortName,
+    } = chart.result[0].meta;
+    if (typeof price !== "number" || !currency) throw new Error("No price");
+    const whole = HUNDREDTHS[currency];
     return {
-      symbol: symbol,
-      price: currentPrice,
-      change: currentPrice - previousClose,
-      changePercent: ((currentPrice - previousClose) / previousClose) * 100,
-      volume: quote.volume[latestIndex],
-      timestamp: new Date(result.timestamp[latestIndex] * 1000).toISOString(),
-      high: quote.high[latestIndex],
-      low: quote.low[latestIndex],
-      open: quote.open[latestIndex],
+      symbol,
+      name: longName || shortName || symbol,
+      price: whole ? price / 100 : price,
+      currency: whole ?? currency,
+      changePercent: before ? ((price - before) / before) * 100 : null,
     };
   } catch (error) {
     console.error("Error fetching %s from Yahoo:", symbol, error);
@@ -67,23 +56,25 @@ async function fetchYahooFinance(symbol: string): Promise<StockQuote | null> {
   }
 }
 
-async function getStockQuote(symbol: string): Promise<StockQuote | null> {
-  return isValidSymbol(symbol) ? fetchYahooFinance(symbol) : null;
+/** Today's prices, without the shares that have none right now. */
+export async function getQuotes(
+  symbols: readonly string[],
+): Promise<StockQuote[]> {
+  const quotes = await Promise.all(symbols.map(getQuote));
+  return quotes.filter((quote) => quote !== null);
 }
 
-export async function getMultipleQuotes(
-  symbols: readonly string[],
-): Promise<Record<string, StockQuote>> {
-  const quotes = await Promise.allSettled(
-    symbols.map((symbol) => getStockQuote(symbol)),
+/** Shares and funds by company name or symbol, best match first. */
+export async function findShares(words: string): Promise<FoundShare[]> {
+  const { quotes } = await askYahoo(
+    `v1/finance/search?q=${encodeURIComponent(words)}&quotesCount=10&newsCount=0`,
+    60 * 60,
   );
-
-  const result: Record<string, StockQuote> = {};
-  quotes.forEach((quote, index) => {
-    if (quote.status === "fulfilled" && quote.value) {
-      result[symbols[index]] = quote.value;
-    }
-  });
-
-  return result;
+  return (quotes as Record<string, string | undefined>[])
+    .filter(({ quoteType }) => quoteType === "EQUITY" || quoteType === "ETF")
+    .map(({ symbol = "", longname, shortname, exchDisp }) => ({
+      symbol,
+      name: longname || shortname || symbol,
+      exchange: exchDisp ?? "",
+    }));
 }

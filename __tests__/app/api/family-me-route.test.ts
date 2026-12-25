@@ -58,6 +58,7 @@ it("says who is signed in, and names only their own family", async () => {
       isParent: true,
       here: ["Mum"],
       waiting: ["Rudo"],
+      askedToDelete: null,
     },
   });
 });

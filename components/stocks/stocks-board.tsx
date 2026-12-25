@@ -4,28 +4,50 @@ import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp } from "@/components/ui/icons";
 import { ReadingPage } from "@/components/layout/reading-page";
 import { SettingsCard } from "@/components/ui/settings-parts";
+import { BUTTON } from "@/components/ui/styles";
+import { useShares } from "@/lib/family/use-shares";
+import { goToPart, useAddressPart } from "@/lib/hooks/use-address-part";
 import {
   useExchangeRates,
   useSignageStocks,
   useSignageWeather,
 } from "@/lib/hooks/use-signage-data";
 import { useTvApp } from "@/lib/hooks/use-tv-app";
+import { CHOOSE_SHARES } from "@/lib/signage/shares";
 import { useSignageStore } from "@/lib/stores/signage-store";
+import { ChooseShares } from "./choose-shares";
+
+const PARTS = [CHOOSE_SHARES];
+
+/** Says which dollar it is, except for the US one. */
+const money = (amount: number, currency: string) =>
+  currency === "SGD"
+    ? `S$${amount.toFixed(2)}`
+    : amount.toLocaleString("en-US", { style: "currency", currency });
 
 interface QuoteProps {
   name: string;
+  /** Its short name, under the full one. */
+  symbol?: string;
   price: string;
   /** Missing when the source gives no change since the last close. */
   changePercent?: number | null;
 }
 
-function Quote({ name, price, changePercent }: QuoteProps) {
+function Quote({ name, symbol, price, changePercent }: QuoteProps) {
   const up = (changePercent ?? 0) >= 0;
   const Arrow = up ? ArrowUp : ArrowDown;
   return (
     <li className="flex items-center justify-between gap-4 py-3.5">
-      <span className="font-medium">{name}</span>
-      <span className="flex items-center gap-4 tabular-nums">
+      <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+        {name}
+        {symbol && (
+          <span className="block font-normal text-muted-foreground">
+            {symbol}
+          </span>
+        )}
+      </span>
+      <span className="flex shrink-0 items-center gap-4 tabular-nums">
         {price}
         {typeof changePercent === "number" && (
           <span
@@ -44,45 +66,71 @@ function Quote({ name, price, changePercent }: QuoteProps) {
 function Quotes({
   title,
   loading,
+  none = "No prices right now. They will come back.",
   quotes,
+  children,
 }: {
   title: string;
   loading: boolean;
+  /** What to say when there are none. */
+  none?: string;
   quotes: QuoteProps[];
+  children?: ReactNode;
 }) {
   let content: ReactNode = (
     <ul className="divide-y divide-border">
       {quotes.map((quote) => (
-        <Quote key={quote.name} {...quote} />
+        <Quote key={quote.symbol ?? quote.name} {...quote} />
       ))}
     </ul>
   );
   if (quotes.length === 0) {
     content = (
       <p role="status" className="text-muted-foreground">
-        {loading ? "Loading..." : "No prices right now. They will come back."}
+        {loading ? "Loading..." : none}
       </p>
     );
   }
-  return <SettingsCard title={title}>{content}</SettingsCard>;
+  return (
+    <SettingsCard title={title}>
+      {content}
+      {children}
+    </SettingsCard>
+  );
 }
 
 /** Share prices and exchange rates, kept off the display the family shares. */
 export function StocksBoard() {
   const tvApp = useTvApp();
-  // Symbols come from SIGNAGE_STOCK_SYMBOLS on the server (or its defaults)
+  // The room shares a parent's account on a TV, so a TV only shows them.
+  const { data: shares } = useShares({ enabled: !tvApp });
+  const part = useAddressPart(PARTS);
   const stocks = useSignageStocks();
   const rates = useExchangeRates();
 
-  // Quotes arrive in US dollars. Only a device in Singapore converts them.
+  // Only a device in Singapore converts US dollars.
   const location = useSignageStore((s) => s.weatherLocation);
   const { data: weather } = useSignageWeather(location);
   const sgdRate =
     weather?.location.country === "SG"
       ? rates.data?.rates?.find((r) => r.pair === "SGD/USD")
       : undefined;
-  const inLocalMoney = (usd: number) =>
-    sgdRate ? `S$${(usd / sgdRate.rate).toFixed(2)}` : `$${usd.toFixed(2)}`;
+  const inLocalMoney = (price: number, currency: string) =>
+    sgdRate && currency === "USD"
+      ? money(price / sgdRate.rate, "SGD")
+      : money(price, currency);
+
+  if (part === CHOOSE_SHARES && !tvApp) {
+    return (
+      <ReadingPage
+        title="Choose shares"
+        className="space-y-5"
+        back={{ label: "Stocks", onSelect: () => goToPart("") }}
+      >
+        <ChooseShares />
+      </ReadingPage>
+    );
+  }
 
   return (
     <ReadingPage
@@ -97,11 +145,33 @@ export function StocksBoard() {
           title="Shares"
           loading={stocks.isLoading}
           quotes={(stocks.data?.stocks ?? []).map((stock) => ({
-            name: stock.symbol,
-            price: inLocalMoney(stock.price),
+            name: stock.name,
+            symbol: stock.symbol,
+            price: inLocalMoney(stock.price, stock.currency),
             changePercent: stock.changePercent,
           }))}
-        />
+          none={
+            stocks.data?.symbols.length === 0
+              ? "Your family follows no shares."
+              : undefined
+          }
+        >
+          {tvApp && (
+            <p className="text-muted-foreground">
+              A parent can choose these on a phone or computer, at
+              home.bundu.family/stocks.
+            </p>
+          )}
+          {!tvApp && shares?.canChange && (
+            <button
+              type="button"
+              onClick={() => goToPart(CHOOSE_SHARES)}
+              className={BUTTON.outline}
+            >
+              Choose shares
+            </button>
+          )}
+        </Quotes>
         <Quotes
           title="Exchange rates and metals"
           loading={rates.isLoading}

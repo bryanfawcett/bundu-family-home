@@ -58,6 +58,15 @@ export function SmallWords({ children }: { children: string }) {
   );
 }
 
+export function Bullets({ lines }: { lines: readonly string[] }) {
+  return lines.map((line) => (
+    <View key={line} style={styles.bullet}>
+      <Words>{"\u2022"}</Words>
+      <Words style={styles.fill}>{line}</Words>
+    </View>
+  ));
+}
+
 /** Says what went wrong, out loud too. */
 export function Problem({ children }: { children: string }) {
   const colours = useColours();
@@ -507,6 +516,7 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: "row", alignItems: "center", gap: 9 },
   stepperLabel: { flex: 1 },
   stepperText: { minWidth: 76, textAlign: "center" },
+  bullet: { flexDirection: "row", gap: 9 },
   words: { fontSize: BODY, lineHeight: 26 },
   small: { fontSize: 14, lineHeight: 21 },
   faint: { opacity: 0.6 },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import type { SavedTheme } from "../../../lib/family-themes/theme";
-import { WIDGETS } from "../../../lib/signage/widgets";
+import { APP_WIDGETS } from "../../../lib/signage/widgets";
 import { mzizi } from "../colors";
 import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
 import type { Place } from "./preferences";
@@ -43,7 +43,7 @@ const SCREEN = [
 ] as const;
 
 function DisplaySettings({ preferences, onChange }: ChangeProps) {
-  const toggles = (rows: typeof WIDGETS | typeof SCREEN) => (
+  const toggles = (rows: typeof APP_WIDGETS | typeof SCREEN) => (
     <SettingsRows>
       {rows.map(({ id, label, description }) => (
         <ToggleRow
@@ -65,7 +65,7 @@ function DisplaySettings({ preferences, onChange }: ChangeProps) {
           onChange={(clockFormat) => onChange({ clockFormat })}
         />
       </SettingsCard>
-      <SettingsCard title="Widgets">{toggles(WIDGETS)}</SettingsCard>
+      <SettingsCard title="Widgets">{toggles(APP_WIDGETS)}</SettingsCard>
       <SettingsCard title="Screen">{toggles(SCREEN)}</SettingsCard>
     </>
   );
@@ -159,7 +159,7 @@ function AccountSettings({
     <SettingsCard
       title="Account"
       // The whole room shares the account signed in on a TV.
-      description="To change how you sign in, open home.bundu.family/profile on a phone or computer."
+      description="To change how you sign in or to delete your account, open home.bundu.family/settings on a phone or computer."
     >
       <SettingsRows>
         {onAskAgain && !asked && (

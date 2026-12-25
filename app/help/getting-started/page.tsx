@@ -177,7 +177,7 @@ export default function GettingStartedGuide() {
           <li>
             <strong>Widgets</strong> turns the weather, clock and news on or
             off. News starts off, because the headlines aren&apos;t written for
-            children.
+            children. The phone, tablet and Apple TV apps have no news.
           </li>
           <li>
             <strong>Your place</strong>, under Weather, is found for you. A TV
@@ -199,7 +199,9 @@ export default function GettingStartedGuide() {
         </ul>
         <p>
           Settings also has a page with share prices and exchange rates, and the
-          button to sign out.
+          button to sign out. A parent can press <strong>Choose shares</strong>{" "}
+          there, on a phone, tablet or computer. The whole family then sees the
+          same ones, on the TV too.
         </p>
       </Section>
 
