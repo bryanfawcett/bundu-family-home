@@ -97,7 +97,7 @@ export function NotificationsPage({
       </Card>
       <Card
         title="Quiet time"
-        description="Messages still arrive, without a sound. Calls don't."
+        description="Messages arrive without a sound, and you aren't told of calls."
       >
         <ToggleRow
           label="Quiet at night"
