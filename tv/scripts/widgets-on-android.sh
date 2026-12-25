@@ -16,18 +16,23 @@ trap 'picture widgets-last || true; adb pull /sdcard/screen.xml "$OUT/widgets-sc
 start "$APK"
 # Someone may be signed in already.
 press "Sign in" || true
+# Someone in the chat also sees who is on a call.
+press "Family"
+adb shell input swipe 500 1500 500 600 600
+press "I understand, let me in" || true
+press "Home"
 sleep 8
 
 size=$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*')
 width=${size%x*}
 height=${size#*x}
 
-# Each goes to a home screen of its own, wherever there is room.
+# Holding the free part of the home screen, below where the first one goes.
 for name in "Family board" "Weather" "Countdown"; do
   adb shell input keyevent KEYCODE_HOME
   sleep 2
-  adb shell input swipe $((width / 2)) $((height * 45 / 100)) \
-    $((width / 2)) $((height * 45 / 100)) 1200
+  adb shell input swipe $((width / 5)) $((height * 56 / 100)) \
+    $((width / 5)) $((height * 56 / 100)) 1200
   press "Widgets"
   sleep 3
   # The list of apps, then this app's widgets, then the button on the chosen one.
@@ -44,9 +49,17 @@ for name in "Family board" "Weather" "Countdown"; do
   press "Add"
   sleep 3
 done
-adb shell input keyevent KEYCODE_HOME
-sleep 3
-picture widgets-on-the-home-screen
+both() {
+  adb shell input keyevent KEYCODE_HOME
+  sleep 3
+  picture "$1"
+  adb shell input swipe $((width * 9 / 10)) $((height * 56 / 100)) \
+    $((width / 10)) $((height * 56 / 100)) 300
+  sleep 2
+  picture "$1-2"
+}
+adb shell input tap $((width / 5)) $((height * 56 / 100))
+both widgets-by-day
 adb shell cmd uimode night yes
 sleep 5
-picture widgets-at-night
+both widgets-at-night
