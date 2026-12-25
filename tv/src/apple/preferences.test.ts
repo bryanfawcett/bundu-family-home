@@ -6,9 +6,8 @@ test("starts from the family defaults", () => {
   for (const raw of [undefined, null, "", "not json", "null", 4]) {
     assert.deepEqual(readPreferences(raw), DEFAULTS);
   }
-  // A seasonal look and the news are only ever chosen.
+  // A seasonal look is only ever chosen.
   assert.equal(DEFAULTS.theme, "mzizi");
-  assert.equal(DEFAULTS.news, false);
 });
 
 test("keeps what was chosen", () => {
@@ -29,7 +28,8 @@ test("keeps every theme it can draw, and the family's own", () => {
 });
 
 test("drops what it can't use", () => {
-  const odd = { theme: "gone", clockFormat: 3, news: "yes", place: { lat: 1 } };
+  // The apps had news until 1.20.
+  const odd = { theme: "gone", clockFormat: 3, news: true, place: { lat: 1 } };
   assert.deepEqual(readPreferences(JSON.stringify(odd)), DEFAULTS);
 });
 

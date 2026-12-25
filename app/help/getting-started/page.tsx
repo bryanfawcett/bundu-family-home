@@ -177,7 +177,7 @@ export default function GettingStartedGuide() {
           <li>
             <strong>Widgets</strong> turns the weather, clock and news on or
             off. News starts off, because the headlines aren&apos;t written for
-            children.
+            children. The phone, tablet and Apple TV apps have no news.
           </li>
           <li>
             <strong>Your place</strong>, under Weather, is found for you. A TV

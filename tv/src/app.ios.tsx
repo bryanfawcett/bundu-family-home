@@ -2,13 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { lightAt } from "../../lib/signage/daylight";
-import {
-  fetchNews,
-  fetchPlace,
-  fetchWeather,
-  signOut,
-  SignedOutError,
-} from "./apple/api";
+import { fetchPlace, fetchWeather, signOut, SignedOutError } from "./apple/api";
 import { forgetSealed, sealedChat } from "./seal";
 import { Display } from "./apple/display";
 import { LightContext } from "./apple/light";
@@ -71,11 +65,6 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
     preferences.weather ? loadWeather : null,
     HALF_HOUR,
   );
-  const news = useRefreshed(
-    preferences.news ? fetchNews : null,
-    HALF_HOUR / 3,
-    onError,
-  );
   const room = useFamilyRoom(preferences.messages, onError);
   const themes = useFamilyThemes(settings !== null, onError);
   const light = lightAt(useNow(), place);
@@ -91,7 +80,6 @@ function Home({ here, onSignedOut }: { here: Place; onSignedOut: () => void }) {
     place,
     weather: weather.data,
     weatherFailed: weather.failed,
-    headlines: news.data ?? [],
     room,
   };
 

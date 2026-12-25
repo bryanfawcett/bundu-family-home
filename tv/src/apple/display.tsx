@@ -1,10 +1,9 @@
 import { StyleSheet, View } from "react-native";
 import { colors } from "../colors";
-import type { Headline, Weather } from "./api";
+import type { Weather } from "./api";
 import { CampfirePanel } from "./campfire-panel";
 import { dateText, halfText, timeText } from "./clock";
 import type { FamilyRoom } from "./family";
-import { NewsPanel } from "./news-panel";
 import type { SettingsSection } from "./settings-screen";
 import { Navigation } from "./navigation";
 import type { Place, Preferences } from "./preferences";
@@ -17,7 +16,6 @@ export interface DisplayData {
   place: Place;
   weather: Weather | null;
   weatherFailed: boolean;
-  headlines: Headline[];
   /** Null until the family home has sent it, or when it is turned off. */
   room: FamilyRoom | null;
 }
@@ -84,11 +82,7 @@ export function Display({
               weather={data.weather}
               failed={data.weatherFailed}
               panel={panel}
-              short={preferences.news}
             />
-          )}
-          {preferences.news && (
-            <NewsPanel headlines={data.headlines} panel={panel} />
           )}
         </View>
       </View>

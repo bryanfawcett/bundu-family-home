@@ -115,10 +115,6 @@ wait "$recording" || true
 picture 07-clock-moved 50
 press select
 picture 08-woken
-press up right right select right down down down select
-picture 09-news-on
-press back
-picture 10-news
 press back
 picture 11-apple-tv-home 4
 launch
