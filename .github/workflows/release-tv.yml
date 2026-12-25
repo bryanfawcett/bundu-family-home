@@ -1,6 +1,6 @@
-# Every merge to main that changes the TV app is a release of it: this tags the
-# commit tv-vX.Y.Z and writes a GitHub release. The tag starts the Expo workflow
-# tv/.eas/workflows/release.yml, which builds the apps and sends them to testers.
+# Every qualifying merge to main runs tests, tags the commit tv-vX.Y.Z and
+# writes a GitHub release. Paid Expo store builds are deliberately dispatched
+# separately from tv/.eas/workflows/release.yml using the chosen release tag.
 #
 # The TV app has its own versions because the website changes far more often, and
 # those changes reach the TV without an app update. The website's versions are the

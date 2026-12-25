@@ -90,9 +90,23 @@ read each other, and the second one is taken out again. An Apple TV asks to be l
 
 ## Releasing
 
-Merging a change to `tv/` releases it. GitHub tags the version `tv-v…`, and that tag
-starts the Expo workflow `.eas/workflows/release.yml`, which builds the apps and sends
-them to Google Play's internal testing track and to TestFlight.
+Merging a qualifying change to `tv/` runs normal CI, tags the version `tv-v…`, and
+creates a GitHub release. It does **not** spend Expo build credits. Batch several
+changes into one deliberate tester release instead of building every tag.
+
+To send a chosen version to Google Play internal testing and TestFlight, use a clean
+checkout of its exact `tv-vX.Y.Z` tag (created after this workflow was introduced),
+then dispatch the **Release the TV app** Expo workflow with that same tag. For example:
+
+```sh
+# Run from a clean checkout of the desired release tag, in tv/.
+eas workflow:run .eas/workflows/release.yml -F release_tag=tv-vX.Y.Z
+```
+
+The workflow refuses a missing or mismatched tag before any store build. It queues
+releases one at a time, and the newest waiting release replaces older waiting ones.
+Check the Expo dashboard before dispatching: do not start a second run for the same
+version. The workflow still builds, checks and submits all three app variants.
 
 - The pull request's title decides the version: `feat:` raises the middle number,
   anything else the last. A major is made by hand, by running **Release TV app** from
@@ -100,12 +114,18 @@ them to Google Play's internal testing track and to TestFlight.
 - The iPhone and iPad build waits for the Apple TV one. Expo keeps one App Store
   profile per app id, and swaps it for the other platform's in between.
 - Expo counts the build numbers. Leave `version` in `app.json` alone.
-- The Expo project's GitHub base directory must be `tv`, or the tag starts nothing.
+- The Expo project's GitHub base directory must be `tv`.
 
 The store keys and signing keys stay in Expo.
 
 Two more profiles build apps to try: for a simulator on Apple's side, and an APK on
-Android. Add `-mobile` for iPhone and iPad.
+Android. Add `-mobile` for iPhone and iPad. Prefer normal CI and local simulator/device
+checks while iterating. A cloud sample build is a paid action: make one per platform,
+profile and tested commit only when needed; reuse its artifact for repeat test runs.
+The location workflows find an exact-commit `sample` (Android) or `sample-mobile`
+(iOS simulator) build and wait for a matching in-progress build. If none exists,
+they fail without rebuilding. Build it explicitly once, only if a device check is
+needed, then rerun the workflow on the same commit.
 
 - `preview` opens the real family home.
 - `sample` has made-up data, so every screen can be tried without a family's account.
