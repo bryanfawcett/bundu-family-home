@@ -23,6 +23,7 @@ import { sealText, useFamilyRoom } from "@/lib/family/use-family-room";
 import {
   CHAT_PAGE,
   MAX_CHAT,
+  forParents,
   type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
@@ -343,18 +344,14 @@ function Header({
           </span>
         </a>
       )}
-      {!!room?.reports?.length && (
+      {room && forParents(room) && (
         <button
           type="button"
           onClick={onPeople}
           className="mt-[9px] flex min-h-[45px] w-full items-center gap-[9px] rounded-full bg-warning-bg px-[17px] text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Flag className="size-5 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 flex-1">
-            {room.reports.length === 1
-              ? "A message was reported"
-              : `${room.reports.length} messages were reported`}
-          </span>
+          <span className="min-w-0 flex-1">{forParents(room)}</span>
           <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
         </button>
       )}

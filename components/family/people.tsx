@@ -12,6 +12,7 @@ import type { FamilyRoomView } from "@/lib/family/messages";
 import { Blocked } from "./blocked";
 import { Devices } from "./devices";
 import { FamilyStatusCards } from "./family-status";
+import { Leaving } from "./leaving";
 import { Reported } from "./reported";
 
 /** Who is in the family. A parent also sets who may write and send photos. */
@@ -28,6 +29,7 @@ export function People({
       back={{ label: "Chat and board", onSelect: onBack }}
     >
       <Reported room={room} />
+      <Leaving room={room} />
       {room.me.isGuardian && (
         <>
           <Allowed what="canWrite" room={room} />

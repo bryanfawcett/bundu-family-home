@@ -136,6 +136,7 @@ function SignedIn({
       if (people) setPeople(false);
       else if (part === "name" || part === "addresses") open("profile");
       else if (page !== "settings") open("home");
+      else if (part === "delete-account") open("settings", "privacy");
       else if (part === "display" || part === "weather") open("settings");
       else open("profile");
       return true;
@@ -172,6 +173,7 @@ function SignedIn({
     STATUS_MS,
     onError,
   );
+  const reloadStatus = () => setLoadStatus(() => () => fetchStatus());
   const calling =
     useRefreshed(
       family.room?.me.joined && (page === "home" || page === "family")
@@ -285,7 +287,7 @@ function SignedIn({
                 change={family.change}
                 onError={onError}
                 onOpen={open}
-                onNamed={() => setLoadStatus(() => () => fetchStatus())}
+                onNamed={reloadStatus}
               />
             )}
             {page === "settings" && (
@@ -295,6 +297,7 @@ function SignedIn({
                 preferences={preferences}
                 place={place}
                 whereIAm={whereIAm}
+                family={{ change: family.change, onRetry: reloadStatus }}
                 onOpen={open}
                 onChange={change}
                 onSignOut={signOut}

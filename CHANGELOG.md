@@ -8,6 +8,10 @@
   under Choose shares, and every screen of the family shows them within a minute. Until
   then a family sees the usual five. Shares now show the company's name, and the currency
   they are traded in.
+- Delete my account, under Settings, Privacy, on the website and in the phone and tablet
+  apps. It says what we delete, what stays and that it takes up to 30 days, and you can
+  change your mind until then. Parents see who asked. We are told by email, and a person
+  does the deleting, because the account also opens other Mukoko apps.
 - A landing page at home.bundu.family for anyone who isn't signed in: who the app helps,
   what it does and how to get in, under a family around a campfire at Victoria Falls. The
   sign-in screens, and the TV's code, now stand in the savanna. Both follow the sun.
@@ -26,8 +30,7 @@
   General, Privacy and Security, and works the same on a phone and a computer. Only
   parents see an email address or the links to other Bundu apps.
 - The new Profile and Settings in the phone and tablet apps too, with the same card, tabs
-  and order as the website. You can change your name there. Asking us to delete an
-  account is now under Settings, Privacy.
+  and order as the website. You can change your name there.
 - The phone, tablet and Apple TV apps look and work like the website: the same header with
   search, call and profile, the same sidebar, mineral strip, floating bar, page design,
   colours and icons. Search is in the phone and tablet app too.

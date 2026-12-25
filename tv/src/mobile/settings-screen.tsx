@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { siteConfig } from "../../../lib/data/site";
+import { DELETION, deletionDays } from "../../../lib/family/deletion";
 import { APP_WIDGETS } from "../../../lib/signage/widgets";
 import { THEMES } from "../../../lib/themes";
 import type { Place } from "../apple/preferences";
@@ -20,6 +21,7 @@ import {
   UserX,
 } from "../icons";
 import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
+import { DeleteAccount } from "./delete-account";
 import type { Open, Part, SettingsPart, SettingsTab } from "./navigation";
 import { Columns, OwnPage, Section, type PersonProps } from "./own-page";
 import {
@@ -32,6 +34,7 @@ import {
   Words,
 } from "./parts";
 import { useOpenSite } from "./site-page";
+import type { Change } from "./use-family";
 import type { WhereIAm } from "./use-where-i-am";
 
 /** The website's Settings (components/settings/settings-page.tsx), in the same words. */
@@ -41,9 +44,19 @@ export const settingsPart = (part?: Part): SettingsPart =>
   part === "privacy" ||
   part === "security" ||
   part === "display" ||
-  part === "weather"
+  part === "weather" ||
+  part === "delete-account"
     ? part
     : "general";
+
+/** What a row opens, and the tab that row is on. */
+const SECTIONS: Partial<
+  Record<SettingsPart, { tab: SettingsTab; title: string }>
+> = {
+  display: { tab: "general", title: "Display" },
+  weather: { tab: "general", title: "Weather" },
+  "delete-account": { tab: "privacy", title: DELETION.title },
+};
 
 const TABS: { id: SettingsTab; label: string }[] = [
   { id: "general", label: "General" },
@@ -200,36 +213,23 @@ export function SignOutRow({ onSignOut }: { onSignOut: () => Promise<void> }) {
 }
 
 const EMAIL = siteConfig.supportEmail;
-const DELETE_ACCOUNT = "Please delete my account";
 
 /** Opens the person's own email app. Nothing is sent before they send it. */
 function Contact() {
   const [failed, setFailed] = useState(false);
-  const write = (subject?: string) => {
-    setFailed(false);
-    const about = subject ? `?subject=${encodeURIComponent(subject)}` : "";
-    Linking.openURL(`mailto:${EMAIL}${about}`).catch(() => setFailed(true));
-  };
   return (
-    <Section
-      title="Write to us"
-      description={`We are at ${EMAIL}. When you ask us to delete your account, we do it within 30 days.`}
-    >
+    <Section title="Write to us" description={`We are at ${EMAIL}.`}>
       <SettingsLinkRow
         icon={Mail}
         label="Ask us something"
-        onPress={() => write()}
-      />
-      <SettingsLinkRow
-        icon={UserX}
-        label="Ask us to delete my account"
-        onPress={() => write(DELETE_ACCOUNT)}
+        onPress={() => {
+          setFailed(false);
+          Linking.openURL(`mailto:${EMAIL}`).catch(() => setFailed(true));
+        }}
       />
       {failed && (
         <Words accessibilityRole="alert">
-          Couldn&apos;t open an email app. Write to {EMAIL} from another device,
-          with &quot;{DELETE_ACCOUNT}&quot; as the subject if that is what you
-          want.
+          Couldn&apos;t open an email app. Write to {EMAIL} from another device.
         </Words>
       )}
     </Section>
@@ -303,7 +303,13 @@ function General({
   );
 }
 
-function Privacy({ onOpen }: { onOpen: Open }) {
+function Privacy({
+  askedToDelete,
+  onOpen,
+}: {
+  askedToDelete?: string | null;
+  onOpen: Open;
+}) {
   const openSite = useOpenSite();
   return (
     <Columns>
@@ -332,7 +338,21 @@ function Privacy({ onOpen }: { onOpen: Open }) {
           }
         />
       </Section>
-      <Contact />
+      <View style={styles.sections}>
+        <Section title="Your account">
+          <SettingsLinkRow
+            icon={UserX}
+            label={DELETION.title}
+            value={
+              askedToDelete
+                ? `Asked on ${deletionDays(askedToDelete).asked}`
+                : undefined
+            }
+            onPress={() => onOpen("settings", "delete-account")}
+          />
+        </Section>
+        <Contact />
+      </View>
     </Columns>
   );
 }
@@ -365,6 +385,7 @@ export function SettingsScreen({
   preferences,
   place,
   whereIAm,
+  family,
   onOpen,
   onChange,
   onSignOut,
@@ -373,19 +394,18 @@ export function SettingsScreen({
   person: PersonProps;
   place: Place;
   whereIAm: WhereIAm;
+  family: { change: Change; onRetry: () => void };
   onOpen: Open;
   onSignOut: () => Promise<void>;
 }) {
-  const section = part === "display" || part === "weather";
+  const section = SECTIONS[part];
   return (
     <OwnPage
       view="settings"
       person={person}
       tabs={TABS}
-      tab={section ? "general" : part}
-      section={
-        section ? (part === "display" ? "Display" : "Weather") : undefined
-      }
+      tab={section?.tab ?? (part as SettingsTab)}
+      section={section?.title}
       onTab={(tab) => onOpen("settings", tab)}
       onSwitch={() => onOpen("profile")}
     >
@@ -399,7 +419,12 @@ export function SettingsScreen({
           onChange={onChange}
         />
       ) : part === "privacy" ? (
-        <Privacy onOpen={onOpen} />
+        <Privacy
+          askedToDelete={person.status.data?.askedToDelete}
+          onOpen={onOpen}
+        />
+      ) : part === "delete-account" ? (
+        <DeleteAccount status={person.status} {...family} />
       ) : part === "security" ? (
         <Security />
       ) : (
@@ -416,5 +441,6 @@ export function SettingsScreen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  sections: { gap: 28 },
   find: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

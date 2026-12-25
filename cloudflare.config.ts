@@ -66,6 +66,11 @@ export default defineConfig({
       }),
       // The family's photos. Private: only this Worker reads it.
       PHOTOS: bindings.r2({ name: "bundu-family-photos" }),
+      // Tells us, and only us, that someone asked to have their account deleted.
+      EMAIL: bindings.sendEmail({
+        destinationAddress: "hello@nyuchi.com",
+        allowedSenderAddresses: ["family@bundu.org"],
+      }),
       // Created on the first deploy.
       VINEXT_KV_CACHE: bindings.kv(),
       // Set in Cloudflare, not here: which families may sign in is nobody

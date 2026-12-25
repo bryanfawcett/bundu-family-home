@@ -32,6 +32,8 @@ declare module "cloudflare:workers" {
   }
 
   export interface DurableObjectState {
+    /** The name the room was opened by. */
+    id: { name?: string };
     /** Holds back every other request until the callback is done. */
     blockConcurrencyWhile<T>(callback: () => Promise<T>): Promise<T>;
     storage: {
@@ -88,6 +90,14 @@ declare module "cloudflare:workers" {
         key: string,
       ): Promise<{ body: ReadableStream; httpEtag: string } | null>;
       delete(key: string): Promise<void>;
+    };
+    EMAIL: {
+      send(email: {
+        from: { email: string; name: string };
+        to: string;
+        subject: string;
+        text: string;
+      }): Promise<unknown>;
     };
     THEME_BOX: {
       getByName(

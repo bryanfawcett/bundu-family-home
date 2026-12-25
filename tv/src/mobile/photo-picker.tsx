@@ -6,7 +6,7 @@ import { launchImageLibraryAsync } from "expo-image-picker";
 import type { FamilyRoomView } from "../../../lib/family/messages";
 import { PHOTO_LONGEST, PHOTO_QUALITY } from "../../../lib/family/photo-size";
 import { ImagePlus } from "../icons";
-import { Button, IconButton, Sheet, Words } from "./parts";
+import { Bullets, Button, IconButton, Sheet, Words } from "./parts";
 import { hasReadPhotoReminder, savePhotoReminder } from "./storage";
 
 const PROBLEM = "That picture can't be opened. Try another one.";
@@ -102,12 +102,7 @@ export function PhotoPicker({
           title="Before you send a photo"
           onClose={() => setReminding(false)}
         >
-          {REMINDER.map((line) => (
-            <View key={line} style={styles.bullet}>
-              <Words>{"\u2022"}</Words>
-              <Words style={styles.fill}>{line}</Words>
-            </View>
-          ))}
+          <Bullets lines={REMINDER} />
           <Words>Not sure? Ask a parent first.</Words>
           <View style={styles.buttons}>
             <Button
@@ -136,6 +131,5 @@ export function PhotoPicker({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  bullet: { flexDirection: "row", gap: 10 },
   buttons: { flexDirection: "row", gap: 9 },
 });

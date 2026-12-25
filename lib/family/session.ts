@@ -225,7 +225,19 @@ export class Family {
             by: same.map(({ by }) => names.get(by) ?? "Someone"),
           }))
         : [],
+      leaving: isGuardian ? this.leaving() : [],
     };
+  }
+
+  /** The others who asked us to delete their account and are still here. */
+  private leaving() {
+    const { deletions, members, names } = this.state;
+    return deletions.flatMap(({ userId, askedAt }) => {
+      const member = members.find(({ userIds }) => userIds.includes(userId));
+      const isHere = names.some(({ id }) => id === member?.id);
+      if (!member || !isHere || userId === this.userId) return [];
+      return [{ id: member.id, name: member.name, askedAt }];
+    });
   }
 
   /**
