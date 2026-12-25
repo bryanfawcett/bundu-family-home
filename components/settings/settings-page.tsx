@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Smartphone,
   TrendingUp,
+  UserX,
 } from "@/components/ui/icons";
 import {
   InSection,
@@ -28,6 +29,7 @@ import {
   SettingsSection,
 } from "@/components/ui/settings-parts";
 import { DISPLAY_PATH } from "@/lib/auth/paths";
+import { DELETION } from "@/lib/family/deletion";
 import { familyThemeId } from "@/lib/family-themes/theme";
 import { MESSAGES_PATH } from "@/lib/family/messages";
 import { goToPart, useAddressPart } from "@/lib/hooks/use-address-part";
@@ -38,6 +40,7 @@ import { INSTALL_PATH } from "@/lib/install/links";
 import { useSignageStore } from "@/lib/stores/signage-store";
 import { THEMES } from "@/lib/themes";
 import { SignOutRow } from "./account-parts";
+import { DeleteAccount, useDeletionAsked } from "./delete-account";
 import { DisplaySettings, ThemeSettings } from "./screen-settings";
 import { SETTINGS_SECTIONS, SETTINGS_TABS, settingsPath } from "./sections";
 
@@ -122,6 +125,8 @@ function OpenSection({ section }: { section: Section }) {
       );
     case "weather":
       return <WeatherSettings />;
+    case "delete-account":
+      return <DeleteAccount />;
     default:
       return <SignInSettings section={section} />;
   }
@@ -177,28 +182,40 @@ function General() {
 }
 
 function Privacy() {
+  const asked = useDeletionAsked();
   return (
-    <SettingsSection
-      title="Your family's privacy"
-      description="Only people a parent added can see the family's messages."
-    >
-      <SettingsLinkRow
-        icon={Ban}
-        label="People you blocked"
-        value="Under People in the family chat"
-        href={MESSAGES_PATH}
-      />
-      <SettingsLinkRow
-        icon={MessageCircle}
-        label="Who can read what you write"
-        href="/help/family-messages"
-      />
-      <SettingsLinkRow
-        icon={ShieldCheck}
-        label="Privacy policy"
-        href="/privacy"
-      />
-    </SettingsSection>
+    <>
+      <SettingsSection
+        title="Your family's privacy"
+        description="Only people a parent added can see the family's messages."
+      >
+        <SettingsLinkRow
+          icon={Ban}
+          label="People you blocked"
+          value="Under People in the family chat"
+          href={MESSAGES_PATH}
+        />
+        <SettingsLinkRow
+          icon={MessageCircle}
+          label="Who can read what you write"
+          href="/help/family-messages"
+        />
+        <SettingsLinkRow
+          icon={ShieldCheck}
+          label="Privacy policy"
+          href="/privacy"
+        />
+      </SettingsSection>
+      <SettingsSection title="Your account">
+        <SettingsLinkRow
+          icon={UserX}
+          label={DELETION.title}
+          value={asked}
+          section="delete-account"
+          href={settingsPath("delete-account")}
+        />
+      </SettingsSection>
+    </>
   );
 }
 

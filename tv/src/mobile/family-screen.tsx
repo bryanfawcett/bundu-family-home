@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
+  forParents,
   type FamilyMessage,
   type FamilyRoomView,
   type MessageKind,
@@ -14,6 +15,7 @@ import { Conversation, type Draft } from "./chat";
 import { Devices } from "./devices";
 import { useColours } from "./look";
 import {
+  Bullets,
   Button,
   Card,
   IconButton,
@@ -23,6 +25,7 @@ import {
   ToggleRow,
   Words,
 } from "./parts";
+import { Leaving } from "./leaving";
 import { Reported } from "./reported";
 import { StatusCards, type StatusProps } from "./status-cards";
 import { useChange, type Change, type Family } from "./use-family";
@@ -82,12 +85,7 @@ function JoinForm({
         <Problem>{rude ? "Choose another name." : problem}</Problem>
       </Card>
       <Card title="Before you write">
-        {ADVICE.map((line) => (
-          <View key={line} style={styles.bullet}>
-            <Words>{"\u2022"}</Words>
-            <Words style={styles.fill}>{line}</Words>
-          </View>
-        ))}
+        <Bullets lines={ADVICE} />
       </Card>
       <Button disabled={!name.trim() || busy} onPress={join}>
         I understand, let me in
@@ -278,16 +276,16 @@ export function CallBar({
   );
 }
 
-/** Leads a parent to what someone asked them to look at. */
-function ReportedBar({
-  count,
+/** Leads a parent to what they should look at. */
+function ForParentsBar({
+  says,
   onPress,
 }: {
-  count: number;
+  says: string;
   onPress: () => void;
 }) {
   const colours = useColours();
-  if (count === 0) return null;
+  if (!says) return null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -300,11 +298,7 @@ function ReportedBar({
       ]}
     >
       <Flag size={22} color={colours.destructive} />
-      <Words style={styles.fill}>
-        {count === 1
-          ? "A message was reported"
-          : `${count} messages were reported`}
-      </Words>
+      <Words style={styles.fill}>{says}</Words>
       <ChevronRight size={22} color={colours.muted} />
     </Pressable>
   );
@@ -403,6 +397,7 @@ export function FamilyScreen({
         back={{ label: "Chat and board", onPress: () => onPeople(false) }}
       >
         <Reported room={room} change={change} />
+        <Leaving room={room} />
         {room.me.isGuardian && (
           <>
             <Allowed what="canWrite" room={room} change={change} />
@@ -453,10 +448,7 @@ export function FamilyScreen({
         />
       </View>
       <CallBar names={onCall} onPress={onOpenCall} />
-      <ReportedBar
-        count={room.reports?.length ?? 0}
-        onPress={() => onPeople(true)}
-      />
+      <ForParentsBar says={forParents(room)} onPress={() => onPeople(true)} />
       {!columns && (
         <View
           accessibilityRole="tablist"

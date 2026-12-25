@@ -14,6 +14,7 @@ import {
 } from "@/lib/family/messages";
 import type { FamilyEvent, PushDevice } from "@/lib/family/notifications";
 import { logger } from "@/lib/utils/logger";
+import { Deletions, type Deletion } from "./deletions";
 import { PushDevices, RECEIPTS_AFTER_MS } from "./push";
 
 /** Says whose connection it is. Set by the Worker, never by the browser. */
@@ -58,6 +59,8 @@ export interface RoomState {
   /** Who doesn't want to see what someone writes. */
   blocks: { by: string; person: string }[];
   photos: StoredPhoto[];
+  /** Who asked us to delete their account. */
+  deletions: Deletion[];
 }
 
 export interface StoredPhoto extends Photo {
@@ -71,11 +74,13 @@ export interface StoredPhoto extends Photo {
  * of a change, which circle is theirs, what the family calls each person, whose
  * writing a parent has turned off, who may send photos, which messages were
  * reported, who blocked whom, where their photos are, which phones to tell of
- * something new, and which shares it follows. Every family has its own, named by its WorkOS organization.
+ * something new, which shares it follows, and who asked us to delete their
+ * account. Every family has its own, named by its WorkOS organization.
  * The messages are in Campfire (lib/family/campfire.ts).
  */
 export class FamilyRoom extends DurableObject {
   private readonly phones: PushDevices;
+  private readonly deletions: Deletions;
 
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env);
@@ -133,6 +138,7 @@ export class FamilyRoom extends DurableObject {
       );
     `);
     this.phones = new PushDevices(ctx.storage.sql);
+    this.deletions = new Deletions(ctx.storage.sql);
   }
 
   /** Connects a screen that wants to know when something changes. */
@@ -232,6 +238,7 @@ export class FamilyRoom extends DurableObject {
           width,
           height,
         })),
+      deletions: this.deletions.list(),
     };
   }
 
@@ -262,6 +269,11 @@ export class FamilyRoom extends DurableObject {
   }
 
   async alarm() {
+    await this.deletions.sendEmails(
+      (userId) => this.nameOf(userId),
+      this.ctx.id.name ?? "",
+    );
+    await this.sendEmailsLater();
     const { sql } = this.ctx.storage;
     const removed = sql
       .exec<{
@@ -276,10 +288,42 @@ export class FamilyRoom extends DurableObject {
     if (await this.phones.readReceipts()) await this.readReceiptsLater();
   }
 
-  private async readReceiptsLater() {
-    // One that is already set may have a photo to delete, and reads them too.
-    if ((await this.ctx.storage.getAlarm()) !== null) return;
-    await this.ctx.storage.setAlarm(Date.now() + RECEIPTS_AFTER_MS);
+  private readReceiptsLater() {
+    return this.wakeBy(Date.now() + RECEIPTS_AFTER_MS);
+  }
+
+  /** There is one alarm for everything, so an earlier one stays. */
+  private async wakeBy(time: number) {
+    const set = await this.ctx.storage.getAlarm();
+    if (set === null || set > time) await this.ctx.storage.setAlarm(time);
+  }
+
+  private async sendEmailsLater() {
+    const next = this.deletions.nextEmailAt();
+    if (next !== null) await this.wakeBy(next);
+  }
+
+  /** The alarm tells us, because an email that fails is tried again there. */
+  async askForDeletion(userId: string) {
+    this.deletions.ask(userId);
+    await this.sendEmailsLater();
+    this.announce();
+  }
+
+  async cancelDeletion(userId: string) {
+    this.deletions.cancel(userId);
+    await this.sendEmailsLater();
+    this.announce();
+  }
+
+  private nameOf(userId: string) {
+    const { members, names, waiting } = this.look();
+    const id = this.personOf(userId);
+    return (
+      [...names, ...members].find((one) => one.id === id)?.name ??
+      waiting.find((one) => one.userId === userId)?.name ??
+      "Someone without a name"
+    );
   }
 
   savePhone(personId: string, device: PushDevice) {

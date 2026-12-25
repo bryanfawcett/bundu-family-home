@@ -97,6 +97,8 @@ export interface FamilyRoomView {
   blocks?: { by: Person; person: Person }[];
   /** What a parent still has to look at. Only a parent is told. */
   reports?: Report[];
+  /** Who else asked us to delete their account. Only a parent is told. */
+  leaving?: (Person & { askedAt: string })[];
 }
 
 export interface Person {
@@ -162,3 +164,18 @@ export const isKind = (value: unknown): value is MessageKind =>
 
 export const isMessageId = (value: unknown): value is string =>
   typeof value === "string" && value !== "" && value.length <= 100;
+
+/** What a parent should open People for. Empty when there is nothing. */
+export function forParents({ reports = [], leaving = [] }: FamilyRoomView) {
+  return [
+    reports.length === 1
+      ? "A message was reported"
+      : reports.length > 1 && `${reports.length} messages were reported`,
+    leaving.length === 1
+      ? `${leaving[0].name} asked to delete their account`
+      : leaving.length > 1 &&
+        `${leaving.length} people asked to delete their accounts`,
+  ]
+    .filter(Boolean)
+    .join(". ");
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/lib/data/site";
 import { ReadingPage, Section } from "@/components/layout/reading-page";
 import { LINK, LIST } from "@/components/ui/styles";
+import { DELETION } from "@/lib/family/deletion";
 
 export const metadata: Metadata = {
   title: "Privacy policy | Bundu Family",
@@ -27,7 +28,7 @@ export default function PrivacyPolicyPage() {
       forTv
       intro={
         <>
-          <p>Last updated: 24 December 2026</p>
+          <p>Last updated: 25 December 2026</p>
           <p>
             The Bundu Family app is a private home screen for one family&apos;s
             TVs, phones and tablets. It shows the time, weather, news, exchange
@@ -256,10 +257,34 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             We keep your account for as long as you belong to a family here. To
-            see it, correct it or delete it, write to {email}. We delete it
-            within 30 days.
+            see or correct it, write to {email}.
           </li>
         </ul>
+      </Section>
+
+      <Section title="Deleting your account">
+        <p>
+          Open Settings, Privacy, Delete my account, on the website or in the
+          phone and tablet app. If you can&apos;t sign in, write to {email}.{" "}
+          {DELETION.how}
+        </p>
+        <p>We delete:</p>
+        <ul className={LIST}>
+          {DELETION.goes.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>{DELETION.whole}</p>
+        <p>What stays:</p>
+        <ul className={LIST}>
+          {DELETION.stays.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>
+          When you ask, Cloudflare keeps your account number and the date, and
+          emails them to us with your name.
+        </p>
       </Section>
 
       <Section title="Children">

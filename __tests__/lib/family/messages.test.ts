@@ -1,6 +1,10 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 import { POST as join } from "@/app/api/family/join/route";
+import {
+  DELETE as keepAccount,
+  POST as deleteAccount,
+} from "@/app/api/family/deletion/route";
 import { PUT as rename } from "@/app/api/family/name/route";
 import { PUT as setMember } from "@/app/api/family/members/route";
 import { DELETE, GET, POST } from "@/app/api/family/messages/route";
@@ -116,8 +120,8 @@ it("shares a message with the family and with no other family", async () => {
 it("lets nobody in without a sign-in", async () => {
   const all = [GET, POST, DELETE, join, rename, setMember];
   const more = [react, takeBack, report, leaveReport, markSeen, block, unblock];
-  const pictures = [openPhoto, sendPhoto];
-  for (const handler of [...all, ...more, ...pictures]) {
+  const rest = [openPhoto, sendPhoto, deleteAccount, keepAccount];
+  for (const handler of [...all, ...more, ...rest]) {
     expect((await call(handler, "nobody")).status).toBe(401);
   }
 });
@@ -760,5 +764,97 @@ describe("photos", () => {
     quiet.mockRestore();
     expect(photos.size).toBe(0);
     expect((await view("parent")).chat).toEqual([]);
+  });
+});
+
+describe("deleting an account", () => {
+  const DAY = 24 * 60 * 60_000;
+  const send = env.EMAIL.send;
+  const room = () =>
+    env.FAMILY_ROOM.getByName("org_a") as unknown as FamilyRoom;
+  const leaving = async (who: string) =>
+    (await view(who)).leaving?.map(({ name }) => name);
+  const subjects = () =>
+    send.mock.calls.map(([email]) => (email as { subject: string }).subject);
+  beforeEach(() => send.mockClear());
+
+  it("tells us at once, then each week, then no more", async () => {
+    expect((await call(deleteAccount, "child")).status).toBe(201);
+    await call(deleteAccount, "child");
+    await room().alarm();
+    await room().alarm();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "hello@nyuchi.com",
+        subject: expect.stringMatching(/^Delete an account by /),
+        text: expect.stringMatching(
+          /Name: Tari\nSign-in account: child\n.*org_a/,
+        ),
+      }),
+    );
+    for (let week = 1; week < 8; week += 1) {
+      now += 7 * DAY;
+      await room().alarm();
+    }
+    expect(subjects().slice(1)).toEqual(
+      Array(4).fill(expect.stringMatching(/^Reminder: /)),
+    );
+  });
+
+  it("tells the parents, but not the other children or themselves", async () => {
+    await enter("mum-on-tv");
+    await call(deleteAccount, "child");
+    expect(await leaving("parent")).toEqual(["Tari"]);
+    expect(await leaving("child")).toEqual([]);
+    await call(deleteAccount, "parent");
+    expect(await leaving("parent")).toEqual(["Tari"]);
+    expect(await leaving("mum-on-tv")).toEqual(["Tari", "Mum"]);
+  });
+
+  it("tells us when someone changes their mind", async () => {
+    await call(deleteAccount, "child");
+    await room().alarm();
+    await call(keepAccount, "child");
+    expect(await leaving("parent")).toEqual([]);
+    await room().alarm();
+    now += 30 * DAY;
+    await room().alarm();
+    expect(subjects()).toEqual([
+      expect.stringMatching(/^Delete an account/),
+      expect.stringMatching(/^Don't delete this account/),
+    ]);
+    await call(deleteAccount, "child");
+    await room().alarm();
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it("tries again when the email doesn't go, and logs nobody", async () => {
+    const said = jest.spyOn(console, "error").mockImplementation();
+    send.mockRejectedValueOnce(new Error("down"));
+    await call(deleteAccount, "child");
+    await room().alarm();
+    expect(JSON.stringify(said.mock.calls)).not.toMatch(/Tari|child/);
+    said.mockRestore();
+    now += 60 * 60_000;
+    await room().alarm();
+    expect(subjects().at(-1)).toMatch(/^Delete an account by /);
+  });
+
+  it("forgets nothing when they change their mind during the email", async () => {
+    send.mockImplementationOnce(async () => {
+      await call(keepAccount, "child");
+      return {};
+    });
+    await call(deleteAccount, "child");
+    await room().alarm();
+    await room().alarm();
+    expect(subjects().at(-1)).toMatch(/^Don't delete/);
+  });
+
+  it("works for someone who has no place in the family yet", async () => {
+    expect((await call(deleteAccount, "newcomer")).status).toBe(201);
+    await room().alarm();
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });

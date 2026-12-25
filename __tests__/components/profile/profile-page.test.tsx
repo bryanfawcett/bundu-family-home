@@ -15,6 +15,7 @@ let isParent: boolean;
 let addresses: { home: string | null; work: string | null; canSave: boolean };
 let sent: Record<string, string>[];
 let confirmed: boolean;
+let askedToDelete: string | null;
 
 const json = (body: object, status = 200) => ({
   ok: status < 400,
@@ -33,8 +34,13 @@ async function server(url: string, init?: RequestInit) {
         isParent,
         here: ["Gogo", "Tariro"],
         waiting: [],
+        askedToDelete,
       },
     });
+  }
+  if (url === "/api/family/deletion") {
+    askedToDelete = init?.method === "POST" ? "2026-12-25T09:00:00Z" : null;
+    return json({ data: {} });
   }
   if (url === "/api/family/addresses") {
     if (init) {
@@ -69,6 +75,7 @@ async function server(url: string, init?: RequestInit) {
 }
 
 beforeEach(() => {
+  askedToDelete = null;
   account = {
     name: "",
     email: "gogo@example.com",
@@ -210,6 +217,27 @@ it("shows neither to anyone else", async () => {
 it("shows who is in under My family", async () => {
   openProfile("family");
   expect(await screen.findByText("Tariro")).toBeVisible();
+});
+
+it("asks to delete the account only after a second yes, and takes it back", async () => {
+  open("delete-account");
+  await click("Delete my account");
+  expect(screen.getByRole("heading", { name: "Are you sure?" })).toHaveFocus();
+  await click("No, keep it");
+  expect(askedToDelete).toBeNull();
+  await click("Delete my account");
+  await click("Yes, delete my account");
+  expect(await screen.findByText(/by 24 January 2027/)).toHaveTextContent(
+    /You asked on 25 December 2026/,
+  );
+  goTo("#privacy");
+  expect(
+    screen.getByRole("link", { name: /^Delete my account/ }),
+  ).toHaveTextContent("Asked on 25 December 2026");
+  goTo("#delete-account");
+  await click("Keep my account");
+  expect(await screen.findByText("You keep your account")).toBeVisible();
+  expect(askedToDelete).toBeNull();
 });
 
 describe("their name", () => {

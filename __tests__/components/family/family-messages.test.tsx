@@ -59,6 +59,7 @@ beforeEach(() => {
     isParent: false,
     here: [],
     waiting: ["Rudo"],
+    askedToDelete: null,
   };
   room = {
     me: {
@@ -308,6 +309,20 @@ it("shows a parent what was reported", async () => {
   await waitFor(() =>
     expect(sent.at(-1)?.url).toBe("/api/family/reports?id=1"),
   );
+});
+
+it("shows a parent who asked to delete their account", async () => {
+  room.me = { ...room.me, isGuardian: true };
+  room.leaving = [{ id: "r", name: "Rudo", askedAt: "2026-12-25T09:00:00Z" }];
+  open();
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Rudo asked to delete their account",
+    }),
+  );
+  expect(
+    screen.getByText(/Rudo asked us on 25 December 2026/),
+  ).toHaveTextContent("We do it by 24 January 2027.");
 });
 
 it("says who has seen the newest message, and that this person has", async () => {

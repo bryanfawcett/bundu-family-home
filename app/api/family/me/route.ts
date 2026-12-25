@@ -32,6 +32,9 @@ export const GET = withSignIn(async (_request, { session, accessToken }) => {
     waiting: room.waiting
       .filter(({ userId }) => userId !== session.userId)
       .map(({ name }) => name),
+    askedToDelete:
+      room.deletions.find(({ userId }) => userId === session.userId)?.askedAt ??
+      null,
   };
   return reply({ data });
 });

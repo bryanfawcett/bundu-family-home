@@ -85,6 +85,7 @@ export const TrendingUp = icon("trending-up");
 export const Upload = icon("upload");
 export const User = icon("user");
 export const Users = icon("users");
+export const UserX = icon("user-x");
 export const Video = icon("video");
 export const VideoOff = icon("video-off");
 export const X = icon("close");

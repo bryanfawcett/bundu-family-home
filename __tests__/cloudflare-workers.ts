@@ -39,6 +39,7 @@ export const env = {
   SIGN_IN_LIMIT: { limit: jest.fn(async () => ({ success: true })) },
   SERVERS_API: { fetch: serversApi },
   WEATHER_API: { fetch: jest.fn() },
+  EMAIL: { send: jest.fn<Promise<object>, [unknown]>(async () => ({})) },
   PHOTOS: {
     put: async (key: string, value: Uint8Array) => photos.set(key, value),
     get: async (key: string) => {
@@ -69,11 +70,13 @@ export const env = {
         // Loaded here because the room itself imports this file.
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const { FamilyRoom } = require("@/worker/family-room");
+        let alarm: number | null = null;
         const ctx = {
+          id: { name },
           storage: {
             sql: new Sql(),
-            setAlarm: jest.fn(),
-            getAlarm: async () => null,
+            setAlarm: async (time: number) => void (alarm = time),
+            getAlarm: async () => alarm,
           },
           waitUntil: (work: Promise<unknown>) => void later.push(work),
           getWebSockets: () => sockets.get(name) ?? [],
