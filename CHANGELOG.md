@@ -244,6 +244,8 @@
 
 ### Changed
 
+- The App Store pages are for 1.22.0, and the Apple TV privacy text there says where to
+  delete an account.
 - Every icon in the phone, tablet and TV apps is Mzizi's own. `lucide-react-native` is gone.
 - The website's phone bar and profile card are Mzizi's own again (4.61.0), and so is every
   icon. `lucide-react` is gone.
