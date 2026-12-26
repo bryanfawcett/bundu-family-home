@@ -30,6 +30,7 @@ import {
 import { CALL_PROBLEMS } from "../../../lib/calls/problems";
 import { fonts, Text } from "../apple/text";
 import { baobab } from "../colors";
+import { hideCall, showCall } from "./call-notice";
 import {
   callDevice,
   openMedia,
@@ -37,9 +38,11 @@ import {
   stop,
   switchCamera,
 } from "./call-device";
+import { report } from "../monitoring";
 import { DarkColours, useColours } from "./look";
 import { Button, Card, Input, Page, Problem, Words } from "./parts";
 import { readCaller, saveCaller } from "./storage";
+import { namesText } from "./words";
 import {
   Mic,
   MicOff,
@@ -423,6 +426,18 @@ function OnCall({
 
   const others = roster.people.filter((person) => person.id !== id);
   const tvs = roster.screens;
+
+  // While another app is open, the phone itself says who is on the call.
+  const [startedAt] = useState(Date.now);
+  const who = others.length
+    ? namesText(others.map((person) => person.name))
+    : "Waiting for the others";
+  useEffect(() => {
+    if (status !== "on-call") return;
+    showCall({ who, startedAt, micOn }).catch(report);
+  }, [status, who, startedAt, micOn]);
+  useEffect(() => () => void hideCall().catch(report), []);
+
   return (
     <View
       style={[

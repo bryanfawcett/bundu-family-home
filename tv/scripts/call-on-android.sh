@@ -21,6 +21,8 @@ adb wait-for-device
 adb shell settings put secure show_ime_with_hard_keyboard 0
 start "$APK"
 
+# The call then shows outside the app too.
+adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 press "Sign in"
 press "Call"
 press "Video call"
@@ -41,7 +43,13 @@ press "Start video"
 sleep 8
 picture 5-camera-on-again
 adb shell input keyevent KEYCODE_HOME
-sleep 5
+sleep 3
+picture 5b-another-app
+adb shell cmd statusbar expand-notifications
+sleep 2
+picture 5c-the-call-in-the-notifications
+adb shell cmd statusbar collapse
+sleep 1
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
   "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP" | tail -1 | tr -d '\r')"
 sleep 6

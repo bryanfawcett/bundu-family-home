@@ -4,6 +4,13 @@
 
 ### Added
 
+- Notifications in the phone and tablet apps, for the kinds each person chooses under
+  Settings: chat, answers, board notices and calls. They say who, never what, and nights
+  are quiet. The app asks only after a tap.
+- Three widgets for phones and tablets: the family board, the weather and a countdown, over
+  the family's own scenery in the light of the hour.
+- A call stays in sight outside the app: on the iPhone's lock screen and island, and in a
+  notification on Android. On an iPhone it goes on behind other apps, with the camera off.
 - Each family chooses the shares on its stocks page. A parent finds them by company name
   under Choose shares, and every screen of the family shows them within a minute. Until
   then a family sees the usual five. Shares now show the company's name, and the currency

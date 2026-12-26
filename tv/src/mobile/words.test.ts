@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { coverScreen, isWide, onCallText, sentAt, siteStep } from "./words.ts";
+import {
+  coverScreen,
+  hourText,
+  isWide,
+  onCallText,
+  sentAt,
+  siteStep,
+} from "./words.ts";
 
 const now = new Date(2026, 11, 24, 18, 0);
 const at = (day: number, hour: number) =>
@@ -9,6 +16,11 @@ const at = (day: number, hour: number) =>
 test("shows only the time for today", () => {
   assert.equal(sentAt(at(24, 15), "12h", now), "3:05 PM");
   assert.equal(sentAt(at(24, 9), "24h", now), "09:05");
+});
+
+test("says an hour in the clock's own way", () => {
+  assert.equal(hourText(20, "12h"), "8:00 PM");
+  assert.equal(hourText(7, "24h"), "07:00");
 });
 
 test("adds the day to anything older", () => {

@@ -91,6 +91,22 @@ export default function PrivacyPolicyPage() {
             it at any time, and it is deleted with your account.
           </li>
           <li>
+            <strong>Notifications.</strong> Only if you turn them on in the
+            phone or tablet app. Cloudflare then keeps an address for that
+            device that Apple or Google gives it, what you want to hear about,
+            your quiet time and your time zone, so that we can tell you when
+            your family writes or calls. It is deleted when you turn
+            notifications off or sign out, when we learn that the app was
+            removed, or when the app hasn&apos;t been opened for 60 days. TVs
+            get no notifications.
+          </li>
+          <li>
+            <strong>Widgets.</strong> If you put one on your home screen, your
+            device keeps the newest board notice, who is on a call, the weather
+            and the day you count down to, so that it can show them. They stay
+            on the device, and signing out clears them.
+          </li>
+          <li>
             <strong>Reports.</strong> When you report a message, Cloudflare
             keeps who reported which message and who wrote it, but not what it
             says. The parents in your family see it, unless they wrote the
@@ -141,7 +157,10 @@ export default function PrivacyPolicyPage() {
           time you need them, and you can take that back in the device&apos;s
           settings. The TV apps never use a camera or microphone. Everyone in
           your family who joins can see and hear you, and a TV can show the call
-          too. The call always tells you when one does.
+          too. The call always tells you when one does. In the iPhone and iPad
+          app a call goes on while you use another app or lock the screen: your
+          camera stops, your microphone stays on, and the lock screen shows who
+          is on the call until you leave.
         </p>
         <p>
           Cloudflare carries the pictures and sound between you. Calls are never
@@ -199,6 +218,13 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>MongoDB</strong> hosts the Mukoko database where your
             family&apos;s messages are kept.
+          </li>
+          <li>
+            <strong>Expo</strong>, and then <strong>Apple</strong> or{" "}
+            <strong>Google</strong>, carry a notification to your phone or
+            tablet, if you turned them on. They see the device&apos;s address
+            and the words on it, such as &quot;Rudo wrote in the chat&quot;. The
+            message or photo itself is never in it.
           </li>
           <li>
             <strong>Sentry</strong> receives a report when something breaks, as

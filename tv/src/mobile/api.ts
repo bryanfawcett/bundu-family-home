@@ -7,6 +7,7 @@ import type {
   FamilyRoomView,
   Photo,
 } from "../../../lib/family/messages";
+import type { PushDevice } from "../../../lib/family/notifications";
 import { coverRudeWords } from "../../../lib/family/word-filter";
 import type { OwnAddresses } from "../../../lib/family/address-types";
 import type { FamilyStatus } from "../../../lib/family/status-type";
@@ -22,6 +23,7 @@ import * as sample from "./sample";
 const TIMEOUT_MS = 15_000;
 /** A photo takes longer on a slow connection. */
 const PHOTO_TIMEOUT_MS = 90_000;
+const PHONES = "/api/family/notifications";
 const CANNOT_LOAD = "Can't load your family's messages. Trying again soon.";
 const OFFLINE = "That didn't go through. Check your connection.";
 
@@ -146,6 +148,18 @@ export async function checkSignedIn() {
   const { ok, status } = await ask("GET", "/api/family/signed-in");
   if (status === 401) throw new SignedOutError();
   if (!ok) throw new Error(`Signed in: ${status}`);
+}
+
+/** This phone or tablet hears of what happens in the family from now on. */
+export async function savePhone(device: PushDevice) {
+  const { ok, status } = await ask("PUT", PHONES, device);
+  if (status === 401) throw new SignedOutError();
+  if (!ok) throw new Error(`Notifications: ${status}`);
+}
+
+export async function forgetPhone(token: string) {
+  const { ok, status } = await ask("DELETE", PHONES, { token });
+  if (!ok) throw new Error(`Notifications: ${status}`);
 }
 
 /** Sends a photo from pickPhoto, with its words. */
