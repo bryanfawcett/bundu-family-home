@@ -1,29 +1,53 @@
 name: Try the location question on Android
 
 # Refuses and then allows the question about where the phone is, on an Android
-# phone, with a `sample` build of the same commit. Run it by hand.
+# phone, with a `sample` build of the same commit. Run it by hand after a matching sample build exists; never builds implicitly.
 # Expo's hosted simulators can't do this: their tools close the question.
 on:
   workflow_dispatch: {}
 
 jobs:
-  build:
-    name: Build the sample
-    type: build
+  source:
+    name: Identify the exact test commit
+    runs_on: linux-medium
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: eas/checkout
+      - id: source
+        run: |
+          set -euo pipefail
+          git diff --quiet HEAD -- .
+          set-output commit "$(git rev-parse HEAD)"
+  sample:
+    name: Find an existing sample build of this commit
+    needs: [source]
+    type: get-build
     params:
       platform: android
       profile: sample
+      git_commit_hash: ${{ needs.source.outputs.commit }}
+      wait_for_in_progress: true
+      distribution: internal
   where:
     name: Refuse, then allow
-    needs: [build]
+    needs: [sample]
     runs_on: linux-medium-nested-virtualization
     image: latest
+    env:
+      BUILD_ID: ${{ needs.sample.outputs.build_id }}
     steps:
       - uses: eas/checkout
+      - name: Require a matching sample build (no implicit paid build)
+        run: |
+          if [ -z "$BUILD_ID" ]; then
+            echo "No successful matching sample build. Build the exact commit deliberately once, then rerun this test." >&2
+            exit 1
+          fi
       - uses: eas/download_build
         id: app
         with:
-          build_id: ${{ needs.build.outputs.build_id }}
+          build_id: ${{ needs.sample.outputs.build_id }}
           extensions: [apk]
       - uses: eas/start_android_emulator
         with:

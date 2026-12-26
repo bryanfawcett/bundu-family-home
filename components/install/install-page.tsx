@@ -10,9 +10,11 @@ import {
   ChoicePills,
   SettingsCard,
 } from "@/components/ui/settings-parts";
+import { useAppleApp } from "@/lib/hooks/use-apple-app";
 import { INSTALL_LINKS_PATH, type InstallLinks } from "@/lib/install/links";
 import {
   AndroidSteps,
+  AppleAppSteps,
   AppleTvSteps,
   InstallProblems,
   IphoneSteps,
@@ -93,13 +95,27 @@ function GetIt({
   );
 }
 
-/** Offered once after signing in, and always there under Profile. */
-export function InstallPage({
-  next,
-}: {
+interface Props {
   /** Where they were going when they signed in. */
   next?: string;
-}) {
+}
+
+/** Offered once after signing in, and always there under Profile. */
+export function InstallPage(props: Props) {
+  if (!useAppleApp()) return <AnyDevice {...props} />;
+  return (
+    <ReadingPage
+      className="space-y-5"
+      title="Put the Bundu Family app on your iPhone, iPad and Apple TV"
+    >
+      <SettingsCard title="Another device">
+        <AppleAppSteps />
+      </SettingsCard>
+    </ReadingPage>
+  );
+}
+
+function AnyDevice({ next }: Props) {
   const { data: links, isError } = useQuery({
     queryKey: ["install-links"],
     queryFn: load,

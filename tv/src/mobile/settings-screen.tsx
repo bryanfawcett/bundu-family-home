@@ -29,7 +29,13 @@ import type { WidgetSettings } from "./widgets/use-widgets";
 import { NotificationsPage } from "./notification-settings";
 import type { NotificationSettings } from "./use-notifications";
 import { DeleteAccount } from "./delete-account";
-import type { Open, Part, SettingsPart, SettingsTab } from "./navigation";
+import {
+  RATES_TITLE,
+  type Open,
+  type Part,
+  type SettingsPart,
+  type SettingsTab,
+} from "./navigation";
 import { Columns, OwnPage, Section, type PersonProps } from "./own-page";
 import {
   Button,
@@ -318,10 +324,8 @@ function General({
         />
         <SettingsLinkRow
           icon={TrendingUp}
-          label="Stocks and exchange rates"
-          onPress={() =>
-            openSite({ title: "Stocks and exchange rates", path: "/stocks" })
-          }
+          label={RATES_TITLE}
+          onPress={() => openSite({ title: RATES_TITLE, path: "/stocks" })}
         />
         <SettingsLinkRow
           icon={BookOpen}

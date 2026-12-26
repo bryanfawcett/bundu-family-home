@@ -1,29 +1,53 @@
 name: Try the location question on an iPhone
 
 # Allows and then refuses the question about where the phone is, on an iPhone
-# simulator, with a `sample-mobile` build of the same commit. Run it by hand.
+# simulator, with a `sample-mobile` build of the same commit. Run it by hand after a matching sample build exists; never builds implicitly.
 # Expo's hosted simulators can't do this: they have no position.
 on:
   workflow_dispatch: {}
 
 jobs:
-  build:
-    name: Build the sample
-    type: build
+  source:
+    name: Identify the exact test commit
+    runs_on: linux-medium
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: eas/checkout
+      - id: source
+        run: |
+          set -euo pipefail
+          git diff --quiet HEAD -- .
+          set-output commit "$(git rev-parse HEAD)"
+  sample:
+    name: Find an existing sample build of this commit
+    needs: [source]
+    type: get-build
     params:
       platform: ios
       profile: sample-mobile
+      git_commit_hash: ${{ needs.source.outputs.commit }}
+      wait_for_in_progress: true
+      simulator: true
   where:
     name: Allow, then refuse
-    needs: [build]
+    needs: [sample]
     runs_on: macos-medium
     image: latest
+    env:
+      BUILD_ID: ${{ needs.sample.outputs.build_id }}
     steps:
       - uses: eas/checkout
+      - name: Require a matching sample build (no implicit paid build)
+        run: |
+          if [ -z "$BUILD_ID" ]; then
+            echo "No successful matching sample build. Build the exact commit deliberately once, then rerun this test." >&2
+            exit 1
+          fi
       - uses: eas/download_build
         id: app
         with:
-          build_id: ${{ needs.build.outputs.build_id }}
+          build_id: ${{ needs.sample.outputs.build_id }}
           extensions: [app]
       - name: Allow, then refuse
         run: |

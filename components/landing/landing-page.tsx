@@ -230,9 +230,9 @@ function Private() {
             Only your family gets in
           </h2>
           <p className="mt-3 text-pretty leading-relaxed">
-            You can’t join by yourself. A parent in the family adds your email
-            address, and then you sign in with it. There are no ads and no
-            tracking, and calls are never recorded.{" "}
+            You can’t join by yourself. A parent in the family asks us to add
+            your email address, and then you sign in with it. There are no ads
+            and no tracking, and calls are never recorded.{" "}
             <Link
               href="/privacy"
               className="font-semibold underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-primary-foreground"
