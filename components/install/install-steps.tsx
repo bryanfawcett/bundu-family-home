@@ -46,6 +46,42 @@ export function TvSteps() {
   );
 }
 
+/** Inside the iPhone and iPad app, which names no other system. */
+export function AppleAppSteps() {
+  return (
+    <>
+      <h3 className="text-xl">On another iPhone or iPad</h3>
+      <ol className={LIST}>
+        <li>
+          Ask the person who set up your family for the link to the app, and
+          open it on that iPhone or iPad.
+        </li>
+        <li>Install the app and open it.</li>
+        <li>
+          Press <strong>Sign in</strong>. Use the email address your family
+          added.
+        </li>
+      </ol>
+      <h3 className="text-xl">On an Apple TV</h3>
+      <ol className={LIST}>
+        <li>
+          Use the same Apple account on the TV as on an iPhone or iPad that has
+          the app. The TV needs tvOS 18 or later.
+        </li>
+        <li>
+          On the TV, open the App Store and look for{" "}
+          <strong>Bundu Family</strong> under your purchases. Install it.
+        </li>
+        <li>Open it, and scan its QR code with your phone to sign in.</li>
+      </ol>
+      <h3 className="text-xl">On anything else</h3>
+      <p>
+        Open <strong>home.bundu.family</strong> in a browser and sign in there.
+      </p>
+    </>
+  );
+}
+
 /** Until there is a link for Apple devices. */
 export function IphoneSteps() {
   return (

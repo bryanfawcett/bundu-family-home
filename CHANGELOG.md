@@ -244,6 +244,11 @@
 
 ### Changed
 
+- Inside the iPhone and iPad app, the install page and the guides are about iPhone, iPad and
+  Apple TV only, and the stocks page shows only exchange rates of the European Central Bank.
+  The website and the Android app keep everything.
+- The privacy policy says where news and share prices are shown, and the landing page says,
+  as the policy does, that a parent asks us to add someone.
 - The App Store pages are for 1.22.0, and the Apple TV privacy text there says where to
   delete an account.
 - Every icon in the phone, tablet and TV apps is Mzizi's own. `lucide-react-native` is gone.

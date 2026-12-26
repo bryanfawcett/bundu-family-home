@@ -28,13 +28,16 @@ export default function PrivacyPolicyPage() {
       forTv
       intro={
         <>
-          <p>Last updated: 25 December 2026</p>
+          <p>Last updated: 26 December 2026</p>
           <p>
             The Bundu Family app is a private home screen for one family&apos;s
-            TVs, phones and tablets. It shows the time, weather, news, exchange
-            rates and share prices. {siteConfig.legalName} runs it, in its apps
-            for TVs, phones and tablets and at home.bundu.family. There are no
-            ads and no tracking, and we never sell what we know about you.
+            TVs, phones and tablets. It shows the time, the weather and your
+            family&apos;s messages, and on most devices exchange rates. Share
+            prices aren&apos;t in the iPhone, iPad and Apple TV apps, and news
+            is only on the website and in the Google TV app.{" "}
+            {siteConfig.legalName} runs it, in its apps for TVs, phones and
+            tablets and at home.bundu.family. There are no ads and no tracking,
+            and we never sell what we know about you.
           </p>
         </>
       }

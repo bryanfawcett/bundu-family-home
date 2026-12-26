@@ -6,12 +6,14 @@ import { logger } from "@/lib/utils/logger";
 export interface ExchangeRate {
   pair: string;
   label: string;
+  /** The ECB lets anyone show its rates if it is named. Yahoo doesn't. */
+  source: "ecb" | "yahoo";
   rate: number;
   change?: number;
   changePercent?: number;
 }
 
-// Fetch currency rates from frankfurter.app (free, no API key required)
+// The European Central Bank's rates, from frankfurter.dev (free, no key)
 async function fetchCurrencyRates(): Promise<ExchangeRate[]> {
   const rates: ExchangeRate[] = [];
 
@@ -31,6 +33,7 @@ async function fetchCurrencyRates(): Promise<ExchangeRate[]> {
         rates.push({
           pair: "SGD/USD",
           label: "SGD/USD",
+          source: "ecb",
           rate: 1 / data.rates.SGD,
         });
       }
@@ -38,6 +41,7 @@ async function fetchCurrencyRates(): Promise<ExchangeRate[]> {
         rates.push({
           pair: "CNY/USD",
           label: "CNY/USD",
+          source: "ecb",
           rate: 1 / data.rates.CNY,
         });
       }
@@ -73,6 +77,7 @@ async function fetchZigRate(): Promise<ExchangeRate | null> {
         return {
           pair: "ZIG/USD",
           label: "ZIG/USD",
+          source: "yahoo",
           rate: current ? 1 / current : 0,
           change: current && previous ? 1 / current - 1 / previous : undefined,
           changePercent:
@@ -119,6 +124,7 @@ async function fetchCommodityPrices(): Promise<ExchangeRate[]> {
           rates.push({
             pair,
             label,
+            source: "yahoo",
             rate: current || 0,
             change: current && previous ? current - previous : undefined,
             changePercent:

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -34,6 +35,10 @@ import { useOpenSite } from "./site-page";
  * The header, the sidebar and the floating bar, with the same sections in the
  * same order as on the website (components/layout/app-nav.tsx).
  */
+
+/** Apple allows only the central bank's rates there (use-apple-app.ts). */
+export const RATES_TITLE =
+  Platform.OS === "ios" ? "Exchange rates" : "Stocks and exchange rates";
 
 export type PageId =
   "home" | "family" | "call" | "themes" | "profile" | "settings" | "search";
@@ -362,7 +367,7 @@ export function Sidebar({
       items: [
         to(THEMES),
         to({ id: "settings", label: "Settings", icon: Settings }),
-        site("Stock prices", TrendingUp, "/stocks"),
+        site(RATES_TITLE, TrendingUp, "/stocks"),
       ],
     },
     {

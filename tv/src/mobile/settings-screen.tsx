@@ -22,7 +22,13 @@ import {
 } from "../icons";
 import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
 import { DeleteAccount } from "./delete-account";
-import type { Open, Part, SettingsPart, SettingsTab } from "./navigation";
+import {
+  RATES_TITLE,
+  type Open,
+  type Part,
+  type SettingsPart,
+  type SettingsTab,
+} from "./navigation";
 import { Columns, OwnPage, Section, type PersonProps } from "./own-page";
 import {
   Button,
@@ -287,10 +293,8 @@ function General({
         />
         <SettingsLinkRow
           icon={TrendingUp}
-          label="Stocks and exchange rates"
-          onPress={() =>
-            openSite({ title: "Stocks and exchange rates", path: "/stocks" })
-          }
+          label={RATES_TITLE}
+          onPress={() => openSite({ title: RATES_TITLE, path: "/stocks" })}
         />
         <SettingsLinkRow
           icon={BookOpen}
