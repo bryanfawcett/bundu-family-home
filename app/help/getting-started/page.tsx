@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   AndroidSteps,
+  AppleAppSteps,
   InstallProblems,
   IphoneSteps,
   TvSteps,
 } from "@/components/install/install-steps";
 import { INSTALL_PATH } from "@/lib/install/links";
+import { InAppleApp } from "@/components/layout/in-apple-app";
 import { ReadingPage, Section } from "@/components/layout/reading-page";
 import { LINK, LIST, STEPS } from "@/components/ui/styles";
 
@@ -36,66 +38,72 @@ export default function GettingStartedGuide() {
         </p>
       </Section>
 
-      <Section title="Put it on your TV">
-        <p>
-          These steps are for Google TV and Android TV. Apple TV has its own
-          app, still being tested: ask the person who set up your family for an
-          invite.{" "}
-          <Link href="/help/tv" className={LINK}>
-            See what each TV shows
-          </Link>
-          .
-        </p>
-        <ol className={STEPS}>
-          <li>
-            Send your family the email address of the Google account your TV
-            uses. They send you back an invite link.
-          </li>
-          <li>
-            Open the link on your phone with that same Google account, and
-            accept the invite.
-          </li>
-          <li>
-            Follow the link there to Google Play, and install the{" "}
-            <strong>Bundu Family</strong> app on your TV.
-          </li>
-          <li>Open the app on the TV. It shows a QR code and a short code.</li>
-          <li>
-            Scan the QR code with your phone, and sign in there with your family
-            account.
-          </li>
-          <li>
-            If your phone asks for a code, type the 8 letters and numbers from
-            the TV.
-          </li>
-        </ol>
-        <p>
-          The TV opens your family home by itself. If the code runs out first,
-          press OK for a new one.
-        </p>
-      </Section>
+      <InAppleApp>
+        <Section title="Put it on your TV">
+          <p>
+            These steps are for Google TV and Android TV. Apple TV has its own
+            app, still being tested: ask the person who set up your family for
+            an invite.{" "}
+            <Link href="/help/tv" className={LINK}>
+              See what each TV shows
+            </Link>
+            .
+          </p>
+          <ol className={STEPS}>
+            <li>
+              Send your family the email address of the Google account your TV
+              uses. They send you back an invite link.
+            </li>
+            <li>
+              Open the link on your phone with that same Google account, and
+              accept the invite.
+            </li>
+            <li>
+              Follow the link there to Google Play, and install the{" "}
+              <strong>Bundu Family</strong> app on your TV.
+            </li>
+            <li>
+              Open the app on the TV. It shows a QR code and a short code.
+            </li>
+            <li>
+              Scan the QR code with your phone, and sign in there with your
+              family account.
+            </li>
+            <li>
+              If your phone asks for a code, type the 8 letters and numbers from
+              the TV.
+            </li>
+          </ol>
+          <p>
+            The TV opens your family home by itself. If the code runs out first,
+            press OK for a new one.
+          </p>
+        </Section>
+      </InAppleApp>
 
       <Section title="Put it on your phone, tablet and TV">
-        <p>
-          Any phone works with any TV. The app is still being tested, so only
-          people who were invited can install it. The{" "}
-          <Link href={INSTALL_PATH} className={LINK}>
-            install page
-          </Link>{" "}
-          has the link, a QR code and the steps for your phone and your TV, once
-          you are signed in. You also find it under Profile, at{" "}
-          <strong>Install on another device</strong>.
-        </p>
-        <h3 className="text-xl">On an Android phone or tablet</h3>
-        <AndroidSteps />
-        <h3 className="text-xl">On an iPhone or iPad</h3>
-        <IphoneSteps />
-        <h3 className="text-xl">On a Google TV</h3>
-        <TvSteps />
-        <h3 className="text-xl">On an Apple TV</h3>
-        <p>The link for Apple TV is coming. The install page will show it.</p>
-        <h3 className="text-xl">If it doesn&apos;t work</h3>
-        <InstallProblems />
+        <InAppleApp show={<AppleAppSteps />}>
+          <p>
+            Any phone works with any TV. The app is still being tested, so only
+            people who were invited can install it. The{" "}
+            <Link href={INSTALL_PATH} className={LINK}>
+              install page
+            </Link>{" "}
+            has the link, a QR code and the steps for your phone and your TV,
+            once you are signed in. You also find it under Profile, at{" "}
+            <strong>Install on another device</strong>.
+          </p>
+          <h3 className="text-xl">On an Android phone or tablet</h3>
+          <AndroidSteps />
+          <h3 className="text-xl">On an iPhone or iPad</h3>
+          <IphoneSteps />
+          <h3 className="text-xl">On a Google TV</h3>
+          <TvSteps />
+          <h3 className="text-xl">On an Apple TV</h3>
+          <p>The link for Apple TV is coming. The install page will show it.</p>
+          <h3 className="text-xl">If it doesn&apos;t work</h3>
+          <InstallProblems />
+        </InAppleApp>
         <p>
           <strong>Home</strong> has the time, the weather and the newest
           messages. <strong>Family</strong> is for reading and writing.{" "}
@@ -175,9 +183,18 @@ export default function GettingStartedGuide() {
             <strong>Clock format</strong> is 12 or 24 hours.
           </li>
           <li>
-            <strong>Widgets</strong> turns the weather, clock and news on or
-            off. News starts off, because the headlines aren&apos;t written for
-            children. The phone, tablet and Apple TV apps have no news.
+            <InAppleApp
+              show={
+                <>
+                  <strong>Widgets</strong> turns the weather and the clock on or
+                  off.
+                </>
+              }
+            >
+              <strong>Widgets</strong> turns the weather, clock and news on or
+              off. News starts off, because the headlines aren&apos;t written
+              for children. The phone, tablet and Apple TV apps have no news.
+            </InAppleApp>
           </li>
           <li>
             <strong>Your place</strong>, under Weather, is found for you. A TV
@@ -197,12 +214,21 @@ export default function GettingStartedGuide() {
             while the family home is open.
           </li>
         </ul>
-        <p>
-          Settings also has a page with share prices and exchange rates, and the
-          button to sign out. A parent can press <strong>Choose shares</strong>{" "}
-          there, on a phone, tablet or computer. The whole family then sees the
-          same ones, on the TV too.
-        </p>
+        <InAppleApp
+          show={
+            <p>
+              Settings also has a page with exchange rates, and the button to
+              sign out.
+            </p>
+          }
+        >
+          <p>
+            Settings also has a page with share prices and exchange rates, and
+            the button to sign out. A parent can press{" "}
+            <strong>Choose shares</strong> there, on a phone, tablet or
+            computer. The whole family then sees the same ones, on the TV too.
+          </p>
+        </InAppleApp>
       </Section>
 
       <Section title="Write to your family">

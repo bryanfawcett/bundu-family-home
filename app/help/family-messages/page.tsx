@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InAppleApp } from "@/components/layout/in-apple-app";
 import { ReadingPage, Section } from "@/components/layout/reading-page";
 import { LINK, LIST, STEPS } from "@/components/ui/styles";
 
@@ -32,11 +33,15 @@ export default function FamilyMessagesGuide() {
         <ol className={STEPS}>
           <li>
             Open <strong>home.bundu.family/family</strong>. On an iPhone or iPad
-            use Safari, and on Android use Chrome.
+            use Safari<InAppleApp>, and on Android use Chrome</InAppleApp>.
           </li>
           <li>
             Add it to the home screen. In Safari, press Share, then Add to Home
-            Screen. In Chrome, open the menu, then press Add to Home screen.
+            Screen.
+            <InAppleApp>
+              {" "}
+              In Chrome, open the menu, then press Add to Home screen.
+            </InAppleApp>
           </li>
           <li>Open Family from the home screen.</li>
           <li>
