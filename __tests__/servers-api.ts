@@ -170,14 +170,25 @@ export async function serversApi(request: Request): Promise<Response> {
   if (part === "read") {
     const receipts = read.get(circleId) ?? new Map<string, string>();
     read.set(circleId, receipts);
+    const messages = chats.get(circleId) ?? [];
+    const sequence = (id: string) =>
+      messages.findIndex((message) => message.id === id) + 1;
+    const receipt = (readerPersonId: string, lastReadMessageId: string) => ({
+      readerPersonId,
+      lastReadMessageId,
+      lastReadSequence: sequence(lastReadMessageId),
+    });
     if (method === "POST") {
-      receipts.set(person, searchParams.get("message_id") ?? "");
+      const requested = searchParams.get("message_id") ?? "";
+      if (!sequence(requested)) return answer(404, {});
+      const previous = receipts.get(person) ?? "";
+      const latest =
+        sequence(requested) > sequence(previous) ? requested : previous;
+      receipts.set(person, latest);
+      return answer(200, { read_receipt: receipt(person, latest) });
     }
     return answer(200, {
-      data: [...receipts].map(([readerPersonId, lastReadMessageId]) => ({
-        readerPersonId,
-        lastReadMessageId,
-      })),
+      data: [...receipts].map(([by, id]) => receipt(by, id)),
     });
   }
 
