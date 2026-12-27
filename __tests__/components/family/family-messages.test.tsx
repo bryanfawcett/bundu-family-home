@@ -337,10 +337,19 @@ it("says who has seen the newest message, and that this person has", async () =>
     ["Mum", "Seen by Mum"],
     ["Rudo", "Seen by everyone"],
   ]) {
-    const data = JSON.stringify({ seen: { by, messageId: "2" } });
+    const data = JSON.stringify({ seen: { by, messageId: "2", sequence: 2 } });
     act(() => Socket.last.onmessage?.({ data }));
     expect(await screen.findByText(words)).toBeVisible();
   }
+  // A delayed live event from an older device must not change the receipt.
+  act(() =>
+    Socket.last.onmessage?.({
+      data: JSON.stringify({
+        seen: { by: "Mum", messageId: "1", sequence: 1 },
+      }),
+    }),
+  );
+  expect(screen.getByText("Seen by everyone")).toBeVisible();
 });
 
 it("says who is writing until they stop or send it", async () => {
