@@ -47,6 +47,31 @@ export interface Reaction {
 export interface Seen {
   by: string;
   messageId: string;
+  /** Campfire's authoritative ordering; absent in older cached views. */
+  sequence?: number;
+}
+
+/** Merge a live receipt without letting an out-of-order event undo a newer one. */
+export function mergeSeen(
+  room: Pick<FamilyRoomView, "seen" | "chat">,
+  incoming: Seen,
+): Seen[] {
+  const receipts = room.seen ?? [];
+  const previous = receipts.find(({ by }) => by === incoming.by);
+  if (previous) {
+    if (previous.sequence !== undefined && incoming.sequence !== undefined) {
+      if (incoming.sequence <= previous.sequence) return receipts;
+    } else if (previous.messageId === incoming.messageId) {
+      if (incoming.sequence === undefined) return receipts;
+    } else {
+      // Older saved views may lack the sequence. Use the visible chat order
+      // only when it proves that the new receipt is actually later.
+      const before = room.chat.findIndex(({ id }) => id === previous.messageId);
+      const after = room.chat.findIndex(({ id }) => id === incoming.messageId);
+      if (before < 0 || after <= before) return receipts;
+    }
+  }
+  return [...receipts.filter(({ by }) => by !== incoming.by), incoming];
 }
 
 /** A message someone asked their parents to look at. */
