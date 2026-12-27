@@ -9,6 +9,7 @@ import type { SealedChat } from "./sealed/chat";
 import {
   CHAT_PAGE,
   LIVE_PATH,
+  mergeSeen,
   TYPING,
   TYPING_EVERY_MS,
   type FamilyMessage,
@@ -122,10 +123,7 @@ export function useFamilyRoom(chatLimit = CHAT_PAGE, { canChat = false } = {}) {
           (room) =>
             room && {
               ...room,
-              seen: [
-                ...(room.seen ?? []).filter(({ by }) => by !== news.seen.by),
-                news.seen,
-              ],
+              seen: mergeSeen(room, news.seen),
             },
         );
       }

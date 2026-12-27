@@ -453,10 +453,19 @@ describe("answering a message", () => {
     const messageId = (await view("child")).chat[0].id;
     sockets.set("org_a", [phone, tv]);
     expect((await call(markSeen, "child", "", { messageId })).status).toBe(200);
-    const seen = { by: "child", messageId };
+    const seen = { by: "child", messageId, sequence: 1 };
     expect(phone.send.mock.calls).toEqual([[JSON.stringify({ seen })]]);
     expect(tv.send).not.toHaveBeenCalled();
     expect((await view("parent")).seen).toEqual([seen]);
+    await write("parent", "newer");
+    const latestId = (await view("child")).chat.at(-1)!.id;
+    await call(markSeen, "child", "", { messageId: latestId });
+    await call(markSeen, "child", "", { messageId });
+    const latest = { by: "child", messageId: latestId, sequence: 2 };
+    expect((await view("parent")).seen).toEqual([latest]);
+    expect(phone.send.mock.calls.at(-1)).toEqual([
+      JSON.stringify({ seen: latest }),
+    ]);
     // A TV that nobody gave a name on hasn't read for anyone.
     expect((await call(markSeen, "newcomer", "", { messageId })).status).toBe(
       403,

@@ -4,6 +4,7 @@ import {
   CHAT_PAGE,
   LIVE_PATH,
   MAX_CHAT,
+  mergeSeen,
   TYPING,
   TYPING_EVERY_MS,
   type FamilyRoomView,
@@ -104,12 +105,11 @@ export function useFamily(onSignedOut: () => void): Family {
         );
         setTyping([...typists.keys()]);
       } else {
-        const others = ({ by }: { by: string }) => by !== news.seen.by;
         setRoom(
           (now) =>
             now && {
               ...now,
-              seen: [...(now.seen ?? []).filter(others), news.seen],
+              seen: mergeSeen(now, news.seen),
             },
         );
       }
