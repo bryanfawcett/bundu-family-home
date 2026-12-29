@@ -19,5 +19,7 @@
     "lib": "@/lib",
     "hooks": "@/lib/hooks"
   },
-  "registries": {}
+  "registries": {
+    "@mzizi": "https://api.mzizi.dev/v1/ui/{name}"
+  }
 }

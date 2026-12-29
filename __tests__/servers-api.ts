@@ -15,7 +15,8 @@ interface Stored {
   reactions: Map<string, string>;
 }
 
-export const KEY = "nyk_family.nys_test";
+/** Whether the API turns this app away, whoever is asking. */
+export const app = { refused: false };
 const circles = new Map<string, Map<string, Member>>();
 const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
@@ -43,6 +44,7 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
+  app.refused = false;
   const kept = [
     circles,
     chats,
@@ -78,7 +80,10 @@ const TIME = "2026-12-24T09:00:00.123000";
 
 export async function serversApi(request: Request): Promise<Response> {
   const { pathname, searchParams } = new URL(request.url);
-  if (request.headers.get("x-nyuchi-internal-key") !== KEY) return answer(401);
+  // The binding names this app, so a key would be one too many.
+  if (app.refused || request.headers.has("x-nyuchi-internal-key")) {
+    return answer(401);
+  }
   const token =
     request.headers.get("authorization")?.replace("Bearer ", "") ?? "";
   const person = accounts.get(token) ?? token;
@@ -170,14 +175,25 @@ export async function serversApi(request: Request): Promise<Response> {
   if (part === "read") {
     const receipts = read.get(circleId) ?? new Map<string, string>();
     read.set(circleId, receipts);
+    const messages = chats.get(circleId) ?? [];
+    const sequence = (id: string) =>
+      messages.findIndex((message) => message.id === id) + 1;
+    const receipt = (readerPersonId: string, lastReadMessageId: string) => ({
+      readerPersonId,
+      lastReadMessageId,
+      lastReadSequence: sequence(lastReadMessageId),
+    });
     if (method === "POST") {
-      receipts.set(person, searchParams.get("message_id") ?? "");
+      const requested = searchParams.get("message_id") ?? "";
+      if (!sequence(requested)) return answer(404, {});
+      const previous = receipts.get(person) ?? "";
+      const latest =
+        sequence(requested) > sequence(previous) ? requested : previous;
+      receipts.set(person, latest);
+      return answer(200, { read_receipt: receipt(person, latest) });
     }
     return answer(200, {
-      data: [...receipts].map(([readerPersonId, lastReadMessageId]) => ({
-        readerPersonId,
-        lastReadMessageId,
-      })),
+      data: [...receipts].map(([by, id]) => receipt(by, id)),
     });
   }
 

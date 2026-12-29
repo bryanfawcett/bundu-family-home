@@ -53,6 +53,18 @@ interface ChatMessage {
   reactions?: { reactorPersonId: string; key: string }[];
 }
 
+interface ReadReceipt {
+  readerPersonId: string;
+  lastReadMessageId: string;
+  lastReadSequence: number;
+}
+
+const asSeen = (receipt: ReadReceipt): Seen => ({
+  by: receipt.readerPersonId,
+  messageId: receipt.lastReadMessageId,
+  sequence: receipt.lastReadSequence,
+});
+
 interface Post {
   _id: string;
   authorPersonId: string;
@@ -78,13 +90,13 @@ export async function callApi<T>(
   body?: object,
   timeout = TIMEOUT_MS,
 ): Promise<T> {
-  // The binding decides where this goes; the host is never looked up.
+  // The binding decides where this goes and says which app is asking, so no key
+  // goes along. The host is never looked up.
   const response = await env.SERVERS_API.fetch(
     new Request(`https://servers-api/v1/${path}`, {
       method,
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        "X-Nyuchi-Internal-Key": process.env.SERVERS_API_KEY ?? "",
         ...(body && { "Content-Type": "application/json" }),
       },
       body: body && JSON.stringify(body),
@@ -270,21 +282,20 @@ export class Campfire {
 
   /** How far each person has read in the chat. */
   async seen(): Promise<Seen[]> {
-    const { data } = await this.call<{
-      data: { readerPersonId: string; lastReadMessageId: string }[];
-    }>("GET", `${await this.conversation()}/read`);
-    return data.map(({ readerPersonId, lastReadMessageId }) => ({
-      by: readerPersonId,
-      messageId: lastReadMessageId,
-    }));
+    const { data } = await this.call<{ data: ReadReceipt[] }>(
+      "GET",
+      `${await this.conversation()}/read`,
+    );
+    return data.map(asSeen);
   }
 
-  async markSeen(messageId: string) {
+  async markSeen(messageId: string): Promise<Seen> {
     const id = encodeURIComponent(messageId);
-    await this.call(
+    const { read_receipt } = await this.call<{ read_receipt: ReadReceipt }>(
       "POST",
       `${await this.conversation()}/read?message_id=${id}`,
     );
+    return asSeen(read_receipt);
   }
 
   /** Their one reaction to a chat message, or none. */

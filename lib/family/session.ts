@@ -412,8 +412,10 @@ export class Family {
   /** They have had this chat message, and all before it, on their screen. */
   async seen(messageId: string) {
     if (!this.me) throw new RefusedError("They gave no name");
-    await this.lit.markSeen(messageId);
-    await this.tell({ seen: { by: this.me.id, messageId } });
+    // Broadcast the actual boundary the shared Campfire service accepted,
+    // not the requested ID from a potentially stale device.
+    const seen = await this.lit.markSeen(messageId);
+    await this.tell({ seen });
   }
 
   async remove(kind: MessageKind, messageId: string) {

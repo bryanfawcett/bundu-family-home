@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 import { DELETE, GET, PUT } from "@/app/api/family/addresses/route";
-import { KEY, resetServersApi, savedAddresses } from "../../servers-api";
+import { resetServersApi, savedAddresses } from "../../servers-api";
 
 jest.mock("@/lib/auth/workos", () => ({
   getAuthConfig: () => ({}),
@@ -25,7 +25,6 @@ const asked = () =>
 
 beforeEach(() => {
   resetServersApi();
-  process.env.SERVERS_API_KEY = KEY;
   map.mockReset().mockResolvedValue(
     Response.json([
       { category: "shop", lat: "1", lon: "1", display_name: "A shop" },

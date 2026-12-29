@@ -51,7 +51,11 @@ export default defineConfig({
         exportName: "SealRoom",
       }),
       // Mukoko's servers API, which keeps the messages, over a private route.
-      SERVERS_API: bindings.worker({ worker: "nyuchi-servers-api-edge" }),
+      // The name says which app is asking, so there is no key.
+      SERVERS_API: bindings.worker({
+        worker: "nyuchi-servers-api-edge",
+        props: { caller: "bundu-family-home" },
+      }),
       // Mukoko Weather, over a private route too.
       WEATHER_API: bindings.worker({ worker: "mukoko-weather-api" }),
       THEME_BOX: bindings.durableObject({
@@ -77,8 +81,6 @@ export default defineConfig({
       // else's business. Without both, the app stays closed.
       WORKOS_CLIENT_ID: bindings.secret(),
       FAMILY_ORGANIZATION_IDS: bindings.secret(),
-      // This app's own key for the servers API.
-      SERVERS_API_KEY: bindings.secret(),
       // Where invited testers install the Android app. TESTFLIGHT_URL joins it
       // here once there is one: a deploy fails while a declared one isn't set.
       PLAY_TEST_URL: bindings.secret(),

@@ -7,7 +7,7 @@ import { GET as search } from "@/app/api/signage/stocks/search/route";
 import type { FamilySession } from "@/lib/auth/workos";
 import { SIGNAGE_CONFIG } from "@/lib/config/constants";
 import { resetRooms } from "../../cloudflare-workers";
-import { KEY, resetServersApi, sessions } from "../../servers-api";
+import { resetServersApi, sessions } from "../../servers-api";
 
 const PEOPLE: Record<string, FamilySession> = {
   parent: { userId: "parent", organizationId: "org_a", isGuardian: true },
@@ -43,7 +43,6 @@ beforeEach(async () => {
   resetRooms();
   resetServersApi();
   sessions.clear();
-  process.env.SERVERS_API_KEY = KEY;
   delete process.env.SIGNAGE_STOCK_SYMBOLS;
   jest.spyOn(console, "error").mockImplementation();
   market = {};

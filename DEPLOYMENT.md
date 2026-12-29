@@ -26,7 +26,6 @@ until they are set, and the app stays closed without the first two.
 | -------------------------- | -------------------------------------------------------------------- |
 | `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                        |
 | `FAMILY_ORGANIZATION_IDS`  | The WorkOS organizations of the families let in, separated by commas |
-| `SERVERS_API_KEY`          | This app's own key for the servers API                               |
 | `PLAY_TEST_URL`            | The link that invited testers install the Android app from           |
 | `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls                 |
 | `REALTIME_APP_SECRET`      | That app's secret                                                    |
@@ -41,9 +40,9 @@ until they are set, and the app stays closed without the first two.
 A family is a private, invite-only circle in Mukoko. The chat is that circle's
 campfire, and the message board is what people post to the circle. The app reads
 and writes both through the servers API, over the `SERVERS_API` service binding,
-with its own key and the person's own sign-in. The API has to accept this app's
-sign-ins, and the key needs the scopes `circles-read`, `circles-write` and
-`campfire`.
+with the person's own sign-in. The binding says which app is asking, so the app
+holds no key. The API has to know this app by name, `bundu-family-home`, and
+accept its sign-ins.
 
 WorkOS decides who is in a family. The API gives each WorkOS organization one
 family entity in Mukoko, and that entity owns the circle. Everyone in the
