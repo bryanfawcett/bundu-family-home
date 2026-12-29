@@ -7,7 +7,7 @@ import type { FamilySession } from "@/lib/auth/workos";
 import { isQuiet, NOTIFICATION_KINDS } from "@/lib/family/notifications";
 import type { FamilyRoom } from "@/worker/family-room";
 import { env, later, resetRooms } from "../../cloudflare-workers";
-import { KEY, resetServersApi, sessions } from "../../servers-api";
+import { resetServersApi, sessions } from "../../servers-api";
 
 const FAMILIES: Record<string, string> = {
   mum: "org_a",
@@ -91,7 +91,6 @@ beforeEach(async () => {
   refused = [];
   lost = [];
   jest.spyOn(Date, "now").mockImplementation(() => now);
-  process.env.SERVERS_API_KEY = KEY;
   resetRooms();
   resetServersApi();
   sessions.clear();

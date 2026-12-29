@@ -11,7 +11,7 @@ import { GET as login } from "@/app/api/auth/login/route";
 import { POST as signOut } from "@/app/api/auth/sign-out/route";
 import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
 import { proxy } from "@/proxy";
-import { KEY, resetServersApi } from "../../servers-api";
+import { app, resetServersApi } from "../../servers-api";
 
 const CLIENT = "client_family_app";
 const ISSUER = "https://api.workos.com/user_management/client_default";
@@ -148,6 +148,8 @@ beforeEach(() => {
   refreshCalls = [];
   codes = {};
   workosDown = false;
+  // Asking for a name is not what these are about: the API answers no one.
+  app.refused = true;
   deviceAnswer = { status: 400, body: { error: "authorization_pending" } };
   global.fetch = jest.fn(workos) as typeof fetch;
   jest.spyOn(console, "error").mockImplementation(() => {});
@@ -480,10 +482,8 @@ describe("signing a phone, tablet or computer in", () => {
 
   it("asks someone without a name for one, on the way in", async () => {
     resetServersApi();
-    process.env.SERVERS_API_KEY = KEY;
     const { cookie, state } = await start("/family");
     const response = await comeBack(`code=code-1&state=${state}`, cookie.value);
-    delete process.env.SERVERS_API_KEY;
     expect(landing(response)).toBe(
       "/sign-in?signed_in=1&from=%2Fwelcome%3Ffrom%3D%252Ffamily",
     );

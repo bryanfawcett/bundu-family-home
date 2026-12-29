@@ -4,7 +4,7 @@
 import { NextRequest } from "next/server";
 import { GET } from "@/app/api/signage/location/route";
 import { GET as getOwnPlaces } from "@/app/api/signage/own-places/route";
-import { KEY, positions, resetServersApi } from "../../servers-api";
+import { positions, resetServersApi } from "../../servers-api";
 
 jest.mock("@/lib/auth/workos", () => ({
   getAuthConfig: () => ({}),
@@ -67,7 +67,6 @@ describe("the home in a profile", () => {
 
   beforeEach(() => {
     resetServersApi();
-    process.env.SERVERS_API_KEY = KEY;
     positions.set("mum", { home: HOME, work: WORK });
   });
 

@@ -349,6 +349,7 @@
 
 ### Removed
 
+- `SERVERS_API_KEY`. The servers API knows this app by the name in its binding.
 - News headlines in the phone, tablet and Apple TV apps. The App Store asks for the rights to
   everything an app shows, and headlines belong to other publishers. The website still has
   them, switched off until someone turns them on.

@@ -19,7 +19,7 @@ import type { DeviceNews } from "@/lib/family/sealed/protocol";
 import * as seal from "@/lib/family/sealed/wasm/family_seal";
 import { resetRooms } from "../../cloudflare-workers";
 import { appSeal } from "../../seal-app";
-import { KEY, resetServersApi, sessions } from "../../servers-api";
+import { resetServersApi, sessions } from "../../servers-api";
 
 const PEOPLE: Record<string, [organizationId: string, isGuardian?: boolean]> = {
   parent: ["org_a", true],
@@ -166,7 +166,6 @@ beforeAll(() => {
 beforeEach(async () => {
   jest.spyOn(Date, "now").mockImplementation(() => now);
   now += 6 * 60_000;
-  process.env.SERVERS_API_KEY = KEY;
   process.env.SEALED_CHAT_ORGANIZATION_IDS = "org_x, org_a";
   resetRooms();
   resetServersApi();

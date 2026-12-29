@@ -2,7 +2,7 @@
 import { NextRequest } from "next/server";
 import { GET } from "@/app/api/family/me/route";
 import type { FamilyRoom } from "@/worker/family-room";
-import { KEY, resetServersApi, sharedNames } from "../../servers-api";
+import { resetServersApi, sharedNames } from "../../servers-api";
 import { env, resetRooms } from "../../cloudflare-workers";
 
 jest.mock("@/lib/auth/workos", () => ({
@@ -27,7 +27,6 @@ const roomOf = (id: string) =>
 beforeEach(() => {
   resetRooms();
   resetServersApi();
-  process.env.SERVERS_API_KEY = KEY;
   const room = roomOf("org_a");
   room.setName("p1", "mum", "Mum");
   room.wait("me", "Dad");
