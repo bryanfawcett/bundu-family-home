@@ -51,7 +51,11 @@ export default defineConfig({
         exportName: "SealRoom",
       }),
       // Mukoko's servers API, which keeps the messages, over a private route.
-      SERVERS_API: bindings.worker({ worker: "nyuchi-servers-api-edge" }),
+      // The name says which app is asking, so that the key can go later.
+      SERVERS_API: bindings.worker({
+        worker: "nyuchi-servers-api-edge",
+        props: { caller: "bundu-family-home" },
+      }),
       // Mukoko Weather, over a private route too.
       WEATHER_API: bindings.worker({ worker: "mukoko-weather-api" }),
       THEME_BOX: bindings.durableObject({
