@@ -90,13 +90,13 @@ export async function callApi<T>(
   body?: object,
   timeout = TIMEOUT_MS,
 ): Promise<T> {
-  // The binding decides where this goes; the host is never looked up.
+  // The binding decides where this goes and says which app is asking, so no key
+  // goes along. The host is never looked up.
   const response = await env.SERVERS_API.fetch(
     new Request(`https://servers-api/v1/${path}`, {
       method,
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        "X-Nyuchi-Internal-Key": process.env.SERVERS_API_KEY ?? "",
         ...(body && { "Content-Type": "application/json" }),
       },
       body: body && JSON.stringify(body),

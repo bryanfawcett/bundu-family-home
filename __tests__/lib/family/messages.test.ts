@@ -32,8 +32,8 @@ import { env, photos, resetRooms, sockets } from "../../cloudflare-workers";
 import { PHOTO } from "../../jpeg";
 import {
   accounts,
+  app,
   clashOnce,
-  KEY,
   resetServersApi,
   sessions,
   sharedNames,
@@ -97,7 +97,6 @@ beforeEach(async () => {
   for (const [who, [org, isGuardian]] of Object.entries(PEOPLE)) {
     belongs(who, org, isGuardian);
   }
-  process.env.SERVERS_API_KEY = KEY;
   resetRooms();
   resetServersApi();
   // Everyone sees the page before they give a name.
@@ -128,7 +127,7 @@ it("lets nobody in without a sign-in", async () => {
 
 it("never signs anyone out because the API refused this app", async () => {
   const quiet = jest.spyOn(console, "error").mockImplementation();
-  process.env.SERVERS_API_KEY = "wrong";
+  app.refused = true;
   expect((await call(GET, "child")).status).toBe(500);
   quiet.mockRestore();
 });

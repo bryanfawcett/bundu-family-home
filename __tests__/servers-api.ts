@@ -15,7 +15,8 @@ interface Stored {
   reactions: Map<string, string>;
 }
 
-export const KEY = "nyk_family.nys_test";
+/** Whether the API turns this app away, whoever is asking. */
+export const app = { refused: false };
 const circles = new Map<string, Map<string, Member>>();
 const chats = new Map<string, Stored[]>();
 const posts = new Map<string, Stored[]>();
@@ -43,6 +44,7 @@ export function clashOnce() {
 }
 
 export function resetServersApi() {
+  app.refused = false;
   const kept = [
     circles,
     chats,
@@ -78,7 +80,10 @@ const TIME = "2026-12-24T09:00:00.123000";
 
 export async function serversApi(request: Request): Promise<Response> {
   const { pathname, searchParams } = new URL(request.url);
-  if (request.headers.get("x-nyuchi-internal-key") !== KEY) return answer(401);
+  // The binding names this app, so a key would be one too many.
+  if (app.refused || request.headers.has("x-nyuchi-internal-key")) {
+    return answer(401);
+  }
   const token =
     request.headers.get("authorization")?.replace("Bearer ", "") ?? "";
   const person = accounts.get(token) ?? token;
