@@ -4,6 +4,9 @@
 
 ### Added
 
+- Google TV installation steps under Install on another device, including the
+  invited Google account, remote installation and compatibility checks (Refs #119).
+
 - Public Terms of service at `/terms`, linked from the landing page, for families
   using the website and phone, tablet and TV apps (Refs #119).
 

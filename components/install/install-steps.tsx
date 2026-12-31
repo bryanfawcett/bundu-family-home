@@ -1,3 +1,5 @@
+import { GOOGLE_TV_PROBLEM, GOOGLE_TV_STEPS } from "@/lib/data/install";
+
 const LIST = "list-decimal space-y-2 pl-6";
 
 /** The same steps beside the link and in the guide. */
@@ -24,25 +26,14 @@ export function AndroidSteps() {
 
 export function TvSteps() {
   return (
-    <ol className={LIST}>
-      <li>
-        Open the link on an Android phone or a computer, with the Google account
-        that the TV uses, and accept the invitation. If your phone is an iPhone,
-        use a computer.
-      </li>
-      <li>
-        Go on to Google Play. On a computer, press <strong>Install</strong> and
-        choose your TV. On an Android phone, press the arrow beside Install and
-        choose your TV there.
-      </li>
-      <li>
-        On the TV, open the <strong>Bundu Family</strong> app. Scan its QR code
-        with your phone to sign in.
-      </li>
-      <li>
-        Searching on the TV won&apos;t find the app while it is being tested.
-      </li>
-    </ol>
+    <>
+      <ol className={LIST}>
+        {GOOGLE_TV_STEPS.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <p>{GOOGLE_TV_PROBLEM}</p>
+    </>
   );
 }
 

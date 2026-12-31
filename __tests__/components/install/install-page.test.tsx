@@ -99,3 +99,21 @@ it("says so when there is no link yet", async () => {
     await screen.findByText("There is no link to share yet."),
   ).toBeVisible();
 });
+
+it("explains Google TV eligibility and installation without promising every TV", async () => {
+  phone.mockReturnValue("Windows");
+  open(LINK);
+  choose("Google TV");
+  expect(await screen.findByRole("link", { name: LINK })).toHaveAttribute(
+    "href",
+    LINK,
+  );
+  expect(
+    screen.getByText(/Ask a parent to add the Google account used on your TV/),
+  ).toBeVisible();
+  expect(screen.getByText(/Keep the TV online/)).toBeVisible();
+  expect(screen.getByText(/Install on another device/)).toBeVisible();
+  expect(
+    screen.getByText(/Google Play only offers compatible devices/),
+  ).toBeVisible();
+});
