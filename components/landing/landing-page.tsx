@@ -258,6 +258,7 @@ function Private() {
 const FOOTER = [
   ["Help", "/help"],
   ["Privacy", "/privacy"],
+  ["Terms", "/terms"],
   ["Write to us", "/support"],
 ];
 

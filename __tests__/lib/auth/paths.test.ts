@@ -1,4 +1,4 @@
-import { safeReturnPath } from "@/lib/auth/paths";
+import { isPublicPath, safeReturnPath } from "@/lib/auth/paths";
 import { rememberFamily } from "@/lib/auth/device-family";
 
 describe("safeReturnPath", () => {
@@ -37,4 +37,11 @@ describe("rememberFamily", () => {
     expect(localStorage.getItem("bundu-signage-settings")).toBeNull();
     expect(localStorage.getItem("bundu-family-id")).toBe("org_b");
   });
+});
+
+// Legal information is public; family content must still require sign-in.
+it("opens Terms without exposing family pages", () => {
+  expect(isPublicPath("/terms")).toBe(true);
+  expect(isPublicPath("/family")).toBe(false);
+  expect(isPublicPath("/api/family/deletion")).toBe(false);
 });

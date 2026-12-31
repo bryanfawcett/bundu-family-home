@@ -4,6 +4,9 @@
 
 ### Added
 
+- Public Terms of service at `/terms`, linked from the landing page, for families
+  using the website and phone, tablet and TV apps (Refs #119).
+
 - Each family chooses the shares on its stocks page. A parent finds them by company name
   under Choose shares, and every screen of the family shows them within a minute. Until
   then a family sees the usual five. Shares now show the company's name, and the currency
