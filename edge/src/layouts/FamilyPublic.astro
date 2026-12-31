@@ -1,0 +1,50 @@
+---
+/** Bundu Family's public Astro proof; production remains the root application. */
+import "@fontsource/noto-sans/latin-400.css";
+import "@fontsource/noto-sans/latin-600.css";
+import "@fontsource/noto-serif/latin-700.css";
+import "../styles/family.css";
+import Header from "@bundu/ui/app/Header.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Bundu Family</title>
+    <meta name="description" content={description} />
+    <!-- This preview is not the production canonical website. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#4e342e" />
+  </head>
+  <body data-slot="mzizi-reading-page">
+    <a class="family-skip" href="#main">Skip to content</a>
+    <Header
+      appName="Bundu Family"
+      shortName="Family"
+      brand="bundu-family"
+      homeHref="https://home.bundu.family/"
+      sidebar={false}
+    />
+    <main id="main" data-slot="mzizi-page-body">
+      <h1>{title}</h1>
+      <slot />
+    </main>
+    <footer class="family-reading">
+      <nav aria-label="Help and policies">
+        <a href="https://home.bundu.family/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="https://home.bundu.family/support">Support</a>
+      </nav>
+      <p>Bundu Family · Nyuchi Africa</p>
+    </footer>
+  </body>
+</html>

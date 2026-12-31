@@ -1,0 +1,64 @@
+/* Isolated from the legacy Mukoko preview; all design values come from Mzizi. */
+@import "tailwindcss";
+@import "@bundu/ui/styles/tokens.css";
+@source "../../node_modules/@bundu/ui/src";
+@import "@bundu/ui/styles/theme.css";
+@import "@bundu/ui/styles/color-scheme.css";
+@import "@bundu/ui/styles/pattern/floor.css";
+@import "@bundu/ui/styles/pattern/mzizi-shell.css";
+@import "@bundu/ui/styles/pattern/mzizi-reading-page.css";
+
+:root {
+  --primary: var(--heritage-baobab);
+  --ring: var(--heritage-baobab);
+}
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: "Noto Sans", sans-serif;
+}
+h1,
+h2 {
+  font-family: "Noto Serif", serif;
+  line-height: 1.25;
+}
+.family-reading {
+  box-sizing: border-box;
+  width: min(100%, 52rem);
+  margin-inline: auto;
+  padding: 2rem 1.5rem 2rem 2rem;
+  line-height: 1.75;
+}
+.family-reading h2 {
+  margin-block: 2rem 1rem;
+}
+.family-reading a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.family-reading nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.family-skip {
+  position: absolute;
+  left: -100vw;
+}
+.family-skip:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+}
+
+.family-reading p + p {
+  margin-top: 1rem;
+}
+
+[data-slot="mzizi-page-body"] a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -16,8 +16,8 @@ importers:
   .:
     dependencies:
       '@bundu/ui':
-        specifier: ^0.13.0
-        version: 0.13.0
+        specifier: '>=2.12.0'
+        version: 2.12.0
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12
@@ -247,12 +247,32 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@bundu/server@0.1.0':
-    resolution: {integrity: sha512-tGpZSvuU/hZn6w0sggA/6/8hqLSSCm+ihboU6y+IJ1LYzxIhngOELEm77pdpcx466PAgln4vPpM7GmuGU1EApw==}
+  '@bundu/server@0.2.0':
+    resolution: {integrity: sha512-9sgV9+F9DmG2BS4A2PaLmsl4xZqqQXGldsGeNlCW4uYFm9zpezbdJBu3kyk/JTval7FYa6IzrAV8uvcSWZuwSQ==}
     engines: {node: '>=20'}
 
-  '@bundu/ui@0.13.0':
-    resolution: {integrity: sha512-qomqUrWXhNExgYy3gMVYt+qjkaZkQTBRJmQzr+lHB7k0/6Z//HEppSguqNUGiYEqdTKjXdy09hytGla3SKnXig==}
+  '@bundu/ui@2.12.0':
+    resolution: {integrity: sha512-ehcPaoA11wbGPBQvRd+N8wB7J8hl59X8m5ht+YMyJcIqfigAN3sCi+rdBD6cPalXNSmXwlcC+1Bsv8Q3Wu8q7Q==}
+    peerDependencies:
+      lucide-react: '>=1.88.0 <2'
+      next: '>=15'
+      next-themes: '>=0.4.6 <1'
+      radix-ui: '>=1.8.4 <2'
+      react: '>=19'
+      react-dom: '>=19'
+    peerDependenciesMeta:
+      lucide-react:
+        optional: true
+      next:
+        optional: true
+      next-themes:
+        optional: true
+      radix-ui:
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@capsizecss/unpack@4.0.1':
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
@@ -3046,11 +3066,11 @@ snapshots:
   '@bruits/satteri-win32-x64-msvc@0.11.6':
     optional: true
 
-  '@bundu/server@0.1.0': {}
+  '@bundu/server@0.2.0': {}
 
-  '@bundu/ui@0.13.0':
+  '@bundu/ui@2.12.0':
     dependencies:
-      '@bundu/server': 0.1.0
+      '@bundu/server': 0.2.0
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       tailwind-merge: 3.7.0
