@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["family.bundu.callnotice.CallNoticeModule"]
+  }
+}

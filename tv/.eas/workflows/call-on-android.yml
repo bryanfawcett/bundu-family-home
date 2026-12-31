@@ -31,7 +31,7 @@ jobs:
           curl -fsSL "$url" -o /tmp/app.apk
       - uses: eas/start_android_emulator
         with:
-          system_image_package: system-images;android-35;google_apis;x86_64
+          system_image_package: system-images;android-36;google_apis;x86_64
           device_identifier: pixel_9
       - name: Use the chat
         run: |
@@ -42,6 +42,11 @@ jobs:
         run: |
           if [ -d tv ]; then cd tv; fi
           ./scripts/call-on-android.sh /tmp/app.apk /tmp/pictures
+      - name: Put the widgets on the home screen
+        if: ${{ always() }}
+        run: |
+          if [ -d tv ]; then cd tv; fi
+          ./scripts/widgets-on-android.sh /tmp/app.apk /tmp/pictures
       - uses: eas/upload_artifact
         if: ${{ always() }}
         with:

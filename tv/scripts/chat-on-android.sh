@@ -22,6 +22,10 @@ adb shell input swipe 500 1500 500 600 600
 sleep 2
 press "I understand, let me in"
 sleep 3
+# The offer to tell about new messages takes room from the chat.
+picture chat-0-offer
+press "Not now"
+sleep 1
 picture chat-1
 press "Save one for me" 900
 sleep 2
@@ -40,6 +44,11 @@ sleep 2
 picture chat-4-answered
 adb shell input keyevent KEYCODE_BACK
 adb shell settings put secure show_ime_with_hard_keyboard 0
+# The photo is further up than one screen.
+adb shell input swipe 500 1000 500 1700 600
+sleep 1
+adb shell input swipe 500 1000 500 1400 600
+sleep 1
 press "Photo from" 60
 sleep 2
 picture chat-5-photo

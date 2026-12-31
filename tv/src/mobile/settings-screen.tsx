@@ -7,10 +7,12 @@ import { THEMES } from "../../../lib/themes";
 import type { Place } from "../apple/preferences";
 import {
   Ban,
+  Bell,
   BookOpen,
   CloudSun,
   Download,
   Key,
+  LayoutGrid,
   LogOut,
   Mail,
   MessageCircle,
@@ -21,6 +23,11 @@ import {
   UserX,
 } from "../icons";
 import { CLOCK_FORMATS, usePlaceChoice, type ChangeProps } from "../settings";
+import { WidgetsPage } from "./widgets/widget-settings";
+import type { FamilyDay } from "./widgets/facts";
+import type { WidgetSettings } from "./widgets/use-widgets";
+import { NotificationsPage } from "./notification-settings";
+import type { NotificationSettings } from "./use-notifications";
 import { DeleteAccount } from "./delete-account";
 import {
   RATES_TITLE,
@@ -50,6 +57,8 @@ export const settingsPart = (part?: Part): SettingsPart =>
   part === "privacy" ||
   part === "security" ||
   part === "display" ||
+  part === "notifications" ||
+  part === "widgets" ||
   part === "weather" ||
   part === "delete-account"
     ? part
@@ -61,6 +70,8 @@ const SECTIONS: Partial<
 > = {
   display: { tab: "general", title: "Display" },
   weather: { tab: "general", title: "Weather" },
+  notifications: { tab: "general", title: "Notifications" },
+  widgets: { tab: "general", title: "Home screen widgets" },
   "delete-account": { tab: "privacy", title: DELETION.title },
 };
 
@@ -245,11 +256,15 @@ function Contact() {
 function General({
   preferences,
   place,
+  notifications,
+  day,
   onOpen,
   onSignOut,
 }: {
   preferences: ChangeProps["preferences"];
   place: Place;
+  notifications: NotificationSettings;
+  day: FamilyDay;
   onOpen: Open;
   onSignOut: () => Promise<void>;
 }) {
@@ -282,6 +297,22 @@ function General({
           value={place.name}
           onPress={() => onOpen("settings", "weather")}
         />
+        <SettingsLinkRow
+          icon={LayoutGrid}
+          label="Home screen widgets"
+          value={`Counting down to ${day.name}`}
+          onPress={() => onOpen("settings", "widgets")}
+        />
+        {notifications.isPossible && (
+          <SettingsLinkRow
+            icon={Bell}
+            label="Notifications"
+            value={
+              notifications.choices && !notifications.isRefused ? "On" : "Off"
+            }
+            onPress={() => onOpen("settings", "notifications")}
+          />
+        )}
       </Section>
       <Section title="More">
         <SettingsLinkRow
@@ -389,6 +420,8 @@ export function SettingsScreen({
   preferences,
   place,
   whereIAm,
+  notifications,
+  widgets,
   family,
   onOpen,
   onChange,
@@ -398,6 +431,8 @@ export function SettingsScreen({
   person: PersonProps;
   place: Place;
   whereIAm: WhereIAm;
+  notifications: NotificationSettings;
+  widgets: WidgetSettings;
   family: { change: Change; onRetry: () => void };
   onOpen: Open;
   onSignOut: () => Promise<void>;
@@ -422,6 +457,13 @@ export function SettingsScreen({
           whereIAm={whereIAm}
           onChange={onChange}
         />
+      ) : part === "widgets" ? (
+        <WidgetsPage widgets={widgets} />
+      ) : part === "notifications" ? (
+        <NotificationsPage
+          notifications={notifications}
+          clockFormat={preferences.clockFormat}
+        />
       ) : part === "privacy" ? (
         <Privacy
           askedToDelete={person.status.data?.askedToDelete}
@@ -435,6 +477,8 @@ export function SettingsScreen({
         <General
           preferences={preferences}
           place={place}
+          notifications={notifications}
+          day={widgets.day}
           onOpen={onOpen}
           onSignOut={onSignOut}
         />

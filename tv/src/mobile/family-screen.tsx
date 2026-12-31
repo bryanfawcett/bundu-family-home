@@ -25,10 +25,12 @@ import {
   ToggleRow,
   Words,
 } from "./parts";
+import { NotificationsOffer } from "./notification-settings";
 import { Leaving } from "./leaving";
 import { Reported } from "./reported";
 import { StatusCards, type StatusProps } from "./status-cards";
 import { useChange, type Change, type Family } from "./use-family";
+import { useOnScreen, type NotificationSettings } from "./use-notifications";
 import { onCallText } from "./words";
 import { Check, ChevronRight, Flag, Users, Video } from "../icons";
 
@@ -350,6 +352,8 @@ export function FamilyScreen({
   people,
   columns,
   clockFormat,
+  asked,
+  notifications,
   onPeople,
   onOpenCall,
 }: {
@@ -364,11 +368,19 @@ export function FamilyScreen({
   /** Shows the chat and the board next to each other, instead of in tabs. */
   columns: boolean;
   clockFormat: ClockFormat;
+  /** What a notification leads to. Each tap is a new one. */
+  asked?: { kind: MessageKind };
+  notifications: NotificationSettings;
   onPeople: (shown: boolean) => void;
   onOpenCall: () => void;
 }) {
   const colours = useColours();
   const [tab, setTab] = useState<MessageKind>("chat");
+  const [answered, setAnswered] = useState(asked);
+  if (asked !== answered) {
+    setAnswered(asked);
+    if (asked) setTab(asked.kind);
+  }
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [photo, setPhoto] = useState<string>();
@@ -386,6 +398,13 @@ export function FamilyScreen({
     notice: { text: notice, setText: setNotice, setReplyTo },
   };
   const { room, problem, change, act } = family;
+  const kinds: MessageKind[] =
+    !shown || people || !room?.me.joined
+      ? []
+      : columns
+        ? ["chat", "notice"]
+        : [tab];
+  useOnScreen(kinds.map((kind) => (kind === "chat" ? "chat" : "board")));
 
   if (!room?.me.joined) {
     return <BeforeTheMessages family={family} status={status} />;
@@ -449,6 +468,7 @@ export function FamilyScreen({
       </View>
       <CallBar names={onCall} onPress={onOpenCall} />
       <ForParentsBar says={forParents(room)} onPress={() => onPeople(true)} />
+      <NotificationsOffer notifications={notifications} />
       {!columns && (
         <View
           accessibilityRole="tablist"

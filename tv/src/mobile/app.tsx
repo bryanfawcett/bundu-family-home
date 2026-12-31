@@ -14,6 +14,7 @@ import {
 } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as SplashScreen from "expo-splash-screen";
+import type { MessageKind } from "../../../lib/family/messages";
 import { lightAt } from "../../../lib/signage/daylight";
 import { fetchPlace, fetchWeather, SignedOutError } from "../apple/api";
 import { LightContext } from "../apple/light";
@@ -24,7 +25,9 @@ import { useFamilyThemes } from "../apple/use-family-themes";
 import { useNow } from "../apple/use-now";
 import { useRefreshed } from "../apple/use-refreshed";
 import { colors } from "../colors";
+import { report } from "../monitoring";
 import { endSession, fetchOnCall, fetchStatus } from "./api";
+import { hideCall } from "./call-notice";
 import { CallScreen } from "./call-screen";
 import { FamilyScreen } from "./family-screen";
 import { HomeScreen } from "./home-screen";
@@ -49,6 +52,13 @@ import { SitePages } from "./site-page";
 import { ThemesScreen } from "./themes-screen";
 import { useFamily } from "./use-family";
 import { usePreferences } from "./use-preferences";
+import {
+  stopNotifications,
+  useNotifications,
+  useNotificationTaps,
+  useOnScreen,
+} from "./use-notifications";
+import { clearWidgets, useWidgets } from "./widgets/use-widgets";
 import { useWhereIAm } from "./use-where-i-am";
 import { isWide } from "./words";
 
@@ -109,6 +119,7 @@ function SignedIn({
   const typing = useTyping();
   const [page, setPage] = useState<PageId>("home");
   const [part, setPart] = useState<Part>();
+  const [asked, setAsked] = useState<{ kind: MessageKind }>();
   const [people, setPeople] = useState(false);
   const [menu, setMenu] = useState(false);
   const [onCall, setOnCall] = useState(false);
@@ -126,8 +137,21 @@ function SignedIn({
     setPart(at);
     // Someone who comes back to the family starts at the messages.
     setPeople(at === "people");
+    if (at === "chat" || at === "board") {
+      setAsked({ kind: at === "chat" ? "chat" : "notice" });
+    }
   }, []);
   const openCall = () => open("call");
+  const notifications = useNotifications(onSignedOut);
+  // Going to another page would leave the call.
+  const openFromOutside = useCallback<Open>(
+    (...to) => {
+      if (!onCall) open(...to);
+    },
+    [onCall, open],
+  );
+  useNotificationTaps(openFromOutside);
+  useOnScreen(page === "call" ? ["call"] : []);
 
   // Back goes to Home first, and leaves only from there.
   useEffect(() => {
@@ -137,7 +161,13 @@ function SignedIn({
       else if (part === "name" || part === "addresses") open("profile");
       else if (page !== "settings") open("home");
       else if (part === "delete-account") open("settings", "privacy");
-      else if (part === "display" || part === "weather") open("settings");
+      else if (
+        part === "display" ||
+        part === "weather" ||
+        part === "notifications" ||
+        part === "widgets"
+      )
+        open("settings");
       else open("profile");
       return true;
     });
@@ -174,20 +204,35 @@ function SignedIn({
     onError,
   );
   const reloadStatus = () => setLoadStatus(() => () => fetchStatus());
-  const calling =
-    useRefreshed(
-      family.room?.me.joined && (page === "home" || page === "family")
-        ? fetchOnCall
-        : null,
-      ON_CALL_MS,
-      onError,
-    ).data ?? [];
+  const nowCalling = useRefreshed(
+    family.room?.me.joined && (page === "home" || page === "family")
+      ? fetchOnCall
+      : null,
+    ON_CALL_MS,
+    onError,
+  ).data;
+  const calling = nowCalling ?? [];
+  const widgets = useWidgets({
+    room: family.room,
+    onCall: nowCalling,
+    weather: preferences.weather ? weather.data : "off",
+    place,
+    isOwnPosition: !preferences.place && whereIAm.place !== null,
+    open: openFromOutside,
+  });
   const themes = useFamilyThemes(page === "themes", onError);
   const light = lightAt(useNow(), place);
   const look = themeLook(preferences.theme, themes, light);
 
   const signOut = async () => {
-    await endSession();
+    // First, while the family home still knows whose phone this is.
+    await stopNotifications();
+    try {
+      await endSession();
+    } catch (error) {
+      notifications.resume();
+      throw error;
+    }
     onSignedOut();
   };
 
@@ -260,6 +305,8 @@ function SignedIn({
                 // A phone on its side has the width for both, but not the height.
                 columns={width >= COLUMNS_WIDTH}
                 clockFormat={preferences.clockFormat}
+                asked={asked}
+                notifications={notifications}
                 onPeople={setPeople}
                 onOpenCall={openCall}
               />
@@ -297,6 +344,8 @@ function SignedIn({
                 preferences={preferences}
                 place={place}
                 whereIAm={whereIAm}
+                notifications={notifications}
+                widgets={widgets}
                 family={{ change: family.change, onRetry: reloadStatus }}
                 onOpen={open}
                 onChange={change}
@@ -343,8 +392,13 @@ function Session() {
 
   const checks = useRef(0);
 
+  // A call ends with the app, but what the phone says of it can stay behind.
+  useEffect(() => void hideCall().catch(report), []);
+
   const handleSignedOut = useCallback(() => {
+    void stopNotifications();
     forgetPerson();
+    clearWidgets();
     setSession({ status: "signed-out" });
   }, []);
   const check = useCallback(async () => {

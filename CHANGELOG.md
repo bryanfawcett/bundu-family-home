@@ -4,6 +4,14 @@
 
 ### Added
 
+- Notifications in the phone and tablet apps, for the kinds each person chooses under
+  Settings: chat, answers, board notices and calls. They say who, never what, and nights
+  are quiet. The app asks only after a tap.
+- Three widgets for phones and tablets: the family board, the weather and a countdown, over
+  the family's own scenery in the light of the hour.
+- A call stays in sight outside the app: on the iPhone's lock screen and island, and in a
+  notification on Android. On an iPhone it goes on behind other apps, with the camera off.
+
 - The header and sidebar select Bundu Family’s canonical Mzizi brand mark with
   `brand="bundu-family"` from `@bundu/ui`. The phone, tablet and TV apps read the
   same package’s published baobab and mineral tokens (Refs #109).
