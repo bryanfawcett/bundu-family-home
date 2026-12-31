@@ -12,6 +12,7 @@ import { useNow } from "../../apple/use-now";
 import { fetchOnCall, fetchRoom } from "../api";
 import type { Open } from "../navigation";
 import {
+  forgetPerson,
   readFamilyDay,
   readSaved,
   readWidgetWeather,
@@ -145,7 +146,10 @@ async function refresh() {
     (result) =>
       result.status === "rejected" && result.reason instanceof SignedOutError,
   );
-  if (isSignedOut) clearWidgets();
+  if (isSignedOut) {
+    forgetPerson();
+    clearWidgets();
+  }
 }
 
 TaskManager.defineTask(TASK, async () => {
