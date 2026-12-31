@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
 import { PanelLeft, Search, User, type Icon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
+import { BrandMark, type BrandName } from "./app-brand-mark";
 
 /**
  * The header of every Bundu app: the app's name, its sections, and a coloured
@@ -26,7 +26,7 @@ interface MziziHeaderProps {
   appName: string;
   /** What to write beside the mark, where the mark says the rest. */
   shortName?: string;
-  logo: ReactNode;
+  brand: BrandName;
   homeHref: string;
   navItems?: HeaderLink[];
   icons?: HeaderIcons;
@@ -48,7 +48,7 @@ const FOCUS =
 export function MziziHeader({
   appName,
   shortName = appName,
-  logo,
+  brand,
   homeHref,
   navItems = [],
   icons,
@@ -106,7 +106,7 @@ export function MziziHeader({
             FOCUS,
           )}
         >
-          {logo}
+          <BrandMark brand={brand} dark={dark} decorative />
           {/* A narrow phone has room for the mark, not for both. */}
           <span className="line-clamp-2 max-[24rem]:hidden font-serif text-xl font-bold leading-tight">
             {shortName}

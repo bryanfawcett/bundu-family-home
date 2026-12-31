@@ -19,6 +19,23 @@ beforeEach(() => {
 });
 
 describe("the header of every page", () => {
+  it("uses the official Bundu Family mark in the header and sidebar", () => {
+    const { container } = render(<AppHeader dark />);
+    fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
+    const marks = container.querySelectorAll('[data-slot="brand-mark"]');
+    expect(marks).toHaveLength(2);
+    for (const mark of marks) {
+      expect(mark).toHaveAttribute("data-brand", "bundu-family");
+      expect(mark).toHaveAttribute("data-mode", "dark");
+      expect(mark.querySelectorAll("img")).toHaveLength(2);
+      for (const image of mark.querySelectorAll("img")) {
+        expect(image).toHaveAttribute("alt", "");
+        expect(image).toHaveAttribute("width", "33");
+        expect(image).toHaveAttribute("height", "33");
+      }
+    }
+  });
+
   it("leads home, to search, to the call and to the profile, and marks the open page", () => {
     render(<AppHeader />);
     const header = within(screen.getByRole("banner"));

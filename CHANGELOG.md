@@ -4,6 +4,9 @@
 
 ### Added
 
+- The header and sidebar select Bundu Family’s canonical Mzizi brand mark with
+  `brand="bundu-family"`, using the official light and dark artwork (Refs #109).
+
 - Each family chooses the shares on its stocks page. A parent finds them by company name
   under Choose shares, and every screen of the family shows them within a minute. Until
   then a family sees the usual five. Shares now show the company's name, and the currency
