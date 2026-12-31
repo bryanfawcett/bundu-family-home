@@ -1,3 +1,5 @@
+import tokens from "@bundu/ui/tokens.json";
+
 /** The site's tokens (app/globals.css). __tests__/app/colours.test.ts keeps them the same. */
 export const colors = {
   background: "#0e0d0c", // --color-page-auth
@@ -11,7 +13,7 @@ export const colors = {
 };
 
 /** Bundu Family's main colour, on the site too (--color-baobab). */
-export const baobab = "#4e342e";
+export const baobab = tokens.color.heritage.baobab.light;
 
 /** Mzizi's own dark colours, which settings on a TV keep whatever the theme. */
 export const mzizi = {
@@ -45,11 +47,11 @@ export const mziziLight: typeof mzizi = {
 
 /** The seven African minerals, from the top (components/ui/mineral-strip.tsx). */
 export const minerals = [
-  "#0047ab", // --color-cobalt
-  "#4b0082", // --color-tanzanite
-  "#004d40", // --color-malachite
-  "#5d4037", // --color-gold
-  "#a0522d", // --color-terracotta
-  "#283593", // --color-sodalite
-  "#bf5a36", // --color-copper
+  tokens.color.minerals.cobalt.light,
+  tokens.color.minerals.tanzanite.light,
+  tokens.color.minerals.malachite.light,
+  tokens.color.minerals.gold.light,
+  tokens.color.minerals.terracotta.light,
+  tokens.color.minerals.sodalite.light,
+  tokens.color.minerals.copper.light,
 ];

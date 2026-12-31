@@ -97,18 +97,6 @@ const SIDEBAR = [
   },
 ];
 
-/** The wild dog, Bundu Family's mark, from mzizi-registry#868. TODO(mzizi): brand="bundu-family" on the header and sidebar */
-const Logo = ({ dark }: { dark?: boolean }) => (
-  // eslint-disable-next-line @next/next/no-img-element -- a small static mark, already sized
-  <img
-    src={`/icons/bundu-family-${dark ? "dark" : "light"}.png`}
-    alt=""
-    width={33}
-    height={33}
-    className="size-[33px] shrink-0"
-  />
-);
-
 /** `current` is for a page whose address belongs to another section. */
 function useSection(current?: string) {
   const pathname = usePathname() ?? "";
@@ -180,7 +168,7 @@ export function AppHeader({
       <MziziHeader
         appName={APP_NAME}
         shortName={SHORT_NAME}
-        logo={<Logo dark={look.dark} />}
+        brand="bundu-family"
         homeHref={signedOut ? LANDING_PATH : DISPLAY_PATH}
         signInHref={signInHref}
         navItems={signedOut ? [] : [HOME, FAMILY, THEMES]}
@@ -200,12 +188,8 @@ export function AppHeader({
       {open && (
         <MziziSidebar
           sections={SIDEBAR}
-          header={
-            <span className="flex min-w-0 items-center gap-3 font-serif text-xl font-bold leading-tight">
-              <Logo dark={look.dark} />
-              {SHORT_NAME}
-            </span>
-          }
+          brand="bundu-family"
+          appName={SHORT_NAME}
           footer={<SignOutRow />}
           activeHref={section?.href ?? pathname ?? undefined}
           dark={look.dark}

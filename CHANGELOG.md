@@ -4,6 +4,10 @@
 
 ### Added
 
+- The header and sidebar select Bundu Family’s canonical Mzizi brand mark with
+  `brand="bundu-family"` from `@bundu/ui`. The phone, tablet and TV apps read the
+  same package’s published baobab and mineral tokens (Refs #109).
+
 - The app now shares the Google Play closed-testing opt-in for phones, tablets
   and Google TV, with listed-email instructions (Refs #119).
 

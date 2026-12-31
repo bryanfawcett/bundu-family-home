@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X, type Icon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
+import { BrandMark, type BrandName } from "./app-brand-mark";
 
 /**
  * The list of everywhere in the app, opened by the icon in the header. It
@@ -22,8 +23,8 @@ export interface SidebarSection {
 
 interface MziziSidebarProps {
   sections: SidebarSection[];
-  /** Such as the app's name and mark. */
-  header: ReactNode;
+  brand: BrandName;
+  appName: string;
   footer?: ReactNode;
   activeHref?: string;
   dark?: boolean;
@@ -36,7 +37,8 @@ const FOCUS =
 /** Render it only while it is open. */
 export function MziziSidebar({
   sections,
-  header,
+  brand,
+  appName,
   footer,
   activeHref,
   dark,
@@ -61,7 +63,10 @@ export function MziziSidebar({
     >
       <div className="flex min-h-full flex-col gap-5 px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]">
         <div className="flex h-[63px] shrink-0 items-center justify-between gap-3 pl-3 md:h-[70px]">
-          {header}
+          <span className="flex min-w-0 items-center gap-3 font-serif text-xl font-bold leading-tight">
+            <BrandMark brand={brand} dark={dark} decorative />
+            {appName}
+          </span>
           <button
             type="button"
             aria-label="Close the menu"
