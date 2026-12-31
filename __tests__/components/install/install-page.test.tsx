@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { InstallPage } from "@/components/install/install-page";
 
-const LINK = "https://play.example/test";
+const LINK = "https://play.google.com/apps/testing/family.bundu.home";
 const phone = jest.spyOn(window.navigator, "userAgent", "get");
 
 function open(
@@ -97,5 +97,23 @@ it("says so when there is no link yet", async () => {
   open(null);
   expect(
     await screen.findByText("There is no link to share yet."),
+  ).toBeVisible();
+});
+
+it("explains Google TV eligibility and installation without promising every TV", async () => {
+  phone.mockReturnValue("Windows");
+  open(LINK);
+  choose("Google TV");
+  expect(await screen.findByRole("link", { name: LINK })).toHaveAttribute(
+    "href",
+    LINK,
+  );
+  expect(
+    screen.getByText(/Ask a parent to add the Google account used on your TV/),
+  ).toBeVisible();
+  expect(screen.getByText(/Keep the TV online/)).toBeVisible();
+  expect(screen.getByText(/Install on another device/)).toBeVisible();
+  expect(
+    screen.getByText(/Google Play only offers compatible devices/),
   ).toBeVisible();
 });

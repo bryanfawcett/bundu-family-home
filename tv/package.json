@@ -12,6 +12,7 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@bundu/ui": ">=2.12.0",
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@expo-google-fonts/noto-sans": "^0.4.2",
     "@expo-google-fonts/noto-serif": "^0.4.2",

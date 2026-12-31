@@ -10,6 +10,7 @@ import {
   ChoicePills,
   SettingsCard,
 } from "@/components/ui/settings-parts";
+import { INSTALL_INTRO } from "@/lib/data/install";
 import { useAppleApp } from "@/lib/hooks/use-apple-app";
 import { INSTALL_LINKS_PATH, type InstallLinks } from "@/lib/install/links";
 import {
@@ -139,10 +140,7 @@ function AnyDevice({ next }: Props) {
       title="Put the Bundu Family app on your phone, tablet and TV"
       intro={
         <>
-          <p>
-            Any phone works with any TV. The app is still being tested, so only
-            people who were invited can install it.
-          </p>
+          <p>{INSTALL_INTRO}</p>
           {next && (
             <a href={next} className={BUTTON.outline}>
               Not now, go to my family home

@@ -5,6 +5,7 @@
 const PUBLIC_PATHS = [
   "/sign-in",
   "/privacy",
+  "/terms",
   "/support",
   "/help",
   "/api/auth",

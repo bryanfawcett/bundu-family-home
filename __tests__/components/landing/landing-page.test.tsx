@@ -9,7 +9,15 @@ it("leads to signing in and the open pages, and nowhere else", () => {
     .getAllByRole("link")
     .map((link) => link.getAttribute("href"));
   expect(new Set(addresses)).toEqual(
-    new Set(["/", "/sign-in", "#inside", "/privacy", "/help", "/support"]),
+    new Set([
+      "/",
+      "/sign-in",
+      "#inside",
+      "/privacy",
+      "/terms",
+      "/help",
+      "/support",
+    ]),
   );
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
 });

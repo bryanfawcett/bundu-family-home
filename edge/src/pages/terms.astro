@@ -1,0 +1,40 @@
+---
+import FamilyPublic from "../layouts/FamilyPublic.astro";
+// The production page and this migration proof use one source of service rules.
+import { terms } from "../../../lib/data/terms";
+import { siteConfig } from "../../../lib/data/site";
+---
+
+<FamilyPublic
+  title="Bundu Family terms of service"
+  description="The rules for using Bundu Family on the web, phones, tablets and TVs."
+>
+  <p>Last updated: {terms.updated}</p>
+  {terms.sections.map(({ title, paragraphs }) => (
+    <section data-slot="page-body-section" aria-label={title}>
+      <h2>{title}</h2>
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </section>
+  ))}
+  <section data-slot="page-body-section" aria-labelledby="privacy">
+    <h2 id="privacy">Your privacy and leaving</h2>
+    <p>
+      Our <a href="https://home.bundu.family/privacy">privacy policy</a> explains
+      what we keep, who receives it, and how long it stays. You can request account
+      deletion in Settings, Privacy, Delete my account. If you cannot sign in,
+      write to us. The policy explains what is deleted and what remains.
+    </p>
+    <p>
+      Your account also opens other Mukoko apps. Deleting it removes that shared
+      account too. You can stop using Bundu Family at any time.
+    </p>
+  </section>
+  <section data-slot="page-body-section" aria-labelledby="contact">
+    <h2 id="contact">Contact us</h2>
+    <p>
+      {siteConfig.legalName}, {siteConfig.location}. Write to{" "}
+      <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>{" "}
+      for questions, safety concerns or help with your account.
+    </p>
+  </section>
+</FamilyPublic>

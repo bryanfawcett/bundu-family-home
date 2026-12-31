@@ -11,6 +11,20 @@
   the family's own scenery in the light of the hour.
 - A call stays in sight outside the app: on the iPhone's lock screen and island, and in a
   notification on Android. On an iPhone it goes on behind other apps, with the camera off.
+
+- The header and sidebar select Bundu Family’s canonical Mzizi brand mark with
+  `brand="bundu-family"` from `@bundu/ui`. The phone, tablet and TV apps read the
+  same package’s published baobab and mineral tokens (Refs #109).
+
+- The app now shares the Google Play closed-testing opt-in for phones, tablets
+  and Google TV, with listed-email instructions (Refs #119).
+
+- Google TV installation steps under Install on another device, including the
+  invited Google account, remote installation and compatibility checks (Refs #119).
+
+- Public Terms of service at `/terms`, linked from the landing page, for families
+  using the website and phone, tablet and TV apps (Refs #119).
+
 - Each family chooses the shares on its stocks page. A parent finds them by company name
   under Choose shares, and every screen of the family shows them within a minute. Until
   then a family sees the usual five. Shares now show the company's name, and the currency

@@ -8,7 +8,7 @@ jest.mock("@/lib/auth/workos", () => ({
     token === "good" ? { userId: "me", organizationId: "org_a" } : null,
 }));
 
-const LINK = "https://play.example/test";
+const LINK = "https://play.google.com/apps/testing/family.bundu.home";
 const ask = (token: string) =>
   GET(
     new NextRequest("https://home.example/api/family/install", {
@@ -17,13 +17,14 @@ const ask = (token: string) =>
   );
 
 beforeEach(() => {
-  process.env.PLAY_TEST_URL = LINK;
+  process.env.PLAY_TEST_URL =
+    "https://play.google.com/apps/internaltest/old-link";
 });
 afterEach(() => {
   delete process.env.PLAY_TEST_URL;
 });
 
-it("gives a family member the link", async () => {
+it("gives a family member the closed link even if an old internal setting remains", async () => {
   expect(await (await ask("good")).json()).toEqual({
     data: { android: LINK, apple: null },
   });
