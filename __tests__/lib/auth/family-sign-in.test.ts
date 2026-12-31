@@ -11,13 +11,14 @@ import { GET as login } from "@/app/api/auth/login/route";
 import { POST as signOut } from "@/app/api/auth/sign-out/route";
 import { getAuthConfig, verifyAccessToken } from "@/lib/auth/workos";
 import { proxy } from "@/proxy";
+import { withSignIn } from "@/lib/auth/with-sign-in";
 import { app, resetServersApi } from "../../servers-api";
 
 const CLIENT = "client_family_app";
 const ISSUER = "https://api.workos.com/user_management/client_default";
 const FAMILY_A = "org_family_a";
 const FAMILY_B = "org_family_b";
-const BUSINESS = "org_business";
+const NEW_FAMILY = "org_new_family";
 
 type Keys = Awaited<ReturnType<typeof generateKeyPair>>;
 let keys: Keys;
@@ -31,7 +32,7 @@ let deviceAnswer: { status: number; body: unknown };
 let workosDown: boolean;
 let refreshCalls: URLSearchParams[];
 /** The verifier each sign-in code was started with, and whose it is. */
-let codes: Record<string, { challenge: string; organizationId: string }>;
+let codes: Record<string, { challenge: string; organizationId?: string }>;
 
 async function token(
   organizationId: string | undefined,
@@ -143,7 +144,6 @@ beforeAll(async () => {
 
 beforeEach(() => {
   process.env.WORKOS_CLIENT_ID = CLIENT;
-  process.env.FAMILY_ORGANIZATION_IDS = `${FAMILY_A}, ${FAMILY_B}`;
   memberships = {};
   refreshCalls = [];
   codes = {};
@@ -159,7 +159,6 @@ afterEach(() => {
   jest.restoreAllMocks();
   global.fetch = realFetch;
   delete process.env.WORKOS_CLIENT_ID;
-  delete process.env.FAMILY_ORGANIZATION_IDS;
 });
 
 describe("getting past the front door", () => {
@@ -176,14 +175,14 @@ describe("getting past the front door", () => {
     expect(response.status).toBe(401);
   });
 
-  it("opens for a member of an approved family", async () => {
+  it("opens for any family selected through this app", async () => {
     expect(isLetIn(await visit(await token(FAMILY_A)))).toBe(true);
     expect(isLetIn(await visit(await token(FAMILY_B)))).toBe(true);
   });
 
   it.each([
-    ["a business in the same WorkOS account", () => token(BUSINESS)],
     ["an account in no organization", () => token(undefined)],
+    ["an empty organization", () => token("", { claims: { org_id: " " } })],
     [
       "a sign-in meant for another app",
       () => token(FAMILY_A, { clientId: "client_other_app" }),
@@ -208,10 +207,27 @@ describe("getting past the front door", () => {
     expect(isLetIn(response)).toBe(false);
   });
 
-  it("shuts a family out as soon as it is no longer approved", async () => {
-    const accessToken = await token(FAMILY_B);
-    process.env.FAMILY_ORGANIZATION_IDS = FAMILY_A;
-    expect(isLetIn(await visit(accessToken))).toBe(false);
+  it("scopes each request only to its verified family, ignoring a requested family", async () => {
+    const handler = withSignIn(async (_request, { session }) =>
+      Response.json(session),
+    );
+    for (const family of [FAMILY_A, FAMILY_B]) {
+      const response = await handler(
+        request("/api/family?organization_id=org_other", {
+          family_access: await token(family),
+        }),
+        undefined,
+      );
+      expect(await response.json()).toMatchObject({
+        organizationId: family,
+        isGuardian: false,
+      });
+    }
+  });
+
+  it("opens a newly added family without changing deployment configuration", async () => {
+    expect(getAuthConfig()).toEqual({ clientId: CLIENT });
+    expect(isLetIn(await visit(await token(NEW_FAMILY)))).toBe(true);
   });
 
   it.each([
@@ -230,7 +246,7 @@ describe("getting past the front door", () => {
     },
   );
 
-  it.each(["WORKOS_CLIENT_ID", "FAMILY_ORGANIZATION_IDS"])(
+  it.each(["WORKOS_CLIENT_ID"])(
     "stays shut for everyone without %s",
     async (name) => {
       const accessToken = await token(FAMILY_A);
@@ -351,30 +367,33 @@ describe("signing a TV in", () => {
     expect(await (await check()).json()).toEqual({ status });
   });
 
-  it("signs a member in without showing tokens to the page", async () => {
-    const accessToken = await token(FAMILY_A);
-    deviceAnswer = {
-      status: 200,
-      body: { access_token: accessToken, refresh_token: "refresh-a" },
-    };
-    const response = await check();
-    expect(await response.json()).toEqual({
-      status: "signed_in",
-      familyId: FAMILY_A,
-    });
-    const cookies = response.headers.getSetCookie();
-    expect(cookies.some((c) => c.includes(accessToken))).toBe(true);
-    expect(
-      cookies.every((c) => !c.includes("refresh-a") || /HttpOnly/.test(c)),
-    ).toBe(true);
-  });
+  it.each([FAMILY_A, NEW_FAMILY])(
+    "signs TV into %s without showing tokens to the page",
+    async (family) => {
+      const accessToken = await token(family);
+      deviceAnswer = {
+        status: 200,
+        body: { access_token: accessToken, refresh_token: "refresh-a" },
+      };
+      const response = await check();
+      expect(await response.json()).toEqual({
+        status: "signed_in",
+        familyId: family,
+      });
+      const cookies = response.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes(accessToken))).toBe(true);
+      expect(
+        cookies.every((c) => !c.includes("refresh-a") || /HttpOnly/.test(c)),
+      ).toBe(true);
+    },
+  );
 
-  it("switches someone who is also in a business to their own family", async () => {
-    memberships = { "refresh-x": [BUSINESS, FAMILY_B] };
+  it("keeps the organization selected during TV approval without guessing another", async () => {
+    memberships = { "refresh-x": [FAMILY_A, FAMILY_B] };
     deviceAnswer = {
       status: 200,
       body: {
-        access_token: await token(BUSINESS),
+        access_token: await token(FAMILY_B),
         refresh_token: "refresh-x",
       },
     };
@@ -382,14 +401,30 @@ describe("signing a TV in", () => {
       status: "signed_in",
       familyId: FAMILY_B,
     });
+    expect(refreshCalls).toEqual([]);
   });
 
-  it("refuses someone who is in no approved family", async () => {
-    memberships = { "refresh-x": [BUSINESS] };
+  it("rejects another app's TV token without trying to switch its organization", async () => {
+    memberships = { "refresh-other": [FAMILY_A] };
     deviceAnswer = {
       status: 200,
       body: {
-        access_token: await token(BUSINESS),
+        access_token: await token(FAMILY_A, { clientId: "client_other_app" }),
+        refresh_token: "refresh-other",
+      },
+    };
+    const response = await check();
+    expect(await response.json()).toEqual({ status: "no_family" });
+    expect(response.headers.get("set-cookie")).not.toContain("family_access");
+    expect(refreshCalls).toEqual([]);
+  });
+
+  it("refuses a TV approval without an organization", async () => {
+    memberships = { "refresh-x": [FAMILY_A] };
+    deviceAnswer = {
+      status: 200,
+      body: {
+        access_token: await token(undefined),
         refresh_token: "refresh-x",
       },
     };
@@ -423,7 +458,10 @@ describe("signing a TV in", () => {
 
 describe("signing a phone, tablet or computer in", () => {
   /** Goes to WorkOS's page, as a browser would, and signs in there. */
-  async function start(from?: string, organizationId = FAMILY_A) {
+  async function start(
+    from?: string,
+    organizationId: string | undefined = FAMILY_A,
+  ) {
     const query = from ? `?from=${encodeURIComponent(from)}` : "";
     const response = (await login(
       request(`/api/auth/login${query}`),
@@ -450,6 +488,7 @@ describe("signing a phone, tablet or computer in", () => {
 
   it("goes to WorkOS's own page, with this app's address to come back to", async () => {
     const { workosPage, cookie, state } = await start("/family");
+    expect(workosPage.searchParams.has("organization_id")).toBe(false);
     expect(workosPage.origin + workosPage.pathname).toBe(
       "https://api.workos.com/user_management/authorize",
     );
@@ -467,18 +506,29 @@ describe("signing a phone, tablet or computer in", () => {
     expect(workosPage.href).not.toContain(codeVerifier);
   });
 
-  it("comes back signed in, on the way to the page it started from", async () => {
-    const { cookie, state } = await start("/family?tab=board");
-    const response = await comeBack(`code=code-1&state=${state}`, cookie.value);
-    expect(landing(response)).toBe(
-      "/sign-in?signed_in=1&from=%2Ffamily%3Ftab%3Dboard",
-    );
-    const access = response.cookies.get("family_access")!;
-    expect(access.httpOnly).toBe(true);
-    expect(isLetIn(await visit(access.value))).toBe(true);
-    expect(response.cookies.get("family_refresh")?.value).toBe("refresh-web");
-    expect(response.cookies.get("family_login")?.value).toBe("");
-  });
+  it.each([FAMILY_A, NEW_FAMILY])(
+    "comes back signed in for %s without family configuration",
+    async (family) => {
+      const { cookie, state } = await start("/family?tab=board", family);
+      const response = await comeBack(
+        `code=code-1&state=${state}`,
+        cookie.value,
+      );
+      expect(landing(response)).toBe(
+        "/sign-in?signed_in=1&from=%2Ffamily%3Ftab%3Dboard",
+      );
+      const access = response.cookies.get("family_access")!;
+      expect(access.httpOnly).toBe(true);
+      expect(isLetIn(await visit(access.value))).toBe(true);
+      expect(
+        (await verifyAccessToken(getAuthConfig()!, access.value))
+          ?.organizationId,
+      ).toBe(family);
+      expect(refreshCalls).toEqual([]);
+      expect(response.cookies.get("family_refresh")?.value).toBe("refresh-web");
+      expect(response.cookies.get("family_login")?.value).toBe("");
+    },
+  );
 
   it("asks someone without a name for one, on the way in", async () => {
     resetServersApi();
@@ -574,9 +624,10 @@ describe("signing a phone, tablet or computer in", () => {
     expect(landing(response)).toBe("/sign-in?problem=expired&from=%2Ffamily");
   });
 
-  it("signs someone in no approved family out of WorkOS, to pick another account", async () => {
-    const { cookie, state } = await start("/family", BUSINESS);
-    memberships = { "refresh-web": [BUSINESS] };
+  it("signs someone without an organization out of WorkOS to try again", async () => {
+    const { cookie, state } = await start("/family");
+    codes["code-1"].organizationId = undefined;
+    memberships = { "refresh-web": [FAMILY_A] };
     const response = await comeBack(`code=code-1&state=${state}`, cookie.value);
     const next = new URL(response.headers.get("location")!);
     expect(next.pathname).toBe("/user_management/sessions/logout");
@@ -668,19 +719,22 @@ describe("signing the phone and tablet app in", () => {
     );
   });
 
-  it("signs the app in with cookies, and never shows it the tokens", async () => {
-    codes["code-1"] = { challenge: CHALLENGE, organizationId: FAMILY_A };
-    const response = await finish({ code: "code-1", codeVerifier: VERIFIER });
-    const body = await response.json();
-    expect(body).toEqual({ status: "signed_in", familyId: FAMILY_A });
-    const cookies = response.headers.getSetCookie();
-    expect(cookies.some((c) => /^family_access=.*HttpOnly/i.test(c))).toBe(
-      true,
-    );
-    expect(cookies.some((c) => /^family_refresh=.*HttpOnly/i.test(c))).toBe(
-      true,
-    );
-  });
+  it.each([FAMILY_A, NEW_FAMILY])(
+    "signs the app in for %s without exposing tokens",
+    async (family) => {
+      codes["code-1"] = { challenge: CHALLENGE, organizationId: family };
+      const response = await finish({ code: "code-1", codeVerifier: VERIFIER });
+      const body = await response.json();
+      expect(body).toEqual({ status: "signed_in", familyId: family });
+      const cookies = response.headers.getSetCookie();
+      expect(cookies.some((c) => /^family_access=.*HttpOnly/i.test(c))).toBe(
+        true,
+      );
+      expect(cookies.some((c) => /^family_refresh=.*HttpOnly/i.test(c))).toBe(
+        true,
+      );
+    },
+  );
 
   it("opens nothing for a code without the app's own secret", async () => {
     codes["code-1"] = { challenge: CHALLENGE, organizationId: FAMILY_A };
@@ -704,8 +758,8 @@ describe("signing the phone and tablet app in", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
-  it("refuses an account in no approved family", async () => {
-    codes["code-1"] = { challenge: CHALLENGE, organizationId: BUSINESS };
+  it("refuses an account without an organization", async () => {
+    codes["code-1"] = { challenge: CHALLENGE, organizationId: undefined };
     const response = await finish({ code: "code-1", codeVerifier: VERIFIER });
     expect(await response.json()).toEqual({ status: "no_family" });
     expect(response.headers.get("set-cookie")).toBeNull();

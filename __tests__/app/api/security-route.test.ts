@@ -8,7 +8,7 @@ let workos: jest.Mock;
 
 jest.mock("@/lib/auth/workos", () => ({
   ...jest.requireActual("@/lib/auth/workos"),
-  getAuthConfig: () => ({ clientId: "client", familyIds: ["org_one"] }),
+  getAuthConfig: () => ({ clientId: "client" }),
   verifyAccessToken: async () => session,
 }));
 
