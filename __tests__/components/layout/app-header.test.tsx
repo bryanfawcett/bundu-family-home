@@ -26,7 +26,7 @@ describe("the header of every page", () => {
     expect(marks).toHaveLength(2);
     for (const mark of marks) {
       expect(mark).toHaveAttribute("data-brand", "bundu-family");
-      expect(mark).toHaveAttribute("data-mode", "dark");
+      expect(mark.parentElement).toHaveAttribute("data-mode", "dark");
       expect(mark.querySelectorAll("img")).toHaveLength(2);
       for (const image of mark.querySelectorAll("img")) {
         expect(image).toHaveAttribute("alt", "");

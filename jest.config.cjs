@@ -11,6 +11,9 @@ const customJestConfig = {
   setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
   testEnvironment: "jest-environment-jsdom",
   moduleNameMapper: {
+    // Resolve the real import-only package entry while Jest runs CommonJS tests.
+    "^@bundu/ui/react/app-brand-mark$":
+      "<rootDir>/node_modules/@bundu/ui/dist/react/app-brand-mark.js",
     "^cloudflare:workers$": "<rootDir>/__tests__/cloudflare-workers.ts",
     "^@/(.*)$": "<rootDir>/$1",
   },
@@ -40,9 +43,9 @@ const customJestConfig = {
 const buildConfig = createJestConfig(customJestConfig);
 module.exports = async () => {
   const config = await buildConfig();
-  // jose ships only as ES modules, so Jest has to transform it.
+  // jose and the published Mzizi React components ship as ES modules.
   config.transformIgnorePatterns = [
-    "/node_modules/(?!(?:\\.pnpm/)?jose[@/])",
+    "/node_modules/(?!(?:\\.pnpm/)?(?:jose[@/]|@bundu(?:\\+ui@|/ui/)))",
     "^.+\\.module\\.(css|sass|scss)$",
   ];
   return config;

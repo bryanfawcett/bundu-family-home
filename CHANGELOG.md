@@ -5,7 +5,8 @@
 ### Added
 
 - The header and sidebar select Bundu Family’s canonical Mzizi brand mark with
-  `brand="bundu-family"`, using the official light and dark artwork (Refs #109).
+  `brand="bundu-family"` from `@bundu/ui`. The phone, tablet and TV apps read the
+  same package’s published baobab and mineral tokens (Refs #109).
 
 - Each family chooses the shares on its stocks page. A parent finds them by company name
   under Choose shares, and every screen of the family shows them within a minute. Until
