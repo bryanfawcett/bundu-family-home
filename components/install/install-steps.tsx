@@ -1,3 +1,5 @@
+import { GOOGLE_TV_PROBLEM, GOOGLE_TV_STEPS } from "@/lib/data/install";
+
 const LIST = "list-decimal space-y-2 pl-6";
 
 /** The same steps beside the link and in the guide. */
@@ -5,11 +7,13 @@ export function AndroidSteps() {
   return (
     <ol className={LIST}>
       <li>
-        Ask a parent to add your Google account to the testers. It must be the
-        account your phone or tablet uses for Google Play.
+        Ask a parent to add your Google Play email address to the closed tester
+        list. It must be the account your phone or tablet uses for Google Play.
       </li>
       <li>Open the link on the phone or tablet, with that same account.</li>
-      <li>Accept the invitation to test the app.</li>
+      <li>
+        Choose <strong>Become a tester</strong> to opt in to the closed track.
+      </li>
       <li>
         Follow the link on that page to Google Play, and press{" "}
         <strong>Install</strong>.
@@ -24,25 +28,14 @@ export function AndroidSteps() {
 
 export function TvSteps() {
   return (
-    <ol className={LIST}>
-      <li>
-        Open the link on an Android phone or a computer, with the Google account
-        that the TV uses, and accept the invitation. If your phone is an iPhone,
-        use a computer.
-      </li>
-      <li>
-        Go on to Google Play. On a computer, press <strong>Install</strong> and
-        choose your TV. On an Android phone, press the arrow beside Install and
-        choose your TV there.
-      </li>
-      <li>
-        On the TV, open the <strong>Bundu Family</strong> app. Scan its QR code
-        with your phone to sign in.
-      </li>
-      <li>
-        Searching on the TV won&apos;t find the app while it is being tested.
-      </li>
-    </ol>
+    <>
+      <ol className={LIST}>
+        {GOOGLE_TV_STEPS.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <p>{GOOGLE_TV_PROBLEM}</p>
+    </>
   );
 }
 
@@ -176,11 +169,12 @@ export function InstallProblems() {
       <li>
         <strong>Google Play says the app isn&apos;t available:</strong> you are
         probably using another Google account. Press your picture in Google
-        Play, change to the account that was invited, and open the link again.
+        Play, change to the account whose email is on the closed tester list,
+        and open the link again.
       </li>
       <li>
         <strong>It is the right account:</strong> ask a parent whether it is on
-        the list of testers. After it is added, it can take a few hours.
+        the closed tester list. After it is added, it can take a few hours.
       </li>
       <li>
         <strong>The TV isn&apos;t in the list:</strong> open the link with the

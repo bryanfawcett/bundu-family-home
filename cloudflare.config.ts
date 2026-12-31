@@ -81,9 +81,6 @@ export default defineConfig({
       // else's business. Without both, the app stays closed.
       WORKOS_CLIENT_ID: bindings.secret(),
       FAMILY_ORGANIZATION_IDS: bindings.secret(),
-      // Where invited testers install the Android app. TESTFLIGHT_URL joins it
-      // here once there is one: a deploy fails while a declared one isn't set.
-      PLAY_TEST_URL: bindings.secret(),
       // Cloudflare Realtime, which carries video calls.
       REALTIME_APP_ID: bindings.secret(),
       REALTIME_APP_SECRET: bindings.secret(),

@@ -440,7 +440,9 @@ describe("signing a phone, tablet or computer in", () => {
     callback(
       request(
         `/api/auth/callback?${query}`,
-        cookie ? { family_login: encodeURIComponent(cookie) } : {},
+        cookie
+          ? { family_login: encodeURIComponent(cookie), app_offered: "1" }
+          : {},
       ),
     );
   const landing = (response: Response) => {
@@ -501,13 +503,6 @@ describe("signing a phone, tablet or computer in", () => {
   });
 
   describe("with an app to offer", () => {
-    beforeEach(() => {
-      process.env.PLAY_TEST_URL = "https://play.example/test";
-    });
-    afterEach(() => {
-      delete process.env.PLAY_TEST_URL;
-    });
-
     const signInWith = async (
       headers: Record<string, string>,
       cookies: Record<string, string> = {},

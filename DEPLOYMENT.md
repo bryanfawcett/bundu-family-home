@@ -26,7 +26,6 @@ until they are set, and the app stays closed without the first two.
 | -------------------------- | -------------------------------------------------------------------- |
 | `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                        |
 | `FAMILY_ORGANIZATION_IDS`  | The WorkOS organizations of the families let in, separated by commas |
-| `PLAY_TEST_URL`            | The link that invited testers install the Android app from           |
 | `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls                 |
 | `REALTIME_APP_SECRET`      | That app's secret                                                    |
 | `REALTIME_TURN_KEY_ID`     | Cloudflare TURN key, for networks that block direct video            |
@@ -69,3 +68,12 @@ of calls.
 Each family has its own `CallRoom`, named after its WorkOS organization, which
 knows who is on the call and forgets them when they leave. A call stops after
 four hours, in case someone leaves a device on.
+
+## App installation
+
+The app's Google Play link is the closed-track opt-in at
+`https://play.google.com/apps/testing/family.bundu.home`, defined in
+`lib/data/install.ts`. The person's Google Play email must be on the closed
+tester list, and they must choose Become a tester with that same account before
+installing. Phones, tablets and Google TV use this same link. The internal track
+remains available in Play Console for quick checks; it is not the in-app link.
