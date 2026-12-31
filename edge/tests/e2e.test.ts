@@ -154,8 +154,8 @@ beforeAll(async () => {
         STORE_ID,
         "--name",
         name,
-        "--value",
-        value,
+        // Base64url values may begin with "-"; keep them out of option parsing.
+        `--value=${value}`,
         "--scopes",
         "workers",
         "--persist-to",
