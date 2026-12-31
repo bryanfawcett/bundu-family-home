@@ -4,6 +4,9 @@
 
 ### Added
 
+- A live support form at `/support`, delivered through Formspree with Turnstile
+  verification and an on-page receipt after acceptance (Refs #126, #119).
+
 - Each family chooses the shares on its stocks page. A parent finds them by company name
   under Choose shares, and every screen of the family shows them within a minute. Until
   then a family sees the usual five. Shares now show the company's name, and the currency

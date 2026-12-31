@@ -6,12 +6,20 @@ const CONTENT_SECURITY_POLICY: Record<string, string[]> = {
   "default-src": ["'self'"],
   // The framework starts each page with small scripts written into it.
   // The sealed chat is WebAssembly (seal/). That word allows nothing else.
-  "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'"],
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    "'wasm-unsafe-eval'",
+    "https://challenges.cloudflare.com",
+  ],
   "style-src": ["'self'", "'unsafe-inline'"],
   "img-src": ["'self'", "data:", "blob:"],
   // The build writes its smallest font files into the stylesheet.
   "font-src": ["'self'", "data:"],
+  "frame-src": ["https://challenges.cloudflare.com"],
   "connect-src": [
+    "https://challenges.cloudflare.com",
+    "https://formspree.io",
     "'self'",
     // Older Safari and TV browsers don't count live connections as 'self'.
     "wss://home.bundu.family",
@@ -20,7 +28,7 @@ const CONTENT_SECURITY_POLICY: Record<string, string[]> = {
   ],
   "object-src": ["'none'"],
   "base-uri": ["'self'"],
-  "form-action": ["'self'"],
+  "form-action": ["'self'", "https://formspree.io"],
   "frame-ancestors": ["'none'"],
 };
 

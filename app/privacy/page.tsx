@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
       forTv
       intro={
         <>
-          <p>Last updated: 26 December 2026</p>
+          <p>Last updated: 31 December 2026</p>
           <p>
             The Bundu Family app is a private home screen for one family&apos;s
             TVs, phones and tablets. It shows the time, the weather and your
@@ -183,6 +183,16 @@ export default function PrivacyPolicyPage() {
           </a>{" "}
           (CC BY 4.0). It is part of the app, so opening it tells GeoNames
           nothing.
+        </p>
+      </Section>
+
+      <Section title="Writing to us">
+        <p>
+          If you use the support form, your name, email address, subject and
+          message go to Formspree, which delivers them to us so we can reply.
+          Cloudflare Turnstile checks the submission for abuse. Do not send
+          passwords or private family messages. You can also contact us directly
+          at {email}.
         </p>
       </Section>
 
