@@ -189,10 +189,13 @@ async function refresh(
 }
 
 /**
- * AuthKit selects the organization before issuing these tokens, including in
- * the hosted device approval flow. Never guess another organization or switch
- * a session silently: the verified organization is the family's boundary.
- * https://workos.com/docs/authkit/hosted-ui
+ * Hosted AuthKit handles organization selection; a returned token may still
+ * have no organization, in which case verification refuses it. Never guess
+ * another organization or switch a session silently: the verified organization
+ * is the family's boundary. Device approval uses the same hosted sign-in.
+ * https://workos.com/docs/reference/authkit/authentication-errors
+ * https://workos.com/docs/authkit/sessions
+ * https://workos.com/docs/authkit/cli-auth
  */
 export async function establishFamily(
   config: AuthConfig,

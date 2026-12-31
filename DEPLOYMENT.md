@@ -71,14 +71,18 @@ four hours, in case someone leaves a device on.
 
 ## Selecting a family
 
-The hosted WorkOS AuthKit flow selects the organization for browser, phone and
-tablet sign-in, and for TV device approval. No organization is forced by this
-app's authorization request. The app accepts only a verified token issued for
-its own client ID with a nonempty organization claim, and never tries other
-organizations with the refresh token. A user without a selected organization
+Browser, phone and tablet sign-in use hosted WorkOS AuthKit; TV device approval
+also signs in through the hosted browser flow. AuthKit handles organization
+selection, including authentication methods other than SSO. No organization is
+forced by this app's authorization request. The app accepts only a verified
+token issued for its own client ID with a nonempty organization claim, and never
+tries other organizations with the refresh token. A token without an organization
 cannot open family data. New families do not need a deployment setting.
 
-Organization selection and membership policy belong to WorkOS. See the
-[hosted AuthKit flow](https://workos.com/docs/authkit/hosted-ui) and
-[device flow](https://workos.com/blog/cli-authentication-guide). Family rooms,
-calls and themes remain scoped to the organization in the verified token.
+See WorkOS's [authentication errors reference](https://workos.com/docs/reference/authkit/authentication-errors)
+for hosted handling of organization selection, [session claims](https://workos.com/docs/authkit/sessions)
+for the selected organization and membership role, and [device flow](https://workos.com/docs/authkit/cli-auth)
+for hosted device approval. Family rooms, calls and themes remain scoped to the
+organization in the verified token. Tests verify the app's handling of provider
+responses; a live multi-organization sign-in and TV approval remain release
+checks, not something the local tests establish.
