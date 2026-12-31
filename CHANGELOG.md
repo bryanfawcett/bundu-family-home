@@ -4,6 +4,9 @@
 
 ### Added
 
+- The app now shares the Google Play closed-testing opt-in for phones, tablets
+  and Google TV, with listed-email instructions (Refs #119).
+
 - Google TV installation steps under Install on another device, including the
   invited Google account, remote installation and compatibility checks (Refs #119).
 

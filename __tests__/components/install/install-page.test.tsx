@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { InstallPage } from "@/components/install/install-page";
 
-const LINK = "https://play.example/test";
+const LINK = "https://play.google.com/apps/testing/family.bundu.home";
 const phone = jest.spyOn(window.navigator, "userAgent", "get");
 
 function open(
