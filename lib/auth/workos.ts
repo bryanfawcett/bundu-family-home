@@ -7,7 +7,7 @@ import { createRemoteJWKSet, decodeJwt, errors, jwtVerify } from "jose";
  *
  * The WorkOS environment is shared with other apps and other organizations, so
  * a valid account is not enough: every token must also have been issued to this
- * app and for a family listed in FAMILY_ORGANIZATION_IDS. The family always
+ * app and carry the organization selected in AuthKit. The family always
  * comes from the verified token, never from anything the browser sends.
  */
 
@@ -18,7 +18,6 @@ const GUARDIAN = "guardian";
 
 export interface AuthConfig {
   clientId: string;
-  familyIds: string[];
 }
 
 export interface FamilySession {
@@ -56,15 +55,10 @@ export class AuthUnavailableError extends Error {
   override name = "AuthUnavailableError";
 }
 
-/** Null until both variables are set, and then nobody can sign in. */
+/** Null until this app's WorkOS client ID is configured. */
 export function getAuthConfig(): AuthConfig | null {
   const clientId = process.env.WORKOS_CLIENT_ID?.trim();
-  const familyIds = (process.env.FAMILY_ORGANIZATION_IDS ?? "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
-  if (!clientId || familyIds.length === 0) return null;
-  return { clientId, familyIds };
+  return clientId ? { clientId } : null;
 }
 
 async function request(
@@ -162,7 +156,7 @@ export async function verifyAccessToken(
       payload.client_id !== config.clientId ||
       typeof payload.sub !== "string" ||
       typeof organizationId !== "string" ||
-      !config.familyIds.includes(organizationId)
+      organizationId.trim().length === 0
     ) {
       return null;
     }
@@ -185,38 +179,30 @@ export async function verifyAccessToken(
 async function refresh(
   config: AuthConfig,
   refreshToken: string,
-  organizationId?: string,
 ): Promise<Tokens | null> {
   const { ok, body } = await request("authenticate", {
     grant_type: "refresh_token",
     client_id: config.clientId,
     refresh_token: refreshToken,
-    ...(organizationId && { organization_id: organizationId }),
   });
   return ok ? readTokens(body) : null;
 }
 
 /**
- * Turns fresh tokens into a family session. Someone in several organizations
- * may have signed in to one that isn't a family, so WorkOS is asked to switch
- * to each approved family; it refuses unless they are a member.
+ * Hosted AuthKit handles organization selection; a returned token may still
+ * have no organization, in which case verification refuses it. Never guess
+ * another organization or switch a session silently: the verified organization
+ * is the family's boundary. Device approval uses the same hosted sign-in.
+ * https://workos.com/docs/reference/authkit/authentication-errors
+ * https://workos.com/docs/authkit/sessions
+ * https://workos.com/docs/authkit/cli-auth
  */
 export async function establishFamily(
   config: AuthConfig,
   tokens: Tokens,
 ): Promise<EstablishedSession | null> {
   const session = await verifyAccessToken(config, tokens.accessToken);
-  if (session) return { session, tokens };
-
-  let { refreshToken } = tokens;
-  for (const familyId of config.familyIds) {
-    const switched = await refresh(config, refreshToken, familyId);
-    if (!switched) continue;
-    refreshToken = switched.refreshToken;
-    const family = await verifyAccessToken(config, switched.accessToken);
-    if (family) return { session: family, tokens: switched };
-  }
-  return null;
+  return session ? { session, tokens } : null;
 }
 
 const refreshing = new Map<string, Promise<EstablishedSession | null>>();

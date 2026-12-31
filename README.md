@@ -46,9 +46,10 @@ page and comes back to `/api/auth/callback`, which is listed as a redirect addre
 on this app's own application in WorkOS. A TV shows a code and a QR code instead;
 you approve it on your phone and the TV opens. Accounts live in WorkOS, and each family
 is one WorkOS organization. `proxy.ts` lets a device in only when its verified
-token was issued to this app and names an organization listed in
-`FAMILY_ORGANIZATION_IDS`. Until `WORKOS_CLIENT_ID` and that list are set, the
-app stays closed.
+token was issued to this app and names the organization selected in AuthKit.
+There is no deployment list of families. WorkOS membership and the verified
+organization scope each family’s data. Until `WORKOS_CLIENT_ID` is set, the app
+stays closed.
 
 How to use it, and how to make a theme, is written for families at
 [home.bundu.family/help](https://home.bundu.family/help). Change those guides in
@@ -103,7 +104,7 @@ pnpm dev
 Then open <http://localhost:3073>.
 
 The app builds with no environment values set, but nobody can sign in until
-`WORKOS_CLIENT_ID` and `FAMILY_ORGANIZATION_IDS` are. `.env.example` lists the names.
+`WORKOS_CLIENT_ID` is. `.env.example` lists the names.
 
 ## Commands
 

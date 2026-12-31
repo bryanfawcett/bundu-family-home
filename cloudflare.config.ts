@@ -77,10 +77,8 @@ export default defineConfig({
       }),
       // Created on the first deploy.
       VINEXT_KV_CACHE: bindings.kv(),
-      // Set in Cloudflare, not here: which families may sign in is nobody
-      // else's business. Without both, the app stays closed.
+      // Identifies this app in WorkOS. Without it, the app stays closed.
       WORKOS_CLIENT_ID: bindings.secret(),
-      FAMILY_ORGANIZATION_IDS: bindings.secret(),
       // Where invited testers install the Android app. TESTFLIGHT_URL joins it
       // here once there is one: a deploy fails while a declared one isn't set.
       PLAY_TEST_URL: bindings.secret(),

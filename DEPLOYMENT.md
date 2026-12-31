@@ -20,12 +20,11 @@ and share prices for a few minutes.
 ## Settings
 
 All are secrets on the Worker (Settings, Variables and Secrets). A deploy fails
-until they are set, and the app stays closed without the first two.
+until they are set, and the app stays closed without `WORKOS_CLIENT_ID`.
 
 | Name                       | What it is                                                           |
 | -------------------------- | -------------------------------------------------------------------- |
 | `WORKOS_CLIENT_ID`         | The app's client ID in WorkOS                                        |
-| `FAMILY_ORGANIZATION_IDS`  | The WorkOS organizations of the families let in, separated by commas |
 | `PLAY_TEST_URL`            | The link that invited testers install the Android app from           |
 | `REALTIME_APP_ID`          | Cloudflare Realtime SFU app that carries video calls                 |
 | `REALTIME_APP_SECRET`      | That app's secret                                                    |
@@ -69,3 +68,21 @@ of calls.
 Each family has its own `CallRoom`, named after its WorkOS organization, which
 knows who is on the call and forgets them when they leave. A call stops after
 four hours, in case someone leaves a device on.
+
+## Selecting a family
+
+Browser, phone and tablet sign-in use hosted WorkOS AuthKit; TV device approval
+also signs in through the hosted browser flow. AuthKit handles organization
+selection, including authentication methods other than SSO. No organization is
+forced by this app's authorization request. The app accepts only a verified
+token issued for its own client ID with a nonempty organization claim, and never
+tries other organizations with the refresh token. A token without an organization
+cannot open family data. New families do not need a deployment setting.
+
+See WorkOS's [authentication errors reference](https://workos.com/docs/reference/authkit/authentication-errors)
+for hosted handling of organization selection, [session claims](https://workos.com/docs/authkit/sessions)
+for the selected organization and membership role, and [device flow](https://workos.com/docs/authkit/cli-auth)
+for hosted device approval. Family rooms, calls and themes remain scoped to the
+organization in the verified token. Tests verify the app's handling of provider
+responses; a live multi-organization sign-in and TV approval remain release
+checks, not something the local tests establish.
