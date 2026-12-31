@@ -1,3 +1,5 @@
+import { GOOGLE_PLAY_TEST_URL } from "@/lib/data/install";
+
 export const INSTALL_PATH = "/install";
 /** Answers signed-in family members with `InstallLinks`. */
 export const INSTALL_LINKS_PATH = "/api/family/install";
@@ -11,11 +13,11 @@ export interface InstallLinks {
 }
 
 /**
- * Set in Cloudflare, not here: the links are for invited testers only, and this
- * code is public.
+ * Google Play uses the public closed-track opt-in. Apple remains configured
+ * separately until its distribution link can be shared.
  */
 export const installLinks = (): InstallLinks => ({
-  android: process.env.PLAY_TEST_URL || null,
+  android: GOOGLE_PLAY_TEST_URL,
   apple: process.env.TESTFLIGHT_URL || null,
 });
 

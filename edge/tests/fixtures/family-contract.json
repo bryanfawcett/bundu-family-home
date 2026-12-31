@@ -1,0 +1,159 @@
+[
+  {
+    "name": "bare UTC",
+    "kind": "chat",
+    "wire": {
+      "_id": "message-a",
+      "senderPersonId": "person-a",
+      "content": "Family message",
+      "sentAt": "2026-12-31T08:00:00"
+    },
+    "expected": {
+      "id": "message-a",
+      "kind": "chat",
+      "text": "Family message",
+      "dateCreated": "2026-12-31T08:00:00Z",
+      "authorId": "person-a",
+      "reactions": []
+    }
+  },
+  {
+    "name": "UTC Z",
+    "kind": "chat",
+    "wire": {
+      "_id": "message-a",
+      "senderPersonId": "person-a",
+      "content": "Family message",
+      "sentAt": "2026-12-31T08:00:00Z",
+      "replyToMessageId": "",
+      "reactions": []
+    },
+    "expected": {
+      "id": "message-a",
+      "kind": "chat",
+      "text": "Family message",
+      "dateCreated": "2026-12-31T08:00:00Z",
+      "authorId": "person-a",
+      "reactions": []
+    }
+  },
+  {
+    "name": "positive offset",
+    "kind": "chat",
+    "wire": {
+      "_id": "message-a",
+      "senderPersonId": "person-a",
+      "content": "Family message",
+      "sentAt": "2026-12-31T10:00:00+02:00",
+      "replyToMessageId": "earlier",
+      "reactions": [
+        {
+          "reactorPersonId": "person-b",
+          "key": "❤"
+        }
+      ]
+    },
+    "expected": {
+      "id": "message-a",
+      "kind": "chat",
+      "text": "Family message",
+      "dateCreated": "2026-12-31T10:00:00+02:00",
+      "authorId": "person-a",
+      "reactions": [
+        {
+          "by": "person-b",
+          "key": "❤"
+        }
+      ],
+      "replyTo": "earlier"
+    }
+  },
+  {
+    "name": "negative offset",
+    "kind": "chat",
+    "wire": {
+      "_id": "message-a",
+      "senderPersonId": "person-a",
+      "content": "Family message",
+      "sentAt": "2026-12-31T03:00:00-05:00",
+      "replyToMessageId": null,
+      "reactions": null
+    },
+    "expected": {
+      "id": "message-a",
+      "kind": "chat",
+      "text": "Family message",
+      "dateCreated": "2026-12-31T03:00:00-05:00",
+      "authorId": "person-a",
+      "reactions": []
+    }
+  },
+  {
+    "name": "headline and body",
+    "kind": "notice",
+    "wire": {
+      "_id": "post-a",
+      "authorPersonId": "person-a",
+      "headline": "Weekend",
+      "articleBody": "Bring a hat",
+      "datePublished": "2026-12-31T08:00:00"
+    },
+    "expected": {
+      "id": "post-a",
+      "kind": "notice",
+      "text": "Weekend\nBring a hat",
+      "dateCreated": "2026-12-31T08:00:00Z",
+      "authorId": "person-a"
+    }
+  },
+  {
+    "name": "body only",
+    "kind": "notice",
+    "wire": {
+      "_id": "post-a",
+      "authorPersonId": "person-a",
+      "headline": null,
+      "articleBody": "See you soon",
+      "datePublished": "2026-12-31T08:00:00"
+    },
+    "expected": {
+      "id": "post-a",
+      "kind": "notice",
+      "text": "See you soon",
+      "dateCreated": "2026-12-31T08:00:00Z",
+      "authorId": "person-a"
+    }
+  },
+  {
+    "name": "empty and whitespace",
+    "kind": "notice",
+    "wire": {
+      "_id": "post-a",
+      "authorPersonId": "person-a",
+      "headline": "",
+      "articleBody": " ",
+      "datePublished": "2026-12-31T08:00:00"
+    },
+    "expected": {
+      "id": "post-a",
+      "kind": "notice",
+      "text": " ",
+      "dateCreated": "2026-12-31T08:00:00Z",
+      "authorId": "person-a"
+    }
+  },
+  {
+    "name": "read receipt",
+    "kind": "receipt",
+    "wire": {
+      "readerPersonId": "person-b",
+      "lastReadMessageId": "message-a",
+      "lastReadSequence": 42
+    },
+    "expected": {
+      "by": "person-b",
+      "messageId": "message-a",
+      "sequence": 42
+    }
+  }
+]

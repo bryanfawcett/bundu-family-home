@@ -13,6 +13,7 @@
 //! (`worker/src/entry.rs`) is the I/O around it.
 
 pub mod bff;
+pub mod family;
 pub mod location;
 pub mod markets;
 pub mod route;
