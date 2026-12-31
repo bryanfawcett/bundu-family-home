@@ -78,7 +78,16 @@ export default function SupportPage() {
               signal: AbortSignal.timeout(20_000),
             });
             const body = await response.json();
-            if (!response.ok || body.ok !== true)
+            // Formspree's SDK identifies success by a string `next`, not `ok`.
+            // Keep the receipt inline; never navigate to an untrusted response URL.
+            if (
+              !response.ok ||
+              !body ||
+              typeof body !== "object" ||
+              "error" in body ||
+              "errors" in body ||
+              typeof body.next !== "string"
+            )
               throw new Error("Submission not accepted");
             setStatus(SUPPORT.success);
             setMessage(EMPTY);

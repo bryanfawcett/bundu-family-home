@@ -41,7 +41,7 @@ function open() {
 it("posts once to the supplied provider and confirms only its accepted response", async () => {
   jest.mocked(fetch).mockResolvedValue({
     ok: true,
-    json: async () => ({ ok: true }),
+    json: async () => ({ next: "https://home.bundu.family/support/thanks" }),
   } as Response);
   open();
   fireEvent.click(screen.getByRole("button", { name: "Send message" }));
@@ -124,5 +124,22 @@ it("protects the submitted fields while waiting and restores them on failure", a
     answer({ ok: false, json: async () => ({ ok: false }) } as Response),
   );
   expect(screen.getByLabelText("Your message")).toBeEnabled();
+  expect(screen.getByLabelText("Your message")).toHaveValue("Please help");
+});
+
+it.each([
+  { errors: [{ message: "Rejected" }], next: "/thanks" },
+  { error: "Rejected", next: "/thanks" },
+  { ok: true },
+  { next: 12 },
+  null,
+])("rejects malformed or error-bearing 2xx payloads: %j", async (body) => {
+  jest
+    .mocked(fetch)
+    .mockResolvedValue({ ok: true, json: async () => body } as Response);
+  open();
+  fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  expect(await screen.findByText(SUPPORT.failed)).toBeVisible();
+  expect(screen.queryByText(SUPPORT.success)).toBeNull();
   expect(screen.getByLabelText("Your message")).toHaveValue("Please help");
 });
