@@ -69,3 +69,17 @@ of calls.
 Each family has its own `CallRoom`, named after its WorkOS organization, which
 knows who is on the call and forgets them when they leave. A call stops after
 four hours, in case someone leaves a device on.
+
+## Public support form
+
+`/support` submits directly to the owner-configured Formspree form. Formspree must
+have Cloudflare Turnstile protection enabled with the secret matching the public
+widget key used by the page. The widget must allow `home.bundu.family`. Formspree
+verifies the token on the server; this app must not redeem it a second time.
+No Turnstile secret or new email provider credential belongs in this repository.
+The public endpoint and widget key are in `lib/data/support.ts`. Formspree's
+successful-submission redirect can use `https://home.bundu.family/support/thanks`;
+the AJAX form normally shows its confirmation without leaving `/support`.
+
+An accepted response confirms Formspree received the submission, not that someone
+has read it. Verification failures and network errors leave the message for retry.

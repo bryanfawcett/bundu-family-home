@@ -1,4 +1,4 @@
-import { safeReturnPath } from "@/lib/auth/paths";
+import { isPublicPath, safeReturnPath } from "@/lib/auth/paths";
 import { rememberFamily } from "@/lib/auth/device-family";
 
 describe("safeReturnPath", () => {
@@ -37,4 +37,10 @@ describe("rememberFamily", () => {
     expect(localStorage.getItem("bundu-signage-settings")).toBeNull();
     expect(localStorage.getItem("bundu-family-id")).toBe("org_b");
   });
+});
+
+it("opens the feedback redirect without opening family data", () => {
+  expect(isPublicPath("/support/thanks")).toBe(true);
+  expect(isPublicPath("/api/family/messages")).toBe(false);
+  expect(isPublicPath("/family")).toBe(false);
 });

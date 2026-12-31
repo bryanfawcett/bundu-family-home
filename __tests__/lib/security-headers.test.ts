@@ -8,11 +8,16 @@ const allowed = (directive: string, isDevelopment = false) =>
     ?.split(" ")
     .slice(1) ?? [];
 
-it("runs scripts, fonts and pictures from this site only", () => {
-  for (const directive of ["script-src", "font-src", "img-src"]) {
+it("loads only local fonts and pictures, and the Turnstile script", () => {
+  for (const directive of ["font-src", "img-src"]) {
     expect(allowed(directive).filter((s) => s.includes("//"))).toEqual([]);
     expect(allowed(directive)).not.toContain("https:");
   }
+  expect(allowed("script-src").filter((s) => s.includes("//"))).toEqual([
+    "https://challenges.cloudflare.com",
+  ]);
+  expect(allowed("frame-src")).toEqual(["https://challenges.cloudflare.com"]);
+  expect(allowed("form-action")).toEqual(["'self'", "https://formspree.io"]);
   expect(allowed("script-src")).not.toContain("'unsafe-eval'");
   // The sealed chat needs WebAssembly, and only that.
   expect(allowed("script-src")).toContain("'wasm-unsafe-eval'");
